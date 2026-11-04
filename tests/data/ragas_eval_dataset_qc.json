@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What is a qubit and how is its state represented in Dirac bra-ket notation?",
+    "ground_truth": "A qubit is a two-level quantum system represented as a unit vector in a 2-dimensional complex Hilbert space C^2: |psi> = alpha|0> + beta|1>, where alpha and beta are complex probability amplitudes satisfying the normalization condition |alpha|^2 + |beta|^2 = 1, and |0> and |1> form the orthonormal computational basis."
+  },
+  {
+    "question": "How does the Born rule describe the outcome of measuring a qubit in the computational basis?",
+    "ground_truth": "Under the Born rule, projective measurement of state |psi> = alpha|0> + beta|1> in the computational basis yields outcome 0 with probability |alpha|^2 and outcome 1 with probability |beta|^2. The measurement irreversibly collapses the superposition into the measured basis state |0> or |1>."
+  },
+  {
+    "question": "What is the transformation performed by the single-qubit Hadamard gate?",
+    "ground_truth": "The Hadamard gate H is a unitary transformation that maps computational basis state |0> to the balanced superposition state (|0> + |1>)/sqrt(2) (denoted |+>) and maps |1> to (|0> - |1>)/sqrt(2) (denoted |->). Applying H twice yields the identity (H^2 = I)."
+  },
+  {
+    "question": "What are the four maximally entangled Bell states (EPR pairs) for two qubits?",
+    "ground_truth": "The four Bell states are: |Phi+> = (|00> + |11>)/sqrt(2), |Phi-> = (|00> - |11>)/sqrt(2), |Psi+> = (|01> + |10>)/sqrt(2), and |Psi-> = (|01> - |10>)/sqrt(2). They form a complete orthonormal basis for the composite 2-qubit Hilbert space C^4 and exhibit maximal entanglement."
+  },
+  {
+    "question": "How does a Controlled-NOT (CNOT) gate operate on a two-qubit state?",
+    "ground_truth": "The CNOT gate acts on two qubits (control and target). It performs a bit-flip (Pauli-X) on the target qubit if and only if the control qubit is in state |1>, leaving the target unchanged if the control is |0>. In matrix form in basis {|00>, |01>, |10>, |11>}, it swaps |10> and |11>."
+  },
+  {
+    "question": "What does the No-Cloning Theorem state and why does it hold in quantum mechanics?",
+    "ground_truth": "The No-Cloning Theorem states that it is mathematically impossible to create an identical copy of an arbitrary, unknown quantum state using any linear unitary operation. The proof demonstrates that unitary linearity requires (alpha|phi> + beta|psi>)|0> -> alpha|phi>|phi> + beta|psi>|psi>, which contradicts the cloning requirement (alpha|phi> + beta|psi>)(x)(alpha|phi> + beta|psi>)."
+  },
+  {
+    "question": "Explain the step-by-step Quantum Teleportation protocol developed by Bennett et al.",
+    "ground_truth": "Alice and Bob share an entangled Bell pair |Phi+>. Alice performs a joint Bell state measurement on her unknown state |psi> and her half of the Bell pair, obtaining one of four measurement outcomes. She transmits the 2-bit classical measurement outcome to Bob over a classical channel. Bob applies the corresponding Pauli transformation (I, X, Z, or XZ) to his qubit, successfully reconstructing the exact state |psi>."
+  },
+  {
+    "question": "Why does quantum teleportation not enable faster-than-light communication?",
+    "ground_truth": "Before Bob receives the 2 classical bits from Alice, his half of the entangled pair is in a completely mixed state with a density matrix of I/2, containing zero readable information about state |psi>. Transmitting the 2 classical bits is bounded by the speed of light, preserving relativistic causality and the No-Communication Theorem."
+  },
+  {
+    "question": "What is the Bloch sphere and how are pure single-qubit states represented on it?",
+    "ground_truth": "The Bloch sphere is a geometric representation of pure single-qubit states as points on the surface of a unit sphere in R^3, parameterized by polar angle theta and azimuthal angle phi: |psi> = cos(theta/2)|0> + e^(i*phi)*sin(theta/2)|1>. The north pole corresponds to |0>, the south pole to |1>, and equatorial points to equal superpositions."
+  },
+  {
+    "question": "How does quantum interference enable algorithmic speedups in quantum computing?",
+    "ground_truth": "Quantum algorithms structure unitary logic circuits so that computational paths leading to incorrect answers have probability amplitudes with opposing phases that destructively interfere and cancel out to zero, while computational paths leading to correct answers constructively interfere, amplifying their measurement probability close to 1."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What is a slotted-page architecture and how does it organize variable-length tuples on disk?",
+    "ground_truth": "A slotted-page contains a header with a slot array at the beginning of the page that grows rightwards, storing offsets and lengths of each tuple. The actual tuple data is stored at the end of the page and grows leftwards towards the slot array, maintaining contiguous free space in the middle."
+  },
+  {
+    "question": "What are the structural trade-offs between NSM (row store) and DSM (column store)?",
+    "ground_truth": "NSM (N-ary Storage Model) stores all attributes of a single tuple contiguously, which is optimal for OLTP write-heavy and point lookup workloads. DSM (Decomposed Storage Model) stores all values of a single column contiguously, minimizing I/O bandwidth for OLAP analytical queries that aggregate a small subset of attributes across millions of rows."
+  },
+  {
+    "question": "How does the buffer pool manager track frame availability and handle dirty pages?",
+    "ground_truth": "The buffer pool manager uses a page table to map page IDs to memory frame IDs, and tracks a pin count and dirty flag per frame. A thread pins a page to prevent eviction while reading. When modified, the dirty flag is set to true, requiring the page to be written to disk before its frame can be evicted."
+  },
+  {
+    "question": "How does the CLOCK replacement policy approximate Least Recently Used (LRU) eviction?",
+    "ground_truth": "CLOCK organizes buffer frames into a circular list with a rotating clock hand. Each page has a reference bit set to 1 on access. When a page must be evicted, the hand sweeps frames: if the bit is 1, it resets it to 0; if the bit is 0, that frame is selected for immediate eviction."
+  },
+  {
+    "question": "What is the structure of internal versus leaf nodes in a B+ Tree index?",
+    "ground_truth": "Internal nodes contain sorted guide keys and child page pointers that direct search traversal down the tree without storing tuple data. Leaf nodes store all sorted keys alongside Record IDs (page ID and slot offset) or actual tuple data, and sibling leaf nodes are connected via a doubly-linked list for fast sequential range scans."
+  },
+  {
+    "question": "What is the difference between a database lock and a storage engine latch?",
+    "ground_truth": "Locks are high-level logical synchronization primitives that protect user transactions and database objects (tables, rows) for the full duration of a transaction, supporting rollback and deadlock detection. Latches are low-level thread synchronization primitives (like mutexes or rwlocks) held for microseconds to protect internal in-memory data structures from concurrent thread corruption."
+  },
+  {
+    "question": "What is sequential scan flooding and how does it degrade buffer pool performance?",
+    "ground_truth": "Sequential scan flooding occurs when an analytical query reads an entire massive table from start to finish under LRU eviction, loading every page into memory once and evicting genuinely hot, frequently accessed transactional pages from the buffer cache."
+  },
+  {
+    "question": "How does Write-Ahead Logging (WAL) guarantee durability in disk-oriented DBMSs?",
+    "ground_truth": "The Write-Ahead Logging protocol requires that all log records describing modifications to a database page must be written and flushed to non-volatile disk before the corresponding dirty page in the buffer pool is allowed to overwrite the disk page."
+  },
+  {
+    "question": "Why do B+ Trees have a high fanout compared to binary search trees?",
+    "ground_truth": "B+ Trees match node sizes to physical disk page sizes (4KB to 16KB), fitting hundreds of keys and child pointers per node (fanout of 100+). This minimizes the height of the tree to 3 or 4 levels, ensuring that any record lookup requires at most 3 or 4 random disk I/O operations."
+  },
+  {
+    "question": "How does tuple deletion operate inside a slotted page without corrupting record IDs?",
+    "ground_truth": "When a tuple is deleted, its slot entry in the header array is marked as deleted (or given a tombstone offset), and the remaining tuple data can be compacted to reclaim contiguous free space without altering the slot numbers of other active tuples."
+  }
+]

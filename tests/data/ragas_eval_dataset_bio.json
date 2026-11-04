@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What is the Central Dogma of molecular biology and how does genetic information flow?",
+    "ground_truth": "The Central Dogma states that genetic information flows directionally from DNA to RNA via transcription, and from RNA to protein via translation. DNA is transcribed into messenger RNA (mRNA), which ribosomes translate into functional polypeptide chains."
+  },
+  {
+    "question": "What is meant by the degeneracy and universality of the genetic code?",
+    "ground_truth": "Degeneracy means that multiple triplet codons can encode the exact same amino acid (for example, six distinct codons code for leucine), providing tolerance against point mutations. Universality means that nearly all organisms on Earth utilize the identical codon-to-amino-acid translation dictionary."
+  },
+  {
+    "question": "How does prokaryotic transcription initiation differ from eukaryotic transcription initiation?",
+    "ground_truth": "In prokaryotes, RNA polymerase core enzyme binds directly to -10 and -35 promoter consensus sequences using a single sigma factor subunit. In eukaryotes, RNA Polymerase II requires an ensemble of basal transcription factors (such as TFIID containing TATA-binding protein) to recognize the TATA box and assemble the pre-initiation complex."
+  },
+  {
+    "question": "What post-transcriptional modifications occur to pre-mRNA before it leaves the eukaryotic nucleus?",
+    "ground_truth": "Eukaryotic pre-mRNA receives a 5' 7-methylguanosine cap to protect against 5' exonucleases and assist ribosome binding, a 3' poly-A tail of approximately 200 adenines to enhance transcript stability and export, and spliceosome-mediated splicing to remove non-coding introns and ligate coding exons."
+  },
+  {
+    "question": "How do spliceosomes recognize and excise introns from eukaryotic pre-mRNA transcripts?",
+    "ground_truth": "Spliceosomes consist of five small nuclear ribonucleoproteins (snRNPs U1 through U6). They recognize consensus splice donor (5' GU), branch point adenine, and splice acceptor (3' AG) sequences, forming a looped lariat intron intermediate through two transesterification reactions before releasing the intron and ligating the flanking exons."
+  },
+  {
+    "question": "What are the roles of the A, P, and E sites on the ribosome during translation elongation?",
+    "ground_truth": "The A (aminoacyl) site binds incoming charged aminoacyl-tRNA matching the current codon. The P (peptidyl) site holds the tRNA carrying the growing polypeptide chain and forms the peptide bond. The E (exit) site holds the uncharged tRNA before it is released into the cytoplasm."
+  },
+  {
+    "question": "What is the difference between a silent mutation, a missense mutation, and a nonsense mutation?",
+    "ground_truth": "A silent mutation alters a nucleotide without changing the encoded amino acid due to genetic code redundancy. A missense mutation substitutes one amino acid for another, which may alter protein function. A nonsense mutation converts an amino acid codon into a premature stop codon, truncating the polypeptide."
+  },
+  {
+    "question": "How do frameshift mutations alter the downstream amino acid sequence during translation?",
+    "ground_truth": "Frameshift mutations occur when insertions or deletions of nucleotides in numbers not divisible by three are introduced into coding exons. This shifts the triplet reading frame, scrambling all subsequent downstream amino acids and usually introducing a premature stop codon."
+  },
+  {
+    "question": "How does the wobble hypothesis explain how 40-50 tRNAs can read 61 sense codons?",
+    "ground_truth": "Crick's wobble hypothesis states that non-standard, flexible hydrogen bonding can occur between the third base of the mRNA codon (at the 3' end) and the first base of the tRNA anticodon (at the 5' end), allowing a single tRNA with inosine or uracil to pair with multiple synonymous codons."
+  },
+  {
+    "question": "How is translation terminated when a ribosome encounters a stop codon (UAA, UAG, UGA)?",
+    "ground_truth": "Stop codons do not encode amino acids or bind tRNAs. Instead, protein release factors (such as eRF1 in eukaryotes) bind directly to the stop codon in the ribosomal A site, stimulating peptidyl transferase to hydrolyze the ester bond between the polypeptide and the P-site tRNA, releasing the completed protein."
+  }
+]

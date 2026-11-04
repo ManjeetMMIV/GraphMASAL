@@ -120,6 +120,14 @@ Your answer: {"route": "diagnose", "reason": "Student reports an unexpected resu
 Example 12:
 Student says: "I am so lost. Please just tell me what DMA (Direct Memory Access) stands for and what it does."
 Your answer: {"route": "retrieve", "reason": "Student is asking for a direct definition and summary of what a concept does."}
+
+Example 13:
+Student says: "L1 regularization prevents overfitting by shrinking all weights proportionally by a constant fraction."
+Your answer: {"route": "diagnose", "reason": "Student asserts a declarative factual claim containing a misconception, requiring diagnostic verification and remediation."}
+
+Example 14:
+Student says: "Relational foreign keys enforce physical disk ordering of child rows on secondary storage."
+Your answer: {"route": "diagnose", "reason": "Student makes an assertion about database architecture that expresses a misconception, requiring diagnosis."}
 """
 
 
@@ -159,6 +167,7 @@ Your task: classify the student's message into exactly ONE route.
 - **diagnose**:
   * The student reports an error, bug, crash, or unexpected behavior in their own code, simulation, or lab.
   * The student reveals a confirmed misconception ("I thought X was Y", "my exam answer was marked wrong").
+  * The student makes an assertion or declarative claim that embodies a potential misconception or factual error (e.g. "Softmax outputs represent true Bayesian probabilities...", "L1 regularization shrinks weights by a constant fraction...").
   * The student asks for remediation, a learning plan, or what they should study to fix their understanding.
   * The student asks "what did I do wrong" or "what did I miss in my design".
 

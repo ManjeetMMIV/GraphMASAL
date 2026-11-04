@@ -1,0 +1,202 @@
+[
+  {
+    "user_input": "Explain the 5-layer Internet protocol stack and the concept of encapsulation.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between non-persistent and persistent HTTP/1.1 connections?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does HTTP/2 multiplexing eliminate head-of-line blocking present in HTTP/1.1?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the role of the 16-bit checksum field in the UDP header?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why is UDP preferred over TCP for real-time streaming and DNS queries?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how Stop-and-Wait protocol achieves reliable data transfer over an unreliable channel.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between Go-Back-N and Selective Repeat sliding window protocols?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the TCP 3-way handshake establish sequence numbers and connection state?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the purpose of the TIME_WAIT state in TCP connection termination?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does TCP flow control use the receiver advertised window (rwnd) to prevent buffer overflow?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how Slow Start increases the Congestion Window (cwnd) exponentially.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is Additive-Increase Multiplicative-Decrease (AIMD) and how does it achieve fair bandwidth sharing?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does Fast Retransmit detect packet loss using three duplicate ACKs?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between symmetric ciphers (AES) and asymmetric ciphers (RSA)?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does TLS 1.3 combine Diffie-Hellman key exchange with symmetric session encryption?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the function of Certificate Authorities and X.509 digital certificates in PKI?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does conditional GET with ETags and If-None-Match support web caching?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is Maximum Segment Size (MSS) and how does it relate to MTU?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does TCP estimate Round-Trip Time (RTT) using exponential weighted moving averages?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is SYN flood attack and how do SYN cookies mitigate it?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain the role of DNS caching in reducing root name server query load.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between router queueing delay and propagation delay?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does TLS 1.3 achieve a 1-RTT handshake compared to TLS 1.2's 2-RTT handshake?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between packet switching and circuit switching in telecommunications?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does TCP handle cumulative acknowledgments when packets arrive out of order?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Flow control and congestion control protect against the exact same network bottleneck.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In a secure TLS session, the client encrypts the entire multi-gigabyte HTTP payload using the server's public RSA key.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "UDP packets are faster than TCP solely because UDP completely disables packet bit-level error detection.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The TCP 3-way handshake requires the client to send data payloads immediately in the very first SYN packet.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "When packet loss occurs, TCP permanently doubles the congestion window to push through the dropped packets.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A web browser verifies an SSL certificate by directly calling the website owner over an unencrypted socket.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "TCP sequence numbers increment by 1 for each transmitted segment regardless of how many bytes of data are inside.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Selective Repeat retransmits all packets starting from the first lost packet just like Go-Back-N.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Web caching with If-Modified-Since returns a 200 OK status code when the document has not changed.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Encapsulation means each lower network layer strips away header metadata added by upper layers before sending across the wire.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "HTTP/2 is an unencrypted protocol that completely removes TCP and runs directly over bare IP.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The receiver advertised window rwnd indicates how congested the global Internet backbone is.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In Go-Back-N, the receiver buffers out-of-order packets individually until the missing packet arrives.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Symmetric ciphers like AES require public-private keypairs where anyone can encrypt but only one can decrypt.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The TIME_WAIT state in TCP is a bug in the operating system kernel that wastes socket file descriptors.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "DNS exclusively uses TCP port 80 to resolve human-readable domain names into IP addresses.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "TCP checksums guarantee 100% security against active malicious man-in-the-middle tampering.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Slow Start increases cwnd linearly by 1 MSS per RTT while Congestion Avoidance doubles cwnd.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A client can establish a TCP connection with a server by sending only a single UDP datagram.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Packets in packet-switched networks follow a dedicated, pre-allocated physical copper circuit for the entire call.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Digital signatures encrypt the entire document with the receiver's public key to prove authorship.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "TCP connections can send unlimited bytes of data without waiting for ACKs if network latency is high.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Cookies are stored exclusively in intermediate ISP core routers to track student browsing habits.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Fast Retransmit waits for the main RTO retransmission timer to expire before resending a lost segment.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "TLS 1.3 encrypts DNS queries by default without requiring DNS-over-HTTPS configuration.",
+    "expected_route": "diagnose"
+  }
+]

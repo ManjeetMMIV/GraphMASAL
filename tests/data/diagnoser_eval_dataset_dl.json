@@ -1,0 +1,182 @@
+[
+  {
+    "user_input": "I believe softmax outputs give the absolute physical probability of an object existing in reality.",
+    "has_misconception": true,
+    "affected_concept": "dl-cost-functions",
+    "explanation": "Softmax outputs are exponentiated and normalized logits. They represent relative model confidence over candidate classes, not true Bayesian posterior probabilities of physical existence."
+  },
+  {
+    "user_input": "L1 regularization prevents overfitting by shrinking all network weights down uniformly by a proportional percentage.",
+    "has_misconception": true,
+    "affected_concept": "dl-regularization",
+    "explanation": "L1 regularization penalizes absolute magnitude |w|, pushing non-informative weights to exactly zero (inducing sparsity). L2 regularization shrinks weights proportionally."
+  },
+  {
+    "user_input": "The vanishing gradient problem occurs because the learning rate is configured to be too large during training.",
+    "has_misconception": true,
+    "affected_concept": "dl-backpropagation",
+    "explanation": "Vanishing gradients occur when repeated multiplication of small derivatives (e.g. saturating sigmoids) diminishes error signals close to zero in early layers. Large learning rate causes exploding gradients."
+  },
+  {
+    "user_input": "If I stack 50 dense layers without any activation functions, the network will learn highly complex non-linear decision boundaries.",
+    "has_misconception": true,
+    "affected_concept": "dl-activation-functions",
+    "explanation": "A composition of linear transformations is mathematically equivalent to a single linear transformation (W_n ... W_1 x = W_eff x). Without non-linear activations, depth adds zero expressive capacity."
+  },
+  {
+    "user_input": "For negative input values, the ReLU function produces an infinite gradient that causes numerical overflow.",
+    "has_misconception": true,
+    "affected_concept": "dl-activation-functions",
+    "explanation": "For inputs < 0, ReLU produces 0 and its derivative is exactly 0 ('dying ReLU'), not infinite."
+  },
+  {
+    "user_input": "Initializing all weights to zero in a multi-layer perceptron is fine because backprop will break symmetry automatically.",
+    "has_misconception": true,
+    "affected_concept": "dl-multilayer-perceptrons",
+    "explanation": "Zero initialization causes all hidden units within a layer to receive identical gradients, preventing symmetry breaking and forcing all neurons to compute identical features."
+  },
+  {
+    "user_input": "Backpropagation calculates the forward activations of each neuron starting from the input layer.",
+    "has_misconception": true,
+    "affected_concept": "dl-backpropagation",
+    "explanation": "Forward activation calculation is the forward pass. Backpropagation specifically propagates error adjoints backwards from the loss to earlier parameters via the chain rule."
+  },
+  {
+    "user_input": "L2 regularization (weight decay) forces the majority of weights in the network to become exactly zero.",
+    "has_misconception": true,
+    "affected_concept": "dl-regularization",
+    "explanation": "L2 regularization penalizes squared weights (w^2), shrinking weights towards zero without driving them to absolute zero. L1 regularization induces exact sparsity."
+  },
+  {
+    "user_input": "Mini-batch SGD with batch size 1 is mathematically identical to full-batch gradient descent.",
+    "has_misconception": true,
+    "affected_concept": "dl-gradient-descent",
+    "explanation": "Batch size 1 is pure Stochastic Gradient Descent (SGD) with maximum gradient variance, whereas full-batch gradient descent averages gradients across the entire dataset."
+  },
+  {
+    "user_input": "A single linear neuron without activation functions can easily learn the XOR logic function.",
+    "has_misconception": true,
+    "affected_concept": "dl-supervised-setup",
+    "explanation": "XOR is not linearly separable. A linear neuron can only form linear hyperplanes, requiring at least one hidden layer with non-linear activations to solve XOR."
+  },
+  {
+    "user_input": "High training loss coupled with high validation loss indicates that the model is suffering from severe overfitting.",
+    "has_misconception": true,
+    "affected_concept": "dl-regularization",
+    "explanation": "High training loss indicates underfitting (high bias), where the model fails to capture underlying patterns. Overfitting (high variance) exhibits very low training loss but high validation loss."
+  },
+  {
+    "user_input": "Cross-entropy loss can output negative values when the model predicts the correct class with confidence > 0.5.",
+    "has_misconception": true,
+    "affected_concept": "dl-cost-functions",
+    "explanation": "Cross-entropy loss is formulated as -log(p). Since probabilities p in [0, 1], log(p) <= 0, making -log(p) strictly non-negative (>= 0)."
+  },
+  {
+    "user_input": "Vectorized code runs faster purely because GPUs execute sequential for-loops with higher clock frequencies.",
+    "has_misconception": true,
+    "affected_concept": "dl-vectorization",
+    "explanation": "Vectorization utilizes Single Instruction Multiple Data (SIMD) and massive GPU thread parallelism to compute matrix multiplications concurrently, eliminating loop overhead."
+  },
+  {
+    "user_input": "Sigmoid activation is preferred over ReLU in 100-layer deep networks because it never saturates for extreme inputs.",
+    "has_misconception": true,
+    "affected_concept": "dl-activation-functions",
+    "explanation": "Sigmoid saturates heavily at both positive and negative extremes with derivatives approaching zero, causing severe vanishing gradients in deep networks."
+  },
+  {
+    "user_input": "Increasing model parameters always reduces generalization error monotonically because larger capacity is strictly better.",
+    "has_misconception": true,
+    "affected_concept": "dl-regularization",
+    "explanation": "In classical learning theory, excessively large parameter counts without regularization cause high variance and severe overfitting to training noise."
+  },
+  {
+    "user_input": "Mini-batch SGD samples a subset of training points B to compute an unbiased estimate of the full dataset gradient.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct formulation of mini-batch stochastic gradient descent mechanics."
+  },
+  {
+    "user_input": "Backpropagation applies the multivariate calculus chain rule to propagate error gradients backwards from the cost function to each parameter.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct formulation of backpropagation across computational graphs."
+  },
+  {
+    "user_input": "Vectorization replaces explicit iterative loops with SIMD and BLAS matrix multiplications, dramatically accelerating tensor computation.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct understanding of GPU/CPU vectorization."
+  },
+  {
+    "user_input": "Mean-squared error penalizes the squared Euclidean distance between continuous scalar predictions and ground-truth targets.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of MSE cost formulation."
+  },
+  {
+    "user_input": "Overfitting typically manifests as very low training error coupled with high generalization error on unseen validation data.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct diagnostic of high variance / overfitting."
+  },
+  {
+    "user_input": "The ReLU function max(0, z) has a derivative of 1 for positive inputs and 0 for negative inputs.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of ReLU derivative."
+  },
+  {
+    "user_input": "L2 regularization adds a penalty proportional to the sum of squared weights, shrinking weight magnitudes toward zero.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of L2 weight decay."
+  },
+  {
+    "user_input": "In supervised learning, the objective is to optimize parameters theta such that hypothesis h_theta(x) closely approximates target y.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct definition of supervised learning goal."
+  },
+  {
+    "user_input": "Random weight initialization breaks symmetry among hidden units in the same layer, allowing them to learn distinct features.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct statement on symmetry breaking."
+  },
+  {
+    "user_input": "A learning rate that is set too large can cause gradient descent to overshoot the minimum and diverge.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct statement on gradient divergence."
+  },
+  {
+    "user_input": "Cross-entropy loss paired with softmax output is convex with respect to the output layer logits.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct property of cross-entropy with softmax."
+  },
+  {
+    "user_input": "Broadcasting in matrix addition automatically expands singleton dimensions to match the shape of the larger tensor.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of NumPy/PyTorch broadcasting."
+  },
+  {
+    "user_input": "Deep neural networks learn hierarchical representations where early layers capture low-level edges and deeper layers capture abstract semantics.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct hierarchical representation theory."
+  },
+  {
+    "user_input": "The chain rule allows gradient calculation to be decomposed into local Jacobian-vector products computed during reverse traversal.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate automatic differentiation mechanics."
+  },
+  {
+    "user_input": "Early stopping monitors validation loss during training and halts optimization before the model overfits training noise.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of early stopping."
+  }
+]

@@ -1,0 +1,220 @@
+{
+  "domain": "Computer Networks",
+  "domain_key": "net",
+  "summary": {
+    "msms": {
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_coverage": 1.0
+    },
+    "bfs": {
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_coverage": 1.0
+    },
+    "delta_msms_minus_bfs": {
+      "pathsim": 0.0,
+      "node_similarity": 0.0,
+      "edge_similarity": 0.0,
+      "sequence_similarity": 0.0,
+      "path_efficiency": 0.0,
+      "prerequisite_integrity": 0.0
+    }
+  },
+  "msms_per_scenario": [
+    {
+      "scenario": "rdt_path",
+      "method": "msms",
+      "description": "Student knows Layering -> wants to learn Reliable Data Transfer",
+      "expert_path": [
+        "Layered Network Architecture and Protocol Encapsulation",
+        "Transport Layer Multiplexing and Connectionless UDP",
+        "Principles of Reliable Data Transfer (RDT)"
+      ],
+      "expert_path_ids": [
+        "net-layering",
+        "net-udp-transport",
+        "net-reliable-transfer"
+      ],
+      "generated_path": [
+        "Layered Network Architecture and Protocol Encapsulation",
+        "Transport Layer Multiplexing and Connectionless UDP",
+        "Principles of Reliable Data Transfer (RDT)"
+      ],
+      "generated_path_ids": [
+        "net-layering",
+        "net-udp-transport",
+        "net-reliable-transfer"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "flow_control_path",
+      "method": "msms",
+      "description": "Student knows Reliable Transfer -> wants to learn TCP Flow Control",
+      "expert_path": [
+        "Principles of Reliable Data Transfer (RDT)",
+        "TCP Connection Management and Handshakes",
+        "TCP Flow Control and Sliding Windows"
+      ],
+      "expert_path_ids": [
+        "net-reliable-transfer",
+        "net-tcp-connection",
+        "net-tcp-flow-control"
+      ],
+      "generated_path": [
+        "Principles of Reliable Data Transfer (RDT)",
+        "TCP Connection Management and Handshakes",
+        "TCP Flow Control and Sliding Windows"
+      ],
+      "generated_path_ids": [
+        "net-reliable-transfer",
+        "net-tcp-connection",
+        "net-tcp-flow-control"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "congestion_path",
+      "method": "msms",
+      "description": "Student knows Flow Control -> wants to learn TCP Congestion Control",
+      "expert_path": [
+        "TCP Flow Control and Sliding Windows",
+        "TCP Congestion Control: Slow Start and AIMD"
+      ],
+      "expert_path_ids": [
+        "net-tcp-flow-control",
+        "net-tcp-congestion"
+      ],
+      "generated_path": [
+        "TCP Flow Control and Sliding Windows",
+        "TCP Congestion Control: Slow Start and AIMD"
+      ],
+      "generated_path_ids": [
+        "net-tcp-flow-control",
+        "net-tcp-congestion"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    }
+  ],
+  "bfs_per_scenario": [
+    {
+      "scenario": "rdt_path",
+      "method": "bfs",
+      "description": "Student knows Layering -> wants to learn Reliable Data Transfer",
+      "expert_path": [
+        "Layered Network Architecture and Protocol Encapsulation",
+        "Transport Layer Multiplexing and Connectionless UDP",
+        "Principles of Reliable Data Transfer (RDT)"
+      ],
+      "expert_path_ids": [
+        "net-layering",
+        "net-udp-transport",
+        "net-reliable-transfer"
+      ],
+      "generated_path": [
+        "Layered Network Architecture and Protocol Encapsulation",
+        "Transport Layer Multiplexing and Connectionless UDP",
+        "Principles of Reliable Data Transfer (RDT)"
+      ],
+      "generated_path_ids": [
+        "net-layering",
+        "net-udp-transport",
+        "net-reliable-transfer"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "flow_control_path",
+      "method": "bfs",
+      "description": "Student knows Reliable Transfer -> wants to learn TCP Flow Control",
+      "expert_path": [
+        "Principles of Reliable Data Transfer (RDT)",
+        "TCP Connection Management and Handshakes",
+        "TCP Flow Control and Sliding Windows"
+      ],
+      "expert_path_ids": [
+        "net-reliable-transfer",
+        "net-tcp-connection",
+        "net-tcp-flow-control"
+      ],
+      "generated_path": [
+        "Principles of Reliable Data Transfer (RDT)",
+        "TCP Connection Management and Handshakes",
+        "TCP Flow Control and Sliding Windows"
+      ],
+      "generated_path_ids": [
+        "net-reliable-transfer",
+        "net-tcp-connection",
+        "net-tcp-flow-control"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "congestion_path",
+      "method": "bfs",
+      "description": "Student knows Flow Control -> wants to learn TCP Congestion Control",
+      "expert_path": [
+        "TCP Flow Control and Sliding Windows",
+        "TCP Congestion Control: Slow Start and AIMD"
+      ],
+      "expert_path_ids": [
+        "net-tcp-flow-control",
+        "net-tcp-congestion"
+      ],
+      "generated_path": [
+        "TCP Flow Control and Sliding Windows",
+        "TCP Congestion Control: Slow Start and AIMD"
+      ],
+      "generated_path_ids": [
+        "net-tcp-flow-control",
+        "net-tcp-congestion"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    }
+  ]
+}

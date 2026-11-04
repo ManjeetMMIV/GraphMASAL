@@ -36,7 +36,7 @@ def planner_node(state: AgentState):
         print(f"Planner generated {len(paths_list)} remediation paths.")
         return {"learning_paths": paths_list}
 
-    # Mode 2: Active plan — resolve concept IDs → names for the Tutor
+    # Mode 2: Active plan — resolve concept IDs -> names for the Tutor
     if active_plan:
         try:
             from src.graph.db import Neo4jConnection as _Neo4jConn
@@ -75,9 +75,9 @@ def planner_node(state: AgentState):
                 return {"learning_paths": ["The student has mastered the entire active plan! Congratulations!"]}
 
             # Pace controls how many concepts are queued at once:
-            # Slow  → 3 concepts (smaller chunks, less overwhelming)
-            # Normal → 10 concepts (default)
-            # Fast  → 5 concepts but starts from the most advanced unmastered
+            # Slow  -> 3 concepts (smaller chunks, less overwhelming)
+            # Normal -> 10 concepts (default)
+            # Fast  -> 5 concepts but starts from the most advanced unmastered
             if pace == "slow":
                 next_ids = unmastered_ids[:3]
             elif pace == "fast":
@@ -87,7 +87,7 @@ def planner_node(state: AgentState):
                 next_ids = unmastered_ids[:10]
 
             plan_names = [id_to_name.get(cid, cid) for cid in next_ids]
-            print(f"Planner ({pace} pace) active_plan → next unmastered: {plan_names}")
+            print(f"Planner ({pace} pace) active_plan -> next unmastered: {plan_names}")
             return {"learning_paths": plan_names}
         except Exception as e:
             logging.warning(f"Planner: failed to resolve and filter concept names: {e}")

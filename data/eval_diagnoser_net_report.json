@@ -1,0 +1,376 @@
+{
+  "total_cases": 30,
+  "accuracy_pct": 100.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "concept_attribution_accuracy": 0.8667,
+  "confusion": {
+    "TP": 15,
+    "FP": 0,
+    "TN": 15,
+    "FN": 0
+  },
+  "per_case_results": [
+    {
+      "id": 1,
+      "input": "TCP flow control and congestion control are identical mechanisms that throttle p",
+      "expected_misconception": true,
+      "expected_concept": "net-tcp-flow-control",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-tcp-flow-control"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 4116.47
+    },
+    {
+      "id": 2,
+      "input": "During a TLS 1.3 connection, every single video frame or HTTP request body is di",
+      "expected_misconception": true,
+      "expected_concept": "net-network-security",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-network-security"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2680.86
+    },
+    {
+      "id": 3,
+      "input": "UDP provides zero error detection because omitting checksums is what allows it t",
+      "expected_misconception": true,
+      "expected_concept": "net-udp-transport",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-udp-transport"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3026.6
+    },
+    {
+      "id": 4,
+      "input": "In TCP connection teardown, the endpoint that initiates the close immediately te",
+      "expected_misconception": true,
+      "expected_concept": "net-tcp-connection",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-tcp-connection"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2715.76
+    },
+    {
+      "id": 5,
+      "input": "When a packet is lost, TCP doubles the congestion window cwnd to force the packe",
+      "expected_misconception": true,
+      "expected_concept": "net-tcp-congestion",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-tcp-congestion"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2903.64
+    },
+    {
+      "id": 6,
+      "input": "In Go-Back-N, the receiver individually buffers and stores out-of-order packets ",
+      "expected_misconception": true,
+      "expected_concept": "net-reliable-transfer",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-reliable-transfer"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2821.13
+    },
+    {
+      "id": 7,
+      "input": "TCP sequence numbers increment by 1 for each transmitted segment, regardless of ",
+      "expected_misconception": true,
+      "expected_concept": "net-reliable-transfer",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-tcp-flow-control"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2930.37
+    },
+    {
+      "id": 8,
+      "input": "Symmetric ciphers such as AES use a public key for encryption and a private key ",
+      "expected_misconception": true,
+      "expected_concept": "net-network-security",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-network-security"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2755.58
+    },
+    {
+      "id": 9,
+      "input": "The receiver advertised window rwnd indicates how congested the global Internet ",
+      "expected_misconception": true,
+      "expected_concept": "net-tcp-flow-control",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-tcp-flow-control"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2886.84
+    },
+    {
+      "id": 10,
+      "input": "Fast Retransmit waits for the retransmission timer (RTO) to fully expire before ",
+      "expected_misconception": true,
+      "expected_concept": "net-tcp-congestion",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-reliable-transfer"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2641.59
+    },
+    {
+      "id": 11,
+      "input": "Encapsulation means lower network layers strip away header metadata added by upp",
+      "expected_misconception": true,
+      "expected_concept": "net-layering",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-layering"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2885.05
+    },
+    {
+      "id": 12,
+      "input": "Web caching with If-None-Match returns HTTP 200 OK when the cached resource has ",
+      "expected_misconception": true,
+      "expected_concept": "net-application-protocols",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-application-protocols"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3339.35
+    },
+    {
+      "id": 13,
+      "input": "Slow Start increases cwnd linearly by 1 MSS per RTT, while Congestion Avoidance ",
+      "expected_misconception": true,
+      "expected_concept": "net-tcp-congestion",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-tcp-congestion"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 4040.95
+    },
+    {
+      "id": 14,
+      "input": "A client generates digital signatures using the recipient's public key to prove ",
+      "expected_misconception": true,
+      "expected_concept": "net-network-security",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-network-security"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2777.66
+    },
+    {
+      "id": 15,
+      "input": "The TCP 3-way handshake begins with the client sending a FIN segment to initiate",
+      "expected_misconception": true,
+      "expected_concept": "net-tcp-connection",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "net-tcp-connection"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2642.03
+    },
+    {
+      "id": 16,
+      "input": "TCP connection establishment uses a 3-way handshake: Client sends SYN, Server re",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2244.69
+    },
+    {
+      "id": 17,
+      "input": "AIMD linearly increases congestion window cwnd by 1 MSS per RTT when no loss is ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3052.73
+    },
+    {
+      "id": 18,
+      "input": "Digital certificates contain the server's public key and identity, cryptographic",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2014.78
+    },
+    {
+      "id": 19,
+      "input": "TCP sequence numbers track the byte stream offset of the first byte in the segme",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1983.73
+    },
+    {
+      "id": 20,
+      "input": "The TIME_WAIT state allows lingering duplicate segments on the network to expire",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1914.21
+    },
+    {
+      "id": 21,
+      "input": "UDP provides connectionless multiplexing with port numbers and error checking vi",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2017.23
+    },
+    {
+      "id": 22,
+      "input": "In Selective Repeat, the sender retransmits only individual unacknowledged packe",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2220.26
+    },
+    {
+      "id": 23,
+      "input": "TCP flow control matches send rate to receiving application drain rate by ensuri",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2328.95
+    },
+    {
+      "id": 24,
+      "input": "TLS 1.3 reduces handshake latency to 1 RTT by sending key exchange shares in the",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2271.94
+    },
+    {
+      "id": 25,
+      "input": "Fast Retransmit infers packet loss when three duplicate ACKs arrive for the same",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2168.76
+    },
+    {
+      "id": 26,
+      "input": "HTTP/2 multiplexes multiple independent request-response streams over a single T",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2159.64
+    },
+    {
+      "id": 27,
+      "input": "The Internet 5-layer model consists of Application, Transport, Network, Link, an",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2011.8
+    },
+    {
+      "id": 28,
+      "input": "Conditional GET with If-None-Match allows servers to respond with 304 Not Modifi",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2211.05
+    },
+    {
+      "id": 29,
+      "input": "Symmetric session keys generated during TLS handshake encrypt bulk HTTP applicat",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2060.97
+    },
+    {
+      "id": 30,
+      "input": "Packet switching routes individual datagrams independently through shared router",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2377.83
+    }
+  ]
+}

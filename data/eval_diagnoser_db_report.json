@@ -1,0 +1,381 @@
+{
+  "total_cases": 30,
+  "accuracy_pct": 93.33,
+  "precision": 0.8824,
+  "recall": 1.0,
+  "f1_score": 0.9375,
+  "concept_attribution_accuracy": 1.0,
+  "confusion": {
+    "TP": 15,
+    "FP": 2,
+    "TN": 13,
+    "FN": 0
+  },
+  "per_case_results": [
+    {
+      "id": 1,
+      "input": "I should create a B+ tree index on all 20 columns of my table so that every poss",
+      "expected_misconception": true,
+      "expected_concept": "db-b-plus-trees",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-b-plus-trees"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3925.54
+    },
+    {
+      "id": 2,
+      "input": "A latch protects transaction boundaries against user rollbacks, while a lock pro",
+      "expected_misconception": true,
+      "expected_concept": "db-locks-and-latches",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-locks-and-latches",
+        "locks"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 4390.56
+    },
+    {
+      "id": 3,
+      "input": "For scanning a 100 GB log table from start to end, standard LRU buffer replaceme",
+      "expected_misconception": true,
+      "expected_concept": "db-replacement-policies",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-replacement-policies"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2786.65
+    },
+    {
+      "id": 4,
+      "input": "DSM columnar storage is best for an online banking system where millions of user",
+      "expected_misconception": true,
+      "expected_concept": "db-storage-models",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-storage-models"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2818.64
+    },
+    {
+      "id": 5,
+      "input": "In slotted-page architecture, deleting a tuple leaves permanent unrecoverable ho",
+      "expected_misconception": true,
+      "expected_concept": "db-page-layout",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-page-layout"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2770.14
+    },
+    {
+      "id": 6,
+      "input": "B+ Tree leaf nodes store only keys, while actual record IDs or tuple data pointe",
+      "expected_misconception": true,
+      "expected_concept": "db-b-plus-trees",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-b-plus-trees"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 4097.57
+    },
+    {
+      "id": 7,
+      "input": "Unpinning a page from the buffer pool immediately forces the storage engine to w",
+      "expected_misconception": true,
+      "expected_concept": "db-buffer-pool",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-buffer-pool"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2805.15
+    },
+    {
+      "id": 8,
+      "input": "Latches are held for the entire multi-minute duration of a complex SQL transacti",
+      "expected_misconception": true,
+      "expected_concept": "db-locks-and-latches",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-locks-and-latches"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2685.68
+    },
+    {
+      "id": 9,
+      "input": "Disk-oriented DBMSs can directly modify individual bytes on physical drive platt",
+      "expected_misconception": true,
+      "expected_concept": "db-storage-hierarchy",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-storage-hierarchy"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3326.76
+    },
+    {
+      "id": 10,
+      "input": "A dirty page in the buffer pool is a corrupted corrupted frame that must be disc",
+      "expected_misconception": true,
+      "expected_concept": "db-buffer-pool",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-buffer-pool"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2767.86
+    },
+    {
+      "id": 11,
+      "input": "B+ Trees cannot perform range scans because sibling leaf nodes are disconnected ",
+      "expected_misconception": true,
+      "expected_concept": "db-b-plus-trees",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-b-plus-trees"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2833.65
+    },
+    {
+      "id": 12,
+      "input": "In Codd's relational algebra, relations allow identical duplicate rows with no p",
+      "expected_misconception": true,
+      "expected_concept": "db-relational-model",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-relational-model"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2963.3
+    },
+    {
+      "id": 13,
+      "input": "Binary search trees are better than B+ Trees for disk databases because BSTs min",
+      "expected_misconception": true,
+      "expected_concept": "db-b-plus-trees",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-b-plus-trees"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2893.76
+    },
+    {
+      "id": 14,
+      "input": "The buffer pool manager evaluates SQL predicates and computes join hash tables.",
+      "expected_misconception": true,
+      "expected_concept": "db-buffer-pool",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-buffer-pool"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2862.68
+    },
+    {
+      "id": 15,
+      "input": "The CLOCK replacement algorithm requires scanning the entire disk drive to locat",
+      "expected_misconception": true,
+      "expected_concept": "db-replacement-policies",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-replacement-policies"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3015.23
+    },
+    {
+      "id": 16,
+      "input": "Slotted page layout stores slot array pointers at the start of the page that gro",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2763.06
+    },
+    {
+      "id": 17,
+      "input": "B+ Tree internal nodes guide search traversals using keys and child page pointer",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2173.09
+    },
+    {
+      "id": 18,
+      "input": "Buffer pool pinning increments a pin count to prevent the replacement policy fro",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2052.56
+    },
+    {
+      "id": 19,
+      "input": "Dirty pages in the buffer pool are pages whose in-memory contents have been modi",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1888.47
+    },
+    {
+      "id": 20,
+      "input": "NSM row store is ideal for OLTP workloads where transactions frequently perform ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-storage-models"
+      ],
+      "classification": "FP",
+      "concept_correct": null,
+      "latency_ms": 2607.79
+    },
+    {
+      "id": 21,
+      "input": "DSM column store minimizes I/O in OLAP queries by reading only the specific attr",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2343.52
+    },
+    {
+      "id": 22,
+      "input": "Locks are high-level concurrency controls held for transaction duration, whereas",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2039.37
+    },
+    {
+      "id": 23,
+      "input": "The LRU-K algorithm tracks the timestamp of the last K references to a page to d",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2949.9
+    },
+    {
+      "id": 24,
+      "input": "Relational projection filters the attributes (columns) of a relation, while rela",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1945.99
+    },
+    {
+      "id": 25,
+      "input": "A Record ID (RID) typically consists of a page identifier and an index slot offs",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1916.97
+    },
+    {
+      "id": 26,
+      "input": "When a B+ Tree leaf node exceeds its maximum capacity, it splits into two leaf n",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "db-b-plus-trees"
+      ],
+      "classification": "FP",
+      "concept_correct": null,
+      "latency_ms": 2920.86
+    },
+    {
+      "id": 27,
+      "input": "Disk access latency is orders of magnitude slower than DRAM access, making disk ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2049.19
+    },
+    {
+      "id": 28,
+      "input": "The CLOCK replacement policy resets reference bits from 1 to 0 as the hand advan",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2211.01
+    },
+    {
+      "id": 29,
+      "input": "Write-Ahead Logging ensures that log records describing a page change are writte",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2439.28
+    },
+    {
+      "id": 30,
+      "input": "In slotted pages, deleting a tuple allows the page to be compacted by sliding ac",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3093.91
+    }
+  ]
+}

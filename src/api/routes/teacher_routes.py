@@ -5,10 +5,15 @@ from src.api.controllers.teacher_controller import (
     list_teacher_students_logic,
     add_student_to_teacher_logic,
     remove_student_from_teacher_logic,
-    get_student_progress_logic
+    get_student_progress_logic,
+    get_class_analytics_logic
 )
 
 router = APIRouter(prefix="/api/teacher", tags=["Teacher"], dependencies=[Depends(require_role("teacher"))])
+
+@router.get("/{teacher_id}/class-analytics")
+async def get_class_analytics(teacher_id: str):
+    return get_class_analytics_logic(teacher_id)
 
 @router.get("/{teacher_id}/students")
 async def list_teacher_students(teacher_id: str):

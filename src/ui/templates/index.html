@@ -386,8 +386,14 @@
         <div class="flex flex-1 overflow-hidden">
             <!-- Left Sidebar: Monitored Students -->
             <aside class="w-64 bg-surface border-r border-border flex flex-col flex-shrink-0 overflow-hidden">
-                <div class="p-4 border-b border-border">
-                    <span class="text-xs font-semibold uppercase tracking-widest text-slate-500">Monitored Students</span>
+                <div class="p-3 border-b border-border">
+                    <button id="btnViewClassOverview" type="button" class="w-full flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-all shadow-sm">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-chart-pie text-sm"></i> Class Overview</span>
+                        <span id="badgeClassStudentCount" class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+                    </button>
+                </div>
+                <div class="px-4 py-2 border-b border-border flex items-center justify-between">
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Monitored Students</span>
                 </div>
                 <form id="addStudentForm" class="flex gap-2 p-3 border-b border-border bg-card/25">
                     <input type="text" id="addStudentIdInput" placeholder="Add student ID..." 
@@ -407,19 +413,103 @@
 
             <!-- Right Main Area: Student Progress Dashboard -->
             <main class="flex-1 bg-dark overflow-y-auto custom-scrollbar p-6">
-                <!-- Placeholder when no student selected -->
-                <div id="teacherPlaceholder" class="flex flex-col items-center justify-center h-full text-slate-400 gap-4 py-20">
-                    <div class="w-20 h-20 rounded-full bg-surface/50 border border-border flex items-center justify-center shadow-xl">
-                        <i class="fa-solid fa-chalkboard-user text-3xl text-slate-500 logo-pulse"></i>
+                <!-- Class-Wide Analytics Dashboard (Default View) -->
+                <div id="teacherClassDashboard" class="space-y-6">
+                    <!-- Class Header / Summary Bar -->
+                    <div class="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                                <h2 class="text-xl font-bold text-slate-800">Class Cohort Overview</h2>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Aggregated knowledge graph mastery, doubt telemetry, and learning progress for all students</p>
+                        </div>
+                        <!-- Cohort Quick KPIs -->
+                        <div class="flex gap-3 flex-wrap">
+                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2 text-center min-w-[90px]">
+                                <span class="block text-2xl font-bold text-primary" id="classStatTotalStudents">0</span>
+                                <span class="text-[9px] uppercase font-semibold tracking-wider text-slate-500">Students</span>
+                            </div>
+                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2 text-center min-w-[90px]">
+                                <span class="block text-2xl font-bold text-emerald-600" id="classStatAvgMastery">0%</span>
+                                <span class="text-[9px] uppercase font-semibold tracking-wider text-slate-500">Class Avg</span>
+                            </div>
+                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2 text-center min-w-[90px]">
+                                <span class="block text-2xl font-bold text-amber-500" id="classStatTotalDoubts">0</span>
+                                <span class="text-[9px] uppercase font-semibold tracking-wider text-slate-500">Doubts</span>
+                            </div>
+                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2 text-center min-w-[90px]">
+                                <span class="block text-2xl font-bold text-red-500" id="classStatAtRisk">0</span>
+                                <span class="text-[9px] uppercase font-semibold tracking-wider text-slate-500">At-Risk</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="text-center max-w-sm">
-                        <h3 class="text-base font-semibold text-slate-700 mb-1">Select a Student</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">Choose a student from the left sidebar to view their learning plans, cognitive mastery state, doubts, and recent questions.</p>
+
+                    <!-- Students Performance Roster Table -->
+                    <div class="bg-card border border-border rounded-2xl p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                                <i class="fa-solid fa-users text-indigo-600"></i> Student Performance & Mastery Roster
+                            </h3>
+                            <span class="text-[11px] text-slate-400">Click a student to view full individual cognitive profile</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="border-b border-border text-[10px] uppercase tracking-wider text-slate-400">
+                                        <th class="py-2.5 px-3">Student ID</th>
+                                        <th class="py-2.5 px-3">Status</th>
+                                        <th class="py-2.5 px-3 w-44">Mastery Rate</th>
+                                        <th class="py-2.5 px-3 text-center">Mastered (&ge;80%)</th>
+                                        <th class="py-2.5 px-3 text-center">In Progress</th>
+                                        <th class="py-2.5 px-3 text-center">Doubts Flagged</th>
+                                        <th class="py-2.5 px-3 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="classRosterTableBody" class="divide-y divide-border/60">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-8 text-slate-400">Loading student roster...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Grid: Concept Bottlenecks & Class Doubts -->
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <!-- Left: Concept Struggle / Class Bottlenecks -->
+                        <div class="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Class-Wide Concept Bottlenecks
+                                </h3>
+                                <span class="text-[10px] text-slate-400 bg-amber-50 border border-amber-200 text-amber-700 px-2 py-0.5 rounded-full font-semibold">Priority Teaching Targets</span>
+                            </div>
+                            <div id="classConceptAnalyticsList" class="space-y-3 flex-1 overflow-y-auto max-h-[380px] custom-scrollbar pr-1">
+                                <div class="text-xs text-slate-400 italic py-4 text-center">No concept mastery data available.</div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Class Doubts & Misconceptions Feed -->
+                        <div class="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                                    <i class="fa-solid fa-bolt text-red-500"></i> Recent Cohort Misconceptions & Doubts
+                                </h3>
+                                <span class="text-[10px] text-slate-400">Real-time flagged queries</span>
+                            </div>
+                            <div id="classRecentDoubtsList" class="space-y-3 flex-1 overflow-y-auto max-h-[380px] custom-scrollbar pr-1">
+                                <div class="text-xs text-slate-400 italic py-4 text-center">No misconceptions recorded across students.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Dashboard Content (hidden by default) -->
+                <!-- Individual Student Dashboard (Hidden by default, shown when student selected) -->
                 <div id="teacherStudentDashboard" class="hidden space-y-6">
+                    <button id="btnBackToClassOverview" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Class Cohort Overview
+                    </button>
                     <!-- Student Header / Quick Stats Card -->
                     <div class="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>

@@ -1,0 +1,182 @@
+[
+  {
+    "user_input": "I should create a B+ tree index on all 20 columns of my table so that every possible SELECT query is fast, without any performance downside.",
+    "has_misconception": true,
+    "affected_concept": "db-b-plus-trees",
+    "explanation": "While indexes speed up lookups, every index creates massive write overhead on INSERT/UPDATE/DELETE operations due to continuous B+ tree rebalancing and page splits."
+  },
+  {
+    "user_input": "A latch protects transaction boundaries against user rollbacks, while a lock protects internal data structures from multi-threaded race conditions.",
+    "has_misconception": true,
+    "affected_concept": "db-locks-and-latches",
+    "explanation": "The roles are inverted: Locks protect user-visible database transactions and logical content (held for transaction duration); Latches are lightweight low-level primitives protecting internal memory structures from thread collisions."
+  },
+  {
+    "user_input": "For scanning a 100 GB log table from start to end, standard LRU buffer replacement is ideal because it keeps all scanned pages in memory.",
+    "has_misconception": true,
+    "affected_concept": "db-replacement-policies",
+    "explanation": "Sequential scans pollute and flood the buffer pool under pure LRU ('sequential scan flooding'), evicting genuinely hot transactional pages."
+  },
+  {
+    "user_input": "DSM columnar storage is best for an online banking system where millions of users are continuously updating their single account balances.",
+    "has_misconception": true,
+    "affected_concept": "db-storage-models",
+    "explanation": "Point lookups and whole-tuple writes (OLTP) are slow on columnar DSM due to tuple reconstruction overhead. NSM (row store) is ideal for OLTP."
+  },
+  {
+    "user_input": "In slotted-page architecture, deleting a tuple leaves permanent unrecoverable holes in the middle of disk blocks.",
+    "has_misconception": true,
+    "affected_concept": "db-page-layout",
+    "explanation": "Slotted pages handle deletions by marking slot entries as deleted and compacting remaining tuple data toward the end of the page to reclaim contiguous free space."
+  },
+  {
+    "user_input": "B+ Tree leaf nodes store only keys, while actual record IDs or tuple data pointers are stored exclusively at the root node.",
+    "has_misconception": true,
+    "affected_concept": "db-b-plus-trees",
+    "explanation": "B+ Tree root and internal nodes only contain guide keys and child page pointers. All actual record IDs and tuple data are stored strictly at the leaf node level."
+  },
+  {
+    "user_input": "Unpinning a page from the buffer pool immediately forces the storage engine to write the page to physical disk.",
+    "has_misconception": true,
+    "affected_concept": "db-buffer-pool",
+    "explanation": "Unpinning simply decrements the page's pin count so it can be evicted later if needed. Dirty pages remain in RAM and are only written to disk upon eviction or checkpointing."
+  },
+  {
+    "user_input": "Latches are held for the entire multi-minute duration of a complex SQL transaction across multiple statements.",
+    "has_misconception": true,
+    "affected_concept": "db-locks-and-latches",
+    "explanation": "Latches are held for microseconds during critical section execution on in-memory objects. Locks are held for transaction duration."
+  },
+  {
+    "user_input": "Disk-oriented DBMSs can directly modify individual bytes on physical drive platters without loading the surrounding 4KB page.",
+    "has_misconception": true,
+    "affected_concept": "db-storage-hierarchy",
+    "explanation": "Storage hardware operates strictly on block/page granularity (typically 4KB-16KB). A DBMS must read the entire page into RAM, modify it, and write the whole page back."
+  },
+  {
+    "user_input": "A dirty page in the buffer pool is a corrupted corrupted frame that must be discarded immediately.",
+    "has_misconception": true,
+    "affected_concept": "db-buffer-pool",
+    "explanation": "A dirty page is not corrupted; it simply contains modifications made in RAM that have not yet been synchronized/flushed to non-volatile disk."
+  },
+  {
+    "user_input": "B+ Trees cannot perform range scans because sibling leaf nodes are disconnected and isolated.",
+    "has_misconception": true,
+    "affected_concept": "db-b-plus-trees",
+    "explanation": "B+ Tree leaf nodes are doubly linked in sorted key order, enabling high-performance sequential range scans once the first key is located."
+  },
+  {
+    "user_input": "In Codd's relational algebra, relations allow identical duplicate rows with no primary key distinction.",
+    "has_misconception": true,
+    "affected_concept": "db-relational-model",
+    "explanation": "A pure mathematical relation is a set of tuples, and mathematical sets cannot contain duplicate elements by definition."
+  },
+  {
+    "user_input": "Binary search trees are better than B+ Trees for disk databases because BSTs minimize node size.",
+    "has_misconception": true,
+    "affected_concept": "db-b-plus-trees",
+    "explanation": "BSTs have a fanout of only 2, leading to deep trees requiring dozens of random disk I/Os. B+ Trees have large fanout (hundreds of keys per page), minimizing tree depth to 3-4 I/Os."
+  },
+  {
+    "user_input": "The buffer pool manager evaluates SQL predicates and computes join hash tables.",
+    "has_misconception": true,
+    "affected_concept": "db-buffer-pool",
+    "explanation": "The buffer pool manager only manages in-memory caching of disk pages. SQL predicate evaluation and join execution are handled by the execution engine."
+  },
+  {
+    "user_input": "The CLOCK replacement algorithm requires scanning the entire disk drive to locate unused sectors.",
+    "has_misconception": true,
+    "affected_concept": "db-replacement-policies",
+    "explanation": "CLOCK operates strictly over in-memory buffer pool frames using a circular hand and reference bits, without touching physical disk."
+  },
+  {
+    "user_input": "Slotted page layout stores slot array pointers at the start of the page that grow rightwards, and tuple data at the end growing leftwards.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of slotted page organization."
+  },
+  {
+    "user_input": "B+ Tree internal nodes guide search traversals using keys and child page pointers, while leaf nodes contain all keys and pointers chained horizontally.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct structural description of B+ Trees."
+  },
+  {
+    "user_input": "Buffer pool pinning increments a pin count to prevent the replacement policy from evicting a page currently being accessed by an active thread.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of buffer frame pinning."
+  },
+  {
+    "user_input": "Dirty pages in the buffer pool are pages whose in-memory contents have been modified and must eventually be flushed back to disk.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct definition of dirty pages."
+  },
+  {
+    "user_input": "NSM row store is ideal for OLTP workloads where transactions frequently perform single-record inserts and updates across all attributes.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct architectural trade-off for NSM."
+  },
+  {
+    "user_input": "DSM column store minimizes I/O in OLAP queries by reading only the specific attributes referenced in aggregation and projection clauses.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of DSM columnar analytics."
+  },
+  {
+    "user_input": "Locks are high-level concurrency controls held for transaction duration, whereas latches are low-level primitives held for thread critical sections.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct distinction between locks and latches."
+  },
+  {
+    "user_input": "The LRU-K algorithm tracks the timestamp of the last K references to a page to differentiate between frequent and one-time sequential accesses.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of LRU-K."
+  },
+  {
+    "user_input": "Relational projection filters the attributes (columns) of a relation, while relational selection filters tuples (rows) based on a predicate.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate algebraic definitions."
+  },
+  {
+    "user_input": "A Record ID (RID) typically consists of a page identifier and an index slot offset within that page.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate RID formulation."
+  },
+  {
+    "user_input": "When a B+ Tree leaf node exceeds its maximum capacity, it splits into two leaf nodes and inserts a copy of the median key into the parent.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct B+ Tree node split mechanics."
+  },
+  {
+    "user_input": "Disk access latency is orders of magnitude slower than DRAM access, making disk I/O minimization the primary performance bottleneck in disk-oriented DBMSs.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate memory hierarchy physics."
+  },
+  {
+    "user_input": "The CLOCK replacement policy resets reference bits from 1 to 0 as the hand advances, evicting the first page with a 0 bit.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate CLOCK algorithm operation."
+  },
+  {
+    "user_input": "Write-Ahead Logging ensures that log records describing a page change are written to persistent disk before the corresponding dirty page is flushed.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of WAL."
+  },
+  {
+    "user_input": "In slotted pages, deleting a tuple allows the page to be compacted by sliding active tuples together and updating slot pointers.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate slotted page compaction mechanics."
+  }
+]

@@ -1,0 +1,372 @@
+{
+  "total_cases": 30,
+  "accuracy_pct": 93.33,
+  "precision": 1.0,
+  "recall": 0.8667,
+  "f1_score": 0.9286,
+  "concept_attribution_accuracy": 0.7692,
+  "confusion": {
+    "TP": 13,
+    "FP": 0,
+    "TN": 15,
+    "FN": 2
+  },
+  "per_case_results": [
+    {
+      "id": 1,
+      "input": "I believe softmax outputs give the absolute physical probability of an object ex",
+      "expected_misconception": true,
+      "expected_concept": "dl-cost-functions",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-cost-functions"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 6567.17
+    },
+    {
+      "id": 2,
+      "input": "L1 regularization prevents overfitting by shrinking all network weights down uni",
+      "expected_misconception": true,
+      "expected_concept": "dl-regularization",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-regularization"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2833.26
+    },
+    {
+      "id": 3,
+      "input": "The vanishing gradient problem occurs because the learning rate is configured to",
+      "expected_misconception": true,
+      "expected_concept": "dl-backpropagation",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-gradient-descent"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2704.23
+    },
+    {
+      "id": 4,
+      "input": "If I stack 50 dense layers without any activation functions, the network will le",
+      "expected_misconception": true,
+      "expected_concept": "dl-activation-functions",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-multilayer-perceptrons"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2724.22
+    },
+    {
+      "id": 5,
+      "input": "For negative input values, the ReLU function produces an infinite gradient that ",
+      "expected_misconception": true,
+      "expected_concept": "dl-activation-functions",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-activation-functions"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2692.0
+    },
+    {
+      "id": 6,
+      "input": "Initializing all weights to zero in a multi-layer perceptron is fine because bac",
+      "expected_misconception": true,
+      "expected_concept": "dl-multilayer-perceptrons",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-multilayer-perceptrons"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2757.61
+    },
+    {
+      "id": 7,
+      "input": "Backpropagation calculates the forward activations of each neuron starting from ",
+      "expected_misconception": true,
+      "expected_concept": "dl-backpropagation",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-backpropagation"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2676.96
+    },
+    {
+      "id": 8,
+      "input": "L2 regularization (weight decay) forces the majority of weights in the network t",
+      "expected_misconception": true,
+      "expected_concept": "dl-regularization",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-regularization"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2960.98
+    },
+    {
+      "id": 9,
+      "input": "Mini-batch SGD with batch size 1 is mathematically identical to full-batch gradi",
+      "expected_misconception": true,
+      "expected_concept": "dl-gradient-descent",
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "FN",
+      "concept_correct": null,
+      "latency_ms": 2792.98
+    },
+    {
+      "id": 10,
+      "input": "A single linear neuron without activation functions can easily learn the XOR log",
+      "expected_misconception": true,
+      "expected_concept": "dl-supervised-setup",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-multilayer-perceptrons"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2770.04
+    },
+    {
+      "id": 11,
+      "input": "High training loss coupled with high validation loss indicates that the model is",
+      "expected_misconception": true,
+      "expected_concept": "dl-regularization",
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "FN",
+      "concept_correct": null,
+      "latency_ms": 2737.01
+    },
+    {
+      "id": 12,
+      "input": "Cross-entropy loss can output negative values when the model predicts the correc",
+      "expected_misconception": true,
+      "expected_concept": "dl-cost-functions",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-cost-functions"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2699.67
+    },
+    {
+      "id": 13,
+      "input": "Vectorized code runs faster purely because GPUs execute sequential for-loops wit",
+      "expected_misconception": true,
+      "expected_concept": "dl-vectorization",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-vectorization"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2824.86
+    },
+    {
+      "id": 14,
+      "input": "Sigmoid activation is preferred over ReLU in 100-layer deep networks because it ",
+      "expected_misconception": true,
+      "expected_concept": "dl-activation-functions",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-activation-functions"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2945.4
+    },
+    {
+      "id": 15,
+      "input": "Increasing model parameters always reduces generalization error monotonically be",
+      "expected_misconception": true,
+      "expected_concept": "dl-regularization",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "dl-regularization"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3016.26
+    },
+    {
+      "id": 16,
+      "input": "Mini-batch SGD samples a subset of training points B to compute an unbiased esti",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3395.59
+    },
+    {
+      "id": 17,
+      "input": "Backpropagation applies the multivariate calculus chain rule to propagate error ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2269.11
+    },
+    {
+      "id": 18,
+      "input": "Vectorization replaces explicit iterative loops with SIMD and BLAS matrix multip",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2249.25
+    },
+    {
+      "id": 19,
+      "input": "Mean-squared error penalizes the squared Euclidean distance between continuous s",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2365.05
+    },
+    {
+      "id": 20,
+      "input": "Overfitting typically manifests as very low training error coupled with high gen",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2455.98
+    },
+    {
+      "id": 21,
+      "input": "The ReLU function max(0, z) has a derivative of 1 for positive inputs and 0 for ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2432.89
+    },
+    {
+      "id": 22,
+      "input": "L2 regularization adds a penalty proportional to the sum of squared weights, shr",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2605.83
+    },
+    {
+      "id": 23,
+      "input": "In supervised learning, the objective is to optimize parameters theta such that ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 4432.17
+    },
+    {
+      "id": 24,
+      "input": "Random weight initialization breaks symmetry among hidden units in the same laye",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3607.58
+    },
+    {
+      "id": 25,
+      "input": "A learning rate that is set too large can cause gradient descent to overshoot th",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2102.58
+    },
+    {
+      "id": 26,
+      "input": "Cross-entropy loss paired with softmax output is convex with respect to the outp",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3105.97
+    },
+    {
+      "id": 27,
+      "input": "Broadcasting in matrix addition automatically expands singleton dimensions to ma",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 4088.31
+    },
+    {
+      "id": 28,
+      "input": "Deep neural networks learn hierarchical representations where early layers captu",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2037.92
+    },
+    {
+      "id": 29,
+      "input": "The chain rule allows gradient calculation to be decomposed into local Jacobian-",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2046.93
+    },
+    {
+      "id": 30,
+      "input": "Early stopping monitors validation loss during training and halts optimization b",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2054.15
+    }
+  ]
+}

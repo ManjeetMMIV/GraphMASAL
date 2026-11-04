@@ -37,10 +37,19 @@ import argparse
 
 parser = argparse.ArgumentParser(description="Evaluate Diagnoser Agent")
 parser.add_argument("--api", action="store_true", help="Use REST API Design dataset instead of OS dataset")
+parser.add_argument("--domain", type=str, default=None, help="Domain code: dl, db, bio, net, qc, api, os")
 args, _ = parser.parse_known_args()
 
-dataset_file = "diagnoser_eval_dataset_api.json" if args.api else "diagnoser_eval_dataset.json"
-report_file = "eval_diagnoser_api_report.json" if args.api else "eval_diagnoser_report.json"
+if args.domain:
+    d = args.domain.lower()
+    dataset_file = f"diagnoser_eval_dataset_{d}.json" if d != "os" else "diagnoser_eval_dataset.json"
+    report_file = f"eval_diagnoser_{d}_report.json" if d != "os" else "eval_diagnoser_report.json"
+elif args.api:
+    dataset_file = "diagnoser_eval_dataset_api.json"
+    report_file = "eval_diagnoser_api_report.json"
+else:
+    dataset_file = "diagnoser_eval_dataset.json"
+    report_file = "eval_diagnoser_report.json"
 
 DATASET_PATH = os.path.join(os.path.dirname(__file__), "data", dataset_file)
 REPORT_PATH = os.path.join(os.path.dirname(__file__), "..", "data", report_file)

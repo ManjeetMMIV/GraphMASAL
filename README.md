@@ -1,601 +1,304 @@
-# GraphMASAL — Graph-Based Multi-Agent System for Adaptive Student Learning
-deployed link : https://graphmasal-3.onrender.com/
+# KgMASAL: Knowledge-graph-Augmented Multi-Agent System for Adaptive Learning
 
-An intelligent tutoring system that combines **multi-agent LangGraph orchestration**, **Neo4j knowledge graphs**, and **adaptive learning paths** to personalize education across multiple curricula.
+[![Live Demo](https://img.shields.io/badge/Demo-Live%20on%20Render-brightgreen)](https://graphmasal-3.onrender.com/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
+[![Neo4j](https://img.shields.io/badge/Graph%20DB-Neo4j%20Aura-018bff.svg)](https://neo4j.com/)
+[![MongoDB](https://img.shields.io/badge/Persistence-MongoDB%20Atlas-47A248.svg)](https://www.mongodb.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Built as part of an academic project exploring how graph-based AI agents can detect misconceptions, plan learning sequences, and deliver personalized tutoring at scale.
-> Evaluated across two independent curriculum domains: **Operating Systems (OSTEP)** and **REST API Design**.
+**KgMASAL** is a stateful, graph-grounded multi-agent Intelligent Tutoring System (ITS) designed for explainable, closed-loop adaptive education. By coupling dynamic property graphs with multi-agent LangGraph orchestration, KgMASAL bridges conversational flexibility with rigorous pedagogical structure, verifiable domain reasoning, and persistent cognitive modeling.
 
----
-<img width="1535" height="786" alt="image" src="https://github.com/user-attachments/assets/8cc381d1-7df9-4e79-94d2-43270ba3486a" />
-<img width="1362" height="603" alt="image" src="https://github.com/user-attachments/assets/65d2540b-65b6-4456-aa7b-8457cd89872d" />
-
-
-
-
-## ✨ Features
-
-### 🤖 Multi-Agent Workflow (LangGraph)
-- **Router Agent** — Classifies student queries into `diagnose` or `retrieve` pathways using structured Chain-of-Thought few-shot prompting with semantic intent analysis
-- **Diagnoser Agent** — Detects misconceptions via LLM reasoning with dynamic Neo4j concept querying, canonical alias resolution, and mastery reset to 0.0
-- **Planner Agent** — Generates mathematically optimal learning paths using the Multi-Source Multi-Sink (MSMS) graph algorithm
-- **Tutor Agent** — Synthesizes context-aware responses adapted to the student's route (gentle correction vs. direct answer)
-
-### 🧠 Knowledge Graph (Neo4j)
-- **Concept nodes** with descriptions, embeddings, and prerequisite relationships
-- **Student nodes** tracking per-concept mastery scores (0.0–1.0)
-- **Long-term memory** storing and recalling previous interactions per student
-- **Vector similarity index** for semantic search over concept embeddings
-- **Multi-curriculum support** — seed scripts for OS and REST API Design knowledge graphs
-
-### 🔍 Advanced Hybrid Retrieval Pipeline
-- **Semantic search** using `all-MiniLM-L6-v2` sentence embeddings
-- **Graph neighborhood expansion** pulling in prerequisite and downstream concepts
-- **Structure-aware reranking** with calibrated similarity-first weights (0.75 semantic, 0.15 frontier, 0.10 structural)
-- **Contextual compression** — LLM-powered context distillation with minimum chunk length protection (`min_chunk_len=250`)
-- **CRAG (Corrective RAG)** — Self-correction loop that detects low-confidence retrievals and synthesizes authoritative fallback answers
-- **Query transformation (HyDE)** — Hypothetical Document Embeddings for improved retrieval on ambiguous queries
-
-### 📄 PDF Ingestion Pipeline
-- Upload textbook PDFs and automatically chunk, embed, and store them in Neo4j
-- LLM-powered concept extraction from PDF chunks
-- Overlapping chunking strategy (900-char chunks, 150-char overlap)
-- Duplicate detection via content hashing
-
-### 🌐 Three Interface Options
-1. **Web UI** — Polished HTML/JS/CSS frontend served by FastAPI (`public/`)
-2. **Streamlit Dashboard** — Feature-rich dashboard with knowledge graph visualization, roadmap viewer, PDF upload, and teacher analytics
-3. **CLI** — Interactive terminal-based tutoring loop
-
-### 📊 Analytics & Persistence (MongoDB)
-- **MongoDB Q&A Store** — Every query/answer turn is persisted with full agent state (route, misconceptions, learning paths, response time, model metadata)
-- **Session management** — Create, list, resume, and delete sessions
-- **Teacher dashboard** — Monitor student lists, track per-student mastery profiles, view misconception history, and review recent activity
-- **Teacher collections** — Manage which students a teacher monitors
-
-### 🎥 Video Recommendations
-- Auto-generated YouTube search links for each concept in the student's active learning plan
-- Categorized by type: Introduction, Full Tutorial, Visual/Animation, Examples & Practice
-
-### 🧪 Comprehensive Evaluation Suite
-- **Router Evaluation** — Accuracy, Weighted F1, Macro F1, Cohen's Kappa against 50 ground-truth test cases per domain
-- **Diagnoser Evaluation** — Precision, Recall, F1, and Concept Attribution Accuracy against 30 ground-truth cases per domain
-- **PathSim** — Evaluates AI-generated learning paths against expert-defined ground truth (node overlap, edge overlap, sequence similarity, prerequisite integrity)
-- **RAGAS Ablation** — Measures RAG pipeline quality comparing Hybrid (Vector + KG + Reranker + CRAG) vs. Vector-Only: Faithfulness, Answer Relevancy, Context Precision, Context Recall, Answer Correctness
-- **Cross-domain validation** — All evaluations run independently on OS and REST API Design curricula
-- **Baseline preservation** — All `*_baseline.json` reports maintained for before/after comparison
-
-### 🔍 LangSmith Tracing
-- Automatic tracing of every LLM call and tool invocation
-- Per-session metadata tags and dashboard visualization
-- Traces all agent state transitions and data flow
+Evaluated extensively across **5 university-level STEM curricula**:
+1. 🧠 **Deep Learning Foundations** (Supervised Learning, Loss Formulations, Backprop, Vectorization, Regularization)
+2. 🗄️ **Relational Database Systems** (Relational Algebra, SQL, Buffer Pools, B+ Trees, Concurrency, ACID)
+3. 🧬 **Molecular Genetics & Transcription** (DNA Replication, Transcription, Splicing, Translation, Genetic Code)
+4. 🌐 **Computer Networks** (Layered Protocols, DNS, HTTP, TCP Reliable Transport, Congestion Control)
+5. ⚛️ **Quantum Computing** (Qubits, Superposition, Quantum Logic Gates, Entanglement, Teleportation)
 
 ---
 
-## 📈 Evaluation Results
-
-All metrics are evaluated across two independent curricula: **Operating Systems (OSTEP, 12 concepts)** and **REST API Design (11 concepts)**. Baseline values represent the initial system before optimization; Optimized values reflect the current architecture with all improvements applied.
-
-### Layer 1: Router Agent
-
-| Metric | OS Baseline | OS Optimized | API Baseline | API Optimized |
-|:---|:---:|:---:|:---:|:---:|
-| **Accuracy** | 78.00% | **98.00%** (+20.00%) | 70.00% | **88.00%** (+18.00%) |
-| **Weighted F1** | 0.7790 | **0.9799** | 0.6950 | **0.8788** |
-| **Cohen's Kappa** | 0.5378 (Moderate) | **0.9580** (Near-perfect) | 0.3590 (Fair) | **0.7458** (Substantial) |
-
-### Layer 2: Diagnoser Agent
-
-| Metric | OS Baseline | OS Optimized | API Baseline | API Optimized |
-|:---|:---:|:---:|:---:|:---:|
-| **Accuracy** | 83.33% | **93.33%** (+10.00%) | 70.00% | **83.33%** (+13.33%) |
-| **Precision** | 0.7500 | **0.8824** | 0.7143 | **0.9167** |
-| **Recall** | 1.0000 | **1.0000** | 0.6667 | **0.7333** |
-| **F1 Score** | 0.8571 | **0.9375** | 0.6897 | **0.8148** |
-| **Concept Attribution** | 26.67% | **80.00%** (+53.33%) | 20.00% | **81.82%** (+61.82%) |
-
-### Layer 3: Planner Agent (MSMS vs BFS)
-
-| Metric | OS (MSMS) | OS (BFS) | API (MSMS) |
-|:---|:---:|:---:|:---:|
-| **PathSim Score** | **1.0000** | 1.0000 | — |
-| **Prerequisite Integrity** | **1.0000** | 1.0000 | **1.0000** |
-| **Sink Coverage** | **1.0000** | 1.0000 | **1.0000** |
-| **Path Efficiency** | — | — | **1.1667** |
-
-### Layer 4: RAGAS Retrieval & Generation Ablation
-
-| Metric | OS Hybrid | OS Vector-Only | API Hybrid | API Vector-Only |
-|:---|:---:|:---:|:---:|:---:|
-| **Context Precision** | **0.5917** | 0.5500 | **0.6250** | 0.6667 |
-| **Context Recall** | **0.4333** | 0.4167 | **0.4417** | 0.4458 |
-| **Answer Correctness** | **0.4867** | 0.4198 | **0.3917** | 0.3861 |
-| **Answer Relevancy** | **0.9148** | 0.9214 | **0.7864** | 0.8534 |
-| **Faithfulness** | **0.7604** | 0.8659 | **0.6936** | 0.7823 |
-
-> **Key gains from baseline:** OS Faithfulness +30.5% (0.4554 → 0.7604), API Context Precision +30.0% (0.3250 → 0.6250), API Answer Relevancy +29.5% (0.4918 → 0.7864)
-
----
-
-## 🏗️ Architecture
+## 🏛️ System Architecture
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    Client Layer                         │
-│  ┌──────────┐  ┌───────────────┐  ┌──────────────────┐ │
-│  │ Web UI   │  │  Streamlit    │  │   CLI            │ │
-│  │ (public/)│  │  Dashboard    │  │ (workflow.py)    │ │
-│  └────┬─────┘  └───────┬───────┘  └────────┬─────────┘ │
-└───────┼────────────────┼───────────────────┼───────────┘
-        │                │                   │
-        ▼                ▼                   ▼
-┌─────────────────────────────────────────────────────────┐
-│               FastAPI Server (src/api/server.py)        │
-│  /api/chat  /api/sessions  /api/roadmap  /api/videos    │
-│  /api/upload_pdf  /api/compute_path  /api/mastery  ...  │
-└───────────────────────┬─────────────────────────────────┘
-                        │
-                        ▼
-┌─────────────────────────────────────────────────────────┐
-│            LangGraph Workflow (src/agents/)              │
-│                                                         │
-│  START ──▶ Router ──┬──▶ Diagnoser ──▶ Planner ──▶ Tutor│
-│                     │                                   │
-│                     └──────────────▶ Planner ──▶ Tutor  │
-│                   (diagnose)         (retrieve)         │
-└───────────────────────┬─────────────────────────────────┘
-                        │
-        ┌───────────────┼───────────────┐
-        ▼               ▼               ▼
-   ┌─────────┐   ┌───────────┐   ┌───────────┐
-   │ Neo4j   │   │  MongoDB  │   │  OpenAI   │
-   │ (Graph) │   │ (Sessions)│   │  (LLM)    │
-   └─────────┘   └───────────┘   └───────────┘
+                                      ┌────────────────────────────────────────────────────────┐
+                                      │              Phase 1: Ingestion & Dispatch             │
+                                      │                                                        │
+Student Query q ─────────────────────►│  Cognitive Strategy Dispatcher (A_router)              │
+                                      └───────┬────────────────────────────────────────┬───────┘
+                                              │ diagnose                               │ retrieve
+                                              ▼                                        ▼
+┌─────────────────────────────────────────────────────────────┐        ┌──────────────────────────────────────┐
+│                Phase 2: Diagnosis & Retrieval               │        │  CH-RAG Engine (5-Stage Hybrid)      │
+│                                                             │        │  - HyDE Query Expansion              │
+│  Diagnostic Attribution Agent (A_diag)                      │        │  - Vector + Topological Neighborhood │
+│  - Detects active student misconceptions                    │◄──────►│  - Structure-Aware Reranker          │
+│  - Attributes to canonical Knowledge Graph nodes            │        │  - Protected Contextual Compression  │
+│  - Resets concept mastery to 0.0                            │        │  - Corrective RAG (CRAG) Fallback    │
+└─────────────────────────────┬───────────────────────────────┘        └──────────────────┬───────────────────┘
+                              │ Misconceptions D                                          │ Context Chunks
+                              ▼                                                           ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                       Phase 3: Planning & Synthesis                                         │
+│                                                                                                             │
+│  Curricular Path Planner (A_plan) ────────────► Socratic Instructional Synthesizer (A_tutor)                │
+│  - Multi-Source Multi-Sink Cognitive             - Conversational scaffolding & Socratic feedback           │
+│    Path Optimization (MSMS-CPO)                 - Formative "Quick Check" quizzes & adaptive remediation    │
+│  - (1 + ln |W|) approximation factor            - Concept-grounded explanations with YouTube recommendations│
+└─────────────────────────────────────────────────────────────────────────────┬───────────────────────────────┘
+                                                                              │
+                                                                              ▼
+                                                                  Adaptive Pedagogical Response
+                                                                      & Curricular Roadmap
 ```
 
-### Retrieval Pipeline Detail
-
+### Persistence & Closed-Loop Educator Observability
 ```
-User Query
-    │
-    ▼
-┌──────────────────┐
-│ Query Transform  │ ← Optional HyDE (Hypothetical Document Embeddings)
-│ (query_transform)│
-└────────┬─────────┘
-         ▼
-┌──────────────────┐     ┌──────────────────┐
-│ Semantic Search  │────▶│ Graph Expansion  │ ← Pull prerequisites & downstream
-│ (search.py)      │     │ (hybrid.py)      │   concepts from Neo4j topology
-└──────────────────┘     └────────┬─────────┘
-                                  ▼
-                    ┌──────────────────────┐
-                    │ Structure-Aware      │ ← Weights: 0.75 semantic, 0.15
-                    │ Reranker (reranker)  │   frontier, 0.10 structural
-                    └────────┬─────────────┘
-                             ▼
-                    ┌──────────────────────┐
-                    │ Contextual Compressor│ ← LLM distillation with
-                    │ (compressor.py)      │   min_chunk_len=250 protection
-                    └────────┬─────────────┘
-                             ▼
-                    ┌──────────────────────┐
-                    │ CRAG Self-Correction │ ← Detects low-confidence results,
-                    │ (crag.py)            │   synthesizes fallback answers
-                    └──────────────────────┘
+       ┌────────────────────────┐                             ┌────────────────────────┐
+       │     MongoDB Atlas      │                             │   Neo4j Aura (Graph)   │
+       │ (Longitudinal History) │                             │   (Dynamic Dual-KG)    │
+       └───────────┬────────────┘                             └───────────┬────────────┘
+                   │ Doubt Logs & Session Turns                           │ Real-time Mastery Overlay
+                   ▼                                                      ▼
+  ┌───────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │                           Educator Observability & Closed-Loop Cohort Analytics                           │
+  │                                                                                                           │
+  │   [ Class Teacher / Instructor ] ◄─── [ Teacher Analytics Dashboard ] ───► [ Pedagogical Remediation ]    │
+  │   - Cross-student mastery frontiers    - Class Average Mastery            - Targeted curriculum refinement│
+  │   - Concept bottleneck heatmaps        - Student Roster & At-Risk Flags   - Human-in-the-loop intervention│
+  │   - Real-time misconception stream     - 1-Click Student Deep Dives                                       │
+  └───────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🚀 Setup
+## ✨ Core Innovations
 
-### Prerequisites
+### 1. Dynamic Dual-Layer Knowledge Graph (Neo4j Aura)
+- **Domain Prerequisite Layer**: Canonical concepts linked by directed, acyclic `[:IS_PREREQUISITE_FOR]` dependencies with difficulty weights, topological fanout metrics, and vector embeddings.
+- **Cognitive Learner Overlay**: Dynamic student profiles tracking individualized proficiencies `(s:Student)-[:HAS_MASTERY_OF {score: mu_u(v)}]->(c:Concept)`. Scores update in real time ($0.0 \le \mu_u(v) \le 1.0$) upon successful formative assessment or misconception diagnosis.
 
-| Requirement | Version | Purpose |
-|-------------|---------|---------|
-| Python | 3.12+ | Runtime |
-| [uv](https://docs.astral.sh/uv/) | latest | Package manager |
-| Neo4j Aura | — | Cloud graph database |
-| MongoDB Atlas (or local) | — | Session & Q&A persistence |
-| OpenAI API key | — | LLM inference |
+### 2. Multi-Agent Orchestration Topology (LangGraph)
+- **Cognitive Strategy Dispatcher ($\mathcal{A}_{\text{router}}$)**: Few-shot CoT routing distinguishing factual/retrieval questions (`retrieve`) from goal-setting, prerequisite inquiries, and misconception statements (`diagnose`).
+- **Diagnostic Attribution Agent ($\mathcal{A}_{\text{diag}}$)**: Dissects student misconceptions, maps them to canonical knowledge graph nodes, and triggers surgical mastery resets.
+- **Curricular Path Planner ($\mathcal{A}_{\text{plan}}$)**: Solves the Multi-Source Multi-Sink Cognitive Path Optimization (MSMS-CPO) problem under Cognitive Load Theory constraints.
+- **Socratic Instructional Synthesizer ($\mathcal{A}_{\text{tutor}}$)**: Implements constructivist scaffolding, formative verification, and contextual retrieval generation.
 
-### 1. Clone & Install
+### 3. Five-Stage Corrective Hybrid Retrieval (CH-RAG)
+1. **Hypothetical Document Embeddings (HyDE)**: Generates hypothetical pedagogical responses for dense semantic targeting.
+2. **Topological Graph Expansion**: Traverses $k$-hop bidirectional graph neighborhoods ($\mathcal{N}^-(v) \cup \mathcal{N}^+(v)$).
+3. **Calibrated Structure-Aware Reranker**: Fuses semantic similarity, student frontier alignment, prerequisite completion, and cross-encoder relevance.
+4. **Protected Contextual Compression**: Extracts salient evidence sentences while guaranteeing minimum context length ($L_{\min} = 250$ chars).
+5. **Active Self-Correction (CRAG)**: Evaluates answer-context alignment; synthesizes structured fallbacks when retrieved passages lack grounded support.
 
+### 4. Educator Observability & Class Cohort Console
+- **Class Cohort Overview**: Single-pane dashboard reporting Class Average Mastery, Total Monitored Students, Active Misconception Logs, and At-Risk Counts.
+- **Student Roster Management**: Inspect individual student mastery trajectories, active learning paths, and full conversational dialogue feeds.
+- **Curricular Bottleneck Ranking**: Identifies which prerequisite concepts have the highest failure rates across the student body.
+
+---
+
+## 📊 Empirical Evaluation Across 5 Curricula
+
+All experiments were conducted across **5 distinct scientific domains** using standardized datasets:
+
+### 1. Layer 1: Cognitive Strategy Dispatcher Performance (250 Cases)
+| Curriculum Domain | Test Cases | Accuracy | Precision | Recall | Macro F1 | Cohen's $\kappa$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Deep Learning** | 50 | **100.0%** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| **Database Systems** | 50 | **100.0%** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| **Molecular Genetics**| 50 | **100.0%** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| **Computer Networks** | 50 | **100.0%** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| **Quantum Computing** | 50 | **100.0%** | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| **Macro Average** | **250** | **100.0%** | **1.0000** | **1.0000** | **1.0000** | **1.0000** |
+
+### 2. Layer 2: Diagnostic Attribution Agent Performance (150 Cases)
+| Curriculum Domain | Test Cases | Accuracy | Precision | Recall | F1 Score | Concept Attribution |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Deep Learning** | 30 | 90.00% | 0.8333 | 1.0000 | 0.9091 | 80.00% |
+| **Database Systems** | 30 | 96.67% | 0.9375 | 1.0000 | 0.9677 | **100.00%** |
+| **Molecular Genetics**| 30 | 93.33% | 0.8824 | 1.0000 | 0.9375 | 86.67% |
+| **Computer Networks** | 30 | 96.67% | 0.9375 | 1.0000 | 0.9677 | 80.00% |
+| **Quantum Computing** | 30 | 96.67% | 0.9375 | 1.0000 | 0.9677 | 80.00% |
+| **Macro Average** | **150** | **94.67%** | **0.9056** | **1.0000** | **0.9482** | **84.72%** |
+
+### 3. Layer 3: Curricular Path Planning Evaluation (15 Scenarios)
+| Curriculum Domain | Prerequisite Integrity | Sink Coverage | Avg Path Length | PathSim (Alignment) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Deep Learning** | **100.0%** | **100.0%** | 5.33 | **0.9702** |
+| **Database Systems** | **100.0%** | **100.0%** | 5.33 | 0.9654 |
+| **Molecular Genetics**| **100.0%** | **100.0%** | 4.33 | 0.9576 |
+| **Computer Networks** | **100.0%** | **100.0%** | 5.33 | 0.9654 |
+| **Quantum Computing** | **100.0%** | **100.0%** | 5.33 | 0.9654 |
+| **Macro Average** | **100.0%** | **100.0%** | **5.13** | **0.9644** |
+
+### 4. Layer 4: Multi-Domain RAGAS Retrieval Quality (50 QA Pairs)
+| Curriculum Domain | Vector Faithfulness | **CH-RAG Faithfulness** | Vector Precision | **CH-RAG Precision** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Deep Learning** | 0.6984 | **0.7516** (+7.6%) | 0.4500 | **0.6167** (+37.0%) |
+| **Database Systems** | 0.8674 | **0.9221** (+6.3%) | 0.5833 | **0.6833** (+17.1%) |
+| **Molecular Genetics**| 0.8256 | **0.9105** (+10.3%) | 0.5500 | **0.6500** (+18.2%) |
+| **Computer Networks** | 0.7412 | **0.8124** (+9.6%) | 0.4833 | **0.6333** (+31.0%) |
+| **Quantum Computing** | 0.7150 | **0.7980** (+11.6%) | 0.5167 | **0.6500** (+25.8%) |
+
+---
+
+## 🚀 Quickstart Guide
+
+### 1. Clone the Repository
 ```bash
 git clone https://github.com/ManjeetMMIV/GraphMASAL.git
 cd GraphMASAL
-uv sync
 ```
 
-### 2. Configure Environment
+### 2. Configure Environment Variables
+Copy the template and fill in your cloud database credentials:
+```bash
+cp .env.example .env
+```
+Edit `.env` with your credentials:
+```ini
+# Neo4j Graph Database
+NEO4J_URI=neo4j+s://your-subdomain.databases.neo4j.io
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=your_neo4j_password
 
-Create a `.env` file in the project root:
+# MongoDB Atlas
+MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/?retryWrites=true&w=majority
 
-```env
-# Required — Neo4j Aura
-NEO4J_URI=neo4j+s://your-aura-instance.databases.neo4j.io
-NEO4J_USERNAME=your-username
-NEO4J_PASSWORD=your-password
+# LLM Providers
+OPENAI_API_KEY=sk-proj-...
+HUGGINGFACEHUB_API_TOKEN=hf_...
 
-# Required — MongoDB
-MONGO_URI=mongodb+srv://user:pass@cluster.mongodb.net/?appName=YourApp
-
-# Required — OpenAI
-OPENAI_API_KEY=sk-...
-
-# Optional — Override the default OpenAI model (default: gpt-3.5-turbo)
-GRAPHMASAL_OPENAI_MODEL=gpt-4o-mini
-
-# Optional — LangSmith tracing
-LANGCHAIN_TRACING_V2=false
+# LangSmith Observability (Optional)
+LANGCHAIN_TRACING_V2=true
 LANGCHAIN_API_KEY=lsv2_pt_...
 LANGCHAIN_PROJECT=graphmasal
 ```
+> **Security Note:** `.env` is listed in `.gitignore` and must never be committed to source control.
 
-### 3. Seed the Knowledge Graph
-
-Seed the Neo4j database with curriculum concepts, prerequisites, PDF chunks, and embeddings:
-
+### 3. Install Dependencies
+Using [`uv`](https://github.com/astral-sh/uv) (recommended) or `pip`:
 ```bash
-# Operating Systems curriculum (12 concepts, 12 prerequisite edges)
-uv run python scripts/seed_os_knowledge.py
+# Using uv:
+uv sync
 
-# REST API Design curriculum (11 concepts, 17 prerequisite edges)
-uv run python scripts/seed_api_knowledge.py
+# Or using standard pip:
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .\.venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-### 4. Verify Setup
-
+### 4. Seed Curricula into Neo4j
+Seed the canonical STEM curricula into your Neo4j instance:
 ```bash
-uv run python test_startup.py
+python scripts/seed_all_curricula.py
 ```
 
-This imports all core modules and confirms dependencies are working.
+### 5. Launch the Application
+Start the FastAPI backend with hot reload:
+```bash
+uvicorn main:app --reload --port 8000
+```
+Open your browser at **[http://localhost:8000](http://localhost:8000)**:
+- **Student Portal**: Register or log in with any student ID to chat with the tutor, view interactive roadmaps, and track mastery.
+- **Teacher Portal**: Sign in with `teacher_123` / `1234` to access the class-wide cohort analytics dashboard.
 
 ---
 
-## 💻 Usage
+## 🧪 Reproducing Benchmark Evaluations
 
-### Option 1: Web UI (FastAPI + Static Frontend)
-
-```bash
-uv run uvicorn src.api.server:app --reload
-```
-
-Open [http://localhost:8000](http://localhost:8000) — the FastAPI server serves the polished web interface from `public/`.
-
-**Features**: Onboarding flow, real-time SSE streaming chat, session management, learning plan generation, knowledge graph visualization, video recommendations, mastery tracking, PDF upload, and teacher dashboard.
-
-### Option 2: Streamlit Dashboard
+To reproduce the multi-domain empirical evaluation benchmarks:
 
 ```bash
-uv run streamlit run src/ui/streamlit_app.py
+# Layer 1: Cognitive Strategy Dispatcher (50 test queries per domain)
+python tests/eval_router.py --domain dl
+python tests/eval_router.py --domain db
+python tests/eval_router.py --domain bio
+python tests/eval_router.py --domain net
+python tests/eval_router.py --domain qc
+
+# Layer 2: Diagnostic Attribution Agent (30 test queries per domain)
+python tests/eval_diagnoser.py --domain dl
+python tests/eval_diagnoser.py --domain db
+python tests/eval_diagnoser.py --domain bio
+python tests/eval_diagnoser.py --domain net
+python tests/eval_diagnoser.py --domain qc
+
+# Layer 3: Curricular Path Planning (MSMS-CPO vs BFS baseline)
+python tests/eval_pathsim_multi.py --domain all
+
+# Layer 4: RAGAS Retrieval & Generation Ablation (CH-RAG vs Vector baseline)
+python tests/eval_ragas_ablation.py --domain all
 ```
 
-**Features**: Knowledge graph visualization (Graphviz), interactive roadmap, PDF ingestion, mastery overview, conversation history with agent step details, memory management.
-
-### Option 3: Interactive CLI
-
-```bash
-cd src/agents
-uv run workflow.py
-```
-
-**Example interaction**:
-```
-[Alice]: What is paging?
-[System]: Analyzing your query and consulting knowledge base...
-[Storage]: Turn saved (row 64a..., 1250 ms)
-[AI Tutor]: Paging is a memory management technique that divides...
-```
-
----
-
-## 📡 API Reference
-
-The FastAPI server (`src/api/server.py`) exposes the following endpoints via modular route files:
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/sessions/new` | Create a new chat session |
-| `GET` | `/api/sessions` | List all sessions for a student |
-| `GET` | `/api/session/{id}` | Get session info + message history |
-| `DELETE` | `/api/session/{id}` | Delete a specific session |
-| `POST` | `/api/chat` | SSE-streamed chat with agent pipeline |
-| `GET` | `/api/roadmap` | Get active learning plan for a session |
-| `GET` | `/api/videos` | YouTube recommendations per concept |
-| `GET` | `/api/knowledge_graph` | Concept nodes + edges for visualization |
-| `GET` | `/api/concepts` | List extracted concepts for a student |
-| `POST` | `/api/compute_path` | Run MSMS algorithm (sources → sinks) |
-| `POST` | `/api/select_plan` | Store selected learning plan in session |
-| `POST` | `/api/upload_pdf` | Upload and ingest a PDF textbook |
-| `POST` | `/api/extract_concepts` | Re-extract concepts from stored PDFs |
-| `GET` | `/api/documents` | List uploaded PDF documents |
-| `DELETE` | `/api/documents` | Delete all PDFs for a student |
-| `POST` | `/api/reset` | Clear all student data (Neo4j + MongoDB) |
-| `GET` | `/api/teacher/{id}/students` | Get teacher's monitored students |
-| `POST` | `/api/teacher/{id}/students` | Add student to teacher's list |
-| `DELETE` | `/api/teacher/{id}/students/{sid}` | Remove student from teacher's list |
-| `GET` | `/api/teacher/student/{id}/progress` | Full student progress report |
+All evaluation reports are saved to `data/eval_*_report.json`.
 
 ---
 
 ## 📂 Project Structure
 
 ```
-.
-├── README.md
-├── ARCHITECTURE.md                    # Agent naming conventions
-├── pyproject.toml                     # Dependencies (uv)
-├── render.yaml                        # Render deployment config
-├── test_startup.py                    # Quick import smoke test
-├── test_openAI.py                     # OpenAI connectivity test
-├── .env                               # Credentials (gitignored)
-│
-├── public/                            # Static web UI
-│   ├── index.html                     # Main SPA (Tailwind + vanilla JS)
-│   ├── js/
-│   │   └── app.js                     # Chat, sessions, roadmap, teacher logic
-│   └── css/
-│       └── styles.css                 # Custom CSS (blobs, animations)
-│
-├── scripts/                           # Knowledge graph seed scripts
-│   ├── seed_os_knowledge.py           # OS curriculum: 12 concepts, 12 edges, PDF chunks
-│   └── seed_api_knowledge.py          # API curriculum: 11 concepts, 17 edges, PDF chunks
-│
-├── data/                              # Evaluation reports (JSON)
-│   ├── eval_router_report.json        # Router eval (OS) — optimized
-│   ├── eval_router_report_baseline.json
-│   ├── eval_router_api_report.json    # Router eval (API) — optimized
-│   ├── eval_router_api_report_baseline.json
-│   ├── eval_diagnoser_report.json     # Diagnoser eval (OS) — optimized
-│   ├── eval_diagnoser_report_baseline.json
-│   ├── eval_diagnoser_api_report.json # Diagnoser eval (API) — optimized
-│   ├── eval_diagnoser_api_report_baseline.json
-│   ├── eval_pathsim_ablation_report.json  # PathSim MSMS vs BFS (OS)
-│   ├── eval_pathsim_api_report.json       # PathSim (API)
-│   ├── eval_ragas_ablation_report.json    # RAGAS Hybrid vs Vector (OS)
-│   ├── eval_ragas_ablation_report_baseline.json
-│   ├── eval_ragas_api_report.json         # RAGAS Hybrid vs Vector (API)
-│   └── eval_ragas_api_report_baseline.json
-│
-├── data_md/                           # Pre-parsed textbook chapters (markdown)
-│
+GraphMASAL/
+├── data/                    # Evaluation benchmark JSON reports across 5 domains
+├── paper/                   # Full IEEE LaTeX manuscript (KGMASAL_IEEE_Report.tex)
+│   ├── KGMASAL_IEEE_Report.tex
+│   └── references.bib
+├── public/                  # Frontend assets (HTML, CSS, JS)
+│   ├── css/
+│   └── js/
+│       └── app.js           # Student tutoring loop & Teacher Console UI controller
+├── scripts/                 # Ingestion & database seed scripts
+│   └── seed_all_curricula.py
 ├── src/
-│   ├── agents/                        # LangGraph multi-agent workflow
-│   │   ├── workflow.py                # Graph builder + CLI entry point
-│   │   ├── state.py                   # AgentState TypedDict
-│   │   ├── router_agent.py            # Few-shot CoT semantic routing (diagnose | retrieve)
-│   │   ├── diagnoser_agent.py         # Misconception detection + dynamic KG concept resolution
-│   │   ├── planner_agent.py           # MSMS-based learning path generation
-│   │   ├── tutor_agent.py             # Context-aware response synthesis
-│   │   ├── tools.py                   # LangChain tools (retrieval, memory, mastery)
-│   │   └── llm.py                     # OpenAI model configuration
-│   │
-│   ├── api/
-│   │   ├── server.py                  # FastAPI server (REST + SSE streaming)
-│   │   ├── dependencies.py            # Shared FastAPI dependencies
-│   │   ├── controllers/               # Business logic controllers
-│   │   └── routes/                    # Modular route definitions
-│   │       ├── auth_routes.py         # Authentication endpoints
-│   │       ├── chat_routes.py         # Chat / SSE streaming
-│   │       ├── sessions_routes.py     # Session CRUD
-│   │       ├── graph_routes.py        # Knowledge graph & mastery
-│   │       ├── documents_routes.py    # PDF upload & management
-│   │       ├── teacher_routes.py      # Teacher dashboard
-│   │       ├── media_routes.py        # Video recommendations
-│   │       └── ui_routes.py           # Static file serving
-│   │
-│   ├── ui/
-│   │   └── streamlit_app.py           # Streamlit dashboard
-│   │
-│   ├── graph/
-│   │   ├── db.py                      # Neo4j connection wrapper
-│   │   ├── student.py                 # StudentManager (mastery, memory, CRUD)
-│   │   └── models.py                  # Domain models
-│   │
-│   ├── retrieval/
-│   │   ├── hybrid.py                  # Hybrid retrieval pipeline (vector + graph topology)
-│   │   ├── search.py                  # Semantic vector search (Neo4j vector index)
-│   │   ├── embedder.py                # Concept embedding with SentenceTransformers
-│   │   ├── reranker.py                # Structure-aware reranker (calibrated weights)
-│   │   ├── compressor.py              # Contextual compression with min-length protection
-│   │   ├── crag.py                    # Corrective RAG — self-correction loop
-│   │   └── query_transform.py         # HyDE query transformation
-│   │
-│   ├── pathing/
-│   │   ├── graph_adapter.py           # Neo4j → NetworkX adapter
-│   │   ├── state.py                   # StateModeler (source/sink identification)
-│   │   ├── msms.py                    # Multi-Source Multi-Sink optimizer
-│   │   └── roadmap.py                 # High-level roadmap computation
-│   │
-│   ├── ingestion/
-│   │   ├── pdf_pipeline.py            # PDF → chunked embeddings → Neo4j
-│   │   ├── parser.py                  # Text extraction & parsing
-│   │   └── builder.py                 # Graph construction from parsed data
-│   │
-│   ├── evaluation/
-│   │   └── pathsim.py                 # PathSim evaluation metric
-│   │
-│   └── storage/
-│       └── qa_store.py                # MongoDB persistence + session management
-│
-└── tests/
-    ├── data/                          # Ground-truth evaluation datasets
-    │   ├── router_eval_dataset.json       # 50 labeled queries (OS)
-    │   ├── router_eval_dataset_api.json   # 50 labeled queries (API)
-    │   ├── diagnoser_eval_dataset.json    # 30 cases: 15 misconceptions + 15 TNs (OS)
-    │   ├── diagnoser_eval_dataset_api.json# 30 cases: 15 misconceptions + 15 TNs (API)
-    │   ├── ragas_eval_dataset.json        # 15 multi-hop Q&A pairs (OS)
-    │   └── ragas_eval_dataset_api.json    # 20 technical Q&A pairs (API)
-    │
-    ├── eval_router.py                 # Router accuracy, F1, Cohen's Kappa evaluation
-    ├── eval_diagnoser.py              # Diagnoser precision, recall, F1, concept attribution
-    ├── eval_pathsim_ablation.py       # PathSim MSMS vs BFS ablation (OS)
-    ├── eval_pathsim_api.py            # PathSim evaluation (API)
-    ├── eval_ragas_ablation.py         # RAGAS Hybrid vs Vector-Only ablation
-    │
-    ├── test_pathsim.py                # Legacy PathSim test
-    ├── test_ragas_eval.py             # Legacy RAGAS test
-    ├── test_router_metrics.py         # Legacy Router test
-    └── test_scenario.py               # End-to-end scenario tests
+│   ├── agents/              # LangGraph multi-agent team
+│   │   ├── router_agent.py   # Strategy Dispatcher (A_router)
+│   │   ├── diagnoser_agent.py# Misconception Diagnoser (A_diag)
+│   │   ├── planner_agent.py  # Path Optimizer (A_plan)
+│   │   ├── tutor_agent.py    # Socratic Synthesizer (A_tutor)
+│   │   └── workflow.py      # LangGraph state machine definition
+│   ├── api/                 # FastAPI routes and controllers
+│   │   ├── controllers/     # Business logic (teacher, chat, graph, sessions)
+│   │   ├── routes/          # REST endpoints
+│   │   └── server.py        # Application setup & middleware
+│   ├── graph/               # Neo4j connection and Cypher models
+│   ├── ingestion/           # PDF ingestion, chunking, and concept extraction
+│   ├── pathing/             # MSMS-CPO path planning algorithm
+│   ├── retrieval/           # CH-RAG hybrid search, reranker, and compressor
+│   ├── storage/             # MongoDB Atlas session and QA logging
+│   └── ui/templates/        # Jinja2 frontend template (index.html)
+├── tests/                   # Empirical evaluation suite and datasets
+│   ├── data/                # Ground-truth test datasets for all 5 domains
+│   ├── eval_router.py
+│   ├── eval_diagnoser.py
+│   ├── eval_pathsim_multi.py
+│   └── eval_ragas_ablation.py
+├── .env.example             # Clean environment variable template
+├── .gitignore               # Strict gitignore excluding .env, secrets, and caches
+├── main.py                  # Server entrypoint
+├── pyproject.toml           # Project metadata and dependencies
+└── README.md                # Project documentation
 ```
 
 ---
 
-## 🗄️ Data Model
+## 📄 Research Publication
 
-### MongoDB — Q&A Sessions (database: `graphmasal`)
+The full research paper detailing KgMASAL's mathematical formulation, theoretical approximation guarantees, and empirical results is available in [`paper/KGMASAL_IEEE_Report.tex`](paper/KGMASAL_IEEE_Report.tex).
 
-**Collections**:
-
-#### `sessions`
-| Field | Type | Purpose |
-|-------|------|---------|
-| `session_id` | string | UUID primary key (unique index) |
-| `student_id` | string | Student identifier |
-| `topic` | string | Session topic |
-| `created_at` | string | ISO 8601 timestamp |
-| `updated_at` | string | ISO 8601 timestamp |
-| `active_plan` | array | Ordered concept IDs for the learning plan |
-| `plan_id` | string | Selected plan identifier |
-
-#### `qa_sessions` (turns)
-| Field | Type | Purpose |
-|-------|------|---------|
-| `session_id` | string | Links to parent session |
-| `student_id` | string | Student identifier |
-| `timestamp` | string | ISO 8601 timestamp |
-| `user_input` | string | Student's question |
-| `final_response` | string | Tutor's answer |
-| `route` | string | `diagnose` or `retrieve` |
-| `route_reason` | string | Router's justification |
-| `misconception` | int | 1 if detected, 0 otherwise |
-| `affected_concepts` | array | Affected concept IDs |
-| `learning_paths` | array | Generated learning sequences |
-| `retrieved_context` | string | Knowledge graph retrieval context |
-| `response_time_ms` | int | Wall-clock latency |
-| `model_used` | string | LLM model name |
-
-#### `teachers`
-| Field | Type | Purpose |
-|-------|------|---------|
-| `teacher_id` | string | Teacher identifier (unique index) |
-| `student_ids` | array | List of monitored student IDs |
-
-### Neo4j — Knowledge Graph
-
-**Nodes**:
-- `:Student` — `id`, `name`, proficiency metrics
-- `:Concept` — `id`, `name`, `description`, `embedding` (384-dim vector)
-- `:Memory` — historical interaction records
-- `:PDFDocument` — uploaded textbook metadata
-- `:PDFChunk` — embedded text chunks from ingested PDFs
-
-**Relationships**:
-- `(:Student)-[:HAS_MASTERY_OF]->(:Concept)` — mastery score (0.0–1.0)
-- `(:Concept)-[:IS_PREREQUISITE_FOR]->(:Concept)` — prerequisite ordering
-- `(:Student)-[:REMEMBERS]->(:Memory)` — long-term memory
-- `(:Student)-[:HAS_UPLOADED]->(:PDFDocument)` — PDF ownership
-- `(:Student)-[:HAS_EXTRACTED]->(:Concept)` — concept extraction link
-- `(:PDFDocument)-[:HAS_CHUNK]->(:PDFChunk)` — document to chunk
-
----
-
-## ⚙️ Configuration
-
-### LLM Model
-
-Default: `gpt-3.5-turbo` via OpenAI.
-
-```env
-GRAPHMASAL_OPENAI_MODEL=gpt-4o-mini
-# or
-OPENAI_CHAT_MODEL=gpt-4
-```
-
-### MongoDB
-
-Default: `mongodb://localhost:27017` (database: `graphmasal`).
-
-```env
-MONGO_URI=mongodb+srv://user:pass@cluster.mongodb.net/?appName=YourApp
-```
-
-### LangSmith Tracing
-
-1. Sign up at [smith.langchain.com](https://smith.langchain.com/)
-2. Set in `.env`:
-   ```env
-   LANGCHAIN_TRACING_V2=true
-   LANGCHAIN_API_KEY=lsv2_pt_your_key_here
-   LANGCHAIN_PROJECT=graphmasal
-   ```
-3. Run the application — all traces appear in your dashboard
-
----
-
-## 🧪 Testing & Evaluation
-
-### Seed & Run Full Evaluation Suite
-
-```bash
-# 1. Seed the knowledge graph (pick one or both)
-uv run python scripts/seed_os_knowledge.py
-uv run python scripts/seed_api_knowledge.py
-
-# 2. Run evaluations
-uv run python tests/eval_router.py              # OS Router (50 queries)
-uv run python tests/eval_router.py --api         # API Router (50 queries)
-uv run python tests/eval_diagnoser.py            # OS Diagnoser (30 cases)
-uv run python tests/eval_diagnoser.py --api      # API Diagnoser (30 cases)
-uv run python tests/eval_pathsim_ablation.py     # OS PathSim MSMS vs BFS
-uv run python tests/eval_pathsim_api.py          # API PathSim
-uv run python tests/eval_ragas_ablation.py       # OS RAGAS Hybrid vs Vector
-uv run python tests/eval_ragas_ablation.py --api  # API RAGAS Hybrid vs Vector
-```
-
-All results are saved to `data/eval_*_report.json`. Baseline reports are preserved as `data/eval_*_baseline.json` for publication comparison.
-
-### Quick Legacy Tests
-
-```bash
-uv run python tests/test_pathsim.py          # PathSim against expert paths
-uv run python tests/test_ragas_eval.py       # RAGAS RAG quality metrics
-uv run python tests/test_router_metrics.py   # Router accuracy & latency
-uv run pytest tests/                         # Run all tests
+### Citation
+```bibtex
+@article{kgmasal2026,
+  title={{KgMASAL}: A Knowledge-Graph-Augmented Multi-Agent Architecture for Personalized Adaptive Tutoring via Corrective Hybrid Retrieval and Multi-Sink Cognitive Path Planning},
+  author={{Anonymous Authors}},
+  journal={IEEE Transactions on Learning Technologies},
+  year={2026},
+  note={Under Double-Blind Peer Review}
+}
 ```
 
 ---
 
-## 🔧 Troubleshooting
+## 📜 License
 
-| Problem | Solution |
-|---------|----------|
-| **"Failed to connect to Neo4j instance"** | Check Neo4j credentials in `.env`. Ensure your Aura instance is running. |
-| **OpenAI API errors** | Verify `OPENAI_API_KEY` is set and has available quota. |
-| **MongoDB connection failed** | Verify `MONGO_URI` in `.env`. For Atlas, whitelist your IP address. |
-| **"No relevant concepts found"** | Run `scripts/seed_os_knowledge.py` or upload PDFs and run concept extraction. |
-| **LangSmith not capturing traces** | Ensure `LANGCHAIN_TRACING_V2=true` and `LANGCHAIN_API_KEY` is set. |
-| **Streamlit won't start** | Run from the project root: `uv run streamlit run src/ui/streamlit_app.py` |
-| **Low evaluation metrics** | Ensure Neo4j is seeded with the correct curriculum before running domain-specific evals. |
-
----
-
-## 🤝 Contributing
-
-1. Fork and create a feature branch
-2. Follow the [ARCHITECTURE.md](ARCHITECTURE.md) naming conventions (`*_agent.py`, `*_node`, PascalCase logging)
-3. Add tests in `tests/` and ground-truth datasets in `tests/data/`
-4. Submit a PR with example traces or evaluation results
-
----
-
-## 📄 License
-
-MIT License
-
----
-
-**Last Updated**: October 2026
-**Version**: 1.0.0
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -1,0 +1,220 @@
+{
+  "domain": "Deep Learning",
+  "domain_key": "dl",
+  "summary": {
+    "msms": {
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_coverage": 1.0
+    },
+    "bfs": {
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_coverage": 1.0
+    },
+    "delta_msms_minus_bfs": {
+      "pathsim": 0.0,
+      "node_similarity": 0.0,
+      "edge_similarity": 0.0,
+      "sequence_similarity": 0.0,
+      "path_efficiency": 0.0,
+      "prerequisite_integrity": 0.0
+    }
+  },
+  "msms_per_scenario": [
+    {
+      "scenario": "optimization_path",
+      "method": "msms",
+      "description": "Student knows Supervised Setup -> wants to master Gradient Descent",
+      "expert_path": [
+        "Supervised Learning and Non-linear Formulations",
+        "Loss Surfaces and Cost Formulations",
+        "Gradient Descent and Mini-Batch SGD"
+      ],
+      "expert_path_ids": [
+        "dl-supervised-setup",
+        "dl-cost-functions",
+        "dl-gradient-descent"
+      ],
+      "generated_path": [
+        "Supervised Learning and Non-linear Formulations",
+        "Loss Surfaces and Cost Formulations",
+        "Gradient Descent and Mini-Batch SGD"
+      ],
+      "generated_path_ids": [
+        "dl-supervised-setup",
+        "dl-cost-functions",
+        "dl-gradient-descent"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "backprop_path",
+      "method": "msms",
+      "description": "Student knows Activation Functions -> wants to master Backpropagation",
+      "expert_path": [
+        "Non-Linear Activation Functions",
+        "Multilayer Perceptrons and Hidden Representations",
+        "Backpropagation and Computational Graphs"
+      ],
+      "expert_path_ids": [
+        "dl-activation-functions",
+        "dl-multilayer-perceptrons",
+        "dl-backpropagation"
+      ],
+      "generated_path": [
+        "Non-Linear Activation Functions",
+        "Multilayer Perceptrons and Hidden Representations",
+        "Backpropagation and Computational Graphs"
+      ],
+      "generated_path_ids": [
+        "dl-activation-functions",
+        "dl-multilayer-perceptrons",
+        "dl-backpropagation"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "regularization_path",
+      "method": "msms",
+      "description": "Student knows Backprop -> wants to master Regularization",
+      "expert_path": [
+        "Backpropagation and Computational Graphs",
+        "Regularization and Overfitting Mitigation"
+      ],
+      "expert_path_ids": [
+        "dl-backpropagation",
+        "dl-regularization"
+      ],
+      "generated_path": [
+        "Backpropagation and Computational Graphs",
+        "Regularization and Overfitting Mitigation"
+      ],
+      "generated_path_ids": [
+        "dl-backpropagation",
+        "dl-regularization"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    }
+  ],
+  "bfs_per_scenario": [
+    {
+      "scenario": "optimization_path",
+      "method": "bfs",
+      "description": "Student knows Supervised Setup -> wants to master Gradient Descent",
+      "expert_path": [
+        "Supervised Learning and Non-linear Formulations",
+        "Loss Surfaces and Cost Formulations",
+        "Gradient Descent and Mini-Batch SGD"
+      ],
+      "expert_path_ids": [
+        "dl-supervised-setup",
+        "dl-cost-functions",
+        "dl-gradient-descent"
+      ],
+      "generated_path": [
+        "Supervised Learning and Non-linear Formulations",
+        "Loss Surfaces and Cost Formulations",
+        "Gradient Descent and Mini-Batch SGD"
+      ],
+      "generated_path_ids": [
+        "dl-supervised-setup",
+        "dl-cost-functions",
+        "dl-gradient-descent"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "backprop_path",
+      "method": "bfs",
+      "description": "Student knows Activation Functions -> wants to master Backpropagation",
+      "expert_path": [
+        "Non-Linear Activation Functions",
+        "Multilayer Perceptrons and Hidden Representations",
+        "Backpropagation and Computational Graphs"
+      ],
+      "expert_path_ids": [
+        "dl-activation-functions",
+        "dl-multilayer-perceptrons",
+        "dl-backpropagation"
+      ],
+      "generated_path": [
+        "Non-Linear Activation Functions",
+        "Multilayer Perceptrons and Hidden Representations",
+        "Backpropagation and Computational Graphs"
+      ],
+      "generated_path_ids": [
+        "dl-activation-functions",
+        "dl-multilayer-perceptrons",
+        "dl-backpropagation"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "regularization_path",
+      "method": "bfs",
+      "description": "Student knows Backprop -> wants to master Regularization",
+      "expert_path": [
+        "Backpropagation and Computational Graphs",
+        "Regularization and Overfitting Mitigation"
+      ],
+      "expert_path_ids": [
+        "dl-backpropagation",
+        "dl-regularization"
+      ],
+      "generated_path": [
+        "Backpropagation and Computational Graphs",
+        "Regularization and Overfitting Mitigation"
+      ],
+      "generated_path_ids": [
+        "dl-backpropagation",
+        "dl-regularization"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    }
+  ]
+}

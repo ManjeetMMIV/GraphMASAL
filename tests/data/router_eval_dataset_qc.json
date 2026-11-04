@@ -1,0 +1,202 @@
+[
+  {
+    "user_input": "What is the mathematical formulation of a qubit in a two-dimensional complex Hilbert space?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the Bloch sphere visualize pure single-qubit states using spherical coordinates theta and phi?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain quantum superposition and the normalization condition |alpha|^2 + |beta|^2 = 1.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does projective quantum measurement collapse a state vector according to the Born rule?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are the 2x2 matrix representations of the Pauli X, Y, and Z gates?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the Hadamard gate transform the computational basis states |0> and |1>?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is a tensor product and how does it construct multi-qubit composite state spaces in C^4?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are the four maximally entangled 2-qubit Bell states (EPR pairs)?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how a Hadamard gate followed by a CNOT gate generates a Bell state from |00>.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the matrix representation and truth table of the Controlled-NOT (CNOT) gate?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Can you provide the mathematical proof of the No-Cloning Theorem using unitary linearity?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain the step-by-step Quantum Teleportation protocol developed by Bennett et al.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why does quantum teleportation require sending two classical bits to reconstruct the quantum state?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between an entangled quantum state and a separable product state?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the phase gate S and T gate introduce complex phase rotations on qubits?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is a unitary operator and why must all closed quantum circuit evolutions be unitary?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does quantum interference enable constructive and destructive probability amplitude amplification?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the Toffoli gate and why is it universal for classical reversible computation?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain the Deutsch-Jozsa algorithm and how it determines if a function is constant or balanced in 1 query.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is quantum decoherence and how do environmental interactions destroy superposition?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does measurement in the Hadamard basis (+/-) differ from computational basis (0/1) measurement?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why is quantum cloning possible for orthogonal states but impossible for arbitrary non-orthogonal states?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the Schmidt decomposition and how does it quantify entanglement in bipartite systems?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the No-Communication Theorem preserve relativistic causality during entanglement collapse?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is a density matrix and how does it describe mixed quantum states?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Quantum entanglement allows instantaneous, faster-than-light communication of readable messages across galaxies.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A quantum computer achieves exponential speedups by evaluating every possible answer across multiple parallel universes simultaneously.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "You can easily duplicate an arbitrary unknown quantum state by applying a universal quantum copy gate.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Measuring a qubit in superposition reveals its alpha and beta probability amplitudes without altering the physical state.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Applying a Hadamard gate twice in succession inverts the state from |0> to |1>.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Quantum teleportation physically transports the material mass of a particle across space instantly.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A 2-qubit state is always separable into the product of two independent single-qubit states.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The Pauli-X gate performs a 90-degree phase rotation about the Z-axis on the Bloch sphere.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In quantum measurement, the sum of squared probability amplitudes can exceed 1 for normalized vectors.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A CNOT gate is an irreversible quantum operation that discards the control qubit.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Superposition means a qubit is oscillating rapidly between 0 and 1 like a spinning classical coin.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The No-Cloning Theorem states that you cannot copy classical bits using classical transistors.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Quantum teleportation allows sending quantum information without needing any classical communication channel.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A quantum computer can solve any problem instantaneously because qubits have infinite precision.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Applying the Pauli-Z gate to state |0> flips it into state |1>.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The Bell state (|00> + |11>)/sqrt(2) can be factored into (|0>+|1>)(x)(|0>+|1>).",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Quantum gates can be non-unitary and non-invertible in standard closed quantum circuits.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Measuring one qubit of an entangled pair allows the other astronaut to immediately detect that a measurement occurred.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The Hadamard gate creates entanglement between two independent qubits.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Quantum algorithms work by guessing all answers and filtering out the wrong ones classically.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A qubit's state vector |psi> has negative probabilities when alpha or beta are negative numbers.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The CNOT gate changes the state of the control qubit depending on the target qubit.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In quantum teleportation, the original quantum state remains intact on Alice's qubit after the protocol ends.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Bloch sphere poles represent entangled multi-qubit states.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The phase gate S flips the bit value of a qubit from 0 to 1.",
+    "expected_route": "diagnose"
+  }
+]

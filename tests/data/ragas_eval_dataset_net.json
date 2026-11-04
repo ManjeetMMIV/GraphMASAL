@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What is the difference between TCP flow control and TCP congestion control?",
+    "ground_truth": "Flow control prevents a fast sender from overflowing the specific receiving host's local buffer, enforced dynamically via the receiver advertised window (rwnd). Congestion control prevents traffic sources from overloading intermediate network routers and links across the Internet, enforced by the congestion window (cwnd)."
+  },
+  {
+    "question": "How does the TCP 3-way handshake establish connection state between client and server?",
+    "ground_truth": "The client sends a SYN packet with an initial sequence number (ISN_c). The server responds with a SYN-ACK packet containing its own initial sequence number (ISN_s) and acknowledging the client's ISN (ACK = ISN_c + 1). The client then sends an ACK segment confirming the server's sequence number (ACK = ISN_s + 1), completing the connection."
+  },
+  {
+    "question": "What is the purpose of the TIME_WAIT state in TCP connection termination?",
+    "ground_truth": "The endpoint performing an active close enters TIME_WAIT (typically 2 * Maximum Segment Lifetime, or 2-4 minutes) to ensure that its final ACK was received by the peer (retransmitting if necessary) and to allow all lingering, duplicate packets belonging to the connection to expire in the network before the port can be reused."
+  },
+  {
+    "question": "How does TCP AIMD (Additive-Increase Multiplicative-Decrease) converge to efficient and fair bandwidth sharing?",
+    "ground_truth": "In the congestion avoidance state, TCP increases cwnd linearly by 1 MSS each Round-Trip Time when ACKs arrive cleanly (additive increase). Upon detecting packet loss (a congestion signal), TCP halves cwnd (multiplicative decrease). When multiple flows share a bottleneck link, this sawtooth dynamic converges mathematically toward the optimal and fair bandwidth allocation."
+  },
+  {
+    "question": "How does the Fast Retransmit mechanism detect packet loss without waiting for a timeout?",
+    "ground_truth": "When a packet is lost while subsequent packets arrive, the receiver sends duplicate ACKs indicating the last in-order byte received. Upon receiving three duplicate ACKs for the same sequence number, the sender infers that the expected packet was lost and retransmits it immediately before the slow retransmission timeout (RTO) timer expires."
+  },
+  {
+    "question": "How does TLS 1.3 achieve a 1-RTT handshake compared to TLS 1.2?",
+    "ground_truth": "TLS 1.3 combines key exchange and cipher suite negotiation into the initial ClientHello message by having the client preemptively send Diffie-Hellman key shares for supported groups. The server selects the cipher, computes the shared secret, and responds with ServerHello and encrypted extensions in a single round trip."
+  },
+  {
+    "question": "What role do Certificate Authorities and digital certificates play in transport security?",
+    "ground_truth": "A Certificate Authority verifies an entity's identity and digitally signs an X.509 certificate containing the entity's public key using the CA's private key. Clients possess pre-installed root CA public keys to cryptographically verify the signature, preventing man-in-the-middle attacks."
+  },
+  {
+    "question": "What is the difference between Go-Back-N and Selective Repeat sliding window protocols?",
+    "ground_truth": "In Go-Back-N, the receiver discards all out-of-order packets and only sends cumulative ACKs; when a packet is lost, the sender retransmits all packets in the window starting from the lost one. In Selective Repeat, the receiver buffers out-of-order packets individually and sends individual ACKs, so the sender retransmits only unacknowledged packets."
+  },
+  {
+    "question": "What is the purpose of the 16-bit checksum in UDP and TCP headers?",
+    "ground_truth": "The checksum detects bit-level corruption introduced into segments during transmission across physical links and routers. The sender computes the 1's complement sum of header, data, and pseudo-header fields; the receiver recomputes the sum and discards corrupted segments."
+  },
+  {
+    "question": "How does conditional GET with ETags support web caching and reduce bandwidth consumption?",
+    "ground_truth": "When a client caches an HTTP resource, the server provides an ETag header representing a content hash. On subsequent requests, the client includes an If-None-Match header with the ETag. If the resource has not changed, the server responds with 304 Not Modified without sending the body, saving network bandwidth."
+  }
+]

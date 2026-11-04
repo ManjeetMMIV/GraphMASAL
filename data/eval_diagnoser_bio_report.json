@@ -1,0 +1,385 @@
+{
+  "total_cases": 30,
+  "accuracy_pct": 93.33,
+  "precision": 0.8824,
+  "recall": 1.0,
+  "f1_score": 0.9375,
+  "concept_attribution_accuracy": 0.8667,
+  "confusion": {
+    "TP": 15,
+    "FP": 2,
+    "TN": 13,
+    "FN": 0
+  },
+  "per_case_results": [
+    {
+      "id": 1,
+      "input": "Every single point mutation in an mRNA exon always alters the amino acid sequenc",
+      "expected_misconception": true,
+      "expected_concept": "bio-mutations",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-mutations"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3820.82
+    },
+    {
+      "id": 2,
+      "input": "Introns are translated by ribosomes into protective dummy amino acids and are th",
+      "expected_misconception": true,
+      "expected_concept": "bio-splicing",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-splicing"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2753.96
+    },
+    {
+      "id": 3,
+      "input": "When a ribosome reaches UAA or UAG, a termination tRNA binds and attaches a spec",
+      "expected_misconception": true,
+      "expected_concept": "bio-translation",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-translation"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2677.3
+    },
+    {
+      "id": 4,
+      "input": "The genetic code is degenerate, which means a single 3-base codon can randomly p",
+      "expected_misconception": true,
+      "expected_concept": "bio-central-dogma",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-central-dogma"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3862.49
+    },
+    {
+      "id": 5,
+      "input": "In eukaryotic cells, transcription and translation occur coupled together simult",
+      "expected_misconception": true,
+      "expected_concept": "bio-eukaryotic-transcription",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-eukaryotic-transcription"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2779.42
+    },
+    {
+      "id": 6,
+      "input": "Spliceosomes recognize introns by chopping out exons and linking the non-coding ",
+      "expected_misconception": true,
+      "expected_concept": "bio-splicing",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-splicing"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2743.47
+    },
+    {
+      "id": 7,
+      "input": "RNA polymerase requires a short pre-synthesized RNA primer to initiate transcrip",
+      "expected_misconception": true,
+      "expected_concept": "bio-prokaryotic-transcription",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-eukaryotic-transcription"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2936.63
+    },
+    {
+      "id": 8,
+      "input": "A frameshift insertion of exactly 3 nucleotides disrupts the reading frame for a",
+      "expected_misconception": true,
+      "expected_concept": "bio-mutations",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-mutations"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2969.81
+    },
+    {
+      "id": 9,
+      "input": "The poly-A tail is encoded directly in the genomic template DNA as a contiguous ",
+      "expected_misconception": true,
+      "expected_concept": "bio-rna-processing",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-rna-processing"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3165.88
+    },
+    {
+      "id": 10,
+      "input": "Ribosomes read mRNA in the 3' to 5' direction while synthesizing polypeptides fr",
+      "expected_misconception": true,
+      "expected_concept": "bio-translation",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-translation",
+        "bio-rna-processing"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 4164.08
+    },
+    {
+      "id": 11,
+      "input": "Prokaryotic mRNA undergoes extensive nuclear export and spliceosome intron excis",
+      "expected_misconception": true,
+      "expected_concept": "bio-prokaryotic-transcription",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-prokaryotic-transcription",
+        "bio-splicing",
+        "bio-rna-processing",
+        "bio-translation"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 6989.63
+    },
+    {
+      "id": 12,
+      "input": "Alternative splicing is a pathological mutation that always destroys the open re",
+      "expected_misconception": true,
+      "expected_concept": "bio-splicing",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-mutations"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 4028.99
+    },
+    {
+      "id": 13,
+      "input": "The promoter sequence is translated into the first 10-20 amino acids of the matu",
+      "expected_misconception": true,
+      "expected_concept": "bio-prokaryotic-transcription",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-prokaryotic-transcription"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2794.95
+    },
+    {
+      "id": 14,
+      "input": "Point mutations that change a codon to specify a premature stop codon are classi",
+      "expected_misconception": true,
+      "expected_concept": "bio-mutations",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-mutations"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2918.04
+    },
+    {
+      "id": 15,
+      "input": "Aminoacyl-tRNA synthetases attach amino acids to the anticodon loop of tRNA mole",
+      "expected_misconception": true,
+      "expected_concept": "bio-trna-activation",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-trna-activation"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2953.79
+    },
+    {
+      "id": 16,
+      "input": "The 5' cap and 3' poly-A tail protect eukaryotic mRNA from exonuclease degradati",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2124.77
+    },
+    {
+      "id": 17,
+      "input": "Alternative splicing enables a single pre-mRNA transcript to generate diverse pr",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2285.81
+    },
+    {
+      "id": 18,
+      "input": "During translation elongation, incoming aminoacyl-tRNA binds to the A site, pept",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-translation",
+        "bio-trna-activation"
+      ],
+      "classification": "FP",
+      "concept_correct": null,
+      "latency_ms": 3950.62
+    },
+    {
+      "id": 19,
+      "input": "Frameshift mutations caused by non-multiples of three insertions or deletions sh",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2197.47
+    },
+    {
+      "id": 20,
+      "input": "The genetic code is nearly universal across all life, with 64 triplet codons enc",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2186.09
+    },
+    {
+      "id": 21,
+      "input": "Prokaryotic RNA polymerase holoenzyme requires sigma factor to achieve promoter-",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2115.47
+    },
+    {
+      "id": 22,
+      "input": "In eukaryotes, general transcription factor TFIID contains TATA-binding protein ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2296.81
+    },
+    {
+      "id": 23,
+      "input": "Spliceosomes consist of five small nuclear ribonucleoproteins (snRNPs U1, U2, U4",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2587.46
+    },
+    {
+      "id": 24,
+      "input": "Each aminoacyl-tRNA synthetase enzyme exhibits high specificity for its cognate ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2015.32
+    },
+    {
+      "id": 25,
+      "input": "AUG serves as both the universal translation start codon and the codon for methi",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "bio-translation"
+      ],
+      "classification": "FP",
+      "concept_correct": null,
+      "latency_ms": 2867.46
+    },
+    {
+      "id": 26,
+      "input": "Silent mutations alter the nucleotide sequence of a codon without changing the e",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1852.35
+    },
+    {
+      "id": 27,
+      "input": "Molecular chaperones such as Hsp70 bind hydrophobic regions of unfolded nascent ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2287.31
+    },
+    {
+      "id": 28,
+      "input": "Release factors RF1 and RF2 recognize stop codons in prokaryotes, while eRF1 rec",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3266.36
+    },
+    {
+      "id": 29,
+      "input": "The wobble hypothesis accounts for how a single tRNA anticodon can recognize mul",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2155.28
+    },
+    {
+      "id": 30,
+      "input": "Eukaryotic pre-mRNA splicing occurs in the nucleus before mature mRNA is exporte",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2122.07
+    }
+  ]
+}

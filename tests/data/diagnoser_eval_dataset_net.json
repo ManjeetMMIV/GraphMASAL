@@ -1,0 +1,182 @@
+[
+  {
+    "user_input": "TCP flow control and congestion control are identical mechanisms that throttle packet send rates when intermediate ISP routers are congested.",
+    "has_misconception": true,
+    "affected_concept": "net-tcp-flow-control",
+    "explanation": "Flow control protects the receiver's local buffer from overflow (via rwnd advertised window). Congestion control protects intermediate network routers and links from congestion collapse (via cwnd)."
+  },
+  {
+    "user_input": "During a TLS 1.3 connection, every single video frame or HTTP request body is directly encrypted with the server's asymmetric public key.",
+    "has_misconception": true,
+    "affected_concept": "net-network-security",
+    "explanation": "Asymmetric encryption is computationally expensive. It is used only during handshake for key exchange and authentication; bulk data transmission is encrypted using fast symmetric ciphers (e.g. AES-GCM or ChaCha20)."
+  },
+  {
+    "user_input": "UDP provides zero error detection because omitting checksums is what allows it to achieve low latency streaming.",
+    "has_misconception": true,
+    "affected_concept": "net-udp-transport",
+    "explanation": "UDP includes an optional 16-bit checksum field to detect bit errors. UDP's speed stems from lack of handshakes, no retransmissions, and no ordering/congestion overhead, not absence of error detection."
+  },
+  {
+    "user_input": "In TCP connection teardown, the endpoint that initiates the close immediately terminates without waiting in the TIME_WAIT state.",
+    "has_misconception": true,
+    "affected_concept": "net-tcp-connection",
+    "explanation": "The active closer enters the TIME_WAIT state (typically 2*MSL) to ensure the final ACK was received by the remote peer and to allow lingering duplicate packets to expire."
+  },
+  {
+    "user_input": "When a packet is lost, TCP doubles the congestion window cwnd to force the packet through intermediate routers.",
+    "has_misconception": true,
+    "affected_concept": "net-tcp-congestion",
+    "explanation": "Upon detecting packet loss (congestion signal), TCP throttles back: AIMD halves cwnd (or drops to 1 MSS on timeout) to relieve network congestion."
+  },
+  {
+    "user_input": "In Go-Back-N, the receiver individually buffers and stores out-of-order packets until the missing packet is retransmitted.",
+    "has_misconception": true,
+    "affected_concept": "net-reliable-transfer",
+    "explanation": "Go-Back-N receivers discard all out-of-order packets without buffering. Selective Repeat is the protocol that buffers out-of-order packets individually."
+  },
+  {
+    "user_input": "TCP sequence numbers increment by 1 for each transmitted segment, regardless of segment byte size.",
+    "has_misconception": true,
+    "affected_concept": "net-reliable-transfer",
+    "explanation": "TCP sequence numbers track the byte stream: a sequence number corresponds to the byte offset of the first data byte in the segment payload."
+  },
+  {
+    "user_input": "Symmetric ciphers such as AES use a public key for encryption and a private key for decryption.",
+    "has_misconception": true,
+    "affected_concept": "net-network-security",
+    "explanation": "Symmetric ciphers use a single shared secret key for both encryption and decryption. Asymmetric ciphers (e.g. RSA) use public/private key pairs."
+  },
+  {
+    "user_input": "The receiver advertised window rwnd indicates how congested the global Internet routers and links are.",
+    "has_misconception": true,
+    "affected_concept": "net-tcp-flow-control",
+    "explanation": "rwnd represents available space in the destination host's receive buffer (flow control). The congestion window cwnd reflects network path congestion."
+  },
+  {
+    "user_input": "Fast Retransmit waits for the retransmission timer (RTO) to fully expire before resending a lost segment.",
+    "has_misconception": true,
+    "affected_concept": "net-tcp-congestion",
+    "explanation": "Fast Retransmit retransmits a lost segment immediately upon receiving 3 duplicate ACKs, without waiting for the slow RTO timer to expire."
+  },
+  {
+    "user_input": "Encapsulation means lower network layers strip away header metadata added by upper layers before transmission.",
+    "has_misconception": true,
+    "affected_concept": "net-layering",
+    "explanation": "Encapsulation appends headers as data moves down the stack (Application -> Transport -> Network -> Link). Decapsulation strips headers at the receiver."
+  },
+  {
+    "user_input": "Web caching with If-None-Match returns HTTP 200 OK when the cached resource has not changed.",
+    "has_misconception": true,
+    "affected_concept": "net-application-protocols",
+    "explanation": "If the cached ETag matches, the server returns 304 Not Modified with an empty body, instructing the client to use its local cache."
+  },
+  {
+    "user_input": "Slow Start increases cwnd linearly by 1 MSS per RTT, while Congestion Avoidance doubles cwnd exponentially.",
+    "has_misconception": true,
+    "affected_concept": "net-tcp-congestion",
+    "explanation": "The roles are inverted: Slow Start doubles cwnd exponentially every RTT; Congestion Avoidance increases cwnd linearly by 1 MSS per RTT."
+  },
+  {
+    "user_input": "A client generates digital signatures using the recipient's public key to prove sender identity.",
+    "has_misconception": true,
+    "affected_concept": "net-network-security",
+    "explanation": "Digital signatures are created by signing a hash with the sender's private key. Anyone with the sender's public key can verify the signature."
+  },
+  {
+    "user_input": "The TCP 3-way handshake begins with the client sending a FIN segment to initiate sequence numbers.",
+    "has_misconception": true,
+    "affected_concept": "net-tcp-connection",
+    "explanation": "The 3-way handshake begins with a SYN segment. FIN segments are used exclusively during connection termination."
+  },
+  {
+    "user_input": "TCP connection establishment uses a 3-way handshake: Client sends SYN, Server replies with SYN-ACK, and Client confirms with ACK.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct protocol definition of TCP 3-way handshake."
+  },
+  {
+    "user_input": "AIMD linearly increases congestion window cwnd by 1 MSS per RTT when no loss is detected, and cuts cwnd in half upon packet loss.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate formulation of Additive Increase Multiplicative Decrease."
+  },
+  {
+    "user_input": "Digital certificates contain the server's public key and identity, cryptographically signed by a trusted Certificate Authority.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of PKI certificate mechanics."
+  },
+  {
+    "user_input": "TCP sequence numbers track the byte stream offset of the first byte in the segment payload, not segment counts.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct definition of TCP sequence numbering."
+  },
+  {
+    "user_input": "The TIME_WAIT state allows lingering duplicate segments on the network to expire before the same port pair can be reused.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct purpose of TIME_WAIT."
+  },
+  {
+    "user_input": "UDP provides connectionless multiplexing with port numbers and error checking via checksum, without ordering or retransmission guarantees.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of UDP service model."
+  },
+  {
+    "user_input": "In Selective Repeat, the sender retransmits only individual unacknowledged packets that timed out, and the receiver buffers out-of-order packets.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of Selective Repeat."
+  },
+  {
+    "user_input": "TCP flow control matches send rate to receiving application drain rate by ensuring unacknowledged bytes do not exceed rwnd.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of TCP flow control."
+  },
+  {
+    "user_input": "TLS 1.3 reduces handshake latency to 1 RTT by sending key exchange shares in the initial ClientHello message.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct description of TLS 1.3 key exchange."
+  },
+  {
+    "user_input": "Fast Retransmit infers packet loss when three duplicate ACKs arrive for the same sequence number, avoiding full RTO timeout delays.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of Fast Retransmit."
+  },
+  {
+    "user_input": "HTTP/2 multiplexes multiple independent request-response streams over a single TCP connection using binary framing.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of HTTP/2 multiplexing."
+  },
+  {
+    "user_input": "The Internet 5-layer model consists of Application, Transport, Network, Link, and Physical layers.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct protocol stack taxonomy."
+  },
+  {
+    "user_input": "Conditional GET with If-None-Match allows servers to respond with 304 Not Modified if the cached entity tag has not changed.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct web caching mechanics."
+  },
+  {
+    "user_input": "Symmetric session keys generated during TLS handshake encrypt bulk HTTP application data using authenticated ciphers like AES-GCM.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of hybrid TLS encryption."
+  },
+  {
+    "user_input": "Packet switching routes individual datagrams independently through shared router queues, optimizing bandwidth utilization over circuit reservation.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate packet switching characteristics."
+  }
+]

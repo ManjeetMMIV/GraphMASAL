@@ -1,0 +1,498 @@
+{
+  "total_queries": 50,
+  "accuracy_pct": 100.0,
+  "macro_f1": 1.0,
+  "weighted_f1": 1.0,
+  "cohens_kappa": 1.0,
+  "confusion_matrix": {
+    "labels": [
+      "diagnose",
+      "retrieve"
+    ],
+    "matrix": [
+      [
+        25,
+        0
+      ],
+      [
+        0,
+        25
+      ]
+    ],
+    "note": "rows=true, cols=predicted"
+  },
+  "per_class": {
+    "diagnose": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    "retrieve": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    }
+  },
+  "latency": {
+    "avg_ms": 2045.14,
+    "p50_ms": 1938.36,
+    "p95_ms": 2306.71,
+    "p99_ms": 3624.36,
+    "min_ms": 1738.14,
+    "max_ms": 4837.07
+  },
+  "per_query_results": [
+    {
+      "id": 1,
+      "query": "What is the mathematical definition of a relation in Codd's relational model?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition of a concept in the relational model.",
+      "latency_ms": 4837.07
+    },
+    {
+      "id": 2,
+      "query": "Explain how relational projection and selection operators filter tuples.",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of relational projection and selection operators, which is a request for factual information.",
+      "latency_ms": 1871.86
+    },
+    {
+      "id": 3,
+      "query": "How does the memory hierarchy trade off volatility, latency, and cost per gigaby",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to memory hierarchy, which is a factual retrieval request.",
+      "latency_ms": 2324.69
+    },
+    {
+      "id": 4,
+      "query": "Why do disk-oriented DBMSs organize storage into fixed-size hardware blocks call",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a standard concept regarding the organization of storage in disk-oriented DBMSs.",
+      "latency_ms": 1878.61
+    },
+    {
+      "id": 5,
+      "query": "How does a slotted-page architecture organize tuple offsets and variable-length ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific technical concept related to slotted-page architecture, which is a factual retrieval request.",
+      "latency_ms": 2178.15
+    },
+    {
+      "id": 6,
+      "query": "What is a Record ID (RID) and how does it map to page number and slot offset?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of a concept related to Record ID (RID).",
+      "latency_ms": 1887.38
+    },
+    {
+      "id": 7,
+      "query": "What are the structural trade-offs between NSM (row store) and DSM (column store",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparison of structural trade-offs between two database storage models, which is a factual retrieval request.",
+      "latency_ms": 2193.66
+    },
+    {
+      "id": 8,
+      "query": "Why do OLAP analytical workloads achieve massive I/O savings on columnar DSM sto",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to OLAP workloads and columnar storage, indicating a request for factual information.",
+      "latency_ms": 1910.4
+    },
+    {
+      "id": 9,
+      "query": "Explain how the buffer pool manager coordinates frame allocation and page table ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to buffer pool management, indicating a request for factual retrieval.",
+      "latency_ms": 1789.28
+    },
+    {
+      "id": 10,
+      "query": "What is frame pinning in the buffer pool and why is a pin counter necessary?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a definition and explanation of a specific concept related to buffer pools, indicating a request for factual information.",
+      "latency_ms": 1929.63
+    },
+    {
+      "id": 11,
+      "query": "How does the buffer pool manager track and flush dirty pages to disk?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to buffer pool management, indicating a request for factual information.",
+      "latency_ms": 2117.81
+    },
+    {
+      "id": 12,
+      "query": "Explain how the CLOCK replacement policy uses a reference bit to approximate LRU",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to the CLOCK replacement policy.",
+      "latency_ms": 2066.85
+    },
+    {
+      "id": 13,
+      "query": "What is sequential scan flooding and how does it degrade standard LRU cache hit ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a definition and explanation of a specific concept related to caching and its impact on LRU cache hit rates.",
+      "latency_ms": 2056.52
+    },
+    {
+      "id": 14,
+      "query": "How does the LRU-K replacement policy solve the scan pollution problem?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to LRU-K replacement policy, indicating a request for factual information.",
+      "latency_ms": 2077.32
+    },
+    {
+      "id": 15,
+      "query": "What is the structural organization of internal versus leaf nodes in a B+ Tree?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual explanation about the structural organization of internal versus leaf nodes in a B+ Tree, which is a standard concept.",
+      "latency_ms": 1903.92
+    },
+    {
+      "id": 16,
+      "query": "How do B+ Trees maintain self-balancing depth during node overflow splits?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of how B+ Trees manage self-balancing during node overflow splits, which is a factual concept.",
+      "latency_ms": 1934.12
+    },
+    {
+      "id": 17,
+      "query": "Why are B+ Tree leaf nodes connected via doubly-linked pointers?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to B+ Trees, which is a factual retrieval request.",
+      "latency_ms": 2006.46
+    },
+    {
+      "id": 18,
+      "query": "What is the fundamental difference between a database lock and an internal stora",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparative explanation of two concepts \u2014 factual retrieval.",
+      "latency_ms": 1958.35
+    },
+    {
+      "id": 19,
+      "query": "How do read/write latches protect internal page memory from concurrent thread co",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to read/write latches and their function, indicating a request for factual information.",
+      "latency_ms": 1906.01
+    },
+    {
+      "id": 20,
+      "query": "What is a heap file and how are heap pages tracked via page directories?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of heap files and how heap pages are tracked, indicating a request for information.",
+      "latency_ms": 2073.9
+    },
+    {
+      "id": 21,
+      "query": "How are variable-length VARCHAR attributes represented inside slotted page tuple",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks a specific technical question about the representation of VARCHAR attributes in database tuples, indicating a request for factual information.",
+      "latency_ms": 1754.04
+    },
+    {
+      "id": 22,
+      "query": "What causes fragmentation inside a slotted page and how is it compacted?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to fragmentation in slotted pages, indicating a request for factual information.",
+      "latency_ms": 1940.87
+    },
+    {
+      "id": 23,
+      "query": "Why do B+ Tree leaf nodes have high fanout compared to binary search trees?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to B+ Trees and binary search trees, indicating a request for factual information.",
+      "latency_ms": 1927.65
+    },
+    {
+      "id": 24,
+      "query": "How does the WAL write-ahead log protocol ensure durability before dirty pages a",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to the WAL protocol, indicating a request for factual information.",
+      "latency_ms": 1738.14
+    },
+    {
+      "id": 25,
+      "query": "What are the advantages of static hashing versus dynamic extendible hashing?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparison of two hashing techniques, which is a factual retrieval request.",
+      "latency_ms": 1999.94
+    },
+    {
+      "id": 26,
+      "query": "Creating a secondary B+ Tree index on every column in a table will strictly acce",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about B+ Tree indexes that embodies a potential misconception regarding their impact on database operations, requiring diagnostic verification.",
+      "latency_ms": 1841.95
+    },
+    {
+      "id": 27,
+      "query": "A latch and a lock are identical synchronization primitives used interchangeably",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about latches and locks being identical synchronization primitives, which indicates a potential misconception that needs clarification.",
+      "latency_ms": 2159.7
+    },
+    {
+      "id": 28,
+      "query": "In slotted-page architecture, deleting a tuple leaves permanent unrecoverable ho",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about slotted-page architecture that expresses a misconception regarding tuple deletion and its effects on disk blocks.",
+      "latency_ms": 2205.33
+    },
+    {
+      "id": 29,
+      "query": "The buffer pool manager directly executes user SQL queries and evaluates relatio",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the buffer pool manager that embodies a potential misconception regarding its functionality.",
+      "latency_ms": 1935.85
+    },
+    {
+      "id": 30,
+      "query": "Standard LRU replacement policy is ideal for large sequential table scans becaus",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about LRU replacement policy that embodies a potential misconception regarding its effectiveness for large sequential table scans.",
+      "latency_ms": 2043.27
+    },
+    {
+      "id": 31,
+      "query": "B+ Tree leaf nodes store only the keys while actual record pointers are stored e",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about B+ Tree structure that contains a misconception regarding where record pointers are stored, requiring diagnostic verification.",
+      "latency_ms": 2232.93
+    },
+    {
+      "id": 32,
+      "query": "DSM column store is strictly superior to NSM row store for fast OLTP point updat",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about DSM and NSM that embodies a potential misconception regarding their performance characteristics for OLTP point updates.",
+      "latency_ms": 2187.94
+    },
+    {
+      "id": 33,
+      "query": "Database transactions automatically commit to non-volatile disk the instant the ",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about database transactions that embodies a potential misconception regarding the timing of commits.",
+      "latency_ms": 1823.84
+    },
+    {
+      "id": 34,
+      "query": "Frame pinning in the buffer pool means permanently locking a page into RAM so it",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about frame pinning that embodies a potential misconception, requiring clarification and diagnosis.",
+      "latency_ms": 1960.18
+    },
+    {
+      "id": 35,
+      "query": "Relational algebra allows duplicate tuples in a pure mathematical relation witho",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about relational algebra that expresses a misconception regarding the nature of mathematical relations and uniqueness.",
+      "latency_ms": 2362.15
+    },
+    {
+      "id": 36,
+      "query": "B+ Trees require rebuilding the entire tree from scratch whenever an inner node ",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about B+ Trees that embodies a potential misconception regarding how they handle inner node overflows.",
+      "latency_ms": 1902.05
+    },
+    {
+      "id": 37,
+      "query": "A dirty page in the buffer pool is a corrupted block that must be immediately di",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about dirty pages that contains a misconception, requiring diagnostic verification and remediation.",
+      "latency_ms": 1954.25
+    },
+    {
+      "id": 38,
+      "query": "Latches are held for the entire duration of a user transaction across multiple S",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about latches that embodies a potential misconception, requiring diagnostic verification.",
+      "latency_ms": 1878.28
+    },
+    {
+      "id": 39,
+      "query": "In columnar storage, reading all attributes of a single row is faster than in ro",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about columnar storage that embodies a potential misconception, requiring diagnostic verification.",
+      "latency_ms": 1775.08
+    },
+    {
+      "id": 40,
+      "query": "Disk pages can be read into memory byte-by-byte without reading the surrounding ",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about disk page reading that embodies a potential misconception regarding how disk pages are accessed.",
+      "latency_ms": 1869.16
+    },
+    {
+      "id": 41,
+      "query": "The CLOCK eviction algorithm requires sorting all buffer pool frames by exact ti",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the CLOCK eviction algorithm that embodies a potential misconception, requiring diagnostic verification.",
+      "latency_ms": 1840.99
+    },
+    {
+      "id": 42,
+      "query": "Locks protect internal C++ data structures against multi-threaded memory race co",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about locks in C++ that may contain a misconception, requiring diagnostic verification.",
+      "latency_ms": 1947.26
+    },
+    {
+      "id": 43,
+      "query": "A slotted page slot array grows from the bottom of the page upwards into the hea",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the structure of a slotted page that embodies a potential misconception, requiring clarification.",
+      "latency_ms": 2159.68
+    },
+    {
+      "id": 44,
+      "query": "B+ Trees cannot support range queries because their leaf nodes are unordered has",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about B+ Trees that contains a misconception regarding their structure and capabilities, requiring diagnostic verification and remediation.",
+      "latency_ms": 1919.71
+    },
+    {
+      "id": 45,
+      "query": "In OLAP analytics, reading an entire table with NSM row store uses less memory b",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about OLAP analytics that embodies a potential misconception regarding memory bandwidth usage between NSM and DSM.",
+      "latency_ms": 1903.5
+    },
+    {
+      "id": 46,
+      "query": "Unpinning a page in the buffer pool automatically causes it to be immediately fl",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about page unpinning and flushing that embodies a potential misconception, requiring diagnostic verification.",
+      "latency_ms": 1841.95
+    },
+    {
+      "id": 47,
+      "query": "A relational database table is stored on disk in the exact sorted order of inser",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the storage of relational database tables that embodies a misconception, requiring diagnostic verification.",
+      "latency_ms": 2170.64
+    },
+    {
+      "id": 48,
+      "query": "Buffer pool hit rate has no impact on overall DBMS query throughput.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about buffer pool hit rate and DBMS query throughput that embodies a potential misconception.",
+      "latency_ms": 1926.63
+    },
+    {
+      "id": 49,
+      "query": "Binary search trees are preferred over B+ trees for disk storage because they ha",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about binary search trees and B+ trees that embodies a potential misconception, requiring diagnostic verification.",
+      "latency_ms": 2284.72
+    },
+    {
+      "id": 50,
+      "query": "Deleting an index from a table causes all underlying table data to be permanentl",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the effects of deleting an index that embodies a potential misconception.",
+      "latency_ms": 1867.35
+    }
+  ]
+}

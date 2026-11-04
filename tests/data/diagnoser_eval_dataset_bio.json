@@ -1,0 +1,182 @@
+[
+  {
+    "user_input": "Every single point mutation in an mRNA exon always alters the amino acid sequence of the final protein.",
+    "has_misconception": true,
+    "affected_concept": "bio-mutations",
+    "explanation": "Because the genetic code is degenerate (redundant), many nucleotide substitutions at the wobble position result in silent (synonymous) mutations that specify the exact same amino acid."
+  },
+  {
+    "user_input": "Introns are translated by ribosomes into protective dummy amino acids and are then enzymatically pruned away during protein folding.",
+    "has_misconception": true,
+    "affected_concept": "bio-splicing",
+    "explanation": "Introns are non-coding sequences spliced out of pre-mRNA in the nucleus by spliceosomes before translation ever takes place; they are never translated."
+  },
+  {
+    "user_input": "When a ribosome reaches UAA or UAG, a termination tRNA binds and attaches a special terminator amino acid to finalize the polypeptide.",
+    "has_misconception": true,
+    "affected_concept": "bio-translation",
+    "explanation": "Stop codons do not recruit tRNA or specify amino acids. They bind protein release factors that catalyze hydrolysis of the bond between polypeptide and tRNA."
+  },
+  {
+    "user_input": "The genetic code is degenerate, which means a single 3-base codon can randomly produce any of 4 different amino acids depending on cell stress.",
+    "has_misconception": true,
+    "affected_concept": "bio-central-dogma",
+    "explanation": "Degeneracy means multiple codons can code for the same amino acid (e.g. 6 codons for Leucine), but each individual codon is unambiguous and codes for exactly one amino acid."
+  },
+  {
+    "user_input": "In eukaryotic cells, transcription and translation occur coupled together simultaneously on the same nascent mRNA transcript.",
+    "has_misconception": true,
+    "affected_concept": "bio-eukaryotic-transcription",
+    "explanation": "In eukaryotes, transcription occurs inside the nucleus and translation occurs in the cytoplasm. The nuclear membrane strictly separates the two processes in time and space."
+  },
+  {
+    "user_input": "Spliceosomes recognize introns by chopping out exons and linking the non-coding introns together into the final mRNA.",
+    "has_misconception": true,
+    "affected_concept": "bio-splicing",
+    "explanation": "Spliceosomes excise introns (which are degraded) and ligate exons together to form the mature protein-coding transcript."
+  },
+  {
+    "user_input": "RNA polymerase requires a short pre-synthesized RNA primer to initiate transcription just like DNA polymerase does.",
+    "has_misconception": true,
+    "affected_concept": "bio-prokaryotic-transcription",
+    "explanation": "Unlike DNA polymerase, RNA polymerase does not require a primer; it can initiate de novo RNA synthesis directly at promoter consensus sequences."
+  },
+  {
+    "user_input": "A frameshift insertion of exactly 3 nucleotides disrupts the reading frame for all remaining downstream codons in the protein.",
+    "has_misconception": true,
+    "affected_concept": "bio-mutations",
+    "explanation": "An insertion or deletion of exactly 3 nucleotides (or multiples of 3) adds or removes one or more complete amino acids without altering the downstream triplet reading frame."
+  },
+  {
+    "user_input": "The poly-A tail is encoded directly in the genomic template DNA as a contiguous stretch of 200 thymine nucleotides.",
+    "has_misconception": true,
+    "affected_concept": "bio-rna-processing",
+    "explanation": "The poly-A tail is added post-transcriptionally by poly-A polymerase using ATP, following cleavage at the AAUAAA signal sequence; it is not encoded in genomic DNA."
+  },
+  {
+    "user_input": "Ribosomes read mRNA in the 3' to 5' direction while synthesizing polypeptides from C-terminus to N-terminus.",
+    "has_misconception": true,
+    "affected_concept": "bio-translation",
+    "explanation": "Ribosomes translate mRNA strictly in the 5' to 3' direction, synthesizing the nascent polypeptide chain from N-terminus to C-terminus."
+  },
+  {
+    "user_input": "Prokaryotic mRNA undergoes extensive nuclear export and spliceosome intron excision before binding 70S ribosomes.",
+    "has_misconception": true,
+    "affected_concept": "bio-prokaryotic-transcription",
+    "explanation": "Prokaryotes lack nuclei and introns; transcription and translation are coupled concurrently in the cytoplasm without spliceosome processing."
+  },
+  {
+    "user_input": "Alternative splicing is a pathological mutation that always destroys the open reading frame.",
+    "has_misconception": true,
+    "affected_concept": "bio-splicing",
+    "explanation": "Alternative splicing is a normal, highly regulated eukaryotic mechanism that enables a single gene to encode multiple distinct functional protein isoforms."
+  },
+  {
+    "user_input": "The promoter sequence is translated into the first 10-20 amino acids of the mature protein.",
+    "has_misconception": true,
+    "affected_concept": "bio-prokaryotic-transcription",
+    "explanation": "Promoters are regulatory DNA binding sites for RNA polymerase. Transcription initiates downstream of the promoter, and promoters are never transcribed or translated."
+  },
+  {
+    "user_input": "Point mutations that change a codon to specify a premature stop codon are classified as missense mutations.",
+    "has_misconception": true,
+    "affected_concept": "bio-mutations",
+    "explanation": "A mutation converting an amino acid codon into a premature stop codon is a nonsense mutation. A missense mutation substitutes one amino acid for another."
+  },
+  {
+    "user_input": "Aminoacyl-tRNA synthetases attach amino acids to the anticodon loop of tRNA molecules.",
+    "has_misconception": true,
+    "affected_concept": "bio-trna-activation",
+    "explanation": "Synthetases attach amino acids to the CCA-3' acceptor stem of the tRNA, not to the anticodon loop."
+  },
+  {
+    "user_input": "The 5' cap and 3' poly-A tail protect eukaryotic mRNA from exonuclease degradation and aid nuclear export and ribosomal binding.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct factual description of post-transcriptional modifications."
+  },
+  {
+    "user_input": "Alternative splicing enables a single pre-mRNA transcript to generate diverse protein isoforms by including or excluding specific exons.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct definition of alternative splicing mechanics."
+  },
+  {
+    "user_input": "During translation elongation, incoming aminoacyl-tRNA binds to the A site, peptide bond forms at P site, and uncharged tRNA exits via E site.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of ribosomal translation steps."
+  },
+  {
+    "user_input": "Frameshift mutations caused by non-multiples of three insertions or deletions shift the reading frame and typically yield premature nonsense stop codons.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of frameshift consequences."
+  },
+  {
+    "user_input": "The genetic code is nearly universal across all life, with 64 triplet codons encoding 20 standard amino acids and 3 termination signals.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct universal genetic code definition."
+  },
+  {
+    "user_input": "Prokaryotic RNA polymerase holoenzyme requires sigma factor to achieve promoter-specific binding at -10 and -35 consensus boxes.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct prokaryotic transcription initiation."
+  },
+  {
+    "user_input": "In eukaryotes, general transcription factor TFIID contains TATA-binding protein (TBP) that binds the TATA box in core promoters.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate description of TATA-binding protein."
+  },
+  {
+    "user_input": "Spliceosomes consist of five small nuclear ribonucleoproteins (snRNPs U1, U2, U4, U5, and U6) that catalyze two transesterification reactions.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate biochemical description of spliceosome."
+  },
+  {
+    "user_input": "Each aminoacyl-tRNA synthetase enzyme exhibits high specificity for its cognate amino acid and corresponding tRNA isoacceptors.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct description of synthetase fidelity."
+  },
+  {
+    "user_input": "AUG serves as both the universal translation start codon and the codon for methionine in eukaryotic translation.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct start codon specification."
+  },
+  {
+    "user_input": "Silent mutations alter the nucleotide sequence of a codon without changing the encoded amino acid due to code redundancy.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of silent mutations."
+  },
+  {
+    "user_input": "Molecular chaperones such as Hsp70 bind hydrophobic regions of unfolded nascent chains to prevent misfolding and aggregation.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate chaperone mechanics."
+  },
+  {
+    "user_input": "Release factors RF1 and RF2 recognize stop codons in prokaryotes, while eRF1 recognizes all three stop codons in eukaryotes.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct release factor taxonomy."
+  },
+  {
+    "user_input": "The wobble hypothesis accounts for how a single tRNA anticodon can recognize multiple synonymous codons differing at the third base.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct definition of Crick's wobble hypothesis."
+  },
+  {
+    "user_input": "Eukaryotic pre-mRNA splicing occurs in the nucleus before mature mRNA is exported through nuclear pore complexes.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct subcellular localization."
+  }
+]

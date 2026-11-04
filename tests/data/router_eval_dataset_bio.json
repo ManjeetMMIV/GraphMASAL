@@ -1,0 +1,202 @@
+[
+  {
+    "user_input": "What is the Central Dogma of molecular biology and how does genetic information flow?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain the triplet codon structure and the degeneracy of the universal genetic code.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are the -10 and -35 consensus promoter sequences in prokaryotic transcription?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What role does the sigma factor play in RNA polymerase holoenzyme promoter recognition?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the TATA box direct RNA Polymerase II binding in eukaryotic promoters?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the function of transcription factor TFIID in assembling the pre-initiation complex?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain the chemical structure and biological function of the 5' 7-methylguanosine cap.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does polyadenylation (3' poly-A tail) protect mRNA from 3' exonucleases?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are snRNAs and snRNPs and how do they assemble the spliceosome complex?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how lariat intron formation occurs during pre-mRNA splicing.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is alternative splicing and how does it generate diverse protein isoforms from one gene?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How do aminoacyl-tRNA synthetases attach specific amino acids to corresponding tRNA molecules?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain the structure of the tRNA anticodon loop and how it base-pairs with mRNA codons.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are the roles of the A (aminoacyl), P (peptidyl), and E (exit) sites on ribosomes?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How do protein release factors recognize UAA, UAG, and UGA stop codons to terminate translation?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between a silent (synonymous) mutation and a missense mutation?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How do nonsense mutations introduce premature stop codons and cause truncated proteins?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What causes frameshift mutations and why do insertions/deletions of 1 or 2 bases disrupt translation?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How do molecular chaperones assist nascent polypeptide chains in folding into native tertiary shapes?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between monocistronic and polycistronic mRNA transcripts?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does RNA Polymerase II terminate transcription in eukaryotic cells?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain the wobble hypothesis and how non-Watson-Crick base pairing occurs at the third codon position.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the Kozak sequence and how does it facilitate translation initiation in eukaryotes?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How do signal peptides guide newly synthesized polypeptides to the endoplasmic reticulum?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the Shine-Dalgarno sequence in prokaryotic translation initiation?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Every single nucleotide substitution in an exon always changes the resulting amino acid of the protein.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Introns are translated by ribosomes into junk amino acids and then chopped off after protein folding.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A stop codon recruits a specialized tRNA molecule that binds a unique termination amino acid.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "RNA polymerase requires a short pre-existing RNA primer to begin transcription just like DNA polymerase does.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In eukaryotic cells, transcription and translation occur concurrently on the exact same mRNA strand.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "All mutations within coding exons are harmful nonsense mutations that terminate translation immediately.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The 5' cap is added to the 3' end of the mRNA transcript after translation has already terminated.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Degeneracy of the genetic code means that one single codon can randomly code for four different amino acids.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Prokaryotic mRNA undergoes extensive spliceosome processing before binding to ribosomes.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Ribosomes read mRNA in the 3' to 5' direction while assembling amino acids.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Aminoacyl-tRNA synthetases bind amino acids randomly without verifying the tRNA anticodon sequence.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Alternative splicing is a catastrophic genetic error that always results in non-functional proteins.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Promoter sequences are translated into the first 10 amino acids of every polypeptide chain.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A frameshift insertion of exactly 3 nucleotides disrupts all downstream amino acids for the rest of the protein.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The poly-A tail is encoded directly in the genomic DNA sequence as a string of 200 consecutive thymines.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Transcription factors directly catalyze the synthesis of phosphodiester bonds in RNA transcripts.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Eukaryotic transcription initiation does not require any auxiliary proteins once RNA Pol II binds DNA.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The P site on the ribosome is where newly incoming charged tRNAs first bind to the codon.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Silent mutations alter the primary amino acid sequence while maintaining the exact same DNA sequence.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Spliceosomes remove exons and splice introns together to form the mature mRNA transcript.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Sigma factor remains permanently attached to prokaryotic RNA polymerase throughout elongation and termination.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The genetic code differs drastically between humans, plants, and bacteria with completely incompatible codons.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Translation termination occurs when the ribosome runs out of ATP and stalls on the transcript.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Post-translational modifications occur inside the nucleus before mRNA is exported.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Point mutations that introduce a stop codon are called missense mutations.",
+    "expected_route": "diagnose"
+  }
+]

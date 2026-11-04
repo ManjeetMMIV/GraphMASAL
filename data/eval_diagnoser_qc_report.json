@@ -1,0 +1,380 @@
+{
+  "total_cases": 30,
+  "accuracy_pct": 93.33,
+  "precision": 0.8824,
+  "recall": 1.0,
+  "f1_score": 0.9375,
+  "concept_attribution_accuracy": 0.7333,
+  "confusion": {
+    "TP": 15,
+    "FP": 2,
+    "TN": 13,
+    "FN": 0
+  },
+  "per_case_results": [
+    {
+      "id": 1,
+      "input": "Because entangled Bell states correlate instantaneously, two astronauts can use ",
+      "expected_misconception": true,
+      "expected_concept": "qc-entanglement-bell",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-entanglement-bell"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3963.02
+    },
+    {
+      "id": 2,
+      "input": "I can build a quantum backup system that clones any unknown incoming quantum sta",
+      "expected_misconception": true,
+      "expected_concept": "qc-no-cloning",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-no-cloning"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2753.94
+    },
+    {
+      "id": 3,
+      "input": "Measuring a qubit allows the experimenter to directly read out the continuous co",
+      "expected_misconception": true,
+      "expected_concept": "qc-measurement-collapse",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-measurement-collapse"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2619.94
+    },
+    {
+      "id": 4,
+      "input": "Quantum teleportation physically moves matter and atoms from Alice to Bob throug",
+      "expected_misconception": true,
+      "expected_concept": "qc-quantum-teleportation",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-quantum-teleportation"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3001.0
+    },
+    {
+      "id": 5,
+      "input": "Applying a Hadamard gate twice in succession inverts the state vector from |0> i",
+      "expected_misconception": true,
+      "expected_concept": "qc-single-qubit-gates",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-single-qubit-gates"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2713.3
+    },
+    {
+      "id": 6,
+      "input": "Every 2-qubit quantum state can be factored cleanly into the tensor product of t",
+      "expected_misconception": true,
+      "expected_concept": "qc-entanglement-bell",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-no-cloning"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 3197.59
+    },
+    {
+      "id": 7,
+      "input": "The Pauli-X gate acts as a phase-flip gate that leaves |0> unchanged and maps |1",
+      "expected_misconception": true,
+      "expected_concept": "qc-single-qubit-gates",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-single-qubit-gates"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2693.49
+    },
+    {
+      "id": 8,
+      "input": "Quantum computers get their speedup by simulating an exponential number of class",
+      "expected_misconception": true,
+      "expected_concept": "qc-qubits-superposition",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-no-cloning"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2708.96
+    },
+    {
+      "id": 9,
+      "input": "A CNOT gate is an irreversible quantum operation that permanently destroys the t",
+      "expected_misconception": true,
+      "expected_concept": "qc-controlled-gates",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-controlled-gates"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2816.21
+    },
+    {
+      "id": 10,
+      "input": "Quantum teleportation allows Alice to transmit a qubit's state to Bob with zero ",
+      "expected_misconception": true,
+      "expected_concept": "qc-quantum-teleportation",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-quantum-teleportation"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2869.82
+    },
+    {
+      "id": 11,
+      "input": "In quantum measurement, negative probability amplitude coefficients mean the par",
+      "expected_misconception": true,
+      "expected_concept": "qc-measurement-collapse",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-measurement-collapse"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2794.76
+    },
+    {
+      "id": 12,
+      "input": "Applying a single Hadamard gate to state |00> entangles the two qubits into a Be",
+      "expected_misconception": true,
+      "expected_concept": "qc-controlled-gates",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-entanglement-bell"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2685.3
+    },
+    {
+      "id": 13,
+      "input": "In quantum teleportation, the original quantum state remains intact on Alice's q",
+      "expected_misconception": true,
+      "expected_concept": "qc-no-cloning",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-no-cloning"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 2874.82
+    },
+    {
+      "id": 14,
+      "input": "A qubit in state |0> has a probability of 0.5 of being measured as 0 in the comp",
+      "expected_misconception": true,
+      "expected_concept": "qc-measurement-collapse",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-qubits-superposition"
+      ],
+      "classification": "TP",
+      "concept_correct": false,
+      "latency_ms": 2693.5
+    },
+    {
+      "id": 15,
+      "input": "The CNOT gate flips the control qubit whenever the target qubit is in state |1>.",
+      "expected_misconception": true,
+      "expected_concept": "qc-controlled-gates",
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-controlled-gates"
+      ],
+      "classification": "TP",
+      "concept_correct": true,
+      "latency_ms": 3053.37
+    },
+    {
+      "id": 16,
+      "input": "A qubit in state |psi> = alpha|0> + beta|1> requires |alpha|^2 + |beta|^2 = 1 to",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1903.39
+    },
+    {
+      "id": 17,
+      "input": "The Hadamard gate transforms basis states |0> into (|0> + |1>)/sqrt(2) and |1> i",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3514.18
+    },
+    {
+      "id": 18,
+      "input": "The CNOT gate flips the target qubit if and only if the control qubit is in stat",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3495.25
+    },
+    {
+      "id": 19,
+      "input": "An entangled state cannot be expressed as a single tensor product of individual ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1982.43
+    },
+    {
+      "id": 20,
+      "input": "The No-Cloning Theorem states that an unknown arbitrary quantum state cannot be ",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2136.91
+    },
+    {
+      "id": 21,
+      "input": "Quantum teleportation reconstructs an unknown qubit state on Bob's qubit using a",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2006.0
+    },
+    {
+      "id": 22,
+      "input": "Applying a Hadamard gate twice in succession yields the identity operator becaus",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-single-qubit-gates"
+      ],
+      "classification": "FP",
+      "concept_correct": null,
+      "latency_ms": 2847.84
+    },
+    {
+      "id": 23,
+      "input": "Pauli-X acts as a bit-flip gate swapping |0> and |1>, while Pauli-Z introduces a",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2432.21
+    },
+    {
+      "id": 24,
+      "input": "The Bloch sphere represents pure single-qubit states as points on the surface of",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2207.47
+    },
+    {
+      "id": 25,
+      "input": "Two-qubit states reside in a 4-dimensional complex Hilbert space formed by the t",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 3483.01
+    },
+    {
+      "id": 26,
+      "input": "The four Bell states form a complete orthonormal basis for two-qubit entangled s",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1933.72
+    },
+    {
+      "id": 27,
+      "input": "Measurement in quantum mechanics is a non-unitary, projective operation that irr",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1932.74
+    },
+    {
+      "id": 28,
+      "input": "The No-Communication Theorem ensures that local measurement on an entangled part",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": true,
+      "predicted_concepts": [
+        "qc-no-cloning"
+      ],
+      "classification": "FP",
+      "concept_correct": null,
+      "latency_ms": 3566.61
+    },
+    {
+      "id": 29,
+      "input": "A CNOT gate preceded by a Hadamard gate on the first qubit generates maximal ent",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 2986.62
+    },
+    {
+      "id": 30,
+      "input": "Quantum algorithms rely on constructive interference to boost probability amplit",
+      "expected_misconception": false,
+      "expected_concept": null,
+      "predicted_misconception": false,
+      "predicted_concepts": [],
+      "classification": "TN",
+      "concept_correct": null,
+      "latency_ms": 1886.15
+    }
+  ]
+}

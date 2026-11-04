@@ -1,0 +1,220 @@
+{
+  "domain": "Database Systems",
+  "domain_key": "db",
+  "summary": {
+    "msms": {
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_coverage": 1.0
+    },
+    "bfs": {
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_coverage": 1.0
+    },
+    "delta_msms_minus_bfs": {
+      "pathsim": 0.0,
+      "node_similarity": 0.0,
+      "edge_similarity": 0.0,
+      "sequence_similarity": 0.0,
+      "path_efficiency": 0.0,
+      "prerequisite_integrity": 0.0
+    }
+  },
+  "msms_per_scenario": [
+    {
+      "scenario": "slotted_page_path",
+      "method": "msms",
+      "description": "Student knows Relational Model -> wants to learn Page Layout",
+      "expert_path": [
+        "Relational Model and Relational Algebra",
+        "Database Memory and Disk Storage Hierarchy",
+        "Slotted-Page Architecture and Record Storage"
+      ],
+      "expert_path_ids": [
+        "db-relational-model",
+        "db-storage-hierarchy",
+        "db-page-layout"
+      ],
+      "generated_path": [
+        "Relational Model and Relational Algebra",
+        "Database Memory and Disk Storage Hierarchy",
+        "Slotted-Page Architecture and Record Storage"
+      ],
+      "generated_path_ids": [
+        "db-relational-model",
+        "db-storage-hierarchy",
+        "db-page-layout"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "b_plus_tree_path",
+      "method": "msms",
+      "description": "Student knows Page Layout -> wants to learn B+ Trees",
+      "expert_path": [
+        "Slotted-Page Architecture and Record Storage",
+        "B+ Tree Balanced Index Structures"
+      ],
+      "expert_path_ids": [
+        "db-page-layout",
+        "db-b-plus-trees"
+      ],
+      "generated_path": [
+        "Slotted-Page Architecture and Record Storage",
+        "B+ Tree Balanced Index Structures"
+      ],
+      "generated_path_ids": [
+        "db-page-layout",
+        "db-b-plus-trees"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "buffer_replacement_path",
+      "method": "msms",
+      "description": "Student knows Storage Hierarchy -> wants to learn Buffer Replacement",
+      "expert_path": [
+        "Database Memory and Disk Storage Hierarchy",
+        "Buffer Pool Manager and Frame Pinning",
+        "Buffer Replacement Policies: LRU and CLOCK"
+      ],
+      "expert_path_ids": [
+        "db-storage-hierarchy",
+        "db-buffer-pool",
+        "db-replacement-policies"
+      ],
+      "generated_path": [
+        "Database Memory and Disk Storage Hierarchy",
+        "Buffer Pool Manager and Frame Pinning",
+        "Buffer Replacement Policies: LRU and CLOCK"
+      ],
+      "generated_path_ids": [
+        "db-storage-hierarchy",
+        "db-buffer-pool",
+        "db-replacement-policies"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    }
+  ],
+  "bfs_per_scenario": [
+    {
+      "scenario": "slotted_page_path",
+      "method": "bfs",
+      "description": "Student knows Relational Model -> wants to learn Page Layout",
+      "expert_path": [
+        "Relational Model and Relational Algebra",
+        "Database Memory and Disk Storage Hierarchy",
+        "Slotted-Page Architecture and Record Storage"
+      ],
+      "expert_path_ids": [
+        "db-relational-model",
+        "db-storage-hierarchy",
+        "db-page-layout"
+      ],
+      "generated_path": [
+        "Relational Model and Relational Algebra",
+        "Database Memory and Disk Storage Hierarchy",
+        "Slotted-Page Architecture and Record Storage"
+      ],
+      "generated_path_ids": [
+        "db-relational-model",
+        "db-storage-hierarchy",
+        "db-page-layout"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "b_plus_tree_path",
+      "method": "bfs",
+      "description": "Student knows Page Layout -> wants to learn B+ Trees",
+      "expert_path": [
+        "Slotted-Page Architecture and Record Storage",
+        "B+ Tree Balanced Index Structures"
+      ],
+      "expert_path_ids": [
+        "db-page-layout",
+        "db-b-plus-trees"
+      ],
+      "generated_path": [
+        "Slotted-Page Architecture and Record Storage",
+        "B+ Tree Balanced Index Structures"
+      ],
+      "generated_path_ids": [
+        "db-page-layout",
+        "db-b-plus-trees"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    },
+    {
+      "scenario": "buffer_replacement_path",
+      "method": "bfs",
+      "description": "Student knows Storage Hierarchy -> wants to learn Buffer Replacement",
+      "expert_path": [
+        "Database Memory and Disk Storage Hierarchy",
+        "Buffer Pool Manager and Frame Pinning",
+        "Buffer Replacement Policies: LRU and CLOCK"
+      ],
+      "expert_path_ids": [
+        "db-storage-hierarchy",
+        "db-buffer-pool",
+        "db-replacement-policies"
+      ],
+      "generated_path": [
+        "Database Memory and Disk Storage Hierarchy",
+        "Buffer Pool Manager and Frame Pinning",
+        "Buffer Replacement Policies: LRU and CLOCK"
+      ],
+      "generated_path_ids": [
+        "db-storage-hierarchy",
+        "db-buffer-pool",
+        "db-replacement-policies"
+      ],
+      "pathsim": 1.0,
+      "node_similarity": 1.0,
+      "edge_similarity": 1.0,
+      "sequence_similarity": 1.0,
+      "path_efficiency": 1.0,
+      "prerequisite_integrity": 1.0,
+      "sink_reached": true
+    }
+  ]
+}

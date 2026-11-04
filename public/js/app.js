@@ -1729,6 +1729,19 @@ const dashboardActivePaths      = document.getElementById('dashboardActivePaths'
 const dashboardDoubtLog         = document.getElementById('dashboardDoubtLog');
 const dashboardActivityFeed     = document.getElementById('dashboardActivityFeed');
 
+// Class Overview DOM Elements
+const teacherClassDashboard     = document.getElementById('teacherClassDashboard');
+const btnViewClassOverview      = document.getElementById('btnViewClassOverview');
+const badgeClassStudentCount    = document.getElementById('badgeClassStudentCount');
+const btnBackToClassOverview    = document.getElementById('btnBackToClassOverview');
+const classStatTotalStudents    = document.getElementById('classStatTotalStudents');
+const classStatAvgMastery       = document.getElementById('classStatAvgMastery');
+const classStatTotalDoubts      = document.getElementById('classStatTotalDoubts');
+const classStatAtRisk           = document.getElementById('classStatAtRisk');
+const classRosterTableBody      = document.getElementById('classRosterTableBody');
+const classConceptAnalyticsList = document.getElementById('classConceptAnalyticsList');
+const classRecentDoubtsList     = document.getElementById('classRecentDoubtsList');
+
 // Login Tabs Switchers
 tabStudent.addEventListener('click', () => {
     tabStudent.className = "flex-1 pb-3 text-center border-b-2 border-primary text-sm font-semibold text-primary transition-all";
@@ -1799,10 +1812,7 @@ teacherLoginForm.addEventListener('submit', async (e) => {
         }, 380);
 
         await loadMonitoredStudents();
-        
-        state.selectedStudentId = '';
-        teacherPlaceholder.classList.remove('hidden');
-        teacherStudentDashboard.classList.add('hidden');
+        showClassOverview();
     } catch (err) {
         console.error(err);
         teacherAuthError.textContent = 'Failed to load teacher console. Is the backend running?';
@@ -1820,6 +1830,7 @@ async function loadMonitoredStudents() {
         const res = await authFetch(`/api/teacher/${encodeURIComponent(state.teacherId)}/students`);
         const data = await res.json();
         state.monitoredStudents = data.students || [];
+        if (badgeClassStudentCount) badgeClassStudentCount.textContent = state.monitoredStudents.length;
         renderMonitoredStudentsList();
     } catch (err) {
         console.warn('Failed to load monitored students', err);
@@ -1895,6 +1906,149 @@ async function removeMonitoredStudent(studentId) {
     }
 }
 
+// Show Class-Wide Overview Dashboard
+async function showClassOverview() {
+    state.selectedStudentId = '';
+    document.querySelectorAll('.student-item').forEach(el => el.classList.remove('active'));
+    if (btnViewClassOverview) {
+        btnViewClassOverview.classList.add('bg-indigo-100', 'border-indigo-300');
+    }
+    
+    if (teacherClassDashboard) teacherClassDashboard.classList.remove('hidden');
+    if (teacherStudentDashboard) teacherStudentDashboard.classList.add('hidden');
+    
+    await loadClassAnalytics();
+}
+
+// Load and Render Class-Wide Analytics
+async function loadClassAnalytics() {
+    if (!state.teacherId) return;
+    try {
+        const res = await authFetch(`/api/teacher/${encodeURIComponent(state.teacherId)}/class-analytics`);
+        if (!res.ok) throw new Error('Failed to load class analytics');
+        const data = await res.json();
+        renderClassAnalytics(data);
+    } catch (err) {
+        console.error('Error loading class analytics:', err);
+        if (classRosterTableBody) {
+            classRosterTableBody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-red-400">Failed to load class analytics.</td></tr>`;
+        }
+    }
+}
+
+// Render Class-Wide Analytics UI
+function renderClassAnalytics(data) {
+    if (badgeClassStudentCount) badgeClassStudentCount.textContent = data.total_students || 0;
+    if (classStatTotalStudents) classStatTotalStudents.textContent = data.total_students || 0;
+    if (classStatAvgMastery) classStatAvgMastery.textContent = `${data.class_avg_mastery || 0}%`;
+    if (classStatTotalDoubts) classStatTotalDoubts.textContent = data.total_doubts || 0;
+    if (classStatAtRisk) classStatAtRisk.textContent = data.at_risk_count || 0;
+
+    // 1. Roster Table
+    const students = data.students || [];
+    if (!students.length) {
+        classRosterTableBody.innerHTML = `
+            <tr>
+                <td colspan="7" class="text-center py-8 text-slate-400 italic">
+                    <i class="fa-solid fa-user-plus text-lg mb-1 block"></i>
+                    No students added yet. Add a student ID in the sidebar to begin tracking.
+                </td>
+            </tr>`;
+    } else {
+        classRosterTableBody.innerHTML = students.map(s => {
+            const statusBadge = s.status === 'Excelling' 
+                ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i class="fa-solid fa-circle-check text-[9px] mr-1"></i>Excelling</span>`
+                : s.status === 'Needs Attention'
+                ? `<span class="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i class="fa-solid fa-triangle-exclamation text-[9px] mr-1"></i>Needs Attention</span>`
+                : `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i class="fa-solid fa-clock text-[9px] mr-1"></i>On Track</span>`;
+
+            const barColor = s.mastery_rate >= 75 ? 'bg-emerald-500' : s.mastery_rate >= 40 ? 'bg-amber-500' : 'bg-red-500';
+
+            return `
+                <tr class="hover:bg-card/40 transition-colors">
+                    <td class="py-3 px-3 font-semibold text-slate-800 flex items-center gap-2">
+                        <div class="w-6 h-6 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center font-bold text-[10px]">
+                            ${s.student_id.substring(0, 2).toUpperCase()}
+                        </div>
+                        <span>${s.student_id}</span>
+                    </td>
+                    <td class="py-3 px-3">${statusBadge}</td>
+                    <td class="py-3 px-3">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-xs text-slate-700 min-w-[32px]">${s.mastery_rate}%</span>
+                            <div class="h-2 flex-1 bg-surface rounded-full overflow-hidden border border-border/50">
+                                <div class="h-full ${barColor} rounded-full" style="width: ${s.mastery_rate}%;"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 text-center font-semibold text-emerald-600">${s.strong_count}</td>
+                    <td class="py-3 px-3 text-center font-semibold text-amber-500">${s.weak_count}</td>
+                    <td class="py-3 px-3 text-center">
+                        ${s.doubts_count > 0 ? `<span class="bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full font-bold text-[10px]">${s.doubts_count}</span>` : '<span class="text-slate-400">0</span>'}
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                        <button onclick="selectStudent('${s.student_id}')" class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-lg border border-indigo-200 hover:border-indigo-600 transition-all shadow-sm">
+                            Inspect <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // 2. Concept Bottlenecks
+    const concepts = data.concept_analytics || [];
+    if (!concepts.length) {
+        classConceptAnalyticsList.innerHTML = `<div class="text-xs text-slate-400 italic py-4 text-center">No concept mastery recorded.</div>`;
+    } else {
+        classConceptAnalyticsList.innerHTML = concepts.map(c => {
+            const barColor = c.avg_mastery >= 75 ? 'bg-emerald-500' : c.avg_mastery >= 40 ? 'bg-amber-500' : 'bg-red-500';
+            return `
+                <div class="bg-surface/60 border border-border/70 rounded-xl p-3 hover:border-indigo-300 transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="text-xs font-semibold text-slate-800 truncate">${c.name}</span>
+                            <span class="text-[9px] bg-slate-100 text-slate-500 border border-slate-200 px-1.5 py-0.2 rounded font-medium flex-shrink-0">${c.domain}</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-700 ml-2">${c.avg_mastery}%</span>
+                    </div>
+                    <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden mb-2">
+                        <div class="h-full ${barColor} rounded-full" style="width: ${c.avg_mastery}%;"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-500">
+                        <span class="flex items-center gap-1 text-amber-600"><i class="fa-solid fa-triangle-exclamation text-[9px]"></i> ${c.struggling_students} need review</span>
+                        <span class="flex items-center gap-1 text-emerald-600"><i class="fa-solid fa-circle-check text-[9px]"></i> ${c.mastered_students} mastered</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // 3. Recent Class Doubts
+    const doubts = data.recent_class_doubts || [];
+    if (!doubts.length) {
+        classRecentDoubtsList.innerHTML = `<div class="text-xs text-slate-400 italic py-4 text-center">No misconceptions recorded across students. The class is learning smoothly!</div>`;
+    } else {
+        classRecentDoubtsList.innerHTML = doubts.map(d => {
+            const timeAgo = d.timestamp ? formatTimestamp(d.timestamp) : 'recently';
+            return `
+                <div class="bg-surface/60 border border-red-100 rounded-xl p-3 hover:border-red-300 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded"><i class="fa-solid fa-user-graduate mr-1"></i>${d.student_id || 'Student'}</span>
+                        <span class="text-[9px] text-slate-400">${timeAgo}</span>
+                    </div>
+                    <p class="text-xs font-medium text-slate-800 my-1 line-clamp-2">"${escapeHtml(d.user_query || d.question || '')}"</p>
+                    ${d.detected_misconception || d.misconception_reason ? `
+                        <div class="text-[10px] text-red-600 bg-red-50/60 border border-red-200/60 rounded px-2 py-1 mt-1">
+                            <span class="font-semibold">Misconception:</span> ${escapeHtml(d.detected_misconception || d.misconception_reason)}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+}
+
 // Select Student and Load Progress
 async function selectStudent(studentId) {
     state.selectedStudentId = studentId;
@@ -1902,9 +2056,12 @@ async function selectStudent(studentId) {
     document.querySelectorAll('.student-item').forEach(el => {
         el.classList.toggle('active', el.dataset.id === studentId);
     });
+    if (btnViewClassOverview) {
+        btnViewClassOverview.classList.remove('bg-indigo-100', 'border-indigo-300');
+    }
 
-    teacherPlaceholder.classList.add('hidden');
-    teacherStudentDashboard.classList.remove('hidden');
+    if (teacherClassDashboard) teacherClassDashboard.classList.add('hidden');
+    if (teacherStudentDashboard) teacherStudentDashboard.classList.remove('hidden');
     
     teacherSelectedStudentTitle.textContent = studentId;
     
@@ -2113,3 +2270,11 @@ teacherLogoutBtn.addEventListener('click', async () => {
     teacherAuthError.classList.add('hidden');
 });
 
+
+// Class Overview Navigation Listeners
+if (btnViewClassOverview) {
+    btnViewClassOverview.addEventListener('click', showClassOverview);
+}
+if (btnBackToClassOverview) {
+    btnBackToClassOverview.addEventListener('click', showClassOverview);
+}

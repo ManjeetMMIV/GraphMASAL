@@ -1,0 +1,498 @@
+{
+  "total_queries": 50,
+  "accuracy_pct": 100.0,
+  "macro_f1": 1.0,
+  "weighted_f1": 1.0,
+  "cohens_kappa": 1.0,
+  "confusion_matrix": {
+    "labels": [
+      "diagnose",
+      "retrieve"
+    ],
+    "matrix": [
+      [
+        25,
+        0
+      ],
+      [
+        0,
+        25
+      ]
+    ],
+    "note": "rows=true, cols=predicted"
+  },
+  "per_class": {
+    "diagnose": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    "retrieve": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    }
+  },
+  "latency": {
+    "avg_ms": 2157.77,
+    "p50_ms": 2059.36,
+    "p95_ms": 2846.8,
+    "p99_ms": 3125.0,
+    "min_ms": 1705.28,
+    "max_ms": 3206.28
+  },
+  "per_query_results": [
+    {
+      "id": 1,
+      "query": "What is the mathematical formulation of a qubit in a two-dimensional complex Hil",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of a concept related to qubits in quantum mechanics.",
+      "latency_ms": 3206.28
+    },
+    {
+      "id": 2,
+      "query": "How does the Bloch sphere visualize pure single-qubit states using spherical coo",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of how the Bloch sphere visualizes single-qubit states, which is a factual retrieval request.",
+      "latency_ms": 2194.4
+    },
+    {
+      "id": 3,
+      "query": "Explain quantum superposition and the normalization condition |alpha|^2 + |beta|",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept in quantum mechanics, indicating a request for factual retrieval.",
+      "latency_ms": 2709.93
+    },
+    {
+      "id": 4,
+      "query": "How does projective quantum measurement collapse a state vector according to the",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to quantum measurement and the Born rule, indicating a request for factual information.",
+      "latency_ms": 2412.82
+    },
+    {
+      "id": 5,
+      "query": "What are the 2x2 matrix representations of the Pauli X, Y, and Z gates?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for specific factual information regarding the matrix representations of quantum gates, which is a request for definitions and explanations.",
+      "latency_ms": 1971.06
+    },
+    {
+      "id": 6,
+      "query": "How does the Hadamard gate transform the computational basis states |0> and |1>?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of how a specific quantum gate transforms basis states, which is a factual retrieval request.",
+      "latency_ms": 2129.75
+    },
+    {
+      "id": 7,
+      "query": "What is a tensor product and how does it construct multi-qubit composite state s",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a definition and explanation of a concept related to tensor products and multi-qubit composite state spaces, indicating a request for factual information.",
+      "latency_ms": 2010.32
+    },
+    {
+      "id": 8,
+      "query": "What are the four maximally entangled 2-qubit Bell states (EPR pairs)?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of a specific concept related to quantum mechanics.",
+      "latency_ms": 2013.9
+    },
+    {
+      "id": 9,
+      "query": "Explain how a Hadamard gate followed by a CNOT gate generates a Bell state from ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a quantum computing concept involving gates and states, which is a request for factual retrieval.",
+      "latency_ms": 2077.07
+    },
+    {
+      "id": 10,
+      "query": "What is the matrix representation and truth table of the Controlled-NOT (CNOT) g",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of the matrix representation and truth table of the CNOT gate.",
+      "latency_ms": 1803.59
+    },
+    {
+      "id": 11,
+      "query": "Can you provide the mathematical proof of the No-Cloning Theorem using unitary l",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a mathematical proof of a specific theorem, indicating a request for a factual explanation or overview of a concept.",
+      "latency_ms": 2061.56
+    },
+    {
+      "id": 12,
+      "query": "Explain the step-by-step Quantum Teleportation protocol developed by Bennett et ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept \u2014 factual retrieval.",
+      "latency_ms": 1705.28
+    },
+    {
+      "id": 13,
+      "query": "Why does quantum teleportation require sending two classical bits to reconstruct",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to quantum teleportation, which is a factual retrieval request.",
+      "latency_ms": 2098.31
+    },
+    {
+      "id": 14,
+      "query": "What is the difference between an entangled quantum state and a separable produc",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparative explanation of two concepts in quantum mechanics.",
+      "latency_ms": 2708.38
+    },
+    {
+      "id": 15,
+      "query": "How does the phase gate S and T gate introduce complex phase rotations on qubits",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of how specific quantum gates work, indicating a request for factual information.",
+      "latency_ms": 1862.99
+    },
+    {
+      "id": 16,
+      "query": "What is a unitary operator and why must all closed quantum circuit evolutions be",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a definition and explanation of a concept related to unitary operators in quantum circuits.",
+      "latency_ms": 1981.64
+    },
+    {
+      "id": 17,
+      "query": "How does quantum interference enable constructive and destructive probability am",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to quantum interference, indicating a request for factual information.",
+      "latency_ms": 1922.43
+    },
+    {
+      "id": 18,
+      "query": "What is the Toffoli gate and why is it universal for classical reversible comput",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of the Toffoli gate and its significance in computation.",
+      "latency_ms": 1921.73
+    },
+    {
+      "id": 19,
+      "query": "Explain the Deutsch-Jozsa algorithm and how it determines if a function is const",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific quantum algorithm, which is a request for factual information.",
+      "latency_ms": 1925.36
+    },
+    {
+      "id": 20,
+      "query": "What is quantum decoherence and how do environmental interactions destroy superp",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of a concept related to quantum mechanics.",
+      "latency_ms": 1814.62
+    },
+    {
+      "id": 21,
+      "query": "How does measurement in the Hadamard basis (+/-) differ from computational basis",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparison of two measurement bases in quantum computing, which is a factual retrieval request.",
+      "latency_ms": 2031.66
+    },
+    {
+      "id": 22,
+      "query": "Why is quantum cloning possible for orthogonal states but impossible for arbitra",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific quantum concept, which is a factual retrieval request.",
+      "latency_ms": 1960.56
+    },
+    {
+      "id": 23,
+      "query": "What is the Schmidt decomposition and how does it quantify entanglement in bipar",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of a concept related to Schmidt decomposition and its role in quantifying entanglement.",
+      "latency_ms": 2095.01
+    },
+    {
+      "id": 24,
+      "query": "How does the No-Communication Theorem preserve relativistic causality during ent",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to the No-Communication Theorem and its implications, indicating a request for factual information.",
+      "latency_ms": 1927.43
+    },
+    {
+      "id": 25,
+      "query": "What is a density matrix and how does it describe mixed quantum states?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a definition and explanation of a concept related to density matrices and mixed quantum states.",
+      "latency_ms": 2653.31
+    },
+    {
+      "id": 26,
+      "query": "Quantum entanglement allows instantaneous, faster-than-light communication of re",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes a declarative claim about quantum entanglement that embodies a potential misconception regarding faster-than-light communication.",
+      "latency_ms": 2057.17
+    },
+    {
+      "id": 27,
+      "query": "A quantum computer achieves exponential speedups by evaluating every possible an",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum computing that embodies a potential misconception regarding how quantum computers operate, requiring clarification and diagnosis.",
+      "latency_ms": 2073.22
+    },
+    {
+      "id": 28,
+      "query": "You can easily duplicate an arbitrary unknown quantum state by applying a univer",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum state duplication that embodies a misconception, as it contradicts the no-cloning theorem in quantum mechanics.",
+      "latency_ms": 1954.19
+    },
+    {
+      "id": 29,
+      "query": "Measuring a qubit in superposition reveals its alpha and beta probability amplit",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about measuring qubits that contains a misconception regarding the effects of measurement on quantum states.",
+      "latency_ms": 2133.67
+    },
+    {
+      "id": 30,
+      "query": "Applying a Hadamard gate twice in succession inverts the state from |0> to |1>.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the Hadamard gate that embodies a potential misconception regarding its effect on quantum states, requiring clarification and correction.",
+      "latency_ms": 1990.9
+    },
+    {
+      "id": 31,
+      "query": "Quantum teleportation physically transports the material mass of a particle acro",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum teleportation that embodies a potential misconception regarding its nature and implications.",
+      "latency_ms": 2803.89
+    },
+    {
+      "id": 32,
+      "query": "A 2-qubit state is always separable into the product of two independent single-q",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about 2-qubit states that embodies a potential misconception regarding separability and entanglement.",
+      "latency_ms": 2561.28
+    },
+    {
+      "id": 33,
+      "query": "The Pauli-X gate performs a 90-degree phase rotation about the Z-axis on the Blo",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the Pauli-X gate that contains a misconception regarding its operation on the Bloch sphere.",
+      "latency_ms": 2881.9
+    },
+    {
+      "id": 34,
+      "query": "In quantum measurement, the sum of squared probability amplitudes can exceed 1 f",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum measurement that embodies a potential misconception regarding probability amplitudes and normalization.",
+      "latency_ms": 2210.86
+    },
+    {
+      "id": 35,
+      "query": "A CNOT gate is an irreversible quantum operation that discards the control qubit",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the CNOT gate that contains a misconception regarding its irreversibility and the fate of the control qubit.",
+      "latency_ms": 2034.82
+    },
+    {
+      "id": 36,
+      "query": "Superposition means a qubit is oscillating rapidly between 0 and 1 like a spinni",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about superposition that embodies a potential misconception, requiring clarification and correction.",
+      "latency_ms": 2530.94
+    },
+    {
+      "id": 37,
+      "query": "The No-Cloning Theorem states that you cannot copy classical bits using classica",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the No-Cloning Theorem that contains a misconception regarding classical bits and transistors, requiring clarification and diagnosis.",
+      "latency_ms": 1997.03
+    },
+    {
+      "id": 38,
+      "query": "Quantum teleportation allows sending quantum information without needing any cla",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum teleportation that embodies a potential misconception regarding the necessity of classical communication in the process.",
+      "latency_ms": 2071.29
+    },
+    {
+      "id": 39,
+      "query": "A quantum computer can solve any problem instantaneously because qubits have inf",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum computers that embodies a potential misconception regarding their capabilities and the nature of qubits.",
+      "latency_ms": 2089.61
+    },
+    {
+      "id": 40,
+      "query": "Applying the Pauli-Z gate to state |0> flips it into state |1>.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the Pauli-Z gate that contains a misconception, as the Pauli-Z gate does not flip |0> to |1> but rather leaves |0> unchanged.",
+      "latency_ms": 2117.3
+    },
+    {
+      "id": 41,
+      "query": "The Bell state (|00> + |11>)/sqrt(2) can be factored into (|0>+|1>)(x)(|0>+|1>).",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the factorization of the Bell state that contains a misconception, requiring clarification and correction.",
+      "latency_ms": 1944.19
+    },
+    {
+      "id": 42,
+      "query": "Quantum gates can be non-unitary and non-invertible in standard closed quantum c",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum gates that embodies a potential misconception regarding their properties in closed quantum circuits.",
+      "latency_ms": 2045.54
+    },
+    {
+      "id": 43,
+      "query": "Measuring one qubit of an entangled pair allows the other astronaut to immediate",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum entanglement that embodies a potential misconception regarding the implications of measuring qubits.",
+      "latency_ms": 2112.98
+    },
+    {
+      "id": 44,
+      "query": "The Hadamard gate creates entanglement between two independent qubits.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the Hadamard gate that embodies a potential misconception regarding its function in creating entanglement.",
+      "latency_ms": 3040.41
+    },
+    {
+      "id": 45,
+      "query": "Quantum algorithms work by guessing all answers and filtering out the wrong ones",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum algorithms that embodies a potential misconception regarding their operation.",
+      "latency_ms": 2014.46
+    },
+    {
+      "id": 46,
+      "query": "A qubit's state vector |psi> has negative probabilities when alpha or beta are n",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about qubit state vectors that embodies a potential misconception regarding probabilities in quantum mechanics.",
+      "latency_ms": 2143.05
+    },
+    {
+      "id": 47,
+      "query": "The CNOT gate changes the state of the control qubit depending on the target qub",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the CNOT gate that contains a misconception regarding its functionality, requiring clarification and potential remediation.",
+      "latency_ms": 1736.92
+    },
+    {
+      "id": 48,
+      "query": "In quantum teleportation, the original quantum state remains intact on Alice's q",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about quantum teleportation that embodies a potential misconception regarding the preservation of the original quantum state.",
+      "latency_ms": 2117.2
+    },
+    {
+      "id": 49,
+      "query": "Bloch sphere poles represent entangled multi-qubit states.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the Bloch sphere that embodies a potential misconception regarding its representation of entangled states.",
+      "latency_ms": 2057.09
+    },
+    {
+      "id": 50,
+      "query": "The phase gate S flips the bit value of a qubit from 0 to 1.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the phase gate that embodies a potential misconception regarding its function.",
+      "latency_ms": 1969.39
+    }
+  ]
+}

@@ -43,9 +43,28 @@ from langchain_core.messages import SystemMessage, HumanMessage
 STUDENT_ID = "eval_ragas_student"
 
 
-def get_paths(is_api: bool):
-    dataset_file = "ragas_eval_dataset_api.json" if is_api else "ragas_eval_dataset.json"
-    report_file = "eval_ragas_api_report.json" if is_api else "eval_ragas_ablation_report.json"
+DOMAIN_LABELS = {
+    "dl": "Deep Learning",
+    "db": "Database Systems",
+    "bio": "Molecular Genetics",
+    "net": "Computer Networks",
+    "qc": "Quantum Computing",
+    "api": "REST API Design",
+    "os": "Operating Systems",
+}
+
+
+def get_paths(is_api: bool, domain: str = None):
+    if domain:
+        d = domain.lower()
+        dataset_file = f"ragas_eval_dataset_{d}.json" if d != "os" else "ragas_eval_dataset.json"
+        report_file = f"eval_ragas_{d}_report.json" if d != "os" else "eval_ragas_ablation_report.json"
+    elif is_api:
+        dataset_file = "ragas_eval_dataset_api.json"
+        report_file = "eval_ragas_api_report.json"
+    else:
+        dataset_file = "ragas_eval_dataset.json"
+        report_file = "eval_ragas_ablation_report.json"
     d_path = os.path.join(os.path.dirname(__file__), "data", dataset_file)
     r_path = os.path.join(os.path.dirname(__file__), "..", "data", report_file)
     return d_path, r_path
@@ -197,13 +216,14 @@ def run_retrieval_pipeline(dataset, retriever_fn, llm, label: str, *, use_crag: 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--api", action="store_true", help="Use REST API Design dataset instead of OS dataset")
+    parser.add_argument("--domain", type=str, default=None, help="Domain code: dl, db, bio, net, qc, api, os")
     parser.add_argument("--no-ragas", action="store_true", help="Skip RAGAS metric computation")
     parser.add_argument("--max", type=int, default=None, help="Max questions to process")
     args = parser.parse_args()
 
-    dataset_path, report_path = get_paths(args.api)
+    dataset_path, report_path = get_paths(args.api, args.domain)
     dataset = load_dataset(dataset_path, args.max)
-    domain_label = "REST API Design" if args.api else "Operating Systems"
+    domain_label = DOMAIN_LABELS.get(args.domain, "REST API Design" if args.api else "Operating Systems")
     print("=" * 65)
     print(f"  GraphMASAL — RAGAS Ablation ({domain_label})")
     print("=" * 65)

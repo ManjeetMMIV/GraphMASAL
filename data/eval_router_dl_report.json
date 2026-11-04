@@ -1,0 +1,498 @@
+{
+  "total_queries": 50,
+  "accuracy_pct": 100.0,
+  "macro_f1": 1.0,
+  "weighted_f1": 1.0,
+  "cohens_kappa": 1.0,
+  "confusion_matrix": {
+    "labels": [
+      "diagnose",
+      "retrieve"
+    ],
+    "matrix": [
+      [
+        25,
+        0
+      ],
+      [
+        0,
+        25
+      ]
+    ],
+    "note": "rows=true, cols=predicted"
+  },
+  "per_class": {
+    "diagnose": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    "retrieve": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    }
+  },
+  "latency": {
+    "avg_ms": 2204.77,
+    "p50_ms": 2053.22,
+    "p95_ms": 3203.63,
+    "p99_ms": 3711.66,
+    "min_ms": 1732.24,
+    "max_ms": 3786.89
+  },
+  "per_query_results": [
+    {
+      "id": 1,
+      "query": "What is the mathematical formulation of supervised learning with feature vectors",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition or explanation of a concept related to supervised learning and feature vectors.",
+      "latency_ms": 2888.0
+    },
+    {
+      "id": 2,
+      "query": "Explain how the mean-squared error cost function is derived for linear regressio",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept \u2014 factual retrieval.",
+      "latency_ms": 1732.24
+    },
+    {
+      "id": 3,
+      "query": "What is the difference between batch gradient descent and mini-batch stochastic ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparison of two concepts \u2014 factual retrieval.",
+      "latency_ms": 1974.29
+    },
+    {
+      "id": 4,
+      "query": "How does the learning rate parameter alpha affect gradient descent convergence?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of how a specific parameter affects a concept, indicating a request for factual information.",
+      "latency_ms": 2207.85
+    },
+    {
+      "id": 5,
+      "query": "Why does the ReLU activation function prevent vanishing gradients during trainin",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to the ReLU activation function and its effect on vanishing gradients.",
+      "latency_ms": 1879.76
+    },
+    {
+      "id": 6,
+      "query": "What are the mathematical equations of Sigmoid and hyperbolic tangent activation",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for factual definitions of mathematical equations related to activation functions.",
+      "latency_ms": 2711.92
+    },
+    {
+      "id": 7,
+      "query": "Can you explain the Universal Approximation Theorem for multilayer feedforward n",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept \u2014 factual retrieval.",
+      "latency_ms": 2125.0
+    },
+    {
+      "id": 8,
+      "query": "How does layer stacking in MLPs learn hierarchical feature representations?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to how MLPs learn, which is a factual retrieval request.",
+      "latency_ms": 3633.36
+    },
+    {
+      "id": 9,
+      "query": "What is vectorization and how does matrix multiplication speed up forward pass c",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a definition and explanation of vectorization and its relation to matrix multiplication, indicating a request for factual information.",
+      "latency_ms": 2503.11
+    },
+    {
+      "id": 10,
+      "query": "How does broadcasting work when adding a bias vector to an activation matrix?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to broadcasting in matrix operations, which is a factual retrieval request.",
+      "latency_ms": 2507.98
+    },
+    {
+      "id": 11,
+      "query": "Can you write out the chain rule derivation of backpropagation for a 2-layer net",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a specific explanation of a concept \u2014 the chain rule derivation of backpropagation.",
+      "latency_ms": 2966.96
+    },
+    {
+      "id": 12,
+      "query": "How are parameter gradients computed with respect to weights W and biases b?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a standard concept related to parameter gradients, indicating a request for factual information.",
+      "latency_ms": 2184.14
+    },
+    {
+      "id": 13,
+      "query": "What is the difference between high bias (underfitting) and high variance (overf",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparative explanation of two concepts \u2014 high bias and high variance.",
+      "latency_ms": 2006.49
+    },
+    {
+      "id": 14,
+      "query": "How does L2 weight decay regularize large parameters in neural networks?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to L2 weight decay in neural networks, which is a factual retrieval request.",
+      "latency_ms": 2223.88
+    },
+    {
+      "id": 15,
+      "query": "Why does L1 regularization encourage weight sparsity and feature selection?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to L1 regularization, which is a factual retrieval request.",
+      "latency_ms": 1963.97
+    },
+    {
+      "id": 16,
+      "query": "What is cross-entropy loss and why is it preferred over MSE for logistic classif",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a definition and explanation of a concept, specifically about cross-entropy loss and its comparison to MSE.",
+      "latency_ms": 1967.21
+    },
+    {
+      "id": 17,
+      "query": "How do dying ReLUs occur when neuron activations remain negative?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to ReLU activations, indicating a request for factual information.",
+      "latency_ms": 1982.73
+    },
+    {
+      "id": 18,
+      "query": "What are common weight initialization strategies like Xavier and He initializati",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of common weight initialization strategies, which is a factual retrieval request.",
+      "latency_ms": 2005.14
+    },
+    {
+      "id": 19,
+      "query": "Explain how the computational graph tracks forward values and backward adjoints.",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to computational graphs, indicating a request for factual retrieval.",
+      "latency_ms": 1772.06
+    },
+    {
+      "id": 20,
+      "query": "How does momentum improve SGD convergence across oscillating loss ravines?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to momentum in SGD, which is a factual retrieval request.",
+      "latency_ms": 1850.76
+    },
+    {
+      "id": 21,
+      "query": "What is the difference between an epoch, a batch, and an iteration?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparative explanation of terms related to training in machine learning.",
+      "latency_ms": 2020.53
+    },
+    {
+      "id": 22,
+      "query": "How does early stopping prevent deep models from overfitting training noise?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to early stopping and overfitting, which is a factual retrieval request.",
+      "latency_ms": 1865.75
+    },
+    {
+      "id": 23,
+      "query": "Why is the empirical loss surface non-convex for multi-layer neural networks?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to neural networks, indicating a request for factual information.",
+      "latency_ms": 1996.22
+    },
+    {
+      "id": 24,
+      "query": "What role does batch size B play in balancing gradient variance and GPU parallel",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a concept related to batch size and its effects, indicating a request for factual information.",
+      "latency_ms": 1832.11
+    },
+    {
+      "id": 25,
+      "query": "Can you show the derivative of the cross-entropy loss paired with a sigmoid outp",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a specific mathematical derivation related to a concept, indicating a request for factual information.",
+      "latency_ms": 2048.18
+    },
+    {
+      "id": 26,
+      "query": "Softmax outputs represent the true physical Bayesian probability of an object ex",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about softmax outputs that embodies a potential misconception regarding Bayesian probabilities.",
+      "latency_ms": 3786.89
+    },
+    {
+      "id": 27,
+      "query": "L1 regularization prevents overfitting by shrinking all weights proportionally b",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student asserts a declarative factual claim containing a misconception about L1 regularization, requiring diagnostic verification and remediation.",
+      "latency_ms": 2133.09
+    },
+    {
+      "id": 28,
+      "query": "The vanishing gradient problem occurs because the learning rate is set too high ",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the vanishing gradient problem that embodies a potential misconception regarding its causes.",
+      "latency_ms": 2058.26
+    },
+    {
+      "id": 29,
+      "query": "A neural network with purely linear activation functions across 50 layers can le",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes a declarative claim that embodies a potential misconception about the capabilities of linear activation functions in deep neural networks.",
+      "latency_ms": 1943.56
+    },
+    {
+      "id": 30,
+      "query": "Backpropagation computes forward activations of each neuron starting from the in",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about backpropagation that contains a misconception regarding the process of computing forward activations.",
+      "latency_ms": 2199.03
+    },
+    {
+      "id": 31,
+      "query": "Mini-batch SGD with batch size 1 is mathematically identical to full-batch gradi",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about mini-batch SGD and full-batch gradient descent that embodies a potential misconception, requiring clarification and diagnosis.",
+      "latency_ms": 3397.27
+    },
+    {
+      "id": 32,
+      "query": "Increasing the number of parameters always decreases test error because more cap",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about model capacity and test error that embodies a potential misconception, requiring diagnostic verification and remediation.",
+      "latency_ms": 2271.29
+    },
+    {
+      "id": 33,
+      "query": "ReLU units suffer from exploding gradients at negative input values because thei",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes a declarative claim about ReLU units that contains a misconception regarding the behavior of their derivative, which requires diagnostic verification.",
+      "latency_ms": 2199.14
+    },
+    {
+      "id": 34,
+      "query": "Cross-entropy loss can produce negative cost values when predicted probability e",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about cross-entropy loss that embodies a potential misconception regarding its behavior, requiring diagnostic verification.",
+      "latency_ms": 2151.57
+    },
+    {
+      "id": 35,
+      "query": "Vectorized code runs faster purely because GPUs execute sequential for-loops wit",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes a declarative claim that embodies a potential misconception about GPU execution and vectorization, requiring diagnostic verification and remediation.",
+      "latency_ms": 2294.45
+    },
+    {
+      "id": 36,
+      "query": "Zero-initializing all weights in a deep neural network allows each neuron in a l",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about zero-initializing weights that embodies a potential misconception regarding its effects on learning distinct features.",
+      "latency_ms": 2350.96
+    },
+    {
+      "id": 37,
+      "query": "High training loss accompanied by high validation loss indicates that the model ",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about model training and validation loss that embodies a potential misconception regarding overfitting.",
+      "latency_ms": 1966.57
+    },
+    {
+      "id": 38,
+      "query": "In backpropagation, the gradient of the loss with respect to a weight depends on",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about backpropagation that embodies a potential misconception regarding how gradients are calculated.",
+      "latency_ms": 1973.67
+    },
+    {
+      "id": 39,
+      "query": "Sigmoid activation is superior to ReLU in deep networks because it never saturat",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about activation functions that contains a misconception regarding saturation, requiring diagnostic verification and remediation.",
+      "latency_ms": 2299.06
+    },
+    {
+      "id": 40,
+      "query": "L2 regularization forces most non-essential weights to become exactly 0.0.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about L2 regularization that contains a misconception, as L2 regularization does not force weights to become exactly 0.0.",
+      "latency_ms": 2162.4
+    },
+    {
+      "id": 41,
+      "query": "Training a neural network with batch size equal to total dataset size will produ",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about neural network training that embodies a potential misconception regarding the effects of batch size on gradient noise.",
+      "latency_ms": 2036.82
+    },
+    {
+      "id": 42,
+      "query": "The chain rule in backpropagation multiplies forward activation values rather th",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the chain rule in backpropagation that embodies a potential misconception, requiring clarification and correction.",
+      "latency_ms": 2029.24
+    },
+    {
+      "id": 43,
+      "query": "Dropout regularizes models during testing by randomly dropping half of the neuro",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about dropout that contains a misconception regarding its application during testing, requiring diagnostic verification and remediation.",
+      "latency_ms": 2024.64
+    },
+    {
+      "id": 44,
+      "query": "MSE loss is optimal for binary classification because it strictly penalizes wron",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about MSE loss in binary classification that embodies a potential misconception, requiring diagnostic verification and remediation.",
+      "latency_ms": 1960.56
+    },
+    {
+      "id": 45,
+      "query": "A single linear neuron can easily solve the non-linear XOR classification proble",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about a linear neuron solving the XOR problem, which embodies a misconception about the capabilities of linear models.",
+      "latency_ms": 2139.39
+    },
+    {
+      "id": 46,
+      "query": "Gradient descent always guarantees reaching the global minimum regardless of los",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes a declarative claim that embodies a potential misconception about gradient descent and non-convex loss surfaces.",
+      "latency_ms": 2101.08
+    },
+    {
+      "id": 47,
+      "query": "Vectorization requires converting all multi-dimensional tensors into 1D scalar s",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about vectorization that embodies a potential misconception regarding tensor operations.",
+      "latency_ms": 1821.04
+    },
+    {
+      "id": 48,
+      "query": "Decreasing regularization strength lambda will decrease variance and increase mo",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the effects of decreasing regularization strength that embodies a potential misconception, requiring diagnostic verification.",
+      "latency_ms": 2173.02
+    },
+    {
+      "id": 49,
+      "query": "In mini-batch SGD, you should sample training examples with replacement to ensur",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about mini-batch SGD that embodies a potential misconception regarding sampling with replacement.",
+      "latency_ms": 1953.9
+    },
+    {
+      "id": 50,
+      "query": "The learning rate alpha should be set to 10.0 to ensure the fastest possible con",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the learning rate that embodies a potential misconception regarding optimal settings for convergence.",
+      "latency_ms": 1962.12
+    }
+  ]
+}

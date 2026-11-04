@@ -1,0 +1,498 @@
+{
+  "total_queries": 50,
+  "accuracy_pct": 100.0,
+  "macro_f1": 1.0,
+  "weighted_f1": 1.0,
+  "cohens_kappa": 1.0,
+  "confusion_matrix": {
+    "labels": [
+      "diagnose",
+      "retrieve"
+    ],
+    "matrix": [
+      [
+        25,
+        0
+      ],
+      [
+        0,
+        25
+      ]
+    ],
+    "note": "rows=true, cols=predicted"
+  },
+  "per_class": {
+    "diagnose": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    "retrieve": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    }
+  },
+  "latency": {
+    "avg_ms": 2045.91,
+    "p50_ms": 1992.28,
+    "p95_ms": 2342.37,
+    "p99_ms": 3053.96,
+    "min_ms": 1715.81,
+    "max_ms": 3146.14
+  },
+  "per_query_results": [
+    {
+      "id": 1,
+      "query": "What is the Central Dogma of molecular biology and how does genetic information ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual explanation of a standard concept regarding the Central Dogma of molecular biology and genetic information flow.",
+      "latency_ms": 2958.03
+    },
+    {
+      "id": 2,
+      "query": "Explain the triplet codon structure and the degeneracy of the universal genetic ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to the genetic code, indicating a request for factual information.",
+      "latency_ms": 1721.21
+    },
+    {
+      "id": 3,
+      "query": "What are the -10 and -35 consensus promoter sequences in prokaryotic transcripti",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of specific consensus promoter sequences in prokaryotic transcription.",
+      "latency_ms": 3146.14
+    },
+    {
+      "id": 4,
+      "query": "What role does the sigma factor play in RNA polymerase holoenzyme promoter recog",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to RNA polymerase and sigma factors, indicating a request for factual information.",
+      "latency_ms": 1715.81
+    },
+    {
+      "id": 5,
+      "query": "How does the TATA box direct RNA Polymerase II binding in eukaryotic promoters?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to RNA Polymerase II and the TATA box, indicating a request for factual information.",
+      "latency_ms": 1915.72
+    },
+    {
+      "id": 6,
+      "query": "What is the function of transcription factor TFIID in assembling the pre-initiat",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual explanation of the function of a specific transcription factor in a biological process.",
+      "latency_ms": 1770.75
+    },
+    {
+      "id": 7,
+      "query": "Explain the chemical structure and biological function of the 5' 7-methylguanosi",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to chemical structure and biological function, indicating a request for factual information.",
+      "latency_ms": 2185.37
+    },
+    {
+      "id": 8,
+      "query": "How does polyadenylation (3' poly-A tail) protect mRNA from 3' exonucleases?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to mRNA processing, indicating a request for factual information.",
+      "latency_ms": 1834.31
+    },
+    {
+      "id": 9,
+      "query": "What are snRNAs and snRNPs and how do they assemble the spliceosome complex?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for definitions and explanations of snRNAs and snRNPs, as well as their role in assembling the spliceosome complex, indicating a request for factual information.",
+      "latency_ms": 2062.39
+    },
+    {
+      "id": 10,
+      "query": "Explain how lariat intron formation occurs during pre-mRNA splicing.",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific biological process, indicating a request for factual information.",
+      "latency_ms": 1991.74
+    },
+    {
+      "id": 11,
+      "query": "What is alternative splicing and how does it generate diverse protein isoforms f",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of a biological concept.",
+      "latency_ms": 1872.51
+    },
+    {
+      "id": 12,
+      "query": "How do aminoacyl-tRNA synthetases attach specific amino acids to corresponding t",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific biological process, indicating a request for factual information.",
+      "latency_ms": 2005.21
+    },
+    {
+      "id": 13,
+      "query": "Explain the structure of the tRNA anticodon loop and how it base-pairs with mRNA",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to tRNA and mRNA, indicating a request for factual information.",
+      "latency_ms": 1833.25
+    },
+    {
+      "id": 14,
+      "query": "What are the roles of the A (aminoacyl), P (peptidyl), and E (exit) sites on rib",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual explanation of the roles of specific sites on ribosomes, which is a standard concept.",
+      "latency_ms": 1872.86
+    },
+    {
+      "id": 15,
+      "query": "How do protein release factors recognize UAA, UAG, and UGA stop codons to termin",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific biological concept related to translation termination, which is a factual retrieval request.",
+      "latency_ms": 1884.69
+    },
+    {
+      "id": 16,
+      "query": "What is the difference between a silent (synonymous) mutation and a missense mut",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparison of two specific types of mutations, indicating a request for factual information.",
+      "latency_ms": 2371.78
+    },
+    {
+      "id": 17,
+      "query": "How do nonsense mutations introduce premature stop codons and cause truncated pr",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a biological concept related to nonsense mutations and their effects on proteins, indicating a request for factual information.",
+      "latency_ms": 2134.98
+    },
+    {
+      "id": 18,
+      "query": "What causes frameshift mutations and why do insertions/deletions of 1 or 2 bases",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a biological concept and its implications, indicating a request for factual information.",
+      "latency_ms": 2241.95
+    },
+    {
+      "id": 19,
+      "query": "How do molecular chaperones assist nascent polypeptide chains in folding into na",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific biological concept, indicating a request for factual information.",
+      "latency_ms": 1899.0
+    },
+    {
+      "id": 20,
+      "query": "What is the difference between monocistronic and polycistronic mRNA transcripts?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a comparison of two concepts \u2014 factual retrieval.",
+      "latency_ms": 2061.32
+    },
+    {
+      "id": 21,
+      "query": "How does RNA Polymerase II terminate transcription in eukaryotic cells?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific biological process, indicating a request for factual information.",
+      "latency_ms": 1801.27
+    },
+    {
+      "id": 22,
+      "query": "Explain the wobble hypothesis and how non-Watson-Crick base pairing occurs at th",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific concept related to the wobble hypothesis and base pairing, indicating a request for factual information.",
+      "latency_ms": 1781.12
+    },
+    {
+      "id": 23,
+      "query": "What is the Kozak sequence and how does it facilitate translation initiation in ",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of a specific concept related to translation initiation.",
+      "latency_ms": 1992.42
+    },
+    {
+      "id": 24,
+      "query": "How do signal peptides guide newly synthesized polypeptides to the endoplasmic r",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for an explanation of a specific biological concept \u2014 factual retrieval.",
+      "latency_ms": 1965.11
+    },
+    {
+      "id": 25,
+      "query": "What is the Shine-Dalgarno sequence in prokaryotic translation initiation?",
+      "expected": "retrieve",
+      "predicted": "retrieve",
+      "correct": true,
+      "reason": "Student asks for a factual definition and explanation of a specific concept related to prokaryotic translation initiation.",
+      "latency_ms": 1907.1
+    },
+    {
+      "id": 26,
+      "query": "Every single nucleotide substitution in an exon always changes the resulting ami",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about nucleotide substitutions that embodies a potential misconception, as not all substitutions in an exon necessarily change the resulting amino acid due to the redundancy of the genetic code.",
+      "latency_ms": 2083.44
+    },
+    {
+      "id": 27,
+      "query": "Introns are translated by ribosomes into junk amino acids and then chopped off a",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about introns that embodies a potential misconception regarding their translation and processing.",
+      "latency_ms": 2087.71
+    },
+    {
+      "id": 28,
+      "query": "A stop codon recruits a specialized tRNA molecule that binds a unique terminatio",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about stop codons that embodies a potential misconception regarding the role of tRNA and termination in protein synthesis.",
+      "latency_ms": 1834.89
+    },
+    {
+      "id": 29,
+      "query": "RNA polymerase requires a short pre-existing RNA primer to begin transcription j",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about RNA polymerase requiring a primer that embodies a misconception, as RNA polymerase does not need a primer to initiate transcription.",
+      "latency_ms": 2306.43
+    },
+    {
+      "id": 30,
+      "query": "In eukaryotic cells, transcription and translation occur concurrently on the exa",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about eukaryotic cell processes that embodies a misconception, as transcription and translation do not occur concurrently in eukaryotes.",
+      "latency_ms": 1979.55
+    },
+    {
+      "id": 31,
+      "query": "All mutations within coding exons are harmful nonsense mutations that terminate ",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about mutations in coding exons that embodies a potential misconception, requiring diagnostic verification.",
+      "latency_ms": 1895.95
+    },
+    {
+      "id": 32,
+      "query": "The 5' cap is added to the 3' end of the mRNA transcript after translation has a",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the 5' cap being added to the 3' end of mRNA, which contains a factual error regarding the process of mRNA capping.",
+      "latency_ms": 2080.92
+    },
+    {
+      "id": 33,
+      "query": "Degeneracy of the genetic code means that one single codon can randomly code for",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the genetic code that embodies a potential misconception regarding codon usage and amino acid coding.",
+      "latency_ms": 2184.36
+    },
+    {
+      "id": 34,
+      "query": "Prokaryotic mRNA undergoes extensive spliceosome processing before binding to ri",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about prokaryotic mRNA processing that contains a misconception, as prokaryotic mRNA does not undergo spliceosome processing.",
+      "latency_ms": 2241.77
+    },
+    {
+      "id": 35,
+      "query": "Ribosomes read mRNA in the 3' to 5' direction while assembling amino acids.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes a declarative claim about ribosome function that contains a misconception regarding the direction of mRNA reading.",
+      "latency_ms": 1992.13
+    },
+    {
+      "id": 36,
+      "query": "Aminoacyl-tRNA synthetases bind amino acids randomly without verifying the tRNA ",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about aminoacyl-tRNA synthetases that embodies a potential misconception regarding their function and specificity.",
+      "latency_ms": 1901.54
+    },
+    {
+      "id": 37,
+      "query": "Alternative splicing is a catastrophic genetic error that always results in non-",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about alternative splicing that embodies a potential misconception, requiring diagnostic verification and remediation.",
+      "latency_ms": 2028.07
+    },
+    {
+      "id": 38,
+      "query": "Promoter sequences are translated into the first 10 amino acids of every polypep",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about promoter sequences that embodies a potential misconception, as promoters are not translated into amino acids.",
+      "latency_ms": 2204.86
+    },
+    {
+      "id": 39,
+      "query": "A frameshift insertion of exactly 3 nucleotides disrupts all downstream amino ac",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about frameshift mutations that contains a misconception regarding the impact of a 3-nucleotide insertion on downstream amino acids, requiring diagnostic verification.",
+      "latency_ms": 2099.12
+    },
+    {
+      "id": 40,
+      "query": "The poly-A tail is encoded directly in the genomic DNA sequence as a string of 2",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the poly-A tail that embodies a potential misconception regarding its encoding in genomic DNA.",
+      "latency_ms": 2156.77
+    },
+    {
+      "id": 41,
+      "query": "Transcription factors directly catalyze the synthesis of phosphodiester bonds in",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes a declarative claim about transcription factors that embodies a potential misconception regarding their role in RNA synthesis.",
+      "latency_ms": 2021.51
+    },
+    {
+      "id": 42,
+      "query": "Eukaryotic transcription initiation does not require any auxiliary proteins once",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about eukaryotic transcription initiation that embodies a potential misconception regarding the role of auxiliary proteins.",
+      "latency_ms": 2093.98
+    },
+    {
+      "id": 43,
+      "query": "The P site on the ribosome is where newly incoming charged tRNAs first bind to t",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the function of the P site on the ribosome that contains a misconception, as charged tRNAs first bind to the A site, not the P site.",
+      "latency_ms": 2149.91
+    },
+    {
+      "id": 44,
+      "query": "Silent mutations alter the primary amino acid sequence while maintaining the exa",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about silent mutations that contains a factual error, as silent mutations do not alter the amino acid sequence.",
+      "latency_ms": 1916.66
+    },
+    {
+      "id": 45,
+      "query": "Spliceosomes remove exons and splice introns together to form the mature mRNA tr",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about spliceosomes that contains a misconception regarding the removal of exons and splicing of introns.",
+      "latency_ms": 2212.7
+    },
+    {
+      "id": 46,
+      "query": "Sigma factor remains permanently attached to prokaryotic RNA polymerase througho",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about sigma factors and RNA polymerase that embodies a potential misconception, requiring clarification and correction.",
+      "latency_ms": 2066.8
+    },
+    {
+      "id": 47,
+      "query": "The genetic code differs drastically between humans, plants, and bacteria with c",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about the genetic code that embodies a potential misconception regarding codon compatibility across different organisms.",
+      "latency_ms": 1972.93
+    },
+    {
+      "id": 48,
+      "query": "Translation termination occurs when the ribosome runs out of ATP and stalls on t",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about translation termination that embodies a potential misconception regarding the role of ATP in the process, requiring clarification and diagnosis.",
+      "latency_ms": 1954.34
+    },
+    {
+      "id": 49,
+      "query": "Post-translational modifications occur inside the nucleus before mRNA is exporte",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion about post-translational modifications that embodies a potential misconception regarding the timing and location of these processes.",
+      "latency_ms": 1954.57
+    },
+    {
+      "id": 50,
+      "query": "Point mutations that introduce a stop codon are called missense mutations.",
+      "expected": "diagnose",
+      "predicted": "diagnose",
+      "correct": true,
+      "reason": "Student makes an assertion that embodies a potential misconception about point mutations and missense mutations, requiring clarification and correction.",
+      "latency_ms": 1948.45
+    }
+  ]
+}

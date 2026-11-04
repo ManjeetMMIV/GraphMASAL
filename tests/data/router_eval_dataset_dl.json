@@ -1,0 +1,202 @@
+[
+  {
+    "user_input": "What is the mathematical formulation of supervised learning with feature vectors?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how the mean-squared error cost function is derived for linear regression.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between batch gradient descent and mini-batch stochastic gradient descent?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the learning rate parameter alpha affect gradient descent convergence?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why does the ReLU activation function prevent vanishing gradients during training?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are the mathematical equations of Sigmoid and hyperbolic tangent activations?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Can you explain the Universal Approximation Theorem for multilayer feedforward networks?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does layer stacking in MLPs learn hierarchical feature representations?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is vectorization and how does matrix multiplication speed up forward pass computation?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does broadcasting work when adding a bias vector to an activation matrix?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Can you write out the chain rule derivation of backpropagation for a 2-layer network?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How are parameter gradients computed with respect to weights W and biases b?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between high bias (underfitting) and high variance (overfitting)?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does L2 weight decay regularize large parameters in neural networks?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why does L1 regularization encourage weight sparsity and feature selection?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is cross-entropy loss and why is it preferred over MSE for logistic classification?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How do dying ReLUs occur when neuron activations remain negative?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are common weight initialization strategies like Xavier and He initialization?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how the computational graph tracks forward values and backward adjoints.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does momentum improve SGD convergence across oscillating loss ravines?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the difference between an epoch, a batch, and an iteration?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does early stopping prevent deep models from overfitting training noise?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why is the empirical loss surface non-convex for multi-layer neural networks?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What role does batch size B play in balancing gradient variance and GPU parallelization?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Can you show the derivative of the cross-entropy loss paired with a sigmoid output?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Softmax outputs represent the true physical Bayesian probability of an object existing in reality.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "L1 regularization prevents overfitting by shrinking all weights proportionally by a constant fraction.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The vanishing gradient problem occurs because the learning rate is set too high during training.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A neural network with purely linear activation functions across 50 layers can learn arbitrary non-linear boundaries.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Backpropagation computes forward activations of each neuron starting from the input layer.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Mini-batch SGD with batch size 1 is mathematically identical to full-batch gradient descent.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Increasing the number of parameters always decreases test error because more capacity is strictly better.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "ReLU units suffer from exploding gradients at negative input values because their derivative is infinite.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Cross-entropy loss can produce negative cost values when predicted probability exceeds 0.5.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Vectorized code runs faster purely because GPUs execute sequential for-loops with higher clock speeds.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Zero-initializing all weights in a deep neural network allows each neuron in a layer to learn distinct features.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "High training loss accompanied by high validation loss indicates that the model is severely overfitting.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In backpropagation, the gradient of the loss with respect to a weight depends only on the weight's current value.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Sigmoid activation is superior to ReLU in deep networks because it never saturates for extreme inputs.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "L2 regularization forces most non-essential weights to become exactly 0.0.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Training a neural network with batch size equal to total dataset size will produce stochastic noisy gradients.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The chain rule in backpropagation multiplies forward activation values rather than partial derivatives.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Dropout regularizes models during testing by randomly dropping half of the neurons on inference requests.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "MSE loss is optimal for binary classification because it strictly penalizes wrong class confidence.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A single linear neuron can easily solve the non-linear XOR classification problem without hidden layers.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Gradient descent always guarantees reaching the global minimum regardless of loss surface non-convexity.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Vectorization requires converting all multi-dimensional tensors into 1D scalar streams before execution.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Decreasing regularization strength lambda will decrease variance and increase model bias.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In mini-batch SGD, you should sample training examples with replacement to ensure equal weighting.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The learning rate alpha should be set to 10.0 to ensure the fastest possible convergence without oscillation.",
+    "expected_route": "diagnose"
+  }
+]

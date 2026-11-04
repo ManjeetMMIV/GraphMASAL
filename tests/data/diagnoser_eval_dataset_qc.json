@@ -1,0 +1,182 @@
+[
+  {
+    "user_input": "Because entangled Bell states correlate instantaneously, two astronauts can use entangled pairs to send Morse code messages faster than the speed of light.",
+    "has_misconception": true,
+    "affected_concept": "qc-entanglement-bell",
+    "explanation": "Quantum entanglement exhibits instantaneous correlation upon collapse, but individual measurement outcomes are strictly random. Transmitting readable information requires communicating measurement results over a classical channel bounded by the speed of light (No-Communication Theorem)."
+  },
+  {
+    "user_input": "I can build a quantum backup system that clones any unknown incoming quantum state using a linear unitary cloning circuit.",
+    "has_misconception": true,
+    "affected_concept": "qc-no-cloning",
+    "explanation": "The No-Cloning Theorem mathematically proves that the linearity of quantum mechanics prohibits any unitary operator from duplicating an arbitrary, unknown quantum state."
+  },
+  {
+    "user_input": "Measuring a qubit allows the experimenter to directly read out the continuous complex values of alpha and beta without disturbing the superposition.",
+    "has_misconception": true,
+    "affected_concept": "qc-measurement-collapse",
+    "explanation": "Measurement forces the wave function to collapse irreversibly into one of the basis eigenstates (|0> or |1>) with probability |alpha|^2 or |beta|^2. The continuous amplitudes cannot be read out directly from a single measurement."
+  },
+  {
+    "user_input": "Quantum teleportation physically moves matter and atoms from Alice to Bob through a quantum wormhole.",
+    "has_misconception": true,
+    "affected_concept": "qc-quantum-teleportation",
+    "explanation": "Quantum teleportation transmits quantum information (state parameters), not physical matter. It reconstructs the unknown quantum state on Bob's pre-existing qubit using shared entanglement and 2 classical bits."
+  },
+  {
+    "user_input": "Applying a Hadamard gate twice in succession inverts the state vector from |0> into |1>.",
+    "has_misconception": true,
+    "affected_concept": "qc-single-qubit-gates",
+    "explanation": "The Hadamard gate is its own Hermitian inverse (H^2 = I). Applying H twice returns the qubit to its original initial state: H(H|0>) = |0>."
+  },
+  {
+    "user_input": "Every 2-qubit quantum state can be factored cleanly into the tensor product of two separate 1-qubit states.",
+    "has_misconception": true,
+    "affected_concept": "qc-entanglement-bell",
+    "explanation": "Entangled states (such as Bell states (|00>+|11>)/sqrt(2)) are mathematically defined by the fact that they cannot be factored into a product of individual single-qubit states |psi_A> (x) |psi_B>."
+  },
+  {
+    "user_input": "The Pauli-X gate acts as a phase-flip gate that leaves |0> unchanged and maps |1> to -|1>.",
+    "has_misconception": true,
+    "affected_concept": "qc-single-qubit-gates",
+    "explanation": "The Pauli-X gate is a bit-flip gate (quantum NOT) that maps |0> to |1> and |1> to |0>. The Pauli-Z gate is the phase-flip operator that maps |1> to -|1>."
+  },
+  {
+    "user_input": "Quantum computers get their speedup by simulating an exponential number of classical computers operating in parallel universes.",
+    "has_misconception": true,
+    "affected_concept": "qc-qubits-superposition",
+    "explanation": "Quantum algorithms achieve speedups through quantum interference: carefully designing unitary circuits so that amplitudes of incorrect paths destructively cancel while amplitudes of correct solutions constructively amplify."
+  },
+  {
+    "user_input": "A CNOT gate is an irreversible quantum operation that permanently destroys the target qubit upon completion.",
+    "has_misconception": true,
+    "affected_concept": "qc-controlled-gates",
+    "explanation": "All quantum logic gates in closed systems (including CNOT) are represented by unitary matrices, which are strictly reversible (CNOT is its own inverse: CNOT^2 = I)."
+  },
+  {
+    "user_input": "Quantum teleportation allows Alice to transmit a qubit's state to Bob with zero classical communication required.",
+    "has_misconception": true,
+    "affected_concept": "qc-quantum-teleportation",
+    "explanation": "Quantum teleportation fundamentally requires transmitting two classical bits from Alice to Bob so Bob knows which Pauli correction (I, X, Z, or XZ) to apply to his entangled qubit."
+  },
+  {
+    "user_input": "In quantum measurement, negative probability amplitude coefficients mean the particle has negative probability of being observed.",
+    "has_misconception": true,
+    "affected_concept": "qc-measurement-collapse",
+    "explanation": "Probabilities are determined by the squared magnitude |alpha|^2 under the Born rule, which is strictly real and non-negative (>= 0). Amplitudes can be complex or negative, but probabilities cannot."
+  },
+  {
+    "user_input": "Applying a single Hadamard gate to state |00> entangles the two qubits into a Bell state.",
+    "has_misconception": true,
+    "affected_concept": "qc-controlled-gates",
+    "explanation": "A Hadamard gate is a single-qubit gate; applied to |00>, it produces (|0>+|1>)/sqrt(2) (x) |0>, which is a separable state. An entangling 2-qubit gate like CNOT is required to create Bell entanglement."
+  },
+  {
+    "user_input": "In quantum teleportation, the original quantum state remains intact on Alice's qubit, creating a perfect clone.",
+    "has_misconception": true,
+    "affected_concept": "qc-no-cloning",
+    "explanation": "Alice's Bell state measurement irreversibly collapses and destroys the original state on her qubit, perfectly satisfying the No-Cloning Theorem."
+  },
+  {
+    "user_input": "A qubit in state |0> has a probability of 0.5 of being measured as 0 in the computational basis.",
+    "has_misconception": true,
+    "affected_concept": "qc-measurement-collapse",
+    "explanation": "State |0> has amplitude alpha = 1 and beta = 0. Its probability of being measured as |0> is |1|^2 = 1.0 (100% deterministic in the computational basis)."
+  },
+  {
+    "user_input": "The CNOT gate flips the control qubit whenever the target qubit is in state |1>.",
+    "has_misconception": true,
+    "affected_concept": "qc-controlled-gates",
+    "explanation": "In a CNOT gate, the control qubit is never altered; the target qubit is conditionally flipped if and only if the control qubit is in state |1>."
+  },
+  {
+    "user_input": "A qubit in state |psi> = alpha|0> + beta|1> requires |alpha|^2 + |beta|^2 = 1 to satisfy probability normalization under the Born rule.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct mathematical statement of quantum state normalization."
+  },
+  {
+    "user_input": "The Hadamard gate transforms basis states |0> into (|0> + |1>)/sqrt(2) and |1> into (|0> - |1>)/sqrt(2).",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of the Hadamard gate."
+  },
+  {
+    "user_input": "The CNOT gate flips the target qubit if and only if the control qubit is in state |1>, and leaves control unchanged.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of the CNOT gate."
+  },
+  {
+    "user_input": "An entangled state cannot be expressed as a single tensor product of individual qubit states |psi_A> (x) |psi_B>.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct definition of quantum entanglement."
+  },
+  {
+    "user_input": "The No-Cloning Theorem states that an unknown arbitrary quantum state cannot be duplicated by any linear unitary operation.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate formulation of the No-Cloning Theorem."
+  },
+  {
+    "user_input": "Quantum teleportation reconstructs an unknown qubit state on Bob's qubit using a pre-shared Bell pair and two classical bits.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate definition of quantum teleportation protocol."
+  },
+  {
+    "user_input": "Applying a Hadamard gate twice in succession yields the identity operator because H is unitary and Hermitian.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate property of Hadamard involution."
+  },
+  {
+    "user_input": "Pauli-X acts as a bit-flip gate swapping |0> and |1>, while Pauli-Z introduces a pi phase flip on state |1>.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct definition of Pauli X and Z operators."
+  },
+  {
+    "user_input": "The Bloch sphere represents pure single-qubit states as points on the surface of a unit sphere in three-dimensional space.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct geometric representation of single qubits."
+  },
+  {
+    "user_input": "Two-qubit states reside in a 4-dimensional complex Hilbert space formed by the tensor product C^2 (x) C^2.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct composite quantum state space dimension."
+  },
+  {
+    "user_input": "The four Bell states form a complete orthonormal basis for two-qubit entangled systems.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate mathematical property of the Bell basis."
+  },
+  {
+    "user_input": "Measurement in quantum mechanics is a non-unitary, projective operation that irreversibly alters superpositions.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct measurement postulate description."
+  },
+  {
+    "user_input": "The No-Communication Theorem ensures that local measurement on an entangled particle cannot be used to transmit signals faster than light.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate statement of relativistic quantum causality."
+  },
+  {
+    "user_input": "A CNOT gate preceded by a Hadamard gate on the first qubit generates maximal entanglement from product state |00>.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Correct Bell state generation circuit."
+  },
+  {
+    "user_input": "Quantum algorithms rely on constructive interference to boost probability amplitudes of optimal solution states before measurement.",
+    "has_misconception": false,
+    "affected_concept": null,
+    "explanation": "Accurate principle of quantum algorithmic speedup."
+  }
+]

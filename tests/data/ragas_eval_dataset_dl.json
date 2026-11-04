@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What is the difference between batch gradient descent and stochastic gradient descent?",
+    "ground_truth": "Batch gradient descent computes the gradient of the cost function across the entire training dataset of n examples in each step, which is accurate but computationally slow for large datasets. Stochastic gradient descent updates parameters using a single randomly chosen example at each step, yielding fast and noisy updates."
+  },
+  {
+    "question": "How does mini-batch stochastic gradient descent balance computational efficiency and gradient variance?",
+    "ground_truth": "Mini-batch SGD samples a batch of B examples (e.g. 32 to 512) at each iteration. It achieves vectorization parallelism on GPUs while reducing gradient variance compared to single-example SGD, converging faster than full-batch gradient descent."
+  },
+  {
+    "question": "Why is the Rectified Linear Unit (ReLU) widely preferred over the Sigmoid activation function in deep networks?",
+    "ground_truth": "ReLU (defined as max(0, z)) has a constant derivative of 1 for all positive inputs, preventing the vanishing gradient problem that plagues Sigmoid and tanh activations whose derivatives saturate close to zero for large magnitudes."
+  },
+  {
+    "question": "How does vectorization improve neural network training speed?",
+    "ground_truth": "Vectorization stacks training examples into matrices (such as design matrix X of shape n x d) and expresses forward and backward passes as matrix multiplications, allowing hardware BLAS libraries and GPU SIMD architectures to compute activations in parallel without Python loop overhead."
+  },
+  {
+    "question": "How does L2 regularization (weight decay) prevent deep neural networks from overfitting?",
+    "ground_truth": "L2 regularization adds a penalty proportional to the sum of squared weights (lambda/2 * ||w||^2) to the cost function. This penalizes large weight magnitudes, shrinking parameter values toward zero and constraining model complexity to favor smoother decision boundaries."
+  },
+  {
+    "question": "Why is the cross-entropy loss function used instead of mean-squared error for classification models?",
+    "ground_truth": "When paired with sigmoid or softmax activations, cross-entropy loss produces linear gradient error terms (p - y) without activation derivative saturation, ensuring strong gradient flow when predictions are confidently wrong, whereas MSE suffers from vanishing gradients."
+  },
+  {
+    "question": "What is the role of the multivariate chain rule in the backpropagation algorithm?",
+    "ground_truth": "Backpropagation uses the chain rule to recursively compute partial derivatives of the scalar cost function with respect to layer activations, weights, and biases from the output layer backwards to early input layers in reverse topological order."
+  },
+  {
+    "question": "What causes the dying ReLU problem during deep neural network training?",
+    "ground_truth": "If a large gradient update causes a neuron's weights to update such that its pre-activation is negative across all dataset examples, the ReLU output becomes 0 and its gradient is permanently 0, meaning the neuron stops learning and becomes inactive."
+  },
+  {
+    "question": "What is the difference between high bias and high variance in empirical machine learning?",
+    "ground_truth": "High bias (underfitting) occurs when the model is too simple to capture the underlying data patterns, resulting in high training and high test errors. High variance (overfitting) occurs when the model memorizes training noise, exhibiting low training error but high test error."
+  },
+  {
+    "question": "Why is random weight initialization necessary when training multilayer perceptrons?",
+    "ground_truth": "If all weights in a layer are initialized to zero or identical constants, all hidden units compute the exact same activation and receive identical backpropagated gradients, preventing symmetry breaking and restricting the layer to learning only a single feature."
+  }
+]

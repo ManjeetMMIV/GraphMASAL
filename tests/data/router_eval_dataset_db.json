@@ -1,0 +1,202 @@
+[
+  {
+    "user_input": "What is the mathematical definition of a relation in Codd's relational model?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how relational projection and selection operators filter tuples.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the memory hierarchy trade off volatility, latency, and cost per gigabyte?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why do disk-oriented DBMSs organize storage into fixed-size hardware blocks called pages?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does a slotted-page architecture organize tuple offsets and variable-length data?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is a Record ID (RID) and how does it map to page number and slot offset?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are the structural trade-offs between NSM (row store) and DSM (column store)?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why do OLAP analytical workloads achieve massive I/O savings on columnar DSM storage?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how the buffer pool manager coordinates frame allocation and page table lookups.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is frame pinning in the buffer pool and why is a pin counter necessary?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the buffer pool manager track and flush dirty pages to disk?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Explain how the CLOCK replacement policy uses a reference bit to approximate LRU.",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is sequential scan flooding and how does it degrade standard LRU cache hit rates?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the LRU-K replacement policy solve the scan pollution problem?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the structural organization of internal versus leaf nodes in a B+ Tree?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How do B+ Trees maintain self-balancing depth during node overflow splits?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why are B+ Tree leaf nodes connected via doubly-linked pointers?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is the fundamental difference between a database lock and an internal storage latch?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How do read/write latches protect internal page memory from concurrent thread corruption?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What is a heap file and how are heap pages tracked via page directories?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How are variable-length VARCHAR attributes represented inside slotted page tuples?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What causes fragmentation inside a slotted page and how is it compacted?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Why do B+ Tree leaf nodes have high fanout compared to binary search trees?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "How does the WAL write-ahead log protocol ensure durability before dirty pages are flushed?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "What are the advantages of static hashing versus dynamic extendible hashing?",
+    "expected_route": "retrieve"
+  },
+  {
+    "user_input": "Creating a secondary B+ Tree index on every column in a table will strictly accelerate all database operations without any downside.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A latch and a lock are identical synchronization primitives used interchangeably in database transactions.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In slotted-page architecture, deleting a tuple leaves permanent unrecoverable holes in the middle of disk blocks.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The buffer pool manager directly executes user SQL queries and evaluates relational joins in memory.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Standard LRU replacement policy is ideal for large sequential table scans because it keeps all scanned pages in memory.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "B+ Tree leaf nodes store only the keys while actual record pointers are stored exclusively at the root node.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "DSM column store is strictly superior to NSM row store for fast OLTP point updates on individual customer records.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Database transactions automatically commit to non-volatile disk the instant the application executes an INSERT statement.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Frame pinning in the buffer pool means permanently locking a page into RAM so it can never be unpinned.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Relational algebra allows duplicate tuples in a pure mathematical relation without requiring unique keys.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "B+ Trees require rebuilding the entire tree from scratch whenever an inner node overflows.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A dirty page in the buffer pool is a corrupted block that must be immediately discarded without writing to disk.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Latches are held for the entire duration of a user transaction across multiple SQL queries.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In columnar storage, reading all attributes of a single row is faster than in row-store NSM.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Disk pages can be read into memory byte-by-byte without reading the surrounding 4KB or 8KB block.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "The CLOCK eviction algorithm requires sorting all buffer pool frames by exact timestamp on every page request.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Locks protect internal C++ data structures against multi-threaded memory race conditions.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A slotted page slot array grows from the bottom of the page upwards into the header.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "B+ Trees cannot support range queries because their leaf nodes are unordered hash tables.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "In OLAP analytics, reading an entire table with NSM row store uses less memory bandwidth than DSM.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Unpinning a page in the buffer pool automatically causes it to be immediately flushed to physical disk.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "A relational database table is stored on disk in the exact sorted order of insertion.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Buffer pool hit rate has no impact on overall DBMS query throughput.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Binary search trees are preferred over B+ trees for disk storage because they have fewer pointers.",
+    "expected_route": "diagnose"
+  },
+  {
+    "user_input": "Deleting an index from a table causes all underlying table data to be permanently erased.",
+    "expected_route": "diagnose"
+  }
+]
