@@ -1,0 +1,184 @@
+{
+  "description": "Frozen v1 baseline snapshot of GraphMASAL (see scripts/snapshot_baseline_v1.py).",
+  "source_commit": "bada4c45c9e0004a862d3c926cf991fb6c5d8101",
+  "created_at": "2026-12-12T17:30:18+00:00",
+  "hash_rule": "sha256 over LF-normalised UTF-8 text",
+  "rewrite_rule": "Import lines only: 'from|import src.<mod>' -> 'from|import baseline_v1.<mod>' when src/<mod>.py is in the snapshot set; any other src.* import aborts the snapshot.",
+  "files": [
+    {
+      "src": "src/agents/state.py",
+      "dst": "baseline_v1/agents/state.py",
+      "src_sha256": "66c80899491981ed067695aa7f450fbb48a1b9a1f4e3c4a3b4ea567e39fab449",
+      "dst_sha256": "66c80899491981ed067695aa7f450fbb48a1b9a1f4e3c4a3b4ea567e39fab449"
+    },
+    {
+      "src": "src/agents/llm.py",
+      "dst": "baseline_v1/agents/llm.py",
+      "src_sha256": "90753a6f9d8c4505c623b04e082776d043cb04ce4930a837395b1e12e2d0031e",
+      "dst_sha256": "90753a6f9d8c4505c623b04e082776d043cb04ce4930a837395b1e12e2d0031e"
+    },
+    {
+      "src": "src/agents/tools.py",
+      "dst": "baseline_v1/agents/tools.py",
+      "src_sha256": "2cb5853f63e77fa3b88f8ef58d43f5620db1e6e707feaa87f5ad2b39f7c302af",
+      "dst_sha256": "8baa6295cd157d29cdef8280b39059c22cde1112be79de10d066d1f2b2bb1f1c"
+    },
+    {
+      "src": "src/agents/router_agent.py",
+      "dst": "baseline_v1/agents/router_agent.py",
+      "src_sha256": "a74b6ebc1c1816a3803c67c3d4ab4e7165ad6e6eb4829d1396f0f09a444362ab",
+      "dst_sha256": "46073a312f82bb61fe526f2a672a4ff7d81a5dd312d270ec666dd274e6c37769"
+    },
+    {
+      "src": "src/agents/diagnoser_agent.py",
+      "dst": "baseline_v1/agents/diagnoser_agent.py",
+      "src_sha256": "10bb4d69d823227d6ef11ec3c4134c681d807d81cbc97b745419b91e5bbedae5",
+      "dst_sha256": "3086e8705909fe3bdbceb2b22999e32f880f987ee0f4f53311802e94bb9455e0"
+    },
+    {
+      "src": "src/agents/planner_agent.py",
+      "dst": "baseline_v1/agents/planner_agent.py",
+      "src_sha256": "93dde76dbb0c3ee0729c246efefc3d24e2c33234bea4a814f556795a6071ef3f",
+      "dst_sha256": "a53582469fdae1f613b7ec360d560a484e088ba22a07b7e161cc5188b648fda9"
+    },
+    {
+      "src": "src/agents/tutor_agent.py",
+      "dst": "baseline_v1/agents/tutor_agent.py",
+      "src_sha256": "8ed8a7438e5029e28d4761a089adf0f7d001752eee0a84faa1a3cfb67a15ba26",
+      "dst_sha256": "7561d93444c1bc24d94bc65fcde2d7807a49a229b54f2091d77102e49cedf15a"
+    },
+    {
+      "src": "src/agents/workflow.py",
+      "dst": "baseline_v1/agents/workflow.py",
+      "src_sha256": "c0622bcbec4484729becd5950eced6793c1c2aefb89a00d9876872d14481ad9c",
+      "dst_sha256": "b3c413a8caea8dc8c0ed9d7d6129bb22a7274f756a2ac561daa800cecc2c0657"
+    },
+    {
+      "src": "src/graph/db.py",
+      "dst": "baseline_v1/graph/db.py",
+      "src_sha256": "5d797ed4a528c3a5f16c2f87c8973ac9184d22f718f90beceb1d602e76b1530a",
+      "dst_sha256": "5d797ed4a528c3a5f16c2f87c8973ac9184d22f718f90beceb1d602e76b1530a"
+    },
+    {
+      "src": "src/graph/models.py",
+      "dst": "baseline_v1/graph/models.py",
+      "src_sha256": "37c7e274e69abc78536b397b1d23cf1e593cbfb3bd6d2e9a4e367a1166932d70",
+      "dst_sha256": "37c7e274e69abc78536b397b1d23cf1e593cbfb3bd6d2e9a4e367a1166932d70"
+    },
+    {
+      "src": "src/graph/student.py",
+      "dst": "baseline_v1/graph/student.py",
+      "src_sha256": "dc16e2b8bf2c47bcff0010111740a1b059a6e4550173840a5abbcb1213a2ef7a",
+      "dst_sha256": "da19cb2f700f6468b240b7f1b6067019e9cde3ccaf3905c5337b84e62b6514b1"
+    },
+    {
+      "src": "src/retrieval/search.py",
+      "dst": "baseline_v1/retrieval/search.py",
+      "src_sha256": "b9dde2a60b6bd1b276b0a9558775718198e8d278184d6d0314ccbbb8b11d0f38",
+      "dst_sha256": "63523cf5e182efc1eac9390884ad95fefb8e2ff9fe6ee139b9754689e9753c92"
+    },
+    {
+      "src": "src/retrieval/reranker.py",
+      "dst": "baseline_v1/retrieval/reranker.py",
+      "src_sha256": "6e5a653e3b5ee8cd77feebe4ca5e54b7031fadc6eddef3fdc5fee08e2e59e648",
+      "dst_sha256": "6e5a653e3b5ee8cd77feebe4ca5e54b7031fadc6eddef3fdc5fee08e2e59e648"
+    },
+    {
+      "src": "src/retrieval/hybrid.py",
+      "dst": "baseline_v1/retrieval/hybrid.py",
+      "src_sha256": "7b40e4d7df02938cba15ba6320f08fbb412e18fbe3f9992209fdd27b720fcfce",
+      "dst_sha256": "547f3d35aa84e766345717fc65f4c387d21e4debcc28f918b5999de75718227c"
+    },
+    {
+      "src": "src/retrieval/compressor.py",
+      "dst": "baseline_v1/retrieval/compressor.py",
+      "src_sha256": "217723e9319f7a513e60e5f7177fb1db543adf23f87428cceae3bce6869c0fa9",
+      "dst_sha256": "8ae351a8f8a48815a644c02e9ba261c2d7c20a7ca61f5fb299665df49a7079b5"
+    },
+    {
+      "src": "src/retrieval/crag.py",
+      "dst": "baseline_v1/retrieval/crag.py",
+      "src_sha256": "c52f51e03824c8d3e79f25da8f0e79366f357424b8e53eadfd8168be835811a2",
+      "dst_sha256": "0449db072c5902f693df6c9f6500492ab864d7389bd8f369c79d3bf7ed954a56"
+    },
+    {
+      "src": "src/retrieval/query_transform.py",
+      "dst": "baseline_v1/retrieval/query_transform.py",
+      "src_sha256": "f9e6c8ba9f93173c735befae2067cf1f50875c46d39629f69e2196baeefb2114",
+      "dst_sha256": "7f249cfbeff6a9230ff003cfd244e85ad7e6448a98101bbb1b3d041a425c88f7"
+    },
+    {
+      "src": "src/pathing/graph_adapter.py",
+      "dst": "baseline_v1/pathing/graph_adapter.py",
+      "src_sha256": "539cf6a55c237562950ab21d81711483212bf70e7533c0569e7d1bde1e50fd4e",
+      "dst_sha256": "3fd34b3fa73c417fd1dc0f5a11c4ff3f6868260bb9cb7ffb981bc9dd737710af"
+    },
+    {
+      "src": "src/pathing/state.py",
+      "dst": "baseline_v1/pathing/state.py",
+      "src_sha256": "ec7affdd6c177a47650b9c90e837afe095e4dc93a4af999a3c2c1395c4b1737b",
+      "dst_sha256": "f5f4714c46d1df738e557bf173003a4049fc2587d6999ef043df33a00ea80657"
+    },
+    {
+      "src": "src/pathing/msms.py",
+      "dst": "baseline_v1/pathing/msms.py",
+      "src_sha256": "b4bbe77addb80f658d3c0e7d53a60c609836cacdc4b91da84fcb9a409ec03833",
+      "dst_sha256": "7187e20a494cf120a5e9cc4066207dd0e5d26ea2ed37fb5a70314574eb64b202"
+    },
+    {
+      "src": "src/pathing/roadmap.py",
+      "dst": "baseline_v1/pathing/roadmap.py",
+      "src_sha256": "2c2e109e9d3e610d3ecbb9ae7d29910db8e5ce7e60d47415f41af828f33538a5",
+      "dst_sha256": "8e4bf3fd7b805fce14efaa1f4c3a93c5a2299c6a312a5abb16ae8f5a55aa8b98"
+    },
+    {
+      "src": "src/storage/qa_store.py",
+      "dst": "baseline_v1/storage/qa_store.py",
+      "src_sha256": "e953c406b7db7f829901a512b46aa2733820b4aafc1e3b32c495d9a5961de681",
+      "dst_sha256": "e953c406b7db7f829901a512b46aa2733820b4aafc1e3b32c495d9a5961de681"
+    }
+  ],
+  "legacy_units": [
+    {
+      "src": "tests/eval_ragas_ablation.py",
+      "name": "STUDENT_ID",
+      "dst": "baseline_v1/legacy_eval.py",
+      "src_sha256": "66a8254b7132fc722a72454b30149c7edc9dc92bde115ed1b6e7023317d5b867",
+      "dst_sha256": "66a8254b7132fc722a72454b30149c7edc9dc92bde115ed1b6e7023317d5b867",
+      "note": "RAGAS ablation baselines (CH-RAG 'hybrid' contexts, vector-only contexts, answer prompt)."
+    },
+    {
+      "src": "tests/eval_ragas_ablation.py",
+      "name": "retrieve_hybrid",
+      "dst": "baseline_v1/legacy_eval.py",
+      "src_sha256": "32a06c9247e5be16f2f6b7ba0f00a0bc98cc3d96fb7db88baa815eb10185f9f6",
+      "dst_sha256": "dd0220ef611fd2d2d46183ca776e9bbab47a87bd4b849314c902a4eb3a0a47e4",
+      "note": "RAGAS ablation baselines (CH-RAG 'hybrid' contexts, vector-only contexts, answer prompt)."
+    },
+    {
+      "src": "tests/eval_ragas_ablation.py",
+      "name": "retrieve_vector_only",
+      "dst": "baseline_v1/legacy_eval.py",
+      "src_sha256": "e8481e17f0afa8c28d933bf8986d16ada7a8f4d672dd0886cf902189d0e551e4",
+      "dst_sha256": "e8481e17f0afa8c28d933bf8986d16ada7a8f4d672dd0886cf902189d0e551e4",
+      "note": "RAGAS ablation baselines (CH-RAG 'hybrid' contexts, vector-only contexts, answer prompt)."
+    },
+    {
+      "src": "tests/eval_ragas_ablation.py",
+      "name": "generate_answer",
+      "dst": "baseline_v1/legacy_eval.py",
+      "src_sha256": "7a1bc4cf52ef6e1a02981c5b5e923288c28db5f0a5d694a313128542cfe4faee",
+      "dst_sha256": "e215b314d21431b80f4e837049279b4c25bf1874b6e74857023d691c82afe769",
+      "note": "RAGAS ablation baselines (CH-RAG 'hybrid' contexts, vector-only contexts, answer prompt)."
+    },
+    {
+      "src": "tests/eval_pathsim_multi.py",
+      "name": "bfs_shortest_paths",
+      "dst": "baseline_v1/legacy_eval.py",
+      "src_sha256": "785169289644b7a964a157141467088c2906b5f48fc2093cb28235b9e7311296",
+      "dst_sha256": "785169289644b7a964a157141467088c2906b5f48fc2093cb28235b9e7311296",
+      "note": "BFS path baseline. Frozen from eval_pathsim_multi.py (the 5-domain eval); the copies in eval_pathsim_ablation.py / eval_pathsim_api.py differ: they do not catch nx.NodeNotFound."
+    }
+  ],
+  "legacy_eval_sha256": "ab2c214e84b5d8380572314965639602e4ff9ed6d4edf18108833e3b06ed598c"
+}

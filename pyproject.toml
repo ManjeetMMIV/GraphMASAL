@@ -30,3 +30,15 @@ dependencies = [
     "uvicorn>=0.41.0",
     "bcrypt<4.0.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "live: needs real Neo4j/OpenAI credentials from .env; run with GRAPHMASAL_LIVE=1",
+]
