@@ -55,7 +55,7 @@ Statements in `paper/KGMASAL_IEEE_Report.tex` that the PathSim re-run contradict
 - **Not a v2 win:** v2 and BFS break the same tie by sorted id (`bio-splicing` < `bio-trna-activation`) and score 1.0000 on every seed. Alphabetical order happens to match the expert's choice. Both paths cost the same.
 - **Fix in Phase 6:** report v1 with a pinned hash seed (or as 0.9167/0.9644 depending on the tie-break), and state that the MSMS/BFS tie in the table is decided by tie-breaking, not by the cost model.
 
-The entries below come from the Phase 2 scaling benchmark audit. Unless noted, numbers are from run `graph_scaling-20261213-071148-32d5343-s42` (`eval/bench_graph_scaling.py --seed 42`: 900 synthetic DAGs, V = 20..500, 90 instances per V x density cell; paired comparisons use Holm-adjusted Wilcoxon p).
+The entries below come from the Phase 2 scaling benchmark audit. Unless noted, numbers are from run `graph_scaling-20261213-160655-196d91f-s42` (commit 196d91f; `eval/bench_graph_scaling.py --seed 42`: 900 synthetic DAGs, V = 20..500, 90 instances per V x density cell; paired comparisons use Holm-adjusted Wilcoxon p).
 
 ### P4. v2 vs v1 mixes an objective change with an algorithm change
 
@@ -83,12 +83,12 @@ The entries below come from the Phase 2 scaling benchmark audit. Unless noted, n
 
 ### P8. At V = 20, MSMS-CPO v2 does not beat v1 or BFS
 
-- **Actually:** against v1, v2's saving is -0.55% on sparse graphs (95% CI -1.24 to +0.13; 2/82/6; p = 0.33) and -2.08% on dense ones (CI -3.76 to -0.39; 14/60/16; p = 0.34). v1's gap to the proven optimum is also smaller: 1.07% vs 1.60% (sparse) and 4.02% vs 6.00% (dense). Against BFS, v2's saving is not significant: +0.04% (p = 0.79, sparse) and +0.79% (p = 0.71, dense). v2's advantage appears from V = 50 on.
+- **Actually:** against v1, v2's saving is -0.55% on sparse graphs (95% CI -1.24 to +0.13; 2/82/6; p = 0.33) and -2.08% on dense ones (CI -3.76 to -0.39; 14/60/16; p = 0.34). v1's gap to the proven optimum is also smaller: 1.07% vs 1.60% (sparse) and 4.02% vs 6.00% (dense). Against BFS, v2's saving is not significant: +0.24% on sparse graphs (95% CI -0.73 to +1.21; 10/75/5; p = 0.97) and +0.41% on dense ones (CI -1.86 to +2.68; 29/46/15; p = 0.97). From V = 50 on, v2 beats BFS significantly in all eight V x density cells (Holm p <= 0.002). Against v1 it does not in three of them: V = 50 sparse (+0.44%, p = 0.058), V = 100 sparse (+1.07%, p = 0.075) and V = 250 dense (+0.22%, p = 0.35).
 - **Fix in Phase 6:** report the small-graph result alongside the large-graph one, and do not claim a uniform win.
-- **Note:** the v2-vs-BFS figures use the legacy BFS arm. `bfs_baseline` is now a multi-source BFS with id tie-breaking, so the post-commit run recomputes them. The v1 and v2 figures should not change: during the audit, rebuilding all 900 instances with sorted edge insertion reproduced every v1 and v2 output. The post-commit run will confirm.
+- **Note:** `bfs_baseline` here is the multi-source BFS with id tie-breaking (`eval/graph_planners.py`), not the legacy per-source loop. Switching BFS implementations changed only the BFS arm: every v1, v2, independent-Dijkstra and `topo_greedy` output is bit-identical to the pre-fix run.
 
 ### P9. Runtime: v2's difficulty is computed outside its timed region, v1's inside
 
 - **Context:** in the scaling bench, `msms_cpo` receives each concept's difficulty delta from the generator, untimed. Frozen v1 computes its ancestor-count difficulty (one `nx.ancestors` per node, O(V(V+E))) inside its timed region. Without injected delta, production v2 computes the same approximation (`ancestor_difficulty` in `src/pathing/msms.py`).
-- **Impact:** most of v1's runtime at V = 500 dense (354.00 ms vs 11.73 ms for v2) is that difficulty pass, not path selection. A "v2 is 30x faster than v1" claim would be an artifact of the setup.
-- **Fix in Phase 6:** time both with the same difficulty source (v2 with `difficulty=None`, or the difficulty pass excluded from both), or make no speed claim against v1. The BFS arm's runtime is now comparable: one O(V + E) multi-source BFS replaced the legacy per-source, per-target loop.
+- **Impact:** most of v1's runtime at V = 500 dense (323.88 ms vs 9.05 ms for v2) is that difficulty pass, not path selection. A "v2 is about 36x faster than v1" claim would be an artifact of the setup.
+- **Fix in Phase 6:** time both with the same difficulty source (v2 with `difficulty=None`, or the difficulty pass excluded from both), or make no speed claim against v1. The BFS arm is one O(V + E) multi-source BFS (0.61 ms at V = 500 dense), not the legacy per-source, per-target loop.
