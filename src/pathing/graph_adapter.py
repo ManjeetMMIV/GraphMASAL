@@ -2,6 +2,11 @@ import time
 import networkx as nx
 from src.graph.db import Neo4jConnection
 
+
+class GraphQueryError(RuntimeError):
+    """A Neo4j query for the concept graph failed (``Neo4jConnection.query`` returned None)."""
+
+
 class GraphAdapter:
     _graph_cache = {}  # Class-level cache: {student_id: (timestamp, nx.DiGraph)}
     CACHE_TTL = 300    # Cache valid for 5 minutes
@@ -22,6 +27,10 @@ class GraphAdapter:
         Retrieves Concepts and IS_PREREQUISITE_FOR relationships
         from Neo4j. If student_id is provided, only retrieves concepts
         extracted by that student.
+
+        Raises ``GraphQueryError`` if either query fails. ``Neo4jConnection.query`` reports a
+        failure by returning None, which must not become an empty graph, and nothing is cached
+        on failure. An empty result list (no concepts, or no edges) is a valid, cached graph.
         """
         # 1. Check cache first
         if student_id in self._graph_cache:
@@ -43,10 +52,13 @@ class GraphAdapter:
             params = {}
             
         nodes = self.conn.query(query_nodes, params)
-        
+        if nodes is None:
+            raise GraphQueryError(f"Concept node query failed for student {student_id!r} "
+                                  f"(Neo4jConnection.query returned None); not building an empty graph")
+
         # Track valid IDs for this student to filter edges later
         valid_ids = set()
-        for record in (nodes or []):
+        for record in nodes:
             G.add_node(record["id"], name=record["name"], description=record["desc"])
             valid_ids.add(record["id"])
 
@@ -56,8 +68,11 @@ class GraphAdapter:
         RETURN source.id AS source_id, target.id AS target_id
         """
         edges = self.conn.query(query_edges)
-        
-        for record in (edges or []):
+        if edges is None:
+            raise GraphQueryError(f"IS_PREREQUISITE_FOR edge query failed for student {student_id!r} "
+                                  f"(Neo4jConnection.query returned None); not building a 0-edge graph")
+
+        for record in edges:
             # Only add edges where both endpoints are in our subset (if filtering)
             if not student_id or (record["source_id"] in valid_ids and record["target_id"] in valid_ids):
                 G.add_edge(record["source_id"], record["target_id"])

@@ -30,3 +30,65 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
 - **`max_pages` is ignored.** `seed_all_curricula.py` reads `spec["max_pages"]` but never uses it; whole PDFs are ingested unless `start_page`/`end_page` are set. The corpus is therefore very unbalanced: QC 300, Bio 95, DL 57, DB 30 and Net 14 chunks. BM25 IDF and dense neighbourhoods are dominated by QC.
 - **Most chunks have no concept link.** 323 of 496 chunks have no `COVERS_CONCEPT` edge, so graph expansion relies on concept-vector anchors for them.
 - **The OS and API seeders delete every concept.** Running them wipes the 5 curricula, which is why OS/API are currently out-of-corpus (and serve as the OOD set). Rebuilding the data must not run them as they are.
+
+## Paper Discrepancies for Phase 6
+
+Statements in `paper/KGMASAL_IEEE_Report.tex` that the PathSim re-run contradicts. Do not edit the paper before Phase 6. Evidence comes from run `pathsim_multi-20261213-072105-32d5343-s42` (`tests/eval_pathsim_multi.py --all --seed 42`, live Neo4j: 40 concepts, 41 prerequisites, graph sha256 `2b87b0e7…`) and the legacy paper-era reports in `data/eval_pathsim_*_report.json`. The 15-scenario catalogue is byte-identical to the one at commit 87e3de3, which produced the paper's table.
+
+### P1. The 15 PathSim scenarios are single-sink, not "multi-sink"
+
+- **Paper says:** the abstract (line 55) reports PathSim "across 15 multi-sink scenarios". Section V (line 621) calls them "15 multi-hop scenarios".
+- **Actually:** every scenario passes exactly one sink (`sinks = [target_sink]`). 6 of the 15 expert paths are also a single edge: `dl/regularization_path`, `db/b_plus_tree_path`, `bio/translation_path`, `bio/mutations_path`, `net/congestion_path` and `qc/gates_path`.
+- **Impact:** the table never exercises the multi-sink set cover, which is MSMS-CPO's claimed contribution. In the re-run, MSMS-CPO v2 emitted the same path as BFS in 15/15 scenarios. The PathSim table cannot separate the planners, so it is not evidence for MSMS-CPO over BFS.
+- **Fix in Phase 6:** say "15 single-sink scenarios". Cite the Phase 2 synthetic multi-sink benchmark (`eval/bench_graph_scaling.py`) as the multi-sink evidence.
+
+### P2. The Quantum Computing PathSim drop comes from `qc/teleportation_path`, not the Bell-state path
+
+- **Paper says (line 644):** QC dropped to 0.8222 because "the expert syllabus walked students through tensor products before introducing Bell states, whereas Dijkstra found a shorter valid path going directly from single-qubit gates to Bell states via CNOT".
+- **Actually:** `qc/entanglement_path` (single-qubit gates -> Bell states) scores 1.0000 for every arm. Every planner follows the expert route through Composite Quantum Systems and Tensor Products. The 0.4667 is `qc/teleportation_path`: the expert goes Bell States -> Controlled Quantum Operations and CNOT -> Teleportation, while all three arms take the direct prerequisite edge Bell States -> Teleportation. So the CNOT step is in the *expert* path, and the planners *skip* it. Under Eq. 1, the planners' path costs 0.5538 and the expert path 1.1513. The paper-era `data/eval_pathsim_qc_report.json` already shows this: gates 1.0, entanglement 1.0, teleportation 0.4667.
+- **Fix in Phase 6:** rewrite the explanation around `teleportation_path`. Also decide whether the graph should have CNOT as a prerequisite of teleportation (a curriculum-data question), or whether the expert path is over-specified.
+
+### P3. The v1 PathSim result depends on PYTHONHASHSEED (`bio/translation_path`)
+
+- **Paper says:** MSMS 0.9644 = BFS 0.9644. Molecular Genetics is one of the four subjects at 1.000.
+- **Actually:** in `bio/translation_path` the student has mastered both direct prerequisites of `bio-translation` (`bio-splicing` 0.95 and `bio-trna-activation` 0.90). Frozen v1's two candidate paths therefore have exactly equal cost (Eq. 1 cost 0.6051 each). v1 keeps the first candidate it meets while iterating a Python `set`, so the chosen source depends on the string-hash seed. Logged sweep over PYTHONHASHSEED 0-9 (`pathsim_multi-20261213-07*-32d5343-s{0..9}`, `--domain bio`): seeds 3, 6, 8 and 9 pick `bio-splicing` (PathSim 1.0000, the expert's choice). Seeds 0, 1, 2, 4, 5 and 7 pick `bio-trna-activation` (PathSim 0.2833). At seed 42, v1 scores 0.2833 on this scenario: Molecular Genetics 0.7611 and the 15-scenario average **0.9167**, not 0.9644. The paper's run did not pin the hash seed, so its v1 number is one draw of this tie.
+- **Not a v2 win:** v2 and BFS break the same tie by sorted id (`bio-splicing` < `bio-trna-activation`) and score 1.0000 on every seed. Alphabetical order happens to match the expert's choice. Both paths cost the same.
+- **Fix in Phase 6:** report v1 with a pinned hash seed (or as 0.9167/0.9644 depending on the tie-break), and state that the MSMS/BFS tie in the table is decided by tie-breaking, not by the cost model.
+
+The entries below come from the Phase 2 scaling benchmark audit. Unless noted, numbers are from run `graph_scaling-20261213-071148-32d5343-s42` (`eval/bench_graph_scaling.py --seed 42`: 900 synthetic DAGs, V = 20..500, 90 instances per V x density cell; paired comparisons use Holm-adjusted Wilcoxon p).
+
+### P4. v2 vs v1 mixes an objective change with an algorithm change
+
+- **Context:** the `msms_cpo_v1` arm runs frozen v1 (`baseline_v1/pathing/msms.py`), which optimizes its own cost, not Eq. 1. Its fanout term is a reward, `1 - outdeg/|V|` (line 63). Its difficulty is v1's ancestor count (lines 37-46), so the injected delta is ignored. Mastered concepts are not free, and selection takes the path covering the most sinks, with ties broken by full path cost (lines 118-135). Every arm is still *scored* under the same Eq. 1 table.
+- **Impact:** v2's overall saving over v1 (+0.92%, 95% CI +0.48 to +1.36; 369/406/125 wins/ties/losses) cannot be credited to Algorithm 1's ratio rule alone. It also contains the Eq. 1 fanout fix and the injected difficulty.
+- **Fix in Phase 6:** add an ablation arm (v1's selection rule under the Eq. 1 table) before claiming an algorithmic gain, or describe the comparison as "v2 as published vs v1 as shipped".
+
+### P5. `topo_greedy` plans under a stricter prerequisite rule
+
+- **Context:** `topo_greedy` studies every non-mastered prerequisite of every target (AND-closure; closure_rate 1.000). The other arms, and the MILP optimum, need only one prerequisite path per target.
+- **Impact:** its mean cost (28.005 vs 7.348 for v2), v2's +51.12% saving over it and its 120.77% gap to the path-semantics optimum compare different constraints, not planners.
+- **Fix in Phase 6:** present `topo_greedy` as an AND-closure reference (what full prerequisite closure costs), not as a baseline MSMS-CPO beats. The plots label it "Topo greedy (AND-closure)".
+
+### P6. The PathSim "Prerequisite Integrity" metric only checks reachability
+
+- **Paper says (lines 621, 644):** Prerequisite Integrity is the "percentage of path transitions matching prerequisite rules", it "stayed at 100% across all 15 scenarios", and "the planner never violated prerequisite constraints".
+- **Actually:** the metric (`prerequisite_integrity` in `tests/eval_pathsim_multi.py`, unchanged from the legacy script) counts a transition (a, b) as valid when b is *reachable* from a (`nx.has_path`). It does not check that (a, b) is a prerequisite edge or that b's prerequisites are met. Any path a planner builds from graph edges scores 1.0 by construction, and so would a jump from a concept straight to any of its descendants. In `pathsim_multi-20261213-072105-32d5343-s42` all three arms score 1.0000.
+- **Fix in Phase 6:** do not present the 100% as evidence. Drop it, or replace it with an edge-level check plus the AND-closure rate (P7).
+
+### P7. "100% prerequisite integrity" in the scaling benchmark means one prerequisite, not all
+
+- **Context:** `eval/graph_metrics.py` asserts path-order integrity: every studied concept has *at least one* prerequisite mastered or studied earlier (rule I2), plus order, coverage and path checks. All 4500 rows pass it. Under AND semantics (every prerequisite mastered or studied earlier; `closure_rate`, logged but not asserted) the share of studied concepts that qualify is 0.441 for v2, 0.453 for v1, 0.464 for BFS, 0.461 for independent Dijkstra and 1.000 for `topo_greedy` (overall means).
+- **Impact:** read as "every prerequisite satisfied", "100% prerequisite integrity" would be false for every path planner.
+- **Fix in Phase 6:** state the semantics ("each studied concept is reached along a prerequisite path from mastered knowledge") and report closure_rate next to it.
+
+### P8. At V = 20, MSMS-CPO v2 does not beat v1 or BFS
+
+- **Actually:** against v1, v2's saving is -0.55% on sparse graphs (95% CI -1.24 to +0.13; 2/82/6; p = 0.33) and -2.08% on dense ones (CI -3.76 to -0.39; 14/60/16; p = 0.34). v1's gap to the proven optimum is also smaller: 1.07% vs 1.60% (sparse) and 4.02% vs 6.00% (dense). Against BFS, v2's saving is not significant: +0.04% (p = 0.79, sparse) and +0.79% (p = 0.71, dense). v2's advantage appears from V = 50 on.
+- **Fix in Phase 6:** report the small-graph result alongside the large-graph one, and do not claim a uniform win.
+- **Note:** the v2-vs-BFS figures use the legacy BFS arm. `bfs_baseline` is now a multi-source BFS with id tie-breaking, so the post-commit run recomputes them. The v1 and v2 figures should not change: during the audit, rebuilding all 900 instances with sorted edge insertion reproduced every v1 and v2 output. The post-commit run will confirm.
+
+### P9. Runtime: v2's difficulty is computed outside its timed region, v1's inside
+
+- **Context:** in the scaling bench, `msms_cpo` receives each concept's difficulty delta from the generator, untimed. Frozen v1 computes its ancestor-count difficulty (one `nx.ancestors` per node, O(V(V+E))) inside its timed region. Without injected delta, production v2 computes the same approximation (`ancestor_difficulty` in `src/pathing/msms.py`).
+- **Impact:** most of v1's runtime at V = 500 dense (354.00 ms vs 11.73 ms for v2) is that difficulty pass, not path selection. A "v2 is 30x faster than v1" claim would be an artifact of the setup.
+- **Fix in Phase 6:** time both with the same difficulty source (v2 with `difficulty=None`, or the difficulty pass excluded from both), or make no speed claim against v1. The BFS arm's runtime is now comparable: one O(V + E) multi-source BFS replaced the legacy per-source, per-target loop.
