@@ -143,11 +143,24 @@ def test_track_usage_counts_tokens_and_zero_cost_cache_hits(llm_cache):
     assert tracker.snapshot()["gpt-4o-mini-2024-07-18"]["calls"] == 2
 
 
+def test_equivalent_cost_prices_cache_hits_but_billed_cost_does_not(llm_cache):
+    model = _fake_model("x")
+    with el.track_usage() as tracker:
+        model.invoke([HumanMessage(content="p")])
+        model.invoke([HumanMessage(content="p")])  # cache hit: $0 billed, same tokens as the original
+    totals = tracker.totals()
+    one_call = cfg.estimate_cost_usd("gpt-4o-mini", 1000, 100)
+    assert totals["cost_usd"] == pytest.approx(one_call)
+    assert totals["equivalent_cost_usd"] == pytest.approx(2 * one_call)
+    assert (totals["hit_input_tokens"], totals["hit_output_tokens"]) == (1000, 100)
+
+
 def test_unpriced_model_reports_none_cost():
     t = el.UsageTracker()
     t._record("gpt-3.5-turbo", 10, 5, 0, hit=False)
     assert el.usage_totals(t.snapshot())["cost_usd"] is None
     assert el.usage_totals(t.snapshot())["unpriced_models"] == ["gpt-3.5-turbo"]
+    assert el.usage_totals(t.snapshot())["equivalent_cost_usd"] is None
 
 
 def test_run_logger_writes_artifacts(tmp_path, llm_cache):

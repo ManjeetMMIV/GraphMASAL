@@ -15,7 +15,10 @@ Structured eval artifacts plus token and cost tracking (CLAUDE.md rule 2).
 (the mechanism behind ``get_openai_callback``), so it also sees LLM calls that the
 frozen v1 agents make internally without passing callbacks. A call answered by
 ``eval.cache.LangChainDiskCache`` is counted as a cache hit at $0. Its tokens are
-still reported (as ``cached_tokens``) but never billed.
+still reported (as ``cached_tokens``, split into ``hit_input_tokens``/``hit_output_tokens``)
+but never billed. ``equivalent_cost_usd`` prices every call, cache hits included, at the
+tokens the original response reported: use it to compare configurations whose prompts may
+be served from a cache that another configuration filled. ``cost_usd`` stays the billed cost.
 """
 from __future__ import annotations
 
@@ -42,7 +45,7 @@ from eval.config import ARTIFACTS_DIR, PRICING_AS_OF, PRICING_SOURCE, RunConfig,
 
 TRACKED_PACKAGES = (
     "langchain-core", "langchain-openai", "langgraph", "openai", "ragas",
-    "neo4j", "sentence-transformers", "torch", "networkx",
+    "neo4j", "sentence-transformers", "torch", "networkx", "rank-bm25",
 )
 
 
@@ -52,7 +55,8 @@ TRACKED_PACKAGES = (
 
 def _empty_model_stats() -> dict[str, Any]:
     return {"calls": 0, "cache_hits": 0, "input_tokens": 0, "output_tokens": 0,
-            "cached_input_tokens": 0, "cached_tokens": 0, "cost_usd": 0.0, "priced": True}
+            "cached_input_tokens": 0, "cached_tokens": 0, "cost_usd": 0.0, "priced": True,
+            "hit_input_tokens": 0, "hit_output_tokens": 0, "equivalent_cost_usd": 0.0}
 
 
 class UsageTracker(BaseCallbackHandler):
@@ -94,14 +98,18 @@ class UsageTracker(BaseCallbackHandler):
         with self._lock:
             s = self.by_model.setdefault(model, _empty_model_stats())
             s["calls"] += 1
+            cost = estimate_cost_usd(model, in_tok, out_tok, cached_in)
+            if cost is not None:
+                s["equivalent_cost_usd"] += cost
             if hit:
                 s["cache_hits"] += 1
                 s["cached_tokens"] += in_tok + out_tok
+                s["hit_input_tokens"] += in_tok
+                s["hit_output_tokens"] += out_tok
                 return
             s["input_tokens"] += in_tok
             s["output_tokens"] += out_tok
             s["cached_input_tokens"] += cached_in
-            cost = estimate_cost_usd(model, in_tok, out_tok, cached_in)
             if cost is None:
                 s["priced"] = False
             else:
@@ -116,23 +124,34 @@ class UsageTracker(BaseCallbackHandler):
 
 
 def usage_totals(by_model: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Collapse per-model stats. ``cost_usd`` is None if any billed model has no verified price."""
-    t = {"llm_calls": 0, "cache_hits": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0}
+    """Collapse per-model stats. ``cost_usd`` is None if any billed model has no verified price;
+    ``equivalent_cost_usd`` is None if any called model (cache hits included) has none."""
+    t = {"llm_calls": 0, "cache_hits": 0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0,
+         "hit_input_tokens": 0, "hit_output_tokens": 0}
     cost: float | None = 0.0
+    equivalent: float = 0.0
     unpriced = []
+    equivalent_unpriced = False
     for model, s in by_model.items():
         t["llm_calls"] += s["calls"]
         t["cache_hits"] += s["cache_hits"]
         t["input_tokens"] += s["input_tokens"]
         t["output_tokens"] += s["output_tokens"]
         t["cached_tokens"] += s["cached_tokens"]
+        t["hit_input_tokens"] += s.get("hit_input_tokens", 0)
+        t["hit_output_tokens"] += s.get("hit_output_tokens", 0)
         billed_calls = s["calls"] - s["cache_hits"]
         if billed_calls and (not s["priced"] or price_for(model) is None):
             unpriced.append(model)
         elif cost is not None:
             cost += s["cost_usd"]
+        if s["calls"] and price_for(model) is None:
+            equivalent_unpriced = True
+        else:
+            equivalent += s.get("equivalent_cost_usd", 0.0)
     t["total_tokens"] = t["input_tokens"] + t["output_tokens"]
     t["cost_usd"] = None if unpriced else round(cost, 8)
+    t["equivalent_cost_usd"] = None if equivalent_unpriced else round(equivalent, 8)
     t["unpriced_models"] = sorted(unpriced)
     return t
 
@@ -279,6 +298,7 @@ class RunLogger:
         usage = usage_totals(_diff(self.tracker.snapshot(), before))
         rec["tokens"] = {"input": usage["input_tokens"], "output": usage["output_tokens"], "total": usage["total_tokens"]}
         rec["cost_usd"] = usage["cost_usd"]
+        rec["equivalent_cost_usd"] = usage["equivalent_cost_usd"]
         rec["llm_calls"] = usage["llm_calls"]
         rec["cache_hits"] = usage["cache_hits"]
         if error is not None:

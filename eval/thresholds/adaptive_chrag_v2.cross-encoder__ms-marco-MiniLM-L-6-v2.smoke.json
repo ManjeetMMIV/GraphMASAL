@@ -1,0 +1,51 @@
+{
+  "theta": 0.0,
+  "tau_abstain": 0.0,
+  "cross_encoder_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "tuned_on": "val",
+  "smoke_test": true,
+  "seed": 42,
+  "run_id": "tune_adaptive_v2-20261212-181458-b1e5f2f-s42",
+  "git_sha": "b1e5f2f67013d9c75665932e28f93fe8744bf7ff",
+  "git_dirty": true,
+  "created_at": "2026-12-12T18:17:20+00:00",
+  "split": {
+    "path": "eval/splits/ragas_split_s42.json",
+    "sha256": "59bd6f08afbec88baa531459fd164b70f1f0b2fe0ed4ee2218aa9ae0149492f2"
+  },
+  "val_qids": [
+    "dl:7",
+    "db:7",
+    "bio:1",
+    "net:7",
+    "qc:6",
+    "os:13",
+    "os:14",
+    "os:19",
+    "api:6",
+    "api:12"
+  ],
+  "n_val_in_domain": 5,
+  "n_val_ood": 5,
+  "theta_objective": "mean in-domain (context_precision + context_recall)/2 of the selected branch",
+  "theta_best": {
+    "theta": 0.0,
+    "objective": 0.28333333332666666,
+    "expansion_rate_in_domain": 0.0,
+    "expansion_rate_all": 0.0
+  },
+  "tau_objective": "balanced accuracy predicting insufficient = ood OR context_recall < 0.5",
+  "tau_best": {
+    "tau_abstain": 0.0,
+    "balanced_accuracy": 0.5,
+    "tpr": 0.0,
+    "tnr": 1.0,
+    "tp": 0,
+    "fn": 8,
+    "tn": 2,
+    "fp": 0,
+    "abstain_rate_in_domain": 0.0,
+    "abstain_rate_ood": 0.0
+  },
+  "sweep_artifact": "eval/artifacts/tune_adaptive_v2-20261212-181458-b1e5f2f-s42/tune_sweep.json"
+}

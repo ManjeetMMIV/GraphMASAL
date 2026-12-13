@@ -1,0 +1,175 @@
+{
+  "format_version": 1,
+  "seed": 42,
+  "val_fraction": 0.4,
+  "method": "per-domain seeded shuffle; first round(n*val_fraction) -> val",
+  "domains": {
+    "dl": {
+      "role": "in_domain",
+      "label": "Deep Learning",
+      "path": "tests/data/ragas_eval_dataset_dl.json",
+      "sha256": "397923ec8285616c733839216b4454c56da3f27cadc140d51feea08b9c4351e5",
+      "n": 10,
+      "val": [
+        1,
+        6,
+        7,
+        8
+      ],
+      "test": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        9
+      ]
+    },
+    "db": {
+      "role": "in_domain",
+      "label": "Database Systems",
+      "path": "tests/data/ragas_eval_dataset_db.json",
+      "sha256": "8861947e66d3b3ff9d12ed7d09cf38048f8d6186ace8026481deb1ec977c952f",
+      "n": 10,
+      "val": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "test": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9
+      ]
+    },
+    "bio": {
+      "role": "in_domain",
+      "label": "Molecular Genetics",
+      "path": "tests/data/ragas_eval_dataset_bio.json",
+      "sha256": "94d3de08bbab0d2c4a3eb88a35d80eeb7767bd5150191c02f7e18c6f689cbf58",
+      "n": 10,
+      "val": [
+        0,
+        1,
+        4,
+        6
+      ],
+      "test": [
+        2,
+        3,
+        5,
+        7,
+        8,
+        9
+      ]
+    },
+    "net": {
+      "role": "in_domain",
+      "label": "Computer Networks",
+      "path": "tests/data/ragas_eval_dataset_net.json",
+      "sha256": "ec2eacd43ecb878894fcd3fb13b770b58fa95e6c15bda8a18970c431ea2076ea",
+      "n": 10,
+      "val": [
+        0,
+        4,
+        6,
+        7
+      ],
+      "test": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9
+      ]
+    },
+    "qc": {
+      "role": "in_domain",
+      "label": "Quantum Computing",
+      "path": "tests/data/ragas_eval_dataset_qc.json",
+      "sha256": "76ea46c233c7e9d9cbab34f837a090f97f052f2e6959b84daee7c367e31154f0",
+      "n": 10,
+      "val": [
+        0,
+        4,
+        6,
+        9
+      ],
+      "test": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        8
+      ]
+    },
+    "os": {
+      "role": "ood",
+      "label": "Operating Systems",
+      "path": "tests/data/ragas_eval_dataset.json",
+      "sha256": "e349a6d2df8d733bea3c6cba9a19f71c732df537b4b527225f6288045f2d4f1d",
+      "n": 20,
+      "val": [
+        2,
+        7,
+        8,
+        12,
+        13,
+        14,
+        15,
+        19
+      ],
+      "test": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18
+      ]
+    },
+    "api": {
+      "role": "ood",
+      "label": "REST API Design",
+      "path": "tests/data/ragas_eval_dataset_api.json",
+      "sha256": "5cc931829ef989c2240e468ce24ca222e822f4fc5a495ff0cf2d1b4664338162",
+      "n": 20,
+      "val": [
+        0,
+        1,
+        6,
+        9,
+        12,
+        16,
+        17,
+        18
+      ],
+      "test": [
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        10,
+        11,
+        13,
+        14,
+        15,
+        19
+      ]
+    }
+  }
+}
