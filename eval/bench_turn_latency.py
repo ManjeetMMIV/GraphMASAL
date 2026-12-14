@@ -34,7 +34,9 @@ only turns with zero cache hits; a fully cached rerun reports that it has no unc
 instead of reporting latencies.
 
 Per-turn JSONL: input, route, tier, ttft_ms, final_message_ms, total_ms, node completion times,
-streamed token count, mastery write errors, pipeline warnings, llm_calls, tokens, cost.
+streamed token count, mastery write errors, pipeline warnings, llm_calls, tokens, cost; for v2 also
+crag_corrected, replaces_draft, swap_kind (see ``classify_swap``), draft_text and final_text (v1:
+final_text only, as it streams no draft).
 Summary: mean/p50/p95 per arm; Wilcoxon signed-rank and paired-bootstrap 95% CIs (B = 10,000,
 seed 42) of v2 - v1 for time to first text and total time.
 
@@ -49,6 +51,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 import time
 from collections import defaultdict
@@ -69,6 +72,35 @@ ARMS = ("pipeline_v1", "pipeline_v2")
 STUDENT_PREFIX = "eval_latency_"
 TIMING_FIELDS = ("ttft_ms", "final_message_ms", "total_ms")
 LOCK_SCOPE = "turn_latency"
+
+# How the final message relates to the streamed draft (v2 only; v1 streams no draft):
+#   none          no draft was shown, or the final message equals it (no visible swap)
+#   crag_rewrite  CRAG corrected the answer, so the final text was regenerated
+#   video_suffix  the draft is an exact prefix and the rest is exactly the Tutor's YouTube block
+#   other         any other change (a body rewrite not flagged by CRAG, or another suffix)
+SWAP_KINDS = ("none", "video_suffix", "crag_rewrite", "other")
+# The block src.agents.tutor_agent._make_youtube_links appends (a test pins this to the real helper).
+_YT_SEARCH = "](https://www.youtube.com/results?search_query="
+VIDEO_SUFFIX_RE = re.compile(
+    re.escape("\n\n---\n**\U0001F4FA Suggested Videos** *(click to search on YouTube)*\n- [\U0001F3A5 ")
+    + r"[^\n]*" + re.escape(" \u2014 Tutorial" + _YT_SEARCH) + r"[^\s)]*"
+    + re.escape(")\n- [\U0001F3AC ")
+    + r"[^\n]*" + re.escape(" \u2014 Visual Explanation" + _YT_SEARCH) + r"[^\s)]*"
+    + re.escape(")")
+)
+
+
+def classify_swap(draft: str | None, final: str | None, crag_corrected: bool | None) -> str | None:
+    """Classify the draft-to-final swap of one v2 turn (None when the arm streams no draft)."""
+    if draft is None:
+        return None
+    if not draft or final is None or final == draft:
+        return "none"
+    if crag_corrected:
+        return "crag_rewrite"
+    if final.startswith(draft) and VIDEO_SUFFIX_RE.fullmatch(final[len(draft):]):
+        return "video_suffix"
+    return "other"
 
 Q_DELETE_STUDENT = """
 MATCH (s:Student {id: $sid})
@@ -149,6 +181,8 @@ def run_v1_turn(graph, state: dict, clock=time.perf_counter) -> dict[str, Any]:
     return {"ttft_ms": final_ms, "final_message_ms": final_ms, "total_ms": total, "node_done_ms": node_done,
             "route": result.get("route"), "tier": None, "streamed_tokens": 0,
             "final_chars": len(result.get("final_response") or ""),
+            "crag_corrected": None, "replaces_draft": None,  # the frozen v1 graph does not expose its CRAG state
+            "swap_kind": None, "draft_text": None, "final_text": result.get("final_response"),
             "mastery_write_errors": [], "pipeline_warnings": []}
 
 
@@ -157,9 +191,17 @@ async def run_v2_turn(graph, state: dict, clock=time.perf_counter) -> dict[str, 
 
     streamer = TurnStreamer(graph, state, clock=clock)
     node_done: dict[str, float] = {}
+    crag_corrected = replaces_draft = final_text = None
+    draft: list[str] = []
     async for ev in streamer.events():
-        if ev["event"] == "node_update":
+        if ev["event"] == "token":
+            draft.append(json.loads(ev["data"])["delta"])
+        elif ev["event"] == "node_update":
             node_done[json.loads(ev["data"])["node"]] = (clock() - streamer.t_start) * 1000.0
+        elif ev["event"] == "message":
+            data = json.loads(ev["data"])
+            crag_corrected, replaces_draft = bool(data.get("crag_corrected")), bool(data.get("replaces_draft"))
+            final_text = data.get("content")
         elif ev["event"] == "error":
             data = json.loads(ev["data"])
             raise RuntimeError(f"{data.get('type')}: {data.get('detail')}")
@@ -170,6 +212,9 @@ async def run_v2_turn(graph, state: dict, clock=time.perf_counter) -> dict[str, 
             "decided_by": (meta.get("route_meta") or {}).get("decided_by"),
             "streamed_tokens": streamer.streamed_tokens,
             "final_chars": len(streamer.result.get("final_response") or ""),
+            "crag_corrected": crag_corrected, "replaces_draft": replaces_draft,
+            "swap_kind": classify_swap("".join(draft), final_text, crag_corrected),
+            "draft_text": "".join(draft), "final_text": final_text,
             "mastery_write_errors": meta.get("mastery_write_errors") or [],
             "pipeline_warnings": meta.get("pipeline_warnings") or []}
 
@@ -209,6 +254,11 @@ def summarize(records_by_arm: dict[str, list[dict[str, Any]]]) -> dict[str, Any]
             "equivalent_cost_usd_total": _sum_or_none(r.get("equivalent_cost_usd") for r in ok),
             "mastery_write_errors": sum(len(r.get("mastery_write_errors") or []) for r in ok),
             "pipeline_warnings": sum(len(r.get("pipeline_warnings") or []) for r in ok),
+            "pipeline_warning_stages": dict(sorted(_count(w.get("stage") for r in ok
+                                                          for w in r.get("pipeline_warnings") or []).items())),
+            **{f"{f}_rate": _flag_rate(ok, f) for f in ("crag_corrected", "replaces_draft")},
+            "swap_kind_counts": {k: sum(r.get("swap_kind") == k for r in ok) for k in SWAP_KINDS}
+            if any(r.get("swap_kind") is not None for r in ok) else {},
         }
         if not unc:
             out[arm]["note"] = "no uncached turns: latency not reported (every turn hit the LLM cache)"
@@ -237,6 +287,12 @@ def _count(values) -> dict[str, int]:
     for v in values:
         out[str(v)] += 1
     return dict(out)
+
+
+def _flag_rate(records: Sequence[dict[str, Any]], field: str) -> dict[str, Any]:
+    """Share of turns with ``field`` true, over the turns that report it (None = not exposed by the arm)."""
+    known = [bool(r[field]) for r in records if r.get(field) is not None]
+    return {"n": len(known), "n_true": sum(known), "rate": (sum(known) / len(known)) if known else None}
 
 
 def _sum_or_none(values) -> float | None:
@@ -372,7 +428,9 @@ def main(argv: list[str] | None = None) -> int:
     for arm in arms:
         m = metrics["arms"][arm]
         print(f"{arm:<12} n={m['n']} uncached={m['n_uncached']} ttft p50={m['ttft_ms']['p50']} "
-              f"total p50={m['total_ms']['p50']} errors={m['n_errors']}")
+              f"total p50={m['total_ms']['p50']} errors={m['n_errors']} "
+              f"crag_corrected={m['crag_corrected_rate']} swaps={m['swap_kind_counts']} warnings={m['pipeline_warnings']} "
+              f"mastery_write_errors={m['mastery_write_errors']}")
     print(f"Throwaway students removed: {list(students.values())} (leftovers {cleanup_result})")
     return 0 if summary["n_errors"] == 0 else 1
 

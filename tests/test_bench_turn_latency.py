@@ -153,6 +153,8 @@ def test_v1_time_to_first_text_is_the_tutor_update():
     assert out["ttft_ms"] == pytest.approx(2000) and out["final_message_ms"] == out["ttft_ms"]
     assert out["total_ms"] == pytest.approx(2000) and out["node_done_ms"]["Planner"] == pytest.approx(1200)
     assert (out["route"], out["tier"], out["streamed_tokens"], out["final_chars"]) == ("diagnose", None, 0, 6)
+    # v1 streams no draft: no swap classification, only the final text.
+    assert (out["swap_kind"], out["draft_text"], out["final_text"]) == (None, None, "Answer")
 
 
 class V2Graph:
@@ -188,6 +190,77 @@ def test_v2_turn_reports_streamed_timing():
     assert out["node_done_ms"]["MemoryWriter"] == pytest.approx(950)
     assert (out["route"], out["tier"], out["decided_by"], out["final_chars"]) == ("retrieve", 1, "tier1", 6)
     assert out["pipeline_warnings"] == [{"stage": "crag", "error": "e"}]
+    # Streamed "Answer" equals the final message: no swap, and no CRAG correction in this script.
+    assert (out["crag_corrected"], out["replaces_draft"]) == (False, False)
+    assert (out["swap_kind"], out["draft_text"], out["final_text"]) == ("none", "Answer", "Answer")
+
+
+def test_v2_turn_records_a_crag_corrected_swap():
+    clock = Clock()
+    script = V2_SCRIPT[:5] + [(0.80, "updates", {"Tutor": {"final_response": "Corrected answer",
+                                                           "crag": {"corrected": True}}})] + V2_SCRIPT[6:]
+    out = asyncio.run(btl.run_v2_turn(V2Graph(clock, script), {}, clock=clock))
+    assert (out["crag_corrected"], out["replaces_draft"]) == (True, True)
+    assert (out["swap_kind"], out["draft_text"], out["final_text"]) == ("crag_rewrite", "Answer", "Corrected answer")
+
+
+def test_v2_turn_classifies_an_appended_video_block():
+    from src.agents.tutor_agent import _make_youtube_links
+
+    clock = Clock()
+    final = "Answer" + _make_youtube_links("Answer")
+    script = V2_SCRIPT[:5] + [(0.80, "updates", {"Tutor": {"final_response": final}})] + V2_SCRIPT[6:]
+    out = asyncio.run(btl.run_v2_turn(V2Graph(clock, script), {}, clock=clock))
+    assert (out["swap_kind"], out["replaces_draft"], out["crag_corrected"]) == ("video_suffix", True, False)
+    assert out["final_text"] == final and out["draft_text"] == "Answer"
+
+
+@pytest.mark.parametrize("concept", ["Learning Rate in Gradient Descent", "Example:", "TCP/IP & DNS (\u03b1)", "x"])
+def test_video_suffix_pattern_matches_the_real_tutor_helper(concept):
+    # Pins VIDEO_SUFFIX_RE to src.agents.tutor_agent._make_youtube_links, so a change there fails here.
+    from src.agents.tutor_agent import _make_youtube_links
+
+    assert btl.VIDEO_SUFFIX_RE.fullmatch(_make_youtube_links(concept))
+
+
+def test_classify_swap_rules():
+    from src.agents.tutor_agent import _make_youtube_links
+
+    video = _make_youtube_links("Topic")
+    assert btl.classify_swap(None, "Final", None) is None  # arm without a streamed draft (v1)
+    assert btl.classify_swap("", "Final", False) == "none"  # nothing was shown before the message
+    assert btl.classify_swap("Same", "Same", False) == "none"
+    assert btl.classify_swap("Draft", None, False) == "none"  # no final message arrived
+    assert btl.classify_swap("Body", "Body" + video, False) == "video_suffix"
+    # A CRAG correction is a rewrite even when it keeps the draft as a prefix or ends in videos.
+    assert btl.classify_swap("Body", "Body" + video, True) == "crag_rewrite"
+    assert btl.classify_swap("Body", "Rewritten body", True) == "crag_rewrite"
+    # Anything else that changed is "other": a body change, a non-video suffix, or videos plus more.
+    assert btl.classify_swap("Body", "Rewritten body", False) == "other"
+    assert btl.classify_swap("Body", "Body and more", False) == "other"
+    assert btl.classify_swap("Body", "Body" + video + "\nextra", False) == "other"
+    assert btl.classify_swap("Body", "Changed" + video, False) == "other"
+
+
+def test_summarize_reports_flag_rates_and_warning_stages():
+    a, b, c = _rec("a", 1, 2), _rec("b", 1, 2), _rec("c", 1, 2)
+    a.update(crag_corrected=True, replaces_draft=True, pipeline_warnings=[{"stage": "compression", "error": "x"}])
+    b.update(crag_corrected=False, replaces_draft=False)
+    s = btl.summarize({"pipeline_v2": [a, b, c]})["pipeline_v2"]
+    assert s["crag_corrected_rate"] == {"n": 2, "n_true": 1, "rate": 0.5}
+    assert s["replaces_draft_rate"] == {"n": 2, "n_true": 1, "rate": 0.5}
+    assert s["pipeline_warnings"] == 1 and s["pipeline_warning_stages"] == {"compression": 1}
+    v1 = btl.summarize({"pipeline_v1": [_rec("a", 1, 2)]})["pipeline_v1"]
+    assert v1["crag_corrected_rate"] == {"n": 0, "n_true": 0, "rate": None}
+    assert v1["swap_kind_counts"] == {}
+
+
+def test_summarize_counts_swap_kinds_over_successful_turns():
+    recs = [_rec(q, 1, 2) for q in "abcde"] + [_rec("f", 1, 2, error="X: y")]
+    for r, kind in zip(recs, ["none", "video_suffix", "video_suffix", "crag_rewrite", "other", "other"]):
+        r["swap_kind"] = kind
+    s = btl.summarize({"pipeline_v2": recs})["pipeline_v2"]
+    assert s["swap_kind_counts"] == {"none": 1, "video_suffix": 2, "crag_rewrite": 1, "other": 1}
 
 
 def test_v2_turn_failure_raises_instead_of_reporting_a_time():
