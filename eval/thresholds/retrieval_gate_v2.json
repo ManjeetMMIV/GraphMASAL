@@ -1,0 +1,43 @@
+{
+  "tau_gate": 0.01386583158643899,
+  "tuned_on": "dev",
+  "calibration_run_id": "gate_calibration-20261214-164221-22155f0-s42",
+  "split_hash": "5e26435953b79f2a522d765b62461ff73ad9c33fb8d3f4bad9cfd6caed53487b",
+  "status": "calibrated",
+  "rule": "max Youden J = P(pass | in_retrieve) - P(pass | ood), pass = gate_score >= tau; candidates = midpoints between consecutive distinct scores; ties -> lowest tau",
+  "youden_j_dev": 0.8637941006362059,
+  "n_by_slice": {
+    "in_retrieve": 91,
+    "in_diagnose": 75,
+    "ood": 76
+  },
+  "dev_abstention": {
+    "in_retrieve": {
+      "rate": 0.10989010989010989,
+      "ci95": [
+        0.0608,
+        0.1906
+      ]
+    },
+    "in_diagnose": {
+      "rate": 0.08,
+      "ci95": [
+        0.0372,
+        0.1637
+      ]
+    },
+    "ood": {
+      "rate": 0.9736842105263158,
+      "ci95": [
+        0.909,
+        0.9928
+      ]
+    }
+  },
+  "gate_score": "max sigmoid(ms-marco logit) over kept concept cards and top domain excerpts",
+  "scorer_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "aura_baseline": "aura_snapshot-20261214-153559-1a39616-s42",
+  "dev_sources": "router train+val (Phase 4 split s42), RAGAS val (ragas_split_s42); no test item",
+  "git_sha": "22155f054f04f69cbdd04134e614fa16c013e6e3",
+  "git_dirty": false
+}
