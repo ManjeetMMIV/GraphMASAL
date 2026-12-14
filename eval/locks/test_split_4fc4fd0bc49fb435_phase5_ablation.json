@@ -1,0 +1,24 @@
+{
+  "split_sha256": "4fc4fd0bc49fb4355d7a44ed865d15fd45082d278378ab9929fa94de505c0475",
+  "first_run": {
+    "run_id": "phase5_ablation-20261214-183917-e17295d-s42",
+    "at": "2026-12-14T18:39:27+00:00",
+    "argv": [
+      "C:\\Users\\Manjeet Singh\\AppData\\Local\\Temp\\claude\\s\\852284764324\\scratchpad\\wt_p5_test\\eval\\bench_phase5_ablation.py",
+      "--split",
+      "test",
+      "--seed",
+      "42",
+      "--faithfulness-judge",
+      "off",
+      "--locks-dir",
+      "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\locks",
+      "--artifacts-root",
+      "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\artifacts",
+      "--cache-root",
+      "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\cache"
+    ],
+    "git_sha": "e17295d1a859b051e3034bd003587f5824054471"
+  },
+  "retests": []
+}

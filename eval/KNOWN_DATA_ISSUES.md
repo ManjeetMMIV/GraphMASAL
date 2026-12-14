@@ -251,10 +251,17 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
   - Observed in the Phase 5 val smoke run `phase5_ablation-20261214-181508-44c0e84-s42`: on all 10 `phase4_policy` turns the context holds 3 concept blocks and no excerpt, and `retrieval.chunk_ids` is empty. `phase5_policy` (gate v2, `src/retrieval/tutor_retrieval.py`) hands over `CHUNKS_KEPT = 2` chunks.
   - Consequence for the Phase 5 ablation: `phase4_policy`'s gold-chunk Recall@K is 0 by construction, so chunk recall measures "the Phase 4 Tutor sees no chunk", not a ranking difference. `eval/bench_phase5_ablation.py` reports it as measured, together with `mean_retrieved_chunks`, and adds gold-concept Recall@K (retrieved concept ids vs `gold_concept_ids`, with a paired Wilcoxon test) as the like-for-like retrieval comparison.
   - The same applies to every earlier src (v2) Tutor turn with the gate off, Phase 4 turn-latency runs included. Phase 1's RAGAS bench does not go through `_enrich_result` and is not affected.
+  - Held-out confirmation (`phase5_ablation-20261214-183917-e17295d-s42`): `phase4_policy` handed over 0 chunks on all 94 test turns, so its gold-chunk hit was 0/40 (retrieve) and 0/29 (diagnose). Gold-concept Recall@K is equal across arms: 0.825 vs 0.800 retrieve (one discordant item, an abstention), 0.900 vs 0.900 diagnose. See "C1 (Phase 5): locked held-out result".
 - **R9. Diagnose turns search by the diagnosed concepts, not by the student's message.** Pre-existing Tutor behaviour; `src/` unchanged; deferred to after Phase 5.
   - When the Diagnoser reports affected concepts, the Tutor's retrieval query is built from them (`query_source = "affected_concepts"`, `src/agents/tutor_agent.py`). The gate is then not enforced (`gate_enforced = false`), and the query text is concept names, not the student's claim.
   - The Phase 5 diagnose items' `gold_chunk_ids` are the chunks that support the correction of the student's claim. In the val smoke run, all 3 diagnose items had 0 gold-chunk hits in both arms (`phase5_policy` still handed over 2 chunks per turn). Diagnose-group chunk recall therefore measures this query design rather than the retriever; read it together with gold-concept Recall@K, and do not compare it with retrieve-group recall.
   - A related effect on OOD diagnose turns: in the same run, `p5:os:m:01` was routed to diagnose, so the Diagnoser made its LLM call (and tried to record mastery for the OS concept `processes`, which is not in the graph and was correctly refused) before the gate abstained. A gate abstention after the diagnose route is therefore not a $0 turn.
+  - Held-out confirmation (`e17295d` test run):
+    - `phase5_policy` diagnose gold-chunk hit was 13/29, against 29/40 on retrieve.
+    - 28 of the 30 in-domain diagnose turns ran with `gate_enforced = false`.
+    - 6 of the 8 OOD items `phase5_policy` did not abstain on were API misconceptions routed to diagnose and mapped to in-graph concepts, so the gate never ran (`api:m:04`, `api:m:06`, `api:m:07`, `api:m:08`, `api:m:10`, `os:m:08`).
+    - The 6 diagnose-routed OOD abstentions each still paid for one Diagnoser call, so OOD $0-LLM-call turns were 10/24, not 16/24.
+    - Fix after Phase 5: enforce the gate on the student's message for diagnose turns too, or gate before the Diagnoser.
 
 ## Tutor answer quality (deferred to Phase 5/6; `src/` CRAG and Tutor code unchanged in Phase 4)
 
@@ -328,6 +335,51 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
     - domain-coherent concepts, with a warning when the top concept has no domain;
     - query-based excerpts scored exactly over the domain's own chunks, so a large domain cannot crowd a small one out of a global, BINARY-quantised top-k; 0 excerpts raises a warning;
     - a cross-encoder relevance gate on free questions, which sends a fixed abstention message with no LLM call.
+
+### C1 (Phase 5): locked held-out result (`e17295d`)
+
+- **Run:** `phase5_ablation-20261214-183917-e17295d-s42`, one shot, from a detached clean worktree (`git_dirty: false`).
+  - Lock: `eval/locks/test_split_4fc4fd0bc49fb435_phase5_ablation.json`, keyed by the canonical SHA-256 of `phase5_eval_v1.jsonl` (`4fc4fd0b…0475`), separate from the Phase 4 locks.
+  - 94 test items × 2 arms = 188 turns, 0 errors, 0 LLM cache hits; billed cost $0.14158935; wall time 2208 s.
+  - Afterwards Aura matched the post-apply baseline (`aura_snapshot-20261214-153559`): 15 students, 600 `HAS_MASTERY_OF`, 858 chunks, 320 links, 0 `eval_p5_` students, 0 memories, corpus hashes equal to the chunk index.
+- **Arms:** `phase4_policy` (`crag_v1`, gate off) vs `phase5_policy` (`crag_v2`, gate v2 with `tau_gate` 0.01387); `GRAPHMASAL_CONCEPT_VIDEO_LINKS=off`, router `hybrid_v2` and LLM `gpt-4o-mini` in both. Paired tests: exact McNemar or Wilcoxon signed-rank, Holm-adjusted over the 15 tests that have a p-value. The p-values below are Holm-adjusted.
+- **Dataset notes:**
+  - The corpus-gap item `p5:dl:r:12` (`answerable_from_corpus: false`) landed in **val**. The test retrieve group is 40 answerable items.
+  - The corpus-gap item in **test** is `p5:dl:d:06` (diagnose). Diagnose chunk recall and false abstention therefore use n = 29 answerable items. Concept recall uses all 30.
+  - Of the 24 OOD test items, 3 are boundary items (`api:m:01`, `api:q:01`, `os:q:09`), so the non-boundary n is 21.
+- **Results (phase5_policy vs phase4_policy):**
+
+  | Metric | phase4_policy | phase5_policy | p (Holm) |
+  |---|---|---|---|
+  | Meta-language leak in the final answer (all 94) | 29/94 | **0/94** | 5.6e-8 |
+  | CRAG rewrites on in-domain turns (70) | 26/70 | **2/70** | 9.7e-6 |
+  | Retrieve: gold-chunk hit@K (40) | 0/40 | **29/40** | 5.6e-8 |
+  | Retrieve: gold-chunk Recall@K (40) | 0.000 | **0.6875** | 3.1e-6 |
+  | Diagnose: gold-chunk hit@K (29) | 0/29 | **13/29** | 0.0020 |
+  | Diagnose: gold-chunk Recall@K (29) | 0.000 | **0.431** | 0.0020 |
+  | OOD true abstention, all (24) | 0/24 | **16/24** | 3.1e-4 |
+  | OOD true abstention, non-boundary (21) | 0/21 | **14/21** | 0.0011 |
+  | OOD $0-LLM-call turns (24) | 0/24 | 10/24 | 0.012 |
+  | Retrieve: false abstention (40) | 0/40 | 3/40 | 1.0 |
+  | Retrieve / diagnose: gold-concept Recall@K | 0.825 / 0.900 | 0.800 / 0.900 | 1.0 / no discordant pairs |
+  | TTFT, median paired difference (94) | | +489 ms | 1.3e-4 |
+  | Total turn time, median paired difference (94) | | −454 ms | 0.36 |
+
+  - **OOD misconception endorsement:** the final answer endorsed the student's false claim (`student_claim_stance`) in 3/12 phase4_policy OOD misconception turns (`api:m:04`, `api:m:08`, `os:m:09`) and in 0/12 phase5_policy turns. In all three the draft did not contain the claim: the CRAG v1 rewrite added it.
+  - **In-domain diagnose:** final endorsement 0/30 in both arms. The stance measures sit at the floor, because the Tutor almost never repeats the claim verbatim: draft stances phase4 endorsed 1 / absent 29, phase5 absent 30, no explicit refutation in either. `strict_fp_rewrite` has no data. The upper bound `rewrite_on_non_endorsed` is 13/29 (phase4) vs 2/30 (phase5).
+  - **Quick Check kept:** phase4 retrieve 30/38, diagnose 24/29, OOD 4/22; phase5 37/37, 30/30, 8/8.
+  - **CRAG v2 decisions** (in-domain plus answered OOD):
+    - retrieve: grounded 17, grounding note 20, abstained 3;
+    - diagnose: note 27, rewritten 2, rewrite rejected 1;
+    - OOD: abstained 16, note 8.
+    - `verifier_error` 0 and `verifier_repair` 0 under JSON mode; one pipeline warning, the rejected rewrite on `dl:d:04`.
+  - **`mastery_write_errors`:** phase4 9, phase5 6. All are the Diagnoser trying to record mastery for an OS/API concept that is not in the graph; the write is refused.
+- **Trade-offs (honest reading):**
+  - **3/40 retrieve false abstentions** (`bio:r:02`, `dl:r:11`, `net:r:03`; the dev calibration predicted about 11%). Two picked the wrong domain for the gate: `dl:r:11` → Quantum Computing, `net:r:03` → Database Systems.
+  - **TTFT is a median 489 ms slower:** gate v2 scores concepts and excerpts with the cross-encoder before the first token. Total turn time is not significantly different.
+  - **6 of the 8 OOD misses are diagnose-routed:** API misconceptions that the Diagnoser mapped to in-graph concepts, so the Tutor searched by those concepts and the gate was not enforced (R9). The other two passed the gate on score: boundary item `api:q:01` and `api:q:08`.
+  - **Chunk recall is not a ranking comparison:** phase4_policy hands the Tutor no chunk (R8). Concept recall, which both arms have, is equal.
+- **Launch log:** the launch log (`launch.log` in the run directory) captured only the exit code. Running the process detached lost its console output. Every per-turn record and the summary are complete in `samples.jsonl` and `summary.json`.
 
 ## Paper Discrepancies for Phase 6
 
