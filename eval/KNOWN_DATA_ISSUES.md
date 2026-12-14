@@ -75,6 +75,15 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
     - (b) in-domain `diagnose` questions: misconception attribution, CRAG false positives, student-claim leakage;
     - (c) OOD os/api questions: gate abstention at $0 LLM cost.
     - Coverage metrics use (a) only.
+- **Applied to Aura (2026-12-14), the baseline for live Phase 5 ablations.**
+  - `net_v2` was applied from commit `1a39616` (`corpus_ingest-20261214-153537-1a39616-s42`). Pre- and post-apply snapshots: `aura_snapshot-20261214-153428-1a39616-s42` and `aura_snapshot-20261214-153559-1a39616-s42`.
+  - Networks went from 14 to 376 chunks and from 61 to 64 links. The other four domains are unchanged. Totals are 858 chunks and 320 `COVERS_CONCEPT` links.
+  - **Every live Phase 5 ablation runs on the post-apply graph (`aura_snapshot-20261214-153559`).** Both arms see the same corpus, so `crag_v1` + gate `off` vs `crag_v2` + gate `v2` measures the policy effect only.
+  - **The corpus effect (TOC vs P&D) is measured offline, not live.** It is pinned by the clean re-run `net_coverage-20261214-153148-1a39616-s42`, which has the same numbers as `net_coverage-20261214-144150`. The old 14-chunk TOC corpus is no longer in Aura, so a live arm on it cannot be re-run.
+  - Phase 4 live runs (`turn_latency-20261214-121819-50210fa-s42`) used the pre-apply graph. Comparing them directly with Phase 5 live runs mixes corpus and policy effects; report them only as historical context.
+  - **Left as is, on purpose:**
+    - The 15 legacy `eval_` Student nodes.
+    - The Neo4j deprecation warning for `db.index.vector.queryNodes` (the frozen `src/retrieval/search.py` path).
 
 ## 2. Many in-domain questions have no supporting chunk (affects the Phase 5 dataset)
 
@@ -221,6 +230,22 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
   - Consequence: on single-turn messages there is **0% confidence-based fallback**; `router_v2_hybrid` routes exactly as Tier 1 plus the rules. Tier 2 is still reached for short follow-ups (≤ 3 words with chat history, `short_multi_turn`, R2) and when Tier 1 raises. Continuation and definition-shortcut messages are routed by rule.
   - With only 2 errors per arm, the parity comparison has little power. Do not describe the result as "the hybrid falls back when unsure"; describe it as "on val, Tier 1 alone matched the LLM, so the calibrated hybrid never defers on single-turn messages".
   - Transfer caveat: the leave-one-domain-out diagnostic (training run `router_tier1_train-20261214-111954-adfb585-s42`, train+val) drops to 0.733 accuracy when OS is held out (api 0.933, qc 0.900, the other four 1.000). Tier 1 has no fallback for an unseen domain at tau = 0.50.
+- **R7. Four questions appear word for word in both the router set and the RAGAS set, on opposite sides of the dev/test line.**
+  - R4's duplicate check compared router splits with each other only. The Phase 5 gate calibration (`eval/calibrate_retrieval_gate.py`) also compares across the two datasets. It found 4 exact matches after lower-casing and whitespace normalisation:
+
+    | Dev item | Same text as test item | Text |
+    |---|---|---|
+    | `router:db:6` (router train) | `ragas:db:1` (RAGAS test) | structural trade-offs between NSM (row store) and DSM (column store) |
+    | `router:net:8` (router train) | `ragas:net:2` (RAGAS test) | purpose of the TIME_WAIT state in TCP connection termination |
+    | `ragas:bio:0` (RAGAS val) | `router:bio:0` (router test) | the Central Dogma and how genetic information flows |
+    | `ragas:qc:6` (RAGAS val) | `router:qc:11` (router test) | the step-by-step quantum teleportation protocol (Bennett et al.) |
+
+  - **Earlier results: small impact.** The router and the RAGAS pipeline score different things (route label vs answer quality), and neither was tuned on the other's metric. Still:
+    - Phase 4 router training saw two RAGAS test questions as text.
+    - Phase 1 Adaptive CH-RAG tuning on RAGAS val saw two router test texts.
+    - No reported number is changed by this note.
+  - **Phase 5 gate calibration: excluded.** The calibration treats a dev text equal to any test text as a test item. It drops these 4 and lists them in the run's `config.json` (`excluded_test_text_duplicates`) and metrics. A test qid inside a dev split is a hard error. The calibration set is 242 items: 91 in-domain retrieve, 75 in-domain diagnose, 76 OOD.
+  - **Phase 5 eval set:** every new item is checked against all router and RAGAS items, every split included: no exact match, and difflib ratio below 0.75.
 
 ## Tutor answer quality (deferred to Phase 5/6; `src/` CRAG and Tutor code unchanged in Phase 4)
 
