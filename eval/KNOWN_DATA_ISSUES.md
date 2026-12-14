@@ -161,6 +161,15 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
 - **Verifier and corrector wording reaches students:** "the CONTEXT does not provide specific examples" (`net:1`), "not detailed in the context provided" (`net:26`), "not provided in the CONTEXT" (`db:40`), and the closing line "This explanation accurately reflects the concept … without making unsupported claims" (`bio:32`).
 - **Pre-existing YouTube heading quirk (also in `baseline_v1`, since `9248f4f`):** the video block searches for the *last* `### ` heading. In `dl:22` that heading was `### Example:`, so both links search YouTube for "Example:".
 - **Effect on Phase 4 numbers:** none on routing, and latency is measured as is. CRAG adds a verify call on every turn with context, plus a rewrite call when it flags the answer. The v2 stream shows a draft that the final message replaces in 9/10 smoke turns: 6 CRAG rewrites and 3 appended video blocks (`swap_kind` `crag_rewrite` / `video_suffix`). Report v2's time to first text together with this swap rate. CRAG and the Tutor are left as they are in Phase 4 so v1 and v2 stay comparable.
+- **Full test split (run `turn_latency-20261214-121819-50210fa-s42`; 140 items, clean tree `50210fa`, one-shot lock `eval/locks/test_split_37cf8611f18d1a2f_turn_latency.json`).**
+  - v2 `swap_kind_counts`: `none` 17, `video_suffix` 38, `crag_rewrite` 85, `other` 0. The verified body is the streamed draft in 55/140 turns, **39.3% intact body**: 17 unchanged, plus 38 that only gained the video block. It is a CRAG rewrite in 85/140 turns, **60.7%**. Altogether 123/140 drafts (87.9%) are replaced on screen.
+  - Latency p50, v1 → v2, in ms:
+    - TTFT (time to first text) 15,305 → 3,250
+    - **Final message 15,305 → 9,766**
+    - Total turn 15,307 → 10,057
+  - Final message is the apples-to-apples comparison: the time until the verified text, because v1 streams no draft and its first text is its final text. The pre-specified paired tests (Wilcoxon) cover TTFT (p = 1.0e-24) and Total turn (p = 3.4e-23) only; none is reported for Final message.
+  - Report v2's TTFT only together with the 60.7% CRAG-rewrite rate: in those turns the first text a student sees is replaced by a different body.
+  - The 0/6 factual-fix breakdown above comes from the 10-item smoke audit. The test-run texts (`draft_text` / `final_text` in that run's `samples.jsonl`) have not been audited turn by turn; that is Phase 5/6 work.
 
 ## Paper Discrepancies for Phase 6
 

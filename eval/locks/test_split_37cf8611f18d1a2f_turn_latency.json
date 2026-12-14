@@ -1,0 +1,22 @@
+{
+  "split_sha256": "37cf8611f18d1a2f87ede707bb445375270b29daa292b1172387e828f0458b5f",
+  "first_run": {
+    "run_id": "turn_latency-20261214-121819-50210fa-s42",
+    "at": "2026-12-14T12:18:21+00:00",
+    "argv": [
+      "C:\\Users\\Manjeet Singh\\AppData\\Local\\Temp\\gm-turn-test\\wt\\eval\\bench_turn_latency.py",
+      "--split",
+      "test",
+      "--seed",
+      "42",
+      "--artifacts-root",
+      "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\artifacts",
+      "--cache-root",
+      "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\cache",
+      "--locks-dir",
+      "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\locks"
+    ],
+    "git_sha": "50210fabc880a3889c3f6e54ec90c995ec08713c"
+  },
+  "retests": []
+}
