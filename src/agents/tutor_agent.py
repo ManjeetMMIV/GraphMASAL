@@ -5,6 +5,7 @@ from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from src.agents.llm import get_chat_model
 from src.agents.state import AgentState
 from src.agents.tools import hybrid_retrieval_tool, store_memory_tool
+from src.mastery.store import UnknownConceptError
 
 
 def _make_youtube_links(concept_name: str) -> str:
@@ -160,7 +161,7 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
 Long-term memory: {memory_context}
 
 The student has a misconception about: {affected}.
-Their mastery score has been reset.
+Their mastery estimate for these concepts has been lowered.
 Knowledge context: {retrieval_context}
 Recommended learning path: {paths}
 
@@ -197,7 +198,7 @@ After teaching it and checking understanding, move to the next concept in the li
                 if id_lines:
                     concept_id_reference = f"""
 
-CONCEPT ID REFERENCE — when calling `update_mastery_tool`, you MUST use the exact concept_id from this table:
+CONCEPT ID REFERENCE — when calling `record_correct_check_tool`, you MUST use the exact concept_id from this table:
 {chr(10).join(id_lines)}
 Do NOT pass display names like "What is Motion?". Pass the concept_id like "what-is-motion".
 """
@@ -210,7 +211,7 @@ Knowledge retrieved from the Knowledge Graph: {retrieval_context}
 TEACHING RULES — follow these strictly at ALL TIMES:
 1. You are a TEACHER, not a chatbot. When the student signals they are ready (says "yes", "ok", "lets start", "next", etc.), DO NOT ask them what topic to start with. IMMEDIATELY begin teaching the next logical piece of content.
 2. If an ACTIVE LEARNING PLAN is shown above, always teach the stated CURRENT concept first. Do not skip or reorder.
-3. If the student is answering your previous 'Quick Check' question, EVALUATE their answer. If they are CORRECT, you MUST use the `update_mastery_tool` to set their mastery score to 1.0 for that concept. Use the EXACT concept_id from the CONCEPT ID REFERENCE table above — never use display names. Then congratulate them and move on to the next concept. If incorrect, correct them gently without updating mastery.
+3. If the student is answering your previous 'Quick Check' question, EVALUATE their answer. If they are CORRECT, you MUST call `record_correct_check_tool` for that concept (it records the evidence; the system computes the new mastery score). Use the EXACT concept_id from the CONCEPT ID REFERENCE table above — never use display names. Then congratulate them and move on to the next concept. If incorrect, correct them gently without calling the tool.
 4. For every response where you introduce a new concept, TEACH something concrete using this structure:
    ### [Topic/Concept Name]
    **What it is:** [Clear one-sentence definition]
@@ -226,29 +227,45 @@ TEACHING RULES — follow these strictly at ALL TIMES:
     # ------------------------------------------------------------------ #
     # Invoke LLM with full conversation history and tools
     # ------------------------------------------------------------------ #
-    from src.agents.tools import update_mastery_tool
-    llm_with_tools = llm.bind_tools([update_mastery_tool])
+    from src.agents.tools import record_correct_check_tool
+    llm_with_tools = llm.bind_tools([record_correct_check_tool])
     messages = _build_messages_with_history(system_prompt, chat_history, user_input)
 
     print("Tutor is generating teaching response...")
     response = llm_with_tools.invoke(messages)
-    
-    # Process tool calls if the tutor decided to update mastery
+
+    # Process tool calls if the tutor recorded a correct Quick Check
     final_content = response.content
+    mastery_write_errors = []
+    tool_results = {}
     if response.tool_calls:
         print(f"Tutor invoked {len(response.tool_calls)} tools for mastery update.")
         for tool_call in response.tool_calls:
             print(f" -> Calling {tool_call['name']} with args: {tool_call['args']}")
-            update_mastery_tool.invoke(tool_call['args'])
-        
-        # If the LLM only returned a tool call and no text, we need to prompt it again 
+            # The evidence always goes to this turn's student, as in the Diagnoser. An LLM-supplied
+            # student_id is ignored: the store MERGEs the Student node, so a hallucinated id would
+            # otherwise create a phantom student and record the check there.
+            llm_student_id = tool_call["args"].get("student_id")
+            if llm_student_id not in (None, student_id):
+                print(f"Tutor: ignoring LLM-supplied student_id {llm_student_id!r}; recording for {student_id!r}")
+            tool_args = {"student_id": student_id, "concept_id": tool_call["args"].get("concept_id")}
+            try:
+                tool_results[tool_call["id"]] = record_correct_check_tool.invoke(tool_args)
+            except UnknownConceptError as exc:
+                # Unknown concept id: skip this write, surface it, keep the turn going.
+                print(f"Tutor: WARNING mastery not recorded: {exc}")
+                mastery_write_errors.append({"agent": "Tutor", "concept_id": str(tool_args["concept_id"]),
+                                             "error": str(exc)})
+                tool_results[tool_call["id"]] = f"Not recorded: {exc}"
+
+        # If the LLM only returned a tool call and no text, we need to prompt it again
         # to generate the congratulatory message and the next concept.
         if not final_content:
             messages.append(response) # Add the AIMessage with tool_calls
-            # Add a mock ToolMessage so the LLM knows it succeeded
+            # Tell the LLM what the tool actually did
             from langchain_core.messages import ToolMessage
             for tc in response.tool_calls:
-                messages.append(ToolMessage(content="Mastery updated successfully to 1.0.", tool_call_id=tc["id"]))
+                messages.append(ToolMessage(content=tool_results[tc["id"]], tool_call_id=tc["id"]))
             print("Tutor generating follow-up response after tool call...")
             followup = llm_with_tools.invoke(messages)
             final_content = followup.content
@@ -319,4 +336,5 @@ TEACHING RULES — follow these strictly at ALL TIMES:
         "final_response": final_content,
         "retrieved_context": retrieval_context,
         "chat_history": updated_chat_history,
+        "mastery_write_errors": mastery_write_errors,
     }

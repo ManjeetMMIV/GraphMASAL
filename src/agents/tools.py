@@ -1,10 +1,14 @@
 import os
 from contextlib import contextmanager
+from typing import Literal
+
 from dotenv import load_dotenv
 from langchain_core.tools import tool
 
 from src.graph.db import Neo4jConnection
 from src.graph.student import StudentManager
+from src.mastery.store import MasteryStore, describe_update
+from src.mastery.tracker import Observation
 from src.retrieval.hybrid import HybridRetriever
 from src.retrieval.search import SemanticSearch
 from src.pathing.graph_adapter import GraphAdapter
@@ -39,6 +43,9 @@ def _managed_connection():
 # LangChain Tools
 # ---------------------------------------------------------
 
+# Absolute score write through the v1 path (StudentManager). Since Phase 3 no agent binds it: the
+# Diagnoser and Tutor record evidence with the two tools below, and the mastery policy
+# (GRAPHMASAL_MASTERY_POLICY, see src/mastery) turns evidence into scores with fail-loud writes.
 @tool
 def update_mastery_tool(student_id: str, concept_id: str, mastery_score: float) -> str:
     """
@@ -49,6 +56,31 @@ def update_mastery_tool(student_id: str, concept_id: str, mastery_score: float) 
         manager = StudentManager(conn)
         manager.update_mastery(student_id, concept_id, mastery_score)
     return f"Successfully updated mastery for {student_id} on {concept_id} to {mastery_score}"
+
+
+@tool
+def record_misconception_tool(student_id: str, concept_id: str,
+                              severity: Literal["minor", "moderate", "severe"]) -> str:
+    """
+    Records that the student asserted a misconception about one Knowledge Graph concept.
+    severity: "minor" = a careless slip or a local inaccuracy in an otherwise sound statement;
+    "moderate" = a clear misconception about one aspect of the concept;
+    "severe" = a claim that contradicts the concept's core definition or a fundamental principle.
+    """
+    with _managed_connection() as conn:
+        update = MasteryStore(conn).record_observation(student_id, concept_id, Observation.misconception(severity))
+    return f"Recorded. {describe_update(update, student_id)}"
+
+
+@tool
+def record_correct_check_tool(student_id: str, concept_id: str) -> str:
+    """
+    Records that the student answered your Quick Check on this concept CORRECTLY.
+    Use the exact concept_id of the concept the Quick Check was about.
+    """
+    with _managed_connection() as conn:
+        update = MasteryStore(conn).record_observation(student_id, concept_id, Observation.correct_check())
+    return f"Recorded. {describe_update(update, student_id)}"
 
 
 @tool

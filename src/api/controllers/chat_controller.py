@@ -84,7 +84,7 @@ async def chat_stream_logic(request: Request, body: ChatRequest):
                 for node_name, payload in event.items():
                     summary_payload = {}
                     if isinstance(payload, dict):
-                        for k in ["route", "route_reason", "misconception_detected", "affected_concepts", "learning_paths", "final_response"]:
+                        for k in ["route", "route_reason", "misconception_detected", "affected_concepts", "learning_paths", "final_response", "mastery_write_errors"]:
                             if k in payload:
                                 summary_payload[k] = payload[k]
 

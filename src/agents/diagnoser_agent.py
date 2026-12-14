@@ -7,7 +7,9 @@ from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 
 from src.agents.llm import get_chat_model
 from src.agents.state import AgentState
-from src.agents.tools import update_mastery_tool, hybrid_retrieval_tool, _managed_connection
+from src.agents.tools import record_misconception_tool, hybrid_retrieval_tool, _managed_connection
+from src.mastery.store import UnknownConceptError
+from src.mastery.tracker import SEVERITIES, Observation
 
 _CONCEPTS_CACHE: Optional[list[dict]] = None
 
@@ -340,7 +342,7 @@ def diagnoser_node(state: AgentState):
     print("\n--- [Diagnoser Agent] Executing ---")
 
     llm = get_chat_model(temperature=0)
-    llm_with_tools = llm.bind_tools([update_mastery_tool])
+    llm_with_tools = llm.bind_tools([record_misconception_tool])
 
     concepts = _get_concepts_list()
     concept_list_text = "\n".join(f"  - `{c['id']}`: {c['name']} ({c.get('desc', '')})" for c in concepts)
@@ -354,7 +356,7 @@ Your sole job is to detect whether the student is expressing a fundamental misco
 {concept_list_text}
 
 ## Classification Rules:
-1. **Misconception (Invoke `update_mastery_tool`)**:
+1. **Misconception (Invoke `record_misconception_tool`)**:
    - The student states a factual falsehood, anti-pattern, or false assumption as if it were true.
    - Examples of misconceptions:
      * "I want to update just one field so I should use PUT" -> `http-methods`
@@ -372,8 +374,13 @@ Your sole job is to detect whether the student is expressing a fundamental misco
    - The student expresses uncertainty or asks for advice without asserting an error ("Should I use cursor pagination?").
    - The student states a factually correct statement ("PUT replaces the entire resource", "GET is idempotent", "Virtual memory translates virtual addresses").
 
+## Severity (required whenever you record a misconception):
+- `minor`: a careless slip or a local inaccuracy in an otherwise sound statement (e.g. right idea, one wrong detail or number).
+- `moderate`: a clear misconception about one aspect of the concept (e.g. "use PUT to update just one field").
+- `severe`: a claim that contradicts the concept's core definition or a fundamental principle (e.g. "the CPU executes programs directly from the hard drive").
+
 ## Action:
-- If and ONLY IF a misconception is asserted, invoke `update_mastery_tool(student_id='{state['student_id']}', concept_id='<EXACT_ID_FROM_LIST>', mastery_score=0.0)`.
+- If and ONLY IF a misconception is asserted, invoke `record_misconception_tool(student_id='{state['student_id']}', concept_id='<EXACT_ID_FROM_LIST>', severity='<minor|moderate|severe>')`.
 - If NO misconception is present, output a brief explanation without calling any tools."""
 
     messages = [SystemMessage(content=system_prompt)]
@@ -388,6 +395,9 @@ Your sole job is to detect whether the student is expressing a fundamental misco
 
     misconception_detected = False
     affected_concepts = []
+    flagged_concepts = []
+    severity_by_concept: dict = {}
+    mastery_write_errors = []
 
     if response.tool_calls:
         print(f"Diagnoser invoked {len(response.tool_calls)} tools.")
@@ -397,20 +407,40 @@ Your sole job is to detect whether the student is expressing a fundamental misco
             concept_id = _normalize_concept_id(raw_concept)
 
             if concept_id:
-                misconception_detected = True
-                if concept_id not in affected_concepts:
-                    affected_concepts.append(concept_id)
-                print(f"Diagnoser identified misconception on: {concept_id}")
-                update_mastery_tool.invoke({
+                # Validates the severity (a missing or unknown value raises; nothing is written).
+                severity = Observation.misconception(args.get("severity")).severity
+                if concept_id not in flagged_concepts:
+                    flagged_concepts.append(concept_id)
+                # One observation per concept per message: the most severe flag wins, so a
+                # duplicated tool call cannot count the same statement twice.
+                previous = severity_by_concept.get(concept_id)
+                if previous is None or SEVERITIES.index(severity) > SEVERITIES.index(previous):
+                    severity_by_concept[concept_id] = severity
+                print(f"Diagnoser identified misconception on: {concept_id} ({severity.value})")
+
+        for concept_id in flagged_concepts:
+            try:
+                record_misconception_tool.invoke({
                     "student_id": state["student_id"],
                     "concept_id": concept_id,
-                    "mastery_score": 0.0,
+                    "severity": severity_by_concept[concept_id].value,
                 })
+            except UnknownConceptError as exc:
+                # The LLM named a concept the graph does not have: skip this write, surface it in
+                # the turn state, and keep the turn going. Every other error propagates.
+                print(f"Diagnoser: WARNING mastery not recorded: {exc}")
+                mastery_write_errors.append({"agent": "Diagnoser", "concept_id": concept_id, "error": str(exc)})
+            else:
+                # Only a recorded concept counts as affected, so the Planner and the Tutor (whose
+                # prompt says the estimate "has been lowered") never act on a rejected id.
+                affected_concepts.append(concept_id)
+        misconception_detected = bool(affected_concepts)
     else:
         print("Diagnoser: No misconceptions detected.")
 
     return {
         "misconception_detected": misconception_detected,
         "affected_concepts": affected_concepts,
+        "mastery_write_errors": mastery_write_errors,
     }
 

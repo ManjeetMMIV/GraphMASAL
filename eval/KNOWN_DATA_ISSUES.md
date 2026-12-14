@@ -31,6 +31,34 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
 - **Most chunks have no concept link.** 323 of 496 chunks have no `COVERS_CONCEPT` edge, so graph expansion relies on concept-vector anchors for them.
 - **The OS and API seeders delete every concept.** Running them wipes the 5 curricula, which is why OS/API are currently out-of-corpus (and serve as the OOD set). Rebuilding the data must not run them as they are.
 
+## Safety Fixes for Phase 4
+
+### S1. The Diagnoser's concept-ID fallback can send a misconception to the wrong concept and skip `UnknownConceptError`
+
+- **Where:** `_normalize_concept_id` in `src/agents/diagnoser_agent.py` (line 326). The Diagnoser node calls it on every `record_misconception_tool` call (line 407). Frozen `baseline_v1/agents/diagnoser_agent.py` (line 324) has the same code.
+- **What:** when the exact alias lookup misses, the function returns the canonical ID of the *first* alias in `_CONCEPT_ALIASES` (214 entries) for which `alias in cleaned or cleaned in alias` holds. Any fragment of any alias therefore matches something.
+- **Checked:** 2026-12-13. I called the function directly and compared its targets with the 40 live concept IDs (read-only query):
+  - **Empty input.** An empty, whitespace-only or punctuation-only ID (`""`, `"   "`, `"!!"`, `"-"`) becomes `http-methods`, the target of the first alias (`put`). The node's `if concept_id:` guard is meant to skip a tool call that names no concept, but it never sees an empty string.
+  - **Single letters.** 16 of the 26 letters, including `"a"` and `"e"`, become `http-methods`. The other letters map to other API/OS concepts, for example `"z"` to `cpu-virtualization`.
+  - **Word fragments that land on live concepts:**
+    - `"state"` to `qc-entanglement-bell`;
+    - `"quantum"` to `qc-quantum-teleportation`;
+    - `"model"` to `db-relational-model`;
+    - `"tree"` to `db-b-plus-trees`;
+    - `"gate"` to `qc-single-qubit-gates`;
+    - `"layer"` to `dl-multilayer-perceptrons`;
+    - `"learning"` to `dl-supervised-setup`;
+    - `"loss"` to `dl-cost-functions`.
+- **Impact:**
+  - **Empty input and single letters: no write today.** On the current graph these land on API/OS concepts that are not loaded. The mastery store raises `UnknownConceptError`, the node reports it in `mastery_write_errors`, and nothing is written. Once the API/OS curricula are seeded again (see "The OS and API seeders delete every concept" above), the same inputs will silently write a misconception to `http-methods`.
+  - **Fragments: wrong writes today.** A fragment that matches a live concept already gets through the fail-loud store, because the store checks that a concept exists, not that it is the intended one. The wrong concept's mastery is lowered, and the intended concept never receives the evidence.
+  - **Diagnoser metrics.** A fragment that lands on a live concept also sets `misconception_detected = True` and adds the wrong ID to `affected_concepts`, so it is also a false detection and attribution. Since the Phase 3 audit fix (2026-12-14), src reports a concept as affected only after the store records it, so inputs the store rejects no longer count as detections. v1 has the same code without that fix, so the paper's Diagnoser "Concept Attribution" column (see P11) may include such mappings. This has not been checked.
+- **Fix in Phase 4 (safety):**
+  1. Remove the substring fallback in src. Accept only an exact alias, an exact concept ID or an exact concept name. Any fuzzy match must require a minimum length and a unique match.
+  2. Treat an empty or unmatched ID as unknown: no detection, no write, and an entry in `mastery_write_errors`. (An ID the store rejects already gets this treatment since the Phase 3 audit fix. What remains is to stop the fallback from turning empty or unmatched input into a valid ID.)
+  3. Make `_get_concepts_list` (line 242) fail loud, instead of silently falling back to a hardcoded API/OS concept list on any exception.
+  4. Add tests for empty input, single letters, fragments, exact aliases and unknown IDs. Leave `baseline_v1` unchanged and record the behaviour difference.
+
 ## Paper Discrepancies for Phase 6
 
 Statements in `paper/KGMASAL_IEEE_Report.tex` that the PathSim re-run contradicts. Do not edit the paper before Phase 6. Evidence comes from run `pathsim_multi-20261213-072105-32d5343-s42` (`tests/eval_pathsim_multi.py --all --seed 42`, live Neo4j: 40 concepts, 41 prerequisites, graph sha256 `2b87b0e7…`) and the legacy paper-era reports in `data/eval_pathsim_*_report.json`. The 15-scenario catalogue is byte-identical to the one at commit 87e3de3, which produced the paper's table.
@@ -92,3 +120,45 @@ The entries below come from the Phase 2 scaling benchmark audit. Unless noted, n
 - **Context:** in the scaling bench, `msms_cpo` receives each concept's difficulty delta from the generator, untimed. Frozen v1 computes its ancestor-count difficulty (one `nx.ancestors` per node, O(V(V+E))) inside its timed region. Without injected delta, production v2 computes the same approximation (`ancestor_difficulty` in `src/pathing/msms.py`).
 - **Impact:** most of v1's runtime at V = 500 dense (323.88 ms vs 9.05 ms for v2) is that difficulty pass, not path selection. A "v2 is about 36x faster than v1" claim would be an artifact of the setup.
 - **Fix in Phase 6:** time both with the same difficulty source (v2 with `difficulty=None`, or the difficulty pass excluded from both), or make no speed claim against v1. The BFS arm is one O(V + E) multi-source BFS (0.61 ms at V = 500 dense), not the legacy per-source, per-target loop.
+
+The entries below come from Phase 3 (mastery tracking: `src/mastery/`, `eval/bench_mastery_sim.py`).
+
+### P10. The paper's Diagnoser writes μ ← 0.0; src now defaults to BKT with severity weighting
+
+- **Paper says:**
+  - Line 299: when the Diagnoser finds a misconception, "it writes $\mu_u(v) \leftarrow 0.0$ directly to the Neo4j edge".
+  - The architecture figure labels that write "Update $\mu_u(v) \leftarrow 0.0$" (line 169).
+  - Line 314 defines the diagnosis as $\mathcal{D} = \langle$is\_misconception, $v_{\text{target}}$, rationale, severity$\rangle$.
+- **Actually:**
+  - **Before Phase 3:** the code matched line 299. A correct Quick Check also wrote 1.0. The Diagnoser emitted neither severity nor rationale, so two of the four fields of $\mathcal{D}$ were never produced.
+  - **Since Phase 3:** src writes go through `src/mastery/`. `GRAPHMASAL_MASTERY_POLICY` defaults to `bkt_severity_v2`:
+    - a BKT update whose misconception evidence is weighted by severity;
+    - bounded propagation to dependent concepts;
+    - scores kept within [0.01, 0.99];
+    - a correct Quick Check is a BKT update instead of a write of 1.0.
+  - `hard_reset_v1` (the flag value) and frozen `baseline_v1` keep the paper's behaviour.
+  - The Diagnoser now emits a severity (a required tool argument), but still no rationale.
+- **Side effect:** v2 never writes 0.0. On the teacher dashboard (`teacher_controller`), a concept with a detected misconception therefore shows as "weak" (0 < μ < 0.8) instead of "unstarted".
+- **Fix in Phase 6:** describe the update rule src uses, or present both rules with the `eval/bench_mastery_sim.py` results. Also:
+  - update the figure label;
+  - drop "rationale" from $\mathcal{D}$ or implement it.
+
+### P11. The Diagnoser table measures v1's prompt, not the current src prompt
+
+- **Context:** Phase 3 changed the src Diagnoser prompt. It now has a severity rubric and calls `record_misconception_tool` with a required severity. The paper's Diagnoser table (`tab:diagnoser`, about line 600: macro accuracy 94.67%, F1 0.9482, concept attribution 84.72%) and the legacy `data/eval_diagnoser_*_report*.json` files were produced with the v1 prompt and tool.
+- **Impact:** those numbers describe `baseline_v1`, not src. The new prompt may shift detection and attribution. Since the Phase 3 audit fix (2026-12-14), src's detection outputs also differ from v1's in meaning: `misconception_detected` and `affected_concepts` count only concepts the mastery store recorded. `tests/eval_diagnoser.py` scores those outputs, and its default OS dataset and its API dataset name concepts that are not in the current graph (see "The OS and API seeders delete every concept"). On today's graph, a src re-run would score every correct OS/API detection as a miss, which measures the graph, not the Diagnoser. None of this has been re-measured, because that needs live LLM calls.
+- **Fix:** in the LLM evaluation phase, re-run the Diagnoser eval against src and report v1 and src side by side, with LLM calls cached under `eval/cache/`. Run it on a graph that contains every evaluated concept, or score the Diagnoser's tool calls before the store write, so a missing concept is not counted as a missed detection. If the dataset gains severity labels, report severity agreement too.
+
+### P12. How to frame the mastery-simulation results
+
+These caveats come from the Phase 3 benchmark audit (2026-12-14). They limit what `eval/bench_mastery_sim.py` can support; none is a code defect. The audit's other framing flaw, a re-teaching metric that counted only v1's failure mode, is fixed in code: "False-reset re-teaching turns" and "Total teaching turns on known concepts (reset + slow certification)" are both primary metrics now.
+
+- **v2 vs v1 is not a severity result.** The simulator has BKT's own structure (0/1 latent mastery, learning only on TEACH turns, slip/guess answers, no forgetting), and RMSE against a 0/1 truth rewards any estimate that hedges. Part of any v2-vs-v1 gap therefore comes from "probability vs 0/1", not from severity. Use `bkt_plain` (weights 1, no propagation) as the reference:
+  - BKT instead of a hard reset: `bkt_plain` vs `hard_reset_v1`;
+  - severity weighting alone: `bkt_v2_noprop` vs `bkt_plain`;
+  - propagation: `bkt_severity_v2` vs `bkt_v2_noprop`.
+
+  The bench runs the severity-only pair (`bkt_v2_noprop` vs `bkt_plain`) as its own Holm family, next to `bkt_severity_v2` against each arm, so severity weighting alone and propagation both have paired tests. `bkt_plain` vs `hard_reset_v1` has no paired test yet.
+- **Propagation is only tested under strict prerequisite gating.** A simulated student can learn a concept only once its prerequisite is truly known, so a misconception on a prerequisite means its dependents are unknown too, unless the wrong answer was a slip. That is the premise of v2's propagation, so the simulator can only show propagation doing harm after slips. Present `bkt_severity_v2` vs `bkt_v2_noprop` as conditional on strict gating; real prerequisites are softer.
+- **`p_flag = 1.0` is v1's worst case.** By default every wrong answer, slips included, becomes a flagged misconception (`DEFAULT_P_FLAG` in `eval/mastery_sim.py`), so every slip resets v1 to 0.0, while the src Diagnoser only flags misconceptions a student asserts. Report the sensitivity run next to the main run: `uv run python -m eval.bench_mastery_sim --seed 42 --p-flag 0.5`. Its run name is also `mastery_sim`, so plot it with `--run-dir`: by default `eval/plot_mastery_sim.py` plots the latest non-smoke `mastery_sim` run, which could be either one.
+- **The `all` row is an equal-weight mix of four archetypes.** The roster is round-robin over four archetypes (125 each in a 500-student run), and two of them (`careless_slipper`, `lucky_guesser`) were built around v1's two known failure modes. Label the pooled row "equal-weight 4-archetype mix", not a population estimate, and lead with the per-archetype results.
