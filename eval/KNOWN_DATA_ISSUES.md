@@ -142,6 +142,12 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
 - **R5. Router-bench latency is not end-to-end latency.**
   - In `eval/bench_router.py`, the `router_v1_llm` arm recalls long-term memory from Neo4j before every LLM call, while a message that Tier 1 decides alone makes no recall in the v2 arms. In the real v2 workflow, memory is still recalled for every turn, in the parallel `MemoryRecall` node. The router-level latency gap therefore overstates the end-to-end gain; report it as routing cost only and cite `eval/bench_turn_latency.py` for turn latency.
   - `eval/bench_turn_latency.py --split val` is in-sample for tau: val is where tau is calibrated, so on val the share of messages Tier 1 handles alone, and hence v2's latency, is optimistic. Only `--split test` (complete, clean tree, its own one-shot lock `test_split_<sha16>_turn_latency.json`) gives a reportable turn-latency number.
+- **R6. The pre-registered LLM-parity calibration selected the grid floor, tau = 0.50.**
+  - The rule was fixed before calibration and was not changed after seeing the result. Val run `router_bench_val-20261214-112035-adfb585-s42` gives n = 109 classifier-decided items (one more, `api:14`, was decided by the `definition_shortcut` rule). Tier 1 and the v1 LLM each got 2 of the 109 wrong: Tier-1 accuracy 0.9817 = LLM accuracy 0.9817.
+  - Parity held at every grid tau from 0.50 to 0.99, so the rule picked the smallest one (calibration run `router_calibration-20261214-112522-adfb585-s42`). Tier-1 confidence is max(p, 1 − p) ≥ 0.5, so it is never below tau.
+  - Consequence: on single-turn messages there is **0% confidence-based fallback**; `router_v2_hybrid` routes exactly as Tier 1 plus the rules. Tier 2 is still reached for short follow-ups (≤ 3 words with chat history, `short_multi_turn`, R2) and when Tier 1 raises. Continuation and definition-shortcut messages are routed by rule.
+  - With only 2 errors per arm, the parity comparison has little power. Do not describe the result as "the hybrid falls back when unsure"; describe it as "on val, Tier 1 alone matched the LLM, so the calibrated hybrid never defers on single-turn messages".
+  - Transfer caveat: the leave-one-domain-out diagnostic (training run `router_tier1_train-20261214-111954-adfb585-s42`, train+val) drops to 0.733 accuracy when OS is held out (api 0.933, qc 0.900, the other four 1.000). Tier 1 has no fallback for an unseen domain at tau = 0.50.
 
 ## Paper Discrepancies for Phase 6
 
