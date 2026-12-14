@@ -1,0 +1,4345 @@
+{
+ "chunks": {
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "51e87373f1404fcbcb04b1d3117ed2f6a7b0b3e3eb10cc3a93f6496be18ed98f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c2": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "e2609e2332ac6ae09eb5ae3024e1a37aaa2b4acdf52a36f87f1d9a92c92824da"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c3": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "bfce85293697f2eeff9122268c31898c2661ff64193e914a49631b1a71021966"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c4": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "31d23ecab841b6287101ec3c2a2c5f6cdc44474e5616cbc66ce3d41a1f59af78"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c5": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "bb4621cdc22014547bd20544f4bee69b2a2f97c135be6775a30e0ce4fdaa759a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c6": {
+   "chars": 774,
+   "domain": "Computer Networks",
+   "sha256": "92fa51f541996373899436c3ab49107cdc3788360f3dc80fc4cb9a87ac8af4fb"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s3-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "ccdddc2d336ede19f5627d05da6a8213979eadc685bf793480c1985e237b8c05"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s3-c2": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "2f893320e4eb8452b45d98fb7e7d5bbf051b1921125f3a407e26b9078a9d8172"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s3-c3": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "338108df41095eede1876d090f8b4ee5d03f6339316f7e1cf9e7757ab59c7ee2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s3-c4": {
+   "chars": 195,
+   "domain": "Computer Networks",
+   "sha256": "bf9dadccce314324c89bac9fa46af7d893f5fa8ef4213f2bcba7c56f55f3dd5f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c1": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "5f807b758653af1ef217c4bcc3cb6a6ddc10f7d6960f7b78dae823d2d07d1a86"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c10": {
+   "chars": 728,
+   "domain": "Computer Networks",
+   "sha256": "dcf8a1530f3666b826ce90d24d60634935121f0afd9da1911f86d1da3ac922fc"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "0e208d5d91fb86081674e690a1660006c6f8ac0d3ba088460bbf096a92442351"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c3": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "c59eb286fd546a71e0562a6cd017a638d358f7424b7bb11b103b24c54cb9b831"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c4": {
+   "chars": 787,
+   "domain": "Computer Networks",
+   "sha256": "b79a5c7ecb8fbe9937bc2a19c75592dc349a5817e93a51d830ee7c7bbf4ed6ef"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c5": {
+   "chars": 788,
+   "domain": "Computer Networks",
+   "sha256": "302fde0d09f8eff7f40f6ca64e42edd6280e5d55250d6d3a45b9237ef6ed4b1b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c6": {
+   "chars": 788,
+   "domain": "Computer Networks",
+   "sha256": "63b5f474082798df3bc709ca5876b8dee9d54ef04919257e0c13254b3d99084f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c7": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "1546ff198865a8cf3946109ef40c819ae35c4e00ed81d4917d5a33b28b4c0428"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c8": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "c4554bbc68c05836cc4e574babf9516eccb36b44229830c00b6bc76709ef173a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c9": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "888029211fcc01040dbadfb150bfb739f19e56b84b7cabf6ab2fd8a8ce9d4711"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "53d2999b913c91f76c03ab47eb7ce4b7cc64bc3a6572dfbf1b9a469751aa8717"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "27888352dd61b9741ae67578c73a11bc38072a439344d4ae3d430182c14bc531"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c3": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "2b61667f90984bb9b9b7b4d5fdf948f48bd5efd8a32b23e20f64503d7e047946"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c4": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "0536a76f4799dd41fda34e9834b332a518ab25b665b5cddb4edd959825ab5d29"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c5": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "757e85a85add9b668643499e545af59d8a8d34a86c4716304cd24c8f4b26fc10"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c6": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "27908731d0e8ca2321b43dccad67c1f9aee3c12c6af2d1c2a82276be74af11d7"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c7": {
+   "chars": 397,
+   "domain": "Computer Networks",
+   "sha256": "0794465d49620ad901175417e297a5c1cfc29581c1fab41a78872fda538bdd96"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "fc7f6db133c3ec76fb6b90cf29a345d22a60069c9bf9fd80d90a81959f968e05"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c2": {
+   "chars": 792,
+   "domain": "Computer Networks",
+   "sha256": "133b2baf2d4f8074e8b4651cf126e9966a36e3c7d3847a67855090b5e4fe36e8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c3": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "1c181d38633fb7687d742d6a251d0914f3be9360f0296ebd0a452ff670ac9817"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c4": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "3591e36165de5b9788f9ea7b231c8e418ae08a32369b48fcfb981ca536738650"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c5": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "83133bd64fca9ecabfe0b6f0f525337b1bfe108e088e011a3b716fc012e8827f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c6": {
+   "chars": 789,
+   "domain": "Computer Networks",
+   "sha256": "3389ca6f5685661a0839c3c6b579c05fdeec86d28456db38ea9d1f5832b5f734"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c7": {
+   "chars": 549,
+   "domain": "Computer Networks",
+   "sha256": "e890f3923aaf348df04627068f22b4f18303b8fd37054f507f81b2a3475eb618"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s11-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "5174f919d049f279cf0d999a13869f73dc5b1793e5b71546ef2836dffd8bca04"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s11-c2": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "a21a44b4ca1cef5da86af4a54b8fbce5dc037eb48d41cc142c0d546ea82aaf24"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s11-c3": {
+   "chars": 530,
+   "domain": "Computer Networks",
+   "sha256": "916431b5d419a28949c48d4f23dcd14fc7523d76ca2ccaa0e4a28a2e26d581c9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "bf1747296905d770294190c6c69dd717b9364b0ce1338bba76ab5aaa97f5ef14"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c2": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "98f66d5cd28705529ee06d54e38b44805622acd476fd71a74c9121cb6ecae9df"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "e930959fd786a090b1dd454c9d19c1d1902b54cc04108eec32a6929d44d43a7a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c4": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "86b43936c08409f3ca58eb914943dc16ffa062f8fd97910e1a6c87c05bd5a35b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c5": {
+   "chars": 330,
+   "domain": "Computer Networks",
+   "sha256": "1ab72e44977ff02486e0f928e9d6742fab71785a14cb92d02678f489e1f9175a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c1": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "a1362604c2aa904d8cf4daae5be0d7c01466b260d4c7afa0c819d11bd864a91e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "7d6dffa6d88fd57121488b8e7972938efd9cbc682043f9850f6597c553ddc0db"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c3": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "dca2790c7fa9027df14096b557ff84d37d2394f930cbf335d2d1af79d84b7486"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c4": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "084dc1e7e6a659795e85d20a020504da9b9aa6d51a1db9a77c613111a9734073"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c5": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "112927319ff90d07d4193cc4843870040cbf8f9dfc1a5c669b96405aee28e1f4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c6": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "e8e3eb1bbda5db9e392f5bf4426efe424cea86a51202342b05f7c125cc1964c5"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c7": {
+   "chars": 688,
+   "domain": "Computer Networks",
+   "sha256": "a4a92324901a75c211ee2d1c9e1f27d1c5b3d777fd91f72d590167f83f0db796"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s7-c1": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "eee364775aa5425049901f73a98d612cc430d2bab9a39487d39884506e6e3463"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s7-c2": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "98f380df890e90a93c24382044fa6c49f706312a72f74e64b517a6655dd1aeaf"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s7-c3": {
+   "chars": 151,
+   "domain": "Computer Networks",
+   "sha256": "f92355ca72ff2e1efc1c3540570044b92af115579e24158931a8b35028fb2af1"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s8-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "97f97479db86ba4a9335ab091f97087f4879316e70421467614f625a017b03e2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s8-c2": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "ed7f4e1cece8949f79f42aef823912d058e19645cb39be7db66cf0ba1402645b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s8-c3": {
+   "chars": 524,
+   "domain": "Computer Networks",
+   "sha256": "71ea819cefebeca7b3428fc649ab61a87881b588d42aa16c1bf7f93111085763"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s9-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "804ff676012d4c22a5b14f0d7dc98f129b590a611e3f30759c44b2ee78c7c2c8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s9-c2": {
+   "chars": 659,
+   "domain": "Computer Networks",
+   "sha256": "9e1da8cbf6e4f02bd8dba91e04ea77b83f0e5db9bd36dce7b09006aae2a08612"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c1": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "68ed793f4c091aef81ff3d242e7c74d4ad3a8f268b16701876536abd2e054a1c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c2": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "240be3519d3d0fd430d29562c9ad12133199cd58defac07fce31fe9764080c9c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c3": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "a6882ffa7d3ae78a454e05c528b39e942058cc29476b881c958cc3d1c372617e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c4": {
+   "chars": 351,
+   "domain": "Computer Networks",
+   "sha256": "0b342b22079f0cc2f3df6346e713ed109b0f3a6d8c859c2325dbadbe41bfc64d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "afbce94470175d37a07b3547ae51f176f61a532c0f2878557accc2ca5fd6a13b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c2": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "d0f90241b0636206cc1f95d187d806cafc183a09021aee10062e328f05fb84ee"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c3": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "6a791f56062ebb0060d54710f12ba74314d34592bf93432fdceda508a0a745ed"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c4": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "46d7e2b19739426e4baf1f87843a1740c133270b1c6d59000224c6634af57f59"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c5": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "6fefcdaa717a557714fa5310ab0208109b7dd37697f62d6231c7e3fad56f6c7e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c6": {
+   "chars": 792,
+   "domain": "Computer Networks",
+   "sha256": "f356d6d861706668d127a2cb82e25b0939d44d8e51503aa6136b5bdb2097239e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c7": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "ee61d6693d2841d72fd965a03ce2c75c14b55171915406168ba8f1ed35451c92"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c8": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "ef8a4a19e5b6edaa4b9af70f7beb3b4dc0dbdbc1e6399d6623ead36ee2773450"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c9": {
+   "chars": 378,
+   "domain": "Computer Networks",
+   "sha256": "b9bed142a33c45375bc8fcb23976ffc12c664149e6adc69ab26f2d7de7eefd27"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "80b347bb76f9cd440bf64b052260b545fb40cae3fe09573bb068f4ddeeec9407"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c10": {
+   "chars": 784,
+   "domain": "Computer Networks",
+   "sha256": "bc9f9ecaf4b15f023e4a3ff4df47ef67028c19d3250e535ad56e9d552c7974a1"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c11": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "2dbf7ede6a229ab938095ab79305529f0d062687dce018a03c6572b8e11030ff"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c12": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "e995a5826697c6e66851455e9a0f98eef8ce78ee965d7163fd2815ebc727455d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c13": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "72f5b803c331b883b8863527d04a3d23b9c03ffa5f2b035d20e09605c9920524"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c14": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "ba33fd43ae635dcad1ef8be1f8cedc85e23b0e3325c4edacb3687199492e1695"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c15": {
+   "chars": 721,
+   "domain": "Computer Networks",
+   "sha256": "89b6f0e10048543c38c6f70d99d204f697ea82098e82359d71803aa45fc55f34"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c2": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "b9ba161382a6a3fb1c9a1fd1d5e025a03d99c4d769623708f5a84ee68a8fa76c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c3": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "a201432e1b2742cfe073da56cb1ea687d2bcb16235e609e722c0363c6bc53e79"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c4": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "b1190801ff644cd982c872233627145c57701c5333f6e5530e6d8567ffee0f84"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c5": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "f2a5070c31223524da4633b230d9036e082dbb78a73256256fb5fe961ee82203"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c6": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "489d33569220f9c92ba1aecf6ebb52fa6bdc5739672881aff4a174d8b5141220"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c7": {
+   "chars": 792,
+   "domain": "Computer Networks",
+   "sha256": "56d24ae3eacc0e9c5367f3431cf093e0971d47be7e113ddec0333fc120f6535c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c8": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "36a3be518d7189e928f24440d5d3b8426f9f4157ec1aef8d843f128548ec6d95"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c9": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "2045f5debb21c6e038c96f603b33eb24a25827ff62278445313ae2b68c80c777"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c1": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "44ae1d9f1ec9930e6e7ffb7a5bcfb476869fd5c5e4de24f7c5cb8a461c57c106"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c2": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "245cdcb5deb100ec82bed41a3fbb047c3cfdb30ccaab2cd1a207a03d68b26b75"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c3": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "5cd536a6f2200559a2900a6ea471146c1056bd99c0a1d88c303ea9d9faffbc7a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c4": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "253151c10e97a48a28676a97ddbfb370e4f26b21df352a5828f88a0d728c347c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c5": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "23eebf0b91c6f269741d3cf2d0726932c198f0d100e1d206ef63afd433f2fde3"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c6": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "f421d3583a343c18eee40ee5cfd6d88ad40e980f530a7a1563af1ac3605eb13f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c7": {
+   "chars": 176,
+   "domain": "Computer Networks",
+   "sha256": "b2b4c9198c6a0ccd5362aff94f9b4b41ab58360e3506153d233a4cc6261a67b4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s5-c1": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "4446db84a7752eacd938bdf663344de0bc21d8890a47e08d4015919c5541007a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s5-c2": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "fdf01af2d510a40cd234c74ed6dd27e2df6240873a1ea511fa362ade527b933b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s5-c3": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "44a9f0ff0b8f0e3d75ea966ad2dcc3d907159305719a59f1b2e74c1c465fd297"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s5-c4": {
+   "chars": 170,
+   "domain": "Computer Networks",
+   "sha256": "c0c0c01438a123079eaf97f2c6368700e28929289860e206ccbf47d52e2586ce"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "4f9054cc44443ced44ff3df3e819f3bcc8109259bc9e5061b0763375ed52d563"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "74c2c12d4318cbb61d777b5c97d9a86e36b547de3f246b1d6ffeb5cce0d354ad"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c3": {
+   "chars": 792,
+   "domain": "Computer Networks",
+   "sha256": "5de2b8f23725c19cb82015ba3104eb185ff1774435d4f3023b588ed08c96fa95"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c4": {
+   "chars": 220,
+   "domain": "Computer Networks",
+   "sha256": "7893a38dac2dee5b248479e50c58c7d2564b09a9968419c95bc6d215500a7be2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "1cb4874c7d7cb236b3929e143d068a641dcb6db70aabcaeb17805c9f8207f49b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c2": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "8f529d3fc3f25346f03e3d85c7f5c3aa4e7bc791da14b22f6346c577f27aff00"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c3": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "1e919c376dbf33f70df4a096651f15b6ee067d623a5f7d3fcab6af7e19259db9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c4": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "2fc35ae79157637a0bf75f766140462772f3b95150ffc02cfed66fc400b13556"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c5": {
+   "chars": 581,
+   "domain": "Computer Networks",
+   "sha256": "8cd28a305a10a7bd6af5ba7b558163d3f9009f7b56d66c51cf2adb407548c6ca"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s3-c1": {
+   "chars": 371,
+   "domain": "Computer Networks",
+   "sha256": "103a0b25d162169cb16a45a62d4057d7add4b76e54a06c3d34c924e64ee9fb9d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "c3fce2976dca47fa77cdf0cfce63a98c7808f033762a3513e74e4e9e5dcf42c9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c2": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "1921aa5a61af8df0d90dd65466fe4de67e214da43655f5ab524be045e8536abb"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c3": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "9a7189cd84e7b7cd6fc124f71c044841103b30f15136bb1562dc2bb7e412727c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c4": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "744f446be23398b7a633b07b00ebdf6784fb09942bf4c954f25b97180bb73f3c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c5": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "579de6bea34f289b34dce55b9d5a1bb8a78d0d1baf92d31889f0540ee004db3e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c6": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "af3b1efe05cf0e0f9e87fc604c66a9c954e2f366801ad1e5612cc01ca07fcf99"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c7": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "9c93bbba83682aead5b034425760666c1324c54d03520bd8a7c06a050c3c955b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c8": {
+   "chars": 463,
+   "domain": "Computer Networks",
+   "sha256": "6cce67de5cf29084fa6a02dfb07f2cc4d0c681f8ad2f717ba69cbf041946331d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s5-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "e4304f759d9f51936a7f4b072a1fd697544770b8d5bf35068c29a382b0c6d3fc"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s5-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "dbc07feebc399d52a744afabeb7216df76ee1a139c254fcf22c799937bf05d62"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s5-c3": {
+   "chars": 789,
+   "domain": "Computer Networks",
+   "sha256": "9274338df6f43f5432f074a3c3c0af26bc7d42070030aa747ae4b69e52a6920c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s5-c4": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "d008468fa58b925f9df8130c8f1d7f2bec32c77bfa88bcf51c9d1fb13f1daa5e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c1": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "a26288848f806f24296cb540485bb27fa5f964afd88abea602ff7270943caf8f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c10": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "ffa886faa971b64b2fa271ea4ee54fd281ad78d2bfbf3faa6279c7183bee9207"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c11": {
+   "chars": 136,
+   "domain": "Computer Networks",
+   "sha256": "fb7b6686a9e7bc991e5d37801943d72ebbe5b894fc0d3cf09802f60db09af93f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "211b0e3b66e85e6a3f72fe403eb472fdcf77fbbdb09ef2eb6dd2480f534f5573"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "5330b9417311d7ed9e41a6e7352e000871d291ff6a9a48289ab8fac3ae5d5bbc"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c4": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "7eb6d7554c39cc9aef8bd251d21550277bd46c07f1d27389323f8968482e2b66"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c5": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "3c948d35fe2d600cf143345834361bd6015e7516b2bd18a10a5a3f82efe42c06"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c6": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "b9028416505db32c038c9a7fdd0ada2911da47ec4de31aac886504df2ec9a1d7"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c7": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "d4c5bb4516b1f96bdb83b12de8a37deda0b59350e4e39f5e687581368f593807"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c8": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "395f487a67e5b6f391bcd3a7dd4e8aa2c493f4e1d292053ac40dd6c6a63fce8f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c9": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "2d2cfcc3780c34c354907648639b625fba558cbfde1abb3d54eadd761b3211ca"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c1": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "3fc59893ac9890cd078e52167388981f7bb9e12e8b702c9f96220aea65e6a0ea"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "9ff3a452ec16a0fafe7bac716b085e1b088ca41e7817ce4dd506e9df0b424c0c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c3": {
+   "chars": 787,
+   "domain": "Computer Networks",
+   "sha256": "931ff329f66257709280a18b4f6715cfe6be28b4ec2da27ccc41da1cee10474d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c4": {
+   "chars": 171,
+   "domain": "Computer Networks",
+   "sha256": "6a59621f5a4a5cddd48032cdf21f363162f976816a231431ca0fd9538717092f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s8-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "eef42c6a472c632326602d91b870b439c1e1156de1da29851d1276803c772017"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s8-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "dba6e882a475c9eb861352c158a445fd0f5abe600ee86b7e9ebc95bbc5f89a66"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s8-c3": {
+   "chars": 288,
+   "domain": "Computer Networks",
+   "sha256": "1fa7fd535851573b8dd098a57a5c0a4d5e42adb2ea406c5242c57bb335fe2abd"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "8de03a9effc85f251ba6f1612af8ce47ff319a577a240b87516367e8db4abe72"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "52896290a8aa7467d8a864f918d772e3aa57fe752f00a86e3ffaf97bdfa51c5d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c3": {
+   "chars": 790,
+   "domain": "Computer Networks",
+   "sha256": "ba41141f2c278cb2df7b9b908c6fdcaef8dfa33da493efdbf3f64d3d20284de4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c4": {
+   "chars": 168,
+   "domain": "Computer Networks",
+   "sha256": "379484543fe452d96b98c058c8140936977e65640554ad46a29eba61475793a6"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s10-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "aabb532d6d20528a91505a25fa075b89b4ae04c3e76beefbf22698de346f6f52"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s10-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "5e65e7012e49d9572779107c9276fd012b460b53cd3225072a879c1594f0b770"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s10-c3": {
+   "chars": 628,
+   "domain": "Computer Networks",
+   "sha256": "d2e152f7bf1c6db58802fecf691483b0ba0b8cc40ea4365180eacdb5312e4924"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s11-c1": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "46042d3b7b1130bcf3a723ab3ba6e4bd697f8bad4acc838f791b726d74d9db6a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s11-c2": {
+   "chars": 522,
+   "domain": "Computer Networks",
+   "sha256": "f5dcc36a73476da1ee711df9f03eca5553a928a49bb14f34d0c73405b0d9cb2a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s12-c1": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "bcb97b7c45545cec0303c97599e13fa74658f451bbd9fc3f0e74fbdf6c5809d2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s12-c2": {
+   "chars": 756,
+   "domain": "Computer Networks",
+   "sha256": "215e9322fdd3b1c9f5b5afa690e09267c547e908346757a5cc555da783268240"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "91bb3468612029e8ebbc534f33d5b0211ffd9fd419907ceddaa0fe03e851ec03"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "210796e9f7de62a0795bd3b5b44fa1d5c84fef07ffd93972f3a5bd6857a19180"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c3": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "1fe03594d4e7c65ada85a23234bc78e0acb9f5e85d1215477a28ba5cdea3b68b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c4": {
+   "chars": 790,
+   "domain": "Computer Networks",
+   "sha256": "028a3a6f022ef63cf2c73713ba64c64be48f72ff95bb62f42cbae744aa17c98d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c5": {
+   "chars": 547,
+   "domain": "Computer Networks",
+   "sha256": "bc57b5820d53ad15da4a1d295a11b6713868bdadfb789cf324baa324698888cc"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s14-c1": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "14158fd68df17e05f9a317472ec2fee029191c78e81b8b840301bb9f4bbe5f5c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s14-c2": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "710feecd0f7d9ae967c09e5dd3ef388d98150627ab5e598b279cc9f60ce3e530"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s14-c3": {
+   "chars": 582,
+   "domain": "Computer Networks",
+   "sha256": "5d9242122cf1b8ca2937884a1e5ea46fd3ee0a8cb2c588f7e153a17ac1cb9361"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s15-c1": {
+   "chars": 651,
+   "domain": "Computer Networks",
+   "sha256": "221738a8ac534a3714776f87d5f5a5cefcbb52df4ec61d6a44e4f91243ceadee"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s16-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "e3fd136b52e423b3b738b5a1feed8fa48df42726c7675a4b2fa687de53152418"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s16-c2": {
+   "chars": 549,
+   "domain": "Computer Networks",
+   "sha256": "9f01785c3cde0aac6548f2b8e313331cca22efd38d59e1c7d043c8cb03775342"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s17-c1": {
+   "chars": 790,
+   "domain": "Computer Networks",
+   "sha256": "839f98ac91c3948a205b191c499581609ddeb856a9cf5924bba363ef72874752"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s17-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "becd89609f2e1c70d261ca46253260fb7284c1b1c1a7580844d919a096b53fe8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s17-c3": {
+   "chars": 513,
+   "domain": "Computer Networks",
+   "sha256": "ad7bfdbec1f7e806e678dae36c27b94e50832d8e91ec3e5f5c159a043d50b66c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s18-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "ec82b47ca755e07449ad8e62a6115f9dd5fb4f8f73c4ab2ff499ea79e98ac5a0"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s18-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "32ebdc7cf9ab132a227d29fe134b10e482ebf883428313ca1d8dfb012ca4dccd"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s18-c3": {
+   "chars": 790,
+   "domain": "Computer Networks",
+   "sha256": "c1653546cea094f8c85db4079dc26affb7e6eae1eda266c248fb3fe9200f273c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s18-c4": {
+   "chars": 245,
+   "domain": "Computer Networks",
+   "sha256": "591fe126e932e1785053a8a9df00b676466efa33decc939ba569716a2eb82068"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "30e264b3440fe58a0553bf36c76895963efddb2bd8756ccca80a167915de611e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c10": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "a293f60c26b5eec3b4f155e2e66dc0b74c808d07c4587b077eb93f4086ee4e79"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c11": {
+   "chars": 396,
+   "domain": "Computer Networks",
+   "sha256": "2cab76162abaab2c2818ea683dab5ef010dcece58c0cbe7a74965967cef488a7"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "2c568ba05ddbc0bb44ec94d6e5f0537fdc3050988c36e67d7ae8453ece191db6"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c3": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "550fecbccff5ae88fc5833d76a72b4652de30afd22aaafb725edbcde48f13b14"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c4": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "a2c2a6ab14d76a3f886a25b60da160634f3fa107e684c52e383be24cce842501"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c5": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "280fc6dff44df7b6ca36487d6915ae3fd155718ace92ba2272bed0dd981bd03f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c6": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "92b3be5e7cc4005a8db021af0f81185f8daf24671d7e0d146a59af1ad3abdfe3"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c7": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "da9f23ac9493ff81d2633abf7496da1ad523276fbda7797d890a447a77c10025"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c8": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "9b0ec5c915ef64d94e3f99dcbc888258a8924a60f4ed35e8638f0764ab998ea3"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c9": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "f556e8b823496a549bc15256a40ee70bd4aaffc2614723b373648d4daba740a8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c1": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "1229096f06e0e3353c312a7bc6f1f54864755e98e63affd97589feee638e17f5"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c2": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "bb45e33f63e5019afce72b3cc8124cbf48eae4a8a469d2044dafc9c81455eaf0"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c3": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "ccbeea1ae4cdf3d222e1d2cf2468304cddc6bbe09f11f49befcd0006f764e283"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c4": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "f3ffb9639c30057bf1b9b20458bfa4cbebbbe3ff34f193e6d24e002f68ad871e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c5": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "3fd2f3efc78abd2fe88f2cf96911b5ce8822047982771a174720b224514fe0a0"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c6": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "0e287b90b8d5078c3829a2715488061f623e78c30e00cb9bafbdac6baf57bdbb"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c7": {
+   "chars": 236,
+   "domain": "Computer Networks",
+   "sha256": "53ab2da005a29a3663e98886754b0a5794489d8eddfd772884f6f336c8ebc26f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s4-c1": {
+   "chars": 789,
+   "domain": "Computer Networks",
+   "sha256": "da1b6e56b5c3a9ba4c2a1a1a51dd49f0327c24a954ab6104f198abb91d60f066"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s4-c2": {
+   "chars": 656,
+   "domain": "Computer Networks",
+   "sha256": "fbbdd7f4034babf81f0bd456fb05bc3269aed3f693687fc8077083097eb99573"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c1": {
+   "chars": 791,
+   "domain": "Computer Networks",
+   "sha256": "0a3fd4c12c35d6c99064f48e98bff5dc287e7a910126b3ca792bf07de041b161"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c2": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "ffc50c7a933f21f26c577fbd257c360c488bb8589b5376bad4c8ffcd354a0feb"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "bd19500386dc6b0417af4db39fa1a25875739f709b082a796b523c5157a3bb11"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c4": {
+   "chars": 254,
+   "domain": "Computer Networks",
+   "sha256": "eaa93e36415a6f1cc403d5e9df6c2b06dba2319b0002b6e71003a8e1b72a8e89"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "8232ec244145edd1b6b548f0af72350de71c9a6d355fb93f758ce5a397c4e591"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c10": {
+   "chars": 541,
+   "domain": "Computer Networks",
+   "sha256": "ef516dbb9a459971cabfd1d8be7b6f1199d21c661d08ec3303578a5972fcf845"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "d119616765c97d754dd3b673eb4823a2d62b3d779c11e5f79ed03c3034b4b9bc"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c3": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "d659e66d5d5638c53a0cb47163d63981fb8512346a1cd7da6a2ff427cfc8a79b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c4": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "48b45b7d41bab55707d24277115ec18623bab5b2894258b24628b193ed1a4449"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c5": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "009d2484b277b01c8e4f879a6fecea13ecc29ebd4bf0fb22f1b714fcce4bc657"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c6": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "77334d806778cbc7dfeef6dd180761eab9e183db539c3ccbb8f2ef068464d7c2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c7": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "1015e846b54eaf15ba7c201f6649eff452cc87341a790273430715d4f3ce1f2b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c8": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "ac112dda3aa8f39d40e12762d338c3f2d86079868f582c16249bb6b176e89700"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c9": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "419f12e7b2ec51ea534ce4ec4149da7ea0280160b12f60696637b3bdb3ac9923"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s7-c1": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "e21bc955af9a1e41f2cf1b3a72899713f0b77f9ee24d2daa3ddee7a3b06410a8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s7-c2": {
+   "chars": 401,
+   "domain": "Computer Networks",
+   "sha256": "723175d2eeaebb725e45c8bf126356f1220d7b83d81eb8fe21025a6cafa73190"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s8-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "d9c5dbbcc8ac505c27b1ceb2194d6e838575a2c7377c12fc24e082426503c56c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s8-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "5ecaf2140347baa95ef846dc5d2af170d44e447cedfffc7dab41fbcb5708bcd5"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s8-c3": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "35b2aa81301ca60aa3562b64caf2c3781405963f464968b636fc055d59301ff9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s8-c4": {
+   "chars": 639,
+   "domain": "Computer Networks",
+   "sha256": "4b6d8c370b3d3b71e3257bcc41408a43f7fc3f18a0d6ce90d92632afd5612dea"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "587b0739c713a3a8284ed3a1ac36a7d0254370500b2721105e73d323c00bf8e4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "5f5b2b8047259316433d09d79f1d31f0176a7995101eb736a87c945638a9c842"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "69328b96e25816361fed5d3297ef3745434dad13d1d22635a48a11f9b717ccf9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c4": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "4014ff16abe136a27da00cf427a1bdb1447d451b4cacff004c0d93eea86b412e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c5": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "844cf917036a64c888a256b9f8b3c821ca0adc223ed478ae09f2e05209c13f6c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c6": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "4f2166ade812c6bae38556c984144c4cd559ae7489db5ce1081fb1c0623c4d88"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c7": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "69b4ecfcdbe1757052db75e9d0c117fdd23f5cb080e469b597d14292cb6f98a9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c8": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "2d5b5b9e82ed21f05887a00acbc60fa40873742bf8dbe68c43cb59afff0c6513"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c9": {
+   "chars": 465,
+   "domain": "Computer Networks",
+   "sha256": "a04ebdf51f129406e6fcc3a76787782dd4595f2556fa832364dc997fc199fae8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "784464886734e05edfbde36da0d54ad333a3c68f4a777c31732e9377f2c8a172"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c2": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "e5ce0e4be9c1626fb5ab27bac7b865af7579da59d389abbaf75eaf4cd3f13020"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "ed4d26accf86ae818ff9ce29a268cdd218cd21c9b671511a6c8b5f200523a790"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c4": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "56cb024c851c4a0e265deb9d3374ff9c12ccd69ff3b2e72909aebb2c7b8dcfbe"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c5": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "2afc8e4677bdfcd55e28aeef1979c2f16e984836acb76cfdf6ac70be842d7df8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c6": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "f7fdb2a4aecdfd0c2c5d51984e90edba18e77422b2a1f121aed4866fdb66501e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c7": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "1c864c607c242ae4f00d1f0d336bf12d29cfd98f7125e4886903dfee4483774e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c8": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "6f1a97a1662c69ef611af143fe7ae3477f47dda76c622f920020bb67b3cc8b42"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c9": {
+   "chars": 277,
+   "domain": "Computer Networks",
+   "sha256": "ec7c5bfca8edf3f6890496c4971df137abbdc7bb5f9b60cc0ff860b31cb23442"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s1-c1": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "95bf7dacdd2aa09df34641d51cee7232824a8958976ff779690bba999541eef4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s1-c2": {
+   "chars": 405,
+   "domain": "Computer Networks",
+   "sha256": "b898eed257a6c23da8b6b341c940e111fe406d1b23c7e17ac3cd75a82b929284"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "98225af0c8f32a4d6adecf81148ea1db606b018b8a4edcd45ee1e6ca16a502ec"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c10": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "850cf38eb0ef606ddc40ea0463ec766d3e6f022cfa921b776255646ef8bc4e0a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c11": {
+   "chars": 790,
+   "domain": "Computer Networks",
+   "sha256": "9fa3e8e3341fbf66b46cfd783eaeb1dbd1b2de5ff9a316175936c021972d360b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c12": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "6afe77ab0f472e5916d14d0a3ef3ea54354abb74168b86f4be987f4f84f729b4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c13": {
+   "chars": 469,
+   "domain": "Computer Networks",
+   "sha256": "1387500f5cb4c197a3d8783b804ca68353feb572c4f4930babd6915bd7ff187b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "f1dd46a5b662ff815d982e7ea9a31458223c221b497f23cc68522131fda52c98"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "bd93385fa70218761300338e019a1e1109d0636020568f3d73bf107e2029315d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c4": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "d920de57dcbc76cca6553719535b63d1b299f842f7bc56ab3547bfebab1ec2c1"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c5": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "a21d16cb67e14506f14b653ea069650e9ecfc52616ef5bcfa30b78c3a5495a90"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c6": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "0892484ebc1be8401020eb56a06e98f0145ca80fe5828c92697e67c0ad6d2752"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c7": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "8b52bbc211fab7b9d944bc0188901901dac161666fcb9e46b169297ed115d023"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c8": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "a3525143f49ba9109fac2db906cf1eb658bc2c4b8de22066ab5a2b65c1bf58eb"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c9": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "f8053b4235f4118a297d9f5389f5254db20c798902a00f561f281c2cd9ab48d8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "48dcb19b45436a5d161d200196a0f8057b580acd4000eff686b0d9385f32b3ce"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c2": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "01803070e853e0985ea095b9be88b1b50d4e07670a539c61f636ebcf92d1e899"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c3": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "c5648a14de925b5829855c9632d640e4f493031f610212f5a867a1de35516e79"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c4": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "1bc23a9930aa4b1e4ea84ad480fa84c8ef5f55e2eb434fda81ad856aba3a84ab"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c5": {
+   "chars": 264,
+   "domain": "Computer Networks",
+   "sha256": "e05f09ce0b86c8e4d1d55c204f5ae7c7ed64e6166efe95bb0978dc7d0a87f2dd"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s4-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "7514dbc625001f796d0c92b6a43a4670f37f6352f85bd321e4635f2d96bf45f2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s4-c2": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "3a3e4aee10f8a32c9c4b0d336865d20699500725466af5f86f622c81ebab9a88"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s4-c3": {
+   "chars": 459,
+   "domain": "Computer Networks",
+   "sha256": "86d588ef6f75a1d357fd6cae370168bf02d164f1efcde9b41cfda40b21222e4f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "bd10e27c89b66ff2220d273017437a482036b40925e9913e38b051b1bdf07650"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c2": {
+   "chars": 790,
+   "domain": "Computer Networks",
+   "sha256": "ef49f96d759f1d95a849dbad2b0824c1af7accd75699f2b24d3e7b441f0d8303"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "717cbaad8300a7d20620866449b3c6e62f82cc047bc799d06dfcdf147408864b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c4": {
+   "chars": 607,
+   "domain": "Computer Networks",
+   "sha256": "845a51b4b9425a5f1660e8af487f8a1d1fc0c53877e9ab9df75f9a0efaa709c8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "01c28de41c915c4b1b204dde5cb1e709e58ec3ee5b88e87ca9bccbfa018de5db"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c2": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "5ffb7a4d0b0d5228d08ec1ae36e08c64b87e7099903b48388a5a691fdb5f62b2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c3": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "ba45cc8051ab2823446dad16b8f130791cc1c4ec5ffced2fa303809290cbdf86"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c4": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "79ac3abd41719a3d6da419e917c1348fd7b8be70250e94cec14537db25206a4f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c5": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "87e9e2cc2150594d3d39d02d746a00e292a3fbc922360a8cf69e7dece391516c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c6": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "8ff0482c9b37f6c2a0f8ccc895a3ef6ca15a549fccd44a88652c06273aca825e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c7": {
+   "chars": 791,
+   "domain": "Computer Networks",
+   "sha256": "2f22c862f0496b33495ba2a7680690995333d603b0f16942e3faa5d7c8fdc427"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c8": {
+   "chars": 603,
+   "domain": "Computer Networks",
+   "sha256": "25a6d250858164a9ab6c5050ce582dae9776eae8fd26be53dd1ba1330e8b50b8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s1-c1": {
+   "chars": 593,
+   "domain": "Computer Networks",
+   "sha256": "47bdef8dd9459cd3e029e9400a1e789245bba9f0ee166963424e3969ef0736a2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "54f339c3e80cffd68548a9a06ff03b6ccb335a5450d35abac7baf1b38a2c7981"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c10": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "9cd190f32aea9c3b0345b9ad69f592fe11908851376253b198c792a0a4201011"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c11": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "6c0d79ec3c5308f89e5f345d28822f922adfaa9ba074255383a6dd92503c99e9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c12": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "52e44009177913d4fde30345232cb431adb00afc20fd3a1de6b187d3d0243ce4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c13": {
+   "chars": 682,
+   "domain": "Computer Networks",
+   "sha256": "3e576c787cae56f48641b34c12a891af368ac428441bcafb9457fd7c63add2fa"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "05816226ed3923f147df67f6addb44ee5ee28bf51404e6617cd9a0c58a59bccd"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c3": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "edf726059ce05b8d44d0afc1517096ecd54be69eabca213a1a4cebda15e5b040"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c4": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "0e7caf48449abac6416030ed549c47bcb647edbe6034cf265dea32d8e37cc14b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c5": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "179cde27984f915d6ec44dd3ff16069021f995c7451bc5f65993718bcf12ca8c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c6": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "71b6547f533fc1aa6edd77c5d0b5c0921c5bc70b787d89c20a14d69a781f3e97"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c7": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "58342c98c48d0be99b5c75e8dfedf9aa62754dd62cf9cd55cdf61ecc522ac798"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c8": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "5712ed0d5b07f6dbb75fe34e2be00b9e41a20acf042e148bc947093eb5d24672"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c9": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "1cae2aa1941a3405eaa9f3a364073ac5ecc930b91262a5530a340c0e3d5fd832"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s3-c1": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "311108d91de8db5d851e09dd369f52442eb8f513e1068feb95c192f466090a93"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s3-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "7fb2994e101dbccc98c3be15b680849d64d2bffb206fc504227c8b3ee4c1fbaa"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s3-c3": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "adbb15a45866cde3886254d9f7911cc7ee9873e08bbde39c52000c05dc1636d8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s3-c4": {
+   "chars": 341,
+   "domain": "Computer Networks",
+   "sha256": "f4b40c3fa9c18ba8268b0ef12d958c4defb3ff667fb62b05ad8c811f5ada8e74"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c1": {
+   "chars": 791,
+   "domain": "Computer Networks",
+   "sha256": "5fcf486bff8d1b4af5eb065307f63a0bde3f32ee9cf59f2e100ec2e3dd697fe6"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c2": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "7103c27533a38d354de25df92ba7116f9b611d9a79801bf793f74812d240cd4e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c3": {
+   "chars": 788,
+   "domain": "Computer Networks",
+   "sha256": "03538c64d37b306636e7e80743f753c47a5879824d8fafa522911cf56319a62e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c4": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "67ef5023ef489dfe915ddb697c34699228e0d4df618bb3329a748691078abb4e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c5": {
+   "chars": 713,
+   "domain": "Computer Networks",
+   "sha256": "83a00472b46e307bbffccab1c2c8ccffb3a8a7a23fa7b83c7d40093fe269d046"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c1": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "2e6e5165029628e182b458c68b14ebcf4c24ff2d5474d791286b5402dcb01111"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "92e68a448f709387a78b04b6004c6a00dca366923bcb10aac2d1c06fca761321"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c3": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "4a71482f3c1c25d3dd8e35dc91edfa7ccf9112cef41248fb503b7d206f5f9c44"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c4": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "6b691fe9bf48396c91a68d666bb0495d579f6cfc7ad9df182fbd2340f5bf8689"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c5": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "655ac31f63d348db392a481c020c1b20c45489dd2163d1c0b1f8fbe64e772b5d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c6": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "44b0b25aa1767c83e335c6ba7443c33f8f07b6762c6d006d8f0fb34e624c1ec9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c7": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "1fee3cd9f7b21dddbc5e79aef545cb4c5a9829203ba3f2c1d2966e644afbf092"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c8": {
+   "chars": 771,
+   "domain": "Computer Networks",
+   "sha256": "2d3df3961763689ef98fad20d8397f1d3680e4f5c6e0eb7da26e9c3a4658ba03"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s1-c1": {
+   "chars": 691,
+   "domain": "Computer Networks",
+   "sha256": "48d4a77a440c8a73aec44d5a0f3870ee601cb772be286eec7d3b9eaf749bcaec"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c1": {
+   "chars": 789,
+   "domain": "Computer Networks",
+   "sha256": "e35c1bd2c314b1e4e7fd840575a970a7debdcdec93897a46694ef1a322fbe178"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "520903bbdc80a0782a7299f116b2f75e7cad63b34781ad851aa2b6a38aa93d9d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c3": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "c6a1574a0e4f424d0cb08a7f47166b0086e3a62d2717dfb40ad1925313f0609a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c4": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "1fafe5bf6fd34a0edaa1a58cdf8b4a1e11160430338e5dd426d3d46ecf394b9b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c5": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "854116f26a5cf4e58a8da54cfd3cf31302bf85fa777121eb29f7d8a86ea01055"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c6": {
+   "chars": 792,
+   "domain": "Computer Networks",
+   "sha256": "c50e24065db884af5c16956da3857025227ed787e9f9b4037528a2c81b3ed4ed"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c7": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "8751b7880fe167fd6ade0e29b4676468c176919b1366be1bd26abe9fa88d9423"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c8": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "ac956a1582570133435eb23b068b8bcc297857b1893361f472fb1493cf6a4edf"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c9": {
+   "chars": 731,
+   "domain": "Computer Networks",
+   "sha256": "6caa6fd92dbfdf238747922a934c95458d234437345df858d11bd7ffd8358d37"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "8a51b7ac95ece709890d1f0023451d74695d2b43af2dd0bc936a00fe20e4ee9a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c2": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "a6ed37c4748edab2fd10b599f80cfe2e77da88087a6f8a7b6054fc1e51e14af2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "9d012963dfb26d4401021092f14da726c73cab37843300e5f12df9f0a56a0eaf"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c4": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "cec2b3d061e0bead69b7c3337ea12d4ea937e427deb5324f65827698da3b53bd"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c5": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "0fd3a65bcbbc76fb33441d798bf6e7fc6bd4b34b2a49034bc0e172a6574582a8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c6": {
+   "chars": 606,
+   "domain": "Computer Networks",
+   "sha256": "b77915679d1df1044e84ce789cafb4dfa98c33d37900c2863cf7dd7f519dc757"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "bab2d2f16d0b2a93e6eaf8b4c8e77c6e119f7a010f4480f2bda06c248635822a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c2": {
+   "chars": 789,
+   "domain": "Computer Networks",
+   "sha256": "e5d3b354f8179eeb49cd02a453d2da768e62c537aad154985a05ab69d4e9cbb4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c3": {
+   "chars": 791,
+   "domain": "Computer Networks",
+   "sha256": "30609ae7c7f6bcbf7d0091f651d742ea25e26a467fe2888e5f170ce85730ece2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c4": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "2e136b0338ca595405979ae4f87f57f32e5c2a8a6a13bffad777c8595180ea73"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c5": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "8b51fe31e5c64d7a8109c26aeb49245ec17042ad21939ee6c79e3378589f3aa2"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c6": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "01b389b7f1827023a8254d2428e01e981481e5df170d5e75d10f5b4c8ef1f5b0"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c7": {
+   "chars": 748,
+   "domain": "Computer Networks",
+   "sha256": "82b30169bc4117973aaf2f6524dd9266911b264be59ef77bcb177dae981beee3"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "f0c9696f4952675d971239fbb51e2ab674564616891dc76840ce4b0a1407c6ed"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c10": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "5d85c0614473e30a7f6f2a2d6e368c8ab35e3e1564580cb4faa88e4f7e6f4ed4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c11": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "7b7f6235dd68ecd22d54e7ecee640db577709f05d06c5140c9c5d71a1cc17498"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c12": {
+   "chars": 792,
+   "domain": "Computer Networks",
+   "sha256": "736ad5fef8dbef7aa51a4090e42cc8dfe3b9910b3b61c82b1902ca6c9328ac3b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c13": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "a6c9a9c8e2720a8eb1d74790a73a4af2632781ce3691ee165c74d08b19e4a4a1"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c14": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "74e9ab60dd6c1838276afee119b107f18348f39bffcfdbd08baa3a38bd02286d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c15": {
+   "chars": 317,
+   "domain": "Computer Networks",
+   "sha256": "9d698f31c89dee6dfbeee12a26dea92415d7e6cdaf70d983c252c1fd51b364c6"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c2": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "4531806285744b01234a70d95f3042924cb6efffadbef02d3b887c7dcb1f0a1a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c3": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "20947b0e9222c8261b59439c64b166f81ed0a36ec2d7510183cc2eaac26990f5"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c4": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "3cf8b4575c16350f4a635c5b6e5bf30a90c869530e45f37462b8c6855305855d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c5": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "835b7d1f6314690879f074a49ca170c8cc74cfa989eb5aba6fd78ad96ff90265"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c6": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "5fcc6ed30fc8f95a0a70dde01e57bb016a25dbf0464cd931f25722864789eb06"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c7": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "22895eed9763ec2287ca5b0951b383bb2830669a6786c93193ab18828bcdc8ac"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c8": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "725baf74bf42a6ae3fc7a314ef02c9f35f783fcd8728d446202390385014b02c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c9": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "dd0206ae931f52a69ab3ca1fef7f05a89ba32b8dfb396881be3a5f312a5a4439"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s1-c1": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "d6cc6e9a148dc662c2f4aefe3cd6a44ae10cbe0c4f3361d53b9d7b2f488b2dc3"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s1-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "5adb2be1475c6918d07daae7f914207a8fa91b8b1cb5a71650afa72ea4f321c5"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s1-c3": {
+   "chars": 572,
+   "domain": "Computer Networks",
+   "sha256": "c546758400dcb7894fdd90cc32fbdabe1cf4a13596b1093999277bc81c45a842"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "814532ca5b0b719adfacda7a704260dba68e90bf7ce8ca778ec59d07ba0da2eb"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c2": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "a89380fe9d04e84c33b4126fb575c97e0e3bc932c5f88386f04962ff10e01743"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c3": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "6314108277ba46661ab0d9181323c21dd54fe6816b761f89f60b8af83dd94f4d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c4": {
+   "chars": 793,
+   "domain": "Computer Networks",
+   "sha256": "584252c2d99818788e8ae93c507c362e051ba2f344ce6798a8844bf1e9c46f21"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c5": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "b43acc66897c85c41aa02884e086664083ab24878044131d02f95adfb0144fab"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c6": {
+   "chars": 791,
+   "domain": "Computer Networks",
+   "sha256": "f487babbbb5439581910513cbb73620f4fffc79702a9e6803b55d96acefc8d81"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c7": {
+   "chars": 233,
+   "domain": "Computer Networks",
+   "sha256": "1933e3acc9055df0b111b9dd8e719c2f592168ae7d7c11f3d32c10fbd8f46fa6"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c1": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "dd7e0f8d68c51c0fbf222d27311c9ae9aa7e0afa6de5e0fc91d9815360423df8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c2": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "ab90935f0884bbd484a3bdd01af39ca2a51b3f9b746a2a54967d2b9e32881a9f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c3": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "5ed6f54ea3fbf367b26e3018423e3482b5df4fbe4d0fd4f860e82155a1712f75"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c4": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "31d3ce710c02155feedc91d27f9ccc98f9e6c7e2737906dd64b0650a512ccf7c"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c5": {
+   "chars": 379,
+   "domain": "Computer Networks",
+   "sha256": "81cb6abdaa281ee59ea9d459e931292b2d7fe54dfeb0430d5232ad16cc7d0876"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s4-c1": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "a5eae707a2764cbfdfd715c1aa2e58e6ae768311735abd916a3dfffdc9f92921"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s4-c2": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "0b5013391636ccaa996d7dd8515e77a8d2d8054936374875fa9d86b0727e493d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s4-c3": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "5a826e6447ebabcc258a4cc16cba5401491c6fc19b4ac7f1d11d237c1c482319"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s4-c4": {
+   "chars": 210,
+   "domain": "Computer Networks",
+   "sha256": "fcaba332e02100b33348f695941cfedc1baf1a91427b53fb77a042712790f68d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s5-c1": {
+   "chars": 791,
+   "domain": "Computer Networks",
+   "sha256": "9432e3bde215ee27531f92b7522ce028f7b6c6ae169a10e1f3037a30baa53be5"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s5-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "717ec97d1cfceb314c070b07da99f0c96516a01e55613fa87b49f7f49314665b"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s5-c3": {
+   "chars": 311,
+   "domain": "Computer Networks",
+   "sha256": "3423bd983cc65e5a432803c8adfb91e7a7a7e7ddd56ec0908ce73015c46ab535"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s6-c1": {
+   "chars": 791,
+   "domain": "Computer Networks",
+   "sha256": "389630fe4baca40a41eb0f0dd6a510691540dbb9ff0d65a950bd2231d071afc7"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s6-c2": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "3080423590a3e1d0e5832f06a425311a7c9912081c9b11c0c80345236a0fc9bc"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s6-c3": {
+   "chars": 230,
+   "domain": "Computer Networks",
+   "sha256": "1c2f98485279c8e07cf2584898203af9469ce3fb44bd139046b8c7494bd35cce"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c1": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "8dd83b226954c64fd19bce6d138d3f4431f106b971612ed15de5a54089e062e4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "5f611d04618966f05af28bc7bc246b46929a74d8c2cfc9eceb061fdcfdcaab16"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c3": {
+   "chars": 792,
+   "domain": "Computer Networks",
+   "sha256": "b9a831b252ceb2d3403951d52b4939058827de72fedb413c91c57bbac215ad6f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c4": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "50ab3efb229ba1035ee76a0dfb28fd864722950098d3947d4b4c864f710402bd"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c5": {
+   "chars": 799,
+   "domain": "Computer Networks",
+   "sha256": "b5463f19aa1ed5ad7416d96e4123428424a71bc00ddfa09b8825a032679b5136"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c6": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "e1348e84cbf69f3c04e3e5ac251540936d0203e76592411f6b68676d7c6787f8"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c7": {
+   "chars": 380,
+   "domain": "Computer Networks",
+   "sha256": "e20d5a46cd97f2a270adbb8e7f8dc8903046441aef22353ceac0b8f893c86e9f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "7530c68e3b9cc87561360e6f9247895d86b917354ff0353b97a5614aa8dd92be"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c2": {
+   "chars": 794,
+   "domain": "Computer Networks",
+   "sha256": "543c72d3dd18819836b1246faf06338a014d7911e2e6baaaf529d21ad791c194"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c3": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "2ac82130e63f3ffbb0fba45f0857dd6d4301c56e01677525f127a490a10531e6"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c4": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "9e1b6bd76155c17e3b1b5e7689910c0b81fe76ddd67e1a06f209be2eab9e4e4d"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c5": {
+   "chars": 358,
+   "domain": "Computer Networks",
+   "sha256": "5b9330c79ca1d4304d600d96334daec7aa013afc4ac32cb29726999728c17e84"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c1": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "0a09c7db7e6b45d9a12df0da1e603f8e62752f58c8323bea36d8581e770482a4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c2": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "2df8a3ba0ac9b5ff51034683985f5672817a26d8c8836d67101570f4eb7f9cfd"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c3": {
+   "chars": 786,
+   "domain": "Computer Networks",
+   "sha256": "0a95b73aa88e50572439a63d369d92d22fda3152072c7db3a730c49c7d255ff9"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c4": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "2399b2de085b8c2d2f771cc16b2b5bef9740891f002022083717debd62329316"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c5": {
+   "chars": 798,
+   "domain": "Computer Networks",
+   "sha256": "bc39d978a7249f8659a655ab8cb989c4bba359e57640a8a08bbb6ff49e562c50"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c6": {
+   "chars": 310,
+   "domain": "Computer Networks",
+   "sha256": "e04b1629c92bd5ee6ee4a3921f6fbfaad9b519b98e3712f6bda086673b8c957f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c1": {
+   "chars": 796,
+   "domain": "Computer Networks",
+   "sha256": "2ec3c18e5593a1d7616ab867abdf59df21e66032683ac1ebbcf2367db8f1f04a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c2": {
+   "chars": 789,
+   "domain": "Computer Networks",
+   "sha256": "5aba41fba717d6e8ae465b8cb6dde76e42e57754b685233501d668c6cec9f7f4"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c3": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "5c72ee80b7811b107fa9d0e978f9b335cfb46a8e4be1836bcc0139ae3cbc4f1e"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c4": {
+   "chars": 795,
+   "domain": "Computer Networks",
+   "sha256": "1cd3d0a9ada078ee754385794012f3840540d677eed9be6d1075846d0e6fff1f"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c5": {
+   "chars": 797,
+   "domain": "Computer Networks",
+   "sha256": "4b9f3b34278c75daf025ac1aa1d57db8df8138bb29af0fe3cf63cb3247fcd75a"
+  },
+  "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c6": {
+   "chars": 572,
+   "domain": "Computer Networks",
+   "sha256": "f2d2fc0949d6a4d32a5a88ad2cb1be6b74b22ee7d2b439e403038672726a26f1"
+  },
+  "pdf-bio-a6d23f542d-p1-c1": {
+   "chars": 794,
+   "domain": "Molecular Genetics",
+   "sha256": "681190897a77cf4af1bffef4b8e893930fc19bfb87d0780a2610aea2492448f4"
+  },
+  "pdf-bio-a6d23f542d-p1-c2": {
+   "chars": 791,
+   "domain": "Molecular Genetics",
+   "sha256": "0e8692c6d83986cbde404da4cf9674842abb900e8239cc14628ba5a2ff652af7"
+  },
+  "pdf-bio-a6d23f542d-p1-c3": {
+   "chars": 592,
+   "domain": "Molecular Genetics",
+   "sha256": "23fa4df9ed2755a816f74426c128239862267ef22984d13bd878a8d8cdbb2d3c"
+  },
+  "pdf-bio-a6d23f542d-p10-c1": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "1de5849be1a1303cd7af2c4900211973d9e01b651038833e314a7d501502ec00"
+  },
+  "pdf-bio-a6d23f542d-p10-c2": {
+   "chars": 792,
+   "domain": "Molecular Genetics",
+   "sha256": "3060b9ad7104c8844250ec3716fd8c7e1ede6164b996b3a4eac4b447f6d19e6e"
+  },
+  "pdf-bio-a6d23f542d-p10-c3": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "3fce5b86c3a3fa408ca0e5cfc33583f273af03e2e46040bc0c7d860ec169a603"
+  },
+  "pdf-bio-a6d23f542d-p10-c4": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "a125b9d6df8e51b09b5e90e1b9b63469f7091cb0797100be8a276ee3a1c4527c"
+  },
+  "pdf-bio-a6d23f542d-p10-c5": {
+   "chars": 508,
+   "domain": "Molecular Genetics",
+   "sha256": "3541fd92d861bb8951c76976b1b4c763cba338103f8538fcb7e0a77c61defabd"
+  },
+  "pdf-bio-a6d23f542d-p11-c1": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "885a8758ce2d10aa74322bce0d24fd986807f19f76d13cf6c8de155f56a3ef71"
+  },
+  "pdf-bio-a6d23f542d-p11-c2": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "1f8120b663a72c9ee3ab007b72c597bcacc2a9a2f5a4d2662c4ddbeb5e8322de"
+  },
+  "pdf-bio-a6d23f542d-p11-c3": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "9952b657e1e0579749fc0047e94f3ca150a2c51bb2c4e312bcba1a023eab0dcf"
+  },
+  "pdf-bio-a6d23f542d-p11-c4": {
+   "chars": 784,
+   "domain": "Molecular Genetics",
+   "sha256": "1ac1532dbd3937e164699814da1463f0e27972128dcbf20795532829ade17457"
+  },
+  "pdf-bio-a6d23f542d-p12-c1": {
+   "chars": 794,
+   "domain": "Molecular Genetics",
+   "sha256": "8a318fad94657745e44c0d97bfcf4f31f83cfc2e20b5d433f23bd9d32a2f39b6"
+  },
+  "pdf-bio-a6d23f542d-p12-c2": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "254fb68fa99c92b73ca4be0edb1652188ee02d3e2b75bffd6752edd4bc4f6ae9"
+  },
+  "pdf-bio-a6d23f542d-p12-c3": {
+   "chars": 792,
+   "domain": "Molecular Genetics",
+   "sha256": "becc19910fadfa1993b77938640df5d88fbc4ab55f4d088465e3297222ca8944"
+  },
+  "pdf-bio-a6d23f542d-p12-c4": {
+   "chars": 604,
+   "domain": "Molecular Genetics",
+   "sha256": "55b4a67bfc46b7c47bcc6db1dd149c11c63d2ce9c2a3fdd651877ce39e024a39"
+  },
+  "pdf-bio-a6d23f542d-p13-c1": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "0a266bb211da909737ba4cf304bf8a2827ccd1ad52128b0bec12e4da9d3ecc00"
+  },
+  "pdf-bio-a6d23f542d-p13-c2": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "8b037eb609aef74317161014d61374dafbd61e2466c276dffde3c5dcef953b33"
+  },
+  "pdf-bio-a6d23f542d-p13-c3": {
+   "chars": 789,
+   "domain": "Molecular Genetics",
+   "sha256": "70871e958f1e361fee576b8b66941fdfcc97a2ceefa1d58e980a72e6aba75cc4"
+  },
+  "pdf-bio-a6d23f542d-p13-c4": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "b4dd47bc7d8e2bedc2c25c427519176427f66242ca265b11ca9652cef92688d4"
+  },
+  "pdf-bio-a6d23f542d-p13-c5": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "684b261e0880ad400bdb70a3e993dd6c40688f3d8cfb3345759cde65f984f35b"
+  },
+  "pdf-bio-a6d23f542d-p13-c6": {
+   "chars": 505,
+   "domain": "Molecular Genetics",
+   "sha256": "3a4e40c9ae50e024cc475dd8918dff5e5a9c57ed9eb9a84faa99c14f565a016b"
+  },
+  "pdf-bio-a6d23f542d-p14-c1": {
+   "chars": 794,
+   "domain": "Molecular Genetics",
+   "sha256": "a9756c191da1488eaac7bcca31979bf8c82587c80d7222b648c05461c05bbbcf"
+  },
+  "pdf-bio-a6d23f542d-p14-c2": {
+   "chars": 792,
+   "domain": "Molecular Genetics",
+   "sha256": "e8346cf41aeb078a3c8e572193d34615e9724c427d362289b62a02973c4dbf96"
+  },
+  "pdf-bio-a6d23f542d-p14-c3": {
+   "chars": 386,
+   "domain": "Molecular Genetics",
+   "sha256": "bcf8afad83d56431b94d83fc9bab9e363c1c0d41d767bd28a74a1544836f0051"
+  },
+  "pdf-bio-a6d23f542d-p15-c1": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "d2fa873dae0c62b5ae31b0219a8db4915d8a8a93776b8d73a5c7569d6a4e7cd4"
+  },
+  "pdf-bio-a6d23f542d-p15-c2": {
+   "chars": 791,
+   "domain": "Molecular Genetics",
+   "sha256": "e807b8ed31ac39820b1c4fbe955f596843b1f0ec7f084ff5883d4342fb60f07f"
+  },
+  "pdf-bio-a6d23f542d-p15-c3": {
+   "chars": 795,
+   "domain": "Molecular Genetics",
+   "sha256": "2a14d210529bd23904eaac5715131095f8370b967b3bf5c350637ba98ae529b5"
+  },
+  "pdf-bio-a6d23f542d-p15-c4": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "731011825d20a1a331b1fa567445a013b03016be44102a3dd043db19b83bfa58"
+  },
+  "pdf-bio-a6d23f542d-p15-c5": {
+   "chars": 234,
+   "domain": "Molecular Genetics",
+   "sha256": "4af0a783b547460448a98e9a230b73df604166a02f4582da5f49d15349ac24a7"
+  },
+  "pdf-bio-a6d23f542d-p16-c1": {
+   "chars": 795,
+   "domain": "Molecular Genetics",
+   "sha256": "7da41b2420b854477c3969f848931508361b6c8fd5094d35cd2c1585b58602e0"
+  },
+  "pdf-bio-a6d23f542d-p16-c2": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "7db8f4eaa9b516d8686f10f40c17d570adbc699630e129f4126be5384cb6989a"
+  },
+  "pdf-bio-a6d23f542d-p16-c3": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "ed360fe403d88996b0118b728561d40895c7a852c19da946b253100690f8ec91"
+  },
+  "pdf-bio-a6d23f542d-p16-c4": {
+   "chars": 693,
+   "domain": "Molecular Genetics",
+   "sha256": "bf22595417b2ee5963e0e2ef358dd6a22190a522d43cd24a4743a57c6350bbd6"
+  },
+  "pdf-bio-a6d23f542d-p17-c1": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "5f305148101e8408019a0736247357d5740f3947ed8e8a3175d59619a66b88ec"
+  },
+  "pdf-bio-a6d23f542d-p17-c2": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "dd11dadc1925dac834ad4d5deee9db81032ee8d85f265330aab2ffa103b62b2a"
+  },
+  "pdf-bio-a6d23f542d-p17-c3": {
+   "chars": 429,
+   "domain": "Molecular Genetics",
+   "sha256": "a6c9a839224ab6335edc4347d14bb78feeefd6c4fe86288327c6108fffccbeab"
+  },
+  "pdf-bio-a6d23f542d-p18-c1": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "40375104042a6a5f19306c2f5c4cb4275649fed18ec98753879580f470d42eac"
+  },
+  "pdf-bio-a6d23f542d-p18-c2": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "41cf2e5b57e48733cb84aa2754948b32661a2a9d29b2546ea022c25f1bd7abb2"
+  },
+  "pdf-bio-a6d23f542d-p18-c3": {
+   "chars": 631,
+   "domain": "Molecular Genetics",
+   "sha256": "f256b7eab58993bbe470343a08e4850db2157d49e1a9d489f9ba530792ef3969"
+  },
+  "pdf-bio-a6d23f542d-p19-c1": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "fb446646023552d730063fb652e9b1e3f09fd92e7875c609404456534fb4d693"
+  },
+  "pdf-bio-a6d23f542d-p19-c2": {
+   "chars": 792,
+   "domain": "Molecular Genetics",
+   "sha256": "98a502d916dca520376071c4bc6ffc33dad7a9a118175a26e03b6ad031ac4964"
+  },
+  "pdf-bio-a6d23f542d-p19-c3": {
+   "chars": 795,
+   "domain": "Molecular Genetics",
+   "sha256": "25fd84080dea9b186a1b09d8087757e57048983fdbff7ffe0dd37e107c7bdef7"
+  },
+  "pdf-bio-a6d23f542d-p19-c4": {
+   "chars": 794,
+   "domain": "Molecular Genetics",
+   "sha256": "40d0356a57eca03fbd63a74c3b8e785185838e2a7352be289f0a128a7fbf8e41"
+  },
+  "pdf-bio-a6d23f542d-p19-c5": {
+   "chars": 411,
+   "domain": "Molecular Genetics",
+   "sha256": "6fa2dc83009041344b3fdd14b1f685009d0468162f45ebb705e87a6fd4c400f0"
+  },
+  "pdf-bio-a6d23f542d-p2-c1": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "720d1e7f1e82fc2d886b32f3cb244c65ce2d5afa80b8a0278adb183667234320"
+  },
+  "pdf-bio-a6d23f542d-p2-c2": {
+   "chars": 791,
+   "domain": "Molecular Genetics",
+   "sha256": "84ea8341cc2129dc0954ec2ada31ef11f0dd8d2826d7d2cdb613b2655292c07e"
+  },
+  "pdf-bio-a6d23f542d-p2-c3": {
+   "chars": 646,
+   "domain": "Molecular Genetics",
+   "sha256": "4e5b14f5c619e7dfec4e8b035383db7d067ce48a94eae5f46cb97edcba0f2dcc"
+  },
+  "pdf-bio-a6d23f542d-p20-c1": {
+   "chars": 791,
+   "domain": "Molecular Genetics",
+   "sha256": "6ad34a14bbfe088eba2c15bda536071cb92e59d9002facba16ab5e40023b87fc"
+  },
+  "pdf-bio-a6d23f542d-p20-c2": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "e0ae1629c7b419cb083d50877f56bd4d0604a7a7b3adaa29c0b54f46b681faf3"
+  },
+  "pdf-bio-a6d23f542d-p20-c3": {
+   "chars": 793,
+   "domain": "Molecular Genetics",
+   "sha256": "a08cf79616dc5ac30a77a21760867e554f7a3f782a6b168eb05fc752a7e6a9a0"
+  },
+  "pdf-bio-a6d23f542d-p20-c4": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "0faf43c3ffa80f0bbd78dc29e528f4aea2600c749ff869837e8e72d51e58d9f8"
+  },
+  "pdf-bio-a6d23f542d-p20-c5": {
+   "chars": 788,
+   "domain": "Molecular Genetics",
+   "sha256": "5121231794ff80ce99dafa5981ebcdf35711bcdacd4cac78aefe37de16654d53"
+  },
+  "pdf-bio-a6d23f542d-p20-c6": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "ab090129bd085e84ceffde5e7e7731a71de037bba110e7b6f96b976466dec8d6"
+  },
+  "pdf-bio-a6d23f542d-p20-c7": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "114908554d4144d839a97ea351ef5a0ae528d92a627e596b0aa33d87ea0e15ce"
+  },
+  "pdf-bio-a6d23f542d-p20-c8": {
+   "chars": 438,
+   "domain": "Molecular Genetics",
+   "sha256": "e916d9b66a674b7b743bea984530fa27caf391e39bcac58c1c4e457d017a7dd8"
+  },
+  "pdf-bio-a6d23f542d-p21-c1": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "b4b7ab60b8430d6e1a30243b5a2c435d461cbc59a4f118803cd9f39cc68fb007"
+  },
+  "pdf-bio-a6d23f542d-p21-c2": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "ea8965eb342094ef55234c7dc0c1ec75a35efbfaf263203f712be16510192f38"
+  },
+  "pdf-bio-a6d23f542d-p21-c3": {
+   "chars": 795,
+   "domain": "Molecular Genetics",
+   "sha256": "68dad2295bd49e46e8bcf4113a61a66d0022861030e4562b85ff2f70421cd064"
+  },
+  "pdf-bio-a6d23f542d-p21-c4": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "5f00a58843b028bee241da6446dd9c8035d9f314b580e0c58db9c3aec0c8e56f"
+  },
+  "pdf-bio-a6d23f542d-p21-c5": {
+   "chars": 264,
+   "domain": "Molecular Genetics",
+   "sha256": "1a088ceb107ce8a45b99c46b9a536fbcf6e3ff8271df0557f471362dfc22c29f"
+  },
+  "pdf-bio-a6d23f542d-p22-c1": {
+   "chars": 795,
+   "domain": "Molecular Genetics",
+   "sha256": "7be78ff49953d140807bd95ddc31dd98c42ca7248d0192f659bc566edf8aa2d1"
+  },
+  "pdf-bio-a6d23f542d-p22-c2": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "aec5d691bcb2f06ffd44a7e9a8e39c8c773d37cf0d8dbed9c63dd9164e9ed163"
+  },
+  "pdf-bio-a6d23f542d-p22-c3": {
+   "chars": 248,
+   "domain": "Molecular Genetics",
+   "sha256": "84b0741468243f27e70eca40a7860e5599bb5af02d841b2802d9127844667c07"
+  },
+  "pdf-bio-a6d23f542d-p23-c1": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "fdbed82e1bb100791e80eb7ca43a4153d9b5a54064a17d60fa335eb5b5406169"
+  },
+  "pdf-bio-a6d23f542d-p23-c2": {
+   "chars": 738,
+   "domain": "Molecular Genetics",
+   "sha256": "708d9723191fe99b37c1325e655f7ec6fe10c3a6fedc900cec2557ea94d86be9"
+  },
+  "pdf-bio-a6d23f542d-p3-c1": {
+   "chars": 765,
+   "domain": "Molecular Genetics",
+   "sha256": "188edb71ca4b69a28a7cfbfbf11f0cdff692287ec1e573a2eacb4925dcc21fe8"
+  },
+  "pdf-bio-a6d23f542d-p4-c1": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "f12a1f38055bf5d6fc179c917ce60f60b7fc4976be434fd26307d22b6c6b20ff"
+  },
+  "pdf-bio-a6d23f542d-p4-c2": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "b824b2a040300982846d76d60127fadb65461be165a42220797660b8174ebe8c"
+  },
+  "pdf-bio-a6d23f542d-p4-c3": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "f155db597f1087861d864a0d645c83a1c3737014fcd1c41ea365625799d137e2"
+  },
+  "pdf-bio-a6d23f542d-p4-c4": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "9bec9e208d49cea9579b0567286fa96cb4dbcf226ee1762b913c5305142d6f33"
+  },
+  "pdf-bio-a6d23f542d-p4-c5": {
+   "chars": 186,
+   "domain": "Molecular Genetics",
+   "sha256": "f830eb4c5e470fe01efb4cd3f104d856a5141c662b7317e2aed14990f0f35e71"
+  },
+  "pdf-bio-a6d23f542d-p5-c1": {
+   "chars": 795,
+   "domain": "Molecular Genetics",
+   "sha256": "381895cbd27d25e2463c54031fb6cc093367f7d483ae6cfb66ceef89f3be1bc4"
+  },
+  "pdf-bio-a6d23f542d-p5-c2": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "f57b1259305baed3bcd1b26e2228dca7dbcf2ff2b985ebcbcf631d9043a101de"
+  },
+  "pdf-bio-a6d23f542d-p5-c3": {
+   "chars": 279,
+   "domain": "Molecular Genetics",
+   "sha256": "84d3b61016a4c69187443e31c2ab3589a4fbf85b4e729de5bd73bc44bfca98d4"
+  },
+  "pdf-bio-a6d23f542d-p6-c1": {
+   "chars": 798,
+   "domain": "Molecular Genetics",
+   "sha256": "f31003f22416e412959efacaae5c867fc5a076674a779959b23875ee053017f9"
+  },
+  "pdf-bio-a6d23f542d-p6-c2": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "bda7c9f6e5cebb4d990c5f60903bd1f71e846fd51ed39623c5a200dfb5460290"
+  },
+  "pdf-bio-a6d23f542d-p6-c3": {
+   "chars": 794,
+   "domain": "Molecular Genetics",
+   "sha256": "74f5036973c9b134ad2f83df7a001a5b191183b1242497673f1e250f3fa0cd08"
+  },
+  "pdf-bio-a6d23f542d-p6-c4": {
+   "chars": 791,
+   "domain": "Molecular Genetics",
+   "sha256": "85751e9127f311804d475152fed6d117d4f961c712e0cca14ca77163a95c7604"
+  },
+  "pdf-bio-a6d23f542d-p6-c5": {
+   "chars": 351,
+   "domain": "Molecular Genetics",
+   "sha256": "e4623c2211ad4d10aa75e6523d6bfd3e8cc081ee83593250240f2e7855c12af9"
+  },
+  "pdf-bio-a6d23f542d-p7-c1": {
+   "chars": 795,
+   "domain": "Molecular Genetics",
+   "sha256": "e876411de42f0df2c6c40cc4702f31212b74258a1a62693403a2741e9c332a99"
+  },
+  "pdf-bio-a6d23f542d-p7-c2": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "5fbe61fd102d1fd689c35b2e564e998098a4c3e6b36bcd8589c9b1f2b3531146"
+  },
+  "pdf-bio-a6d23f542d-p7-c3": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "2d4adadf58a9726c4d83221962d53596a46927982e332aab233ecef419e2fadb"
+  },
+  "pdf-bio-a6d23f542d-p7-c4": {
+   "chars": 630,
+   "domain": "Molecular Genetics",
+   "sha256": "5e20cd0ad96d8e6263721b2fff12af525437408961c8f6a6847938feab1a58a2"
+  },
+  "pdf-bio-a6d23f542d-p8-c1": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "ca1e114c3114686c934460695dfa756865eb129a4bbbf1abb0c490f68aef4735"
+  },
+  "pdf-bio-a6d23f542d-p8-c2": {
+   "chars": 790,
+   "domain": "Molecular Genetics",
+   "sha256": "ee0b66d5652d4cb8571fe53abfbf29685d302e866666cf57733a173f4635a666"
+  },
+  "pdf-bio-a6d23f542d-p8-c3": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "d040ebc1c814ccec17884ca64a062322def2f9b82f00ab2aaf7cf7073a291a6c"
+  },
+  "pdf-bio-a6d23f542d-p8-c4": {
+   "chars": 796,
+   "domain": "Molecular Genetics",
+   "sha256": "8c1a2e54de927d592ce17f10085846415e90bc4e1774769c726664407c78a3e6"
+  },
+  "pdf-bio-a6d23f542d-p8-c5": {
+   "chars": 799,
+   "domain": "Molecular Genetics",
+   "sha256": "c4da7c7405911a664e4cb4488dbf07602cd080e920eeca72517571364f1bb87f"
+  },
+  "pdf-bio-a6d23f542d-p8-c6": {
+   "chars": 221,
+   "domain": "Molecular Genetics",
+   "sha256": "494b278b648e6bcf31b31ae9856ac2fc07994ad359af7fb403f04ed769e11b95"
+  },
+  "pdf-bio-a6d23f542d-p9-c1": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "50a49827bd6047bef46df04fb075fc95467f78fdf80ea0708fb7276c9ecf3e29"
+  },
+  "pdf-bio-a6d23f542d-p9-c2": {
+   "chars": 793,
+   "domain": "Molecular Genetics",
+   "sha256": "e59d0fb222256242e6a9904c6d06a8f95c0f014abff323c00308677d35027478"
+  },
+  "pdf-bio-a6d23f542d-p9-c3": {
+   "chars": 797,
+   "domain": "Molecular Genetics",
+   "sha256": "411ae102f2c813d7daf9c5f5fd4740b6da389fbb68902dbba2aee0032cced285"
+  },
+  "pdf-bio-a6d23f542d-p9-c4": {
+   "chars": 793,
+   "domain": "Molecular Genetics",
+   "sha256": "33f51e82950d386947d7a285db16c62a1eda6d515341f4eb367d40c677f63af6"
+  },
+  "pdf-bio-a6d23f542d-p9-c5": {
+   "chars": 390,
+   "domain": "Molecular Genetics",
+   "sha256": "d04424110c8f7236f049fb40a02ebb69ede353768eef10dfca0ae1449a6cdfc3"
+  },
+  "pdf-db-41814c6278-p1-c1": {
+   "chars": 798,
+   "domain": "Database Systems",
+   "sha256": "55ede39d5ce63b757acf53a72f4f571cf699d24d5102b214d3186a8b5c168ebc"
+  },
+  "pdf-db-41814c6278-p1-c2": {
+   "chars": 508,
+   "domain": "Database Systems",
+   "sha256": "57e110b78e1c617fdbdbc5998706c6fd88fc82aabc200a1b8a9f7b75cf61a274"
+  },
+  "pdf-db-41814c6278-p10-c1": {
+   "chars": 104,
+   "domain": "Database Systems",
+   "sha256": "6f6ed6b53331e0dc9edc493da4fe26422961aa6be9742eb3220860396da76f16"
+  },
+  "pdf-db-41814c6278-p11-c1": {
+   "chars": 797,
+   "domain": "Database Systems",
+   "sha256": "7ec97fca427b45ebfe7414f1a2c92c9a87f3562282aea663a649a95ab87d3f01"
+  },
+  "pdf-db-41814c6278-p11-c2": {
+   "chars": 798,
+   "domain": "Database Systems",
+   "sha256": "d2600aeab347486e8cc301ed31566a65105c9783abbf288f19e472ad82a98dd9"
+  },
+  "pdf-db-41814c6278-p11-c3": {
+   "chars": 796,
+   "domain": "Database Systems",
+   "sha256": "d9b099e22edd0ac4af48c6ac7c5a93fda9363b58e49cbc05d2553e16c885417d"
+  },
+  "pdf-db-41814c6278-p11-c4": {
+   "chars": 335,
+   "domain": "Database Systems",
+   "sha256": "70d83fa9272f9d46a93fe3ce2f68dd977209bc5100bbe41d37f591c5eb51874c"
+  },
+  "pdf-db-41814c6278-p12-c1": {
+   "chars": 797,
+   "domain": "Database Systems",
+   "sha256": "9c2016b295e911a230e83eef1f52c7cef1207fbef47e09599cbb11609bb45bf0"
+  },
+  "pdf-db-41814c6278-p13-c1": {
+   "chars": 798,
+   "domain": "Database Systems",
+   "sha256": "1da37fc92aff478ae755b090499f4ea9522f1244759503cb5ec444af27e9321e"
+  },
+  "pdf-db-41814c6278-p13-c2": {
+   "chars": 607,
+   "domain": "Database Systems",
+   "sha256": "5900ae05c025767bb888eddd5682524f66110e629906d0436f5bd6b44b5f9f17"
+  },
+  "pdf-db-41814c6278-p2-c1": {
+   "chars": 798,
+   "domain": "Database Systems",
+   "sha256": "5bc9f61ebe81a4f79a972ab933a8ad71875c601f18b053f3fbec435417d186ac"
+  },
+  "pdf-db-41814c6278-p2-c2": {
+   "chars": 798,
+   "domain": "Database Systems",
+   "sha256": "63e9f315dfed814b95dacb3d6b77292bb45d954b11af2101e3220030ef8a873d"
+  },
+  "pdf-db-41814c6278-p2-c3": {
+   "chars": 797,
+   "domain": "Database Systems",
+   "sha256": "096060763d7b7b45d2fb27442445e77f70b4c75c88aa4579fac6feb31a06b84a"
+  },
+  "pdf-db-41814c6278-p2-c4": {
+   "chars": 158,
+   "domain": "Database Systems",
+   "sha256": "f1d1d4d39c7dfa57d48f784fe14cd94c3a761f77272dee7782f8f60dd60b07a8"
+  },
+  "pdf-db-41814c6278-p3-c1": {
+   "chars": 795,
+   "domain": "Database Systems",
+   "sha256": "1d34f5774207e725b6cf2ac3eae1e9914ffb4efaf0866f6911080968021f18d9"
+  },
+  "pdf-db-41814c6278-p3-c2": {
+   "chars": 446,
+   "domain": "Database Systems",
+   "sha256": "b922fab447e228306827bc169e64b406f9086804d345ee30d9b427f4ba05a620"
+  },
+  "pdf-db-41814c6278-p4-c1": {
+   "chars": 797,
+   "domain": "Database Systems",
+   "sha256": "8d3b20585332c86c89fcf6a3c6b6f7cf23bb7ad1e14769f954c2b94bafdaf226"
+  },
+  "pdf-db-41814c6278-p4-c2": {
+   "chars": 716,
+   "domain": "Database Systems",
+   "sha256": "ed0b6548f478639eea60f4cd4300299b51da5dd9230a8d826f9d71d200af2ac9"
+  },
+  "pdf-db-41814c6278-p5-c1": {
+   "chars": 259,
+   "domain": "Database Systems",
+   "sha256": "acc916e5b0f2fb028ebb49933b1f980bb8df514ae56446ac558400ee02ac43fa"
+  },
+  "pdf-db-41814c6278-p6-c1": {
+   "chars": 796,
+   "domain": "Database Systems",
+   "sha256": "5165c2f43f691a885f0f7d38ebbe70a057cace82a2716dee0077d88cf4f1ebab"
+  },
+  "pdf-db-41814c6278-p6-c2": {
+   "chars": 796,
+   "domain": "Database Systems",
+   "sha256": "ab5efe7084d0cbeb9a38ee1de7a5088f556fec1a8c12515b6166df9fdc30fcab"
+  },
+  "pdf-db-41814c6278-p6-c3": {
+   "chars": 698,
+   "domain": "Database Systems",
+   "sha256": "9e1326d51585584e1ef5e461c3f6ff531f3b85ed5c80ee8f2c80acc4b4253d33"
+  },
+  "pdf-db-41814c6278-p7-c1": {
+   "chars": 792,
+   "domain": "Database Systems",
+   "sha256": "ece3bc54a39adef3ad0e67c16849eb4fbda15a8eb972dea046f48e8526de77e0"
+  },
+  "pdf-db-41814c6278-p8-c1": {
+   "chars": 794,
+   "domain": "Database Systems",
+   "sha256": "8103bf8063d0f292d351b996b284425c69966a0a0b7a61706da846469881b45d"
+  },
+  "pdf-db-41814c6278-p8-c2": {
+   "chars": 796,
+   "domain": "Database Systems",
+   "sha256": "1b193e94ceaff9b4cc8ebce3c7f1030e5c459340183444613fd98269a8473d16"
+  },
+  "pdf-db-41814c6278-p8-c3": {
+   "chars": 795,
+   "domain": "Database Systems",
+   "sha256": "0f0505fce494acce8de42a7812bfdc304b4ddee3b92086882f56a0f8c6a0d3a9"
+  },
+  "pdf-db-41814c6278-p8-c4": {
+   "chars": 134,
+   "domain": "Database Systems",
+   "sha256": "0148730c6467468815cf0ceba19cc74aa6eebb49a7961fbce2b741670ef24224"
+  },
+  "pdf-db-41814c6278-p9-c1": {
+   "chars": 796,
+   "domain": "Database Systems",
+   "sha256": "4f287f5088d00e90b26442ff9185790990fba1be0b46fd22cf5590436cb0fe1c"
+  },
+  "pdf-db-41814c6278-p9-c2": {
+   "chars": 799,
+   "domain": "Database Systems",
+   "sha256": "e1937935f4376cfe4d836971d98bbd7b88e26abf008f62ac3fbabeafd6a2bf4c"
+  },
+  "pdf-db-41814c6278-p9-c3": {
+   "chars": 533,
+   "domain": "Database Systems",
+   "sha256": "dd958ada2481e87c9a37a97faf753dc060c99480e46eeb3bd230e077562432e7"
+  },
+  "pdf-dl-df29c63fa7-p1-c1": {
+   "chars": 795,
+   "domain": "Deep Learning",
+   "sha256": "860e3404ab84ea995a4fbbbb4c0c85bbb3d13ec973aa8ee7459400888216251d"
+  },
+  "pdf-dl-df29c63fa7-p1-c2": {
+   "chars": 728,
+   "domain": "Deep Learning",
+   "sha256": "0af293943c613d8e2bf961650475ff896fa194d5bd09654a42513d5a47b1a7b7"
+  },
+  "pdf-dl-df29c63fa7-p10-c1": {
+   "chars": 794,
+   "domain": "Deep Learning",
+   "sha256": "1abe1707c09b4b3f70a7f76cfebb6803fc04d864d96eeb7a0af4054bd0c1960f"
+  },
+  "pdf-dl-df29c63fa7-p10-c2": {
+   "chars": 798,
+   "domain": "Deep Learning",
+   "sha256": "82cab3519fa2734f8ea7f388406fd806564ed51cd38d70f56d84b4b9923d64d1"
+  },
+  "pdf-dl-df29c63fa7-p10-c3": {
+   "chars": 608,
+   "domain": "Deep Learning",
+   "sha256": "25df28980f2a6bb509ea7b5bb52089d5142f389f6a82769cf1e8b5d2f4d8c5ac"
+  },
+  "pdf-dl-df29c63fa7-p11-c1": {
+   "chars": 797,
+   "domain": "Deep Learning",
+   "sha256": "338f8bd4fe864b6748621049205047390bc55ea09db0aaf782491625c1ef020c"
+  },
+  "pdf-dl-df29c63fa7-p11-c2": {
+   "chars": 793,
+   "domain": "Deep Learning",
+   "sha256": "64dd1610a7e5bf91e20fa6efd5218dad85f49ab9e9fbea622d5d850fc0202693"
+  },
+  "pdf-dl-df29c63fa7-p11-c3": {
+   "chars": 784,
+   "domain": "Deep Learning",
+   "sha256": "9267d130fedafac24a3dce2a03a5687e86a467d5021acbd79f419267c278556d"
+  },
+  "pdf-dl-df29c63fa7-p11-c4": {
+   "chars": 441,
+   "domain": "Deep Learning",
+   "sha256": "0be54b3e07e5f4800e92da00bc17b9645a311927380c69182d840ef8f44a723a"
+  },
+  "pdf-dl-df29c63fa7-p12-c1": {
+   "chars": 797,
+   "domain": "Deep Learning",
+   "sha256": "eca66cdfd414948d2489643904288e06f7d73bdd5fdeee04275002fe3485c782"
+  },
+  "pdf-dl-df29c63fa7-p12-c2": {
+   "chars": 799,
+   "domain": "Deep Learning",
+   "sha256": "312a49ac0a80283bc3372fb93eb8647cb5110659134c0e05859420b1a1c2da0e"
+  },
+  "pdf-dl-df29c63fa7-p12-c3": {
+   "chars": 795,
+   "domain": "Deep Learning",
+   "sha256": "d1db9c4e9cd23797e60fec839a56d03489eed23c07ee09bea5b165b74851a0f0"
+  },
+  "pdf-dl-df29c63fa7-p12-c4": {
+   "chars": 398,
+   "domain": "Deep Learning",
+   "sha256": "d08e9e04ee4ead9ec9551998060031fa59f87e8112f76865e1df8f0452f524bf"
+  },
+  "pdf-dl-df29c63fa7-p13-c1": {
+   "chars": 798,
+   "domain": "Deep Learning",
+   "sha256": "bd516d35cdc12f24acb19af4f9d7ef15ea50d204d6304326cb4236a5d694e122"
+  },
+  "pdf-dl-df29c63fa7-p13-c2": {
+   "chars": 792,
+   "domain": "Deep Learning",
+   "sha256": "33eef603a42affe28116f346e9d5015b2eb59cad7814ca595fd1ea066dff2a86"
+  },
+  "pdf-dl-df29c63fa7-p14-c1": {
+   "chars": 795,
+   "domain": "Deep Learning",
+   "sha256": "5b7d254af0abbda2c1a4db544d50048bea7a7f4fe268302a14d2729b6695fe74"
+  },
+  "pdf-dl-df29c63fa7-p14-c2": {
+   "chars": 796,
+   "domain": "Deep Learning",
+   "sha256": "0e46a479ef5c48a77466097fb50ac6ed668460d476d8790ad9ee294e99cbb825"
+  },
+  "pdf-dl-df29c63fa7-p14-c3": {
+   "chars": 235,
+   "domain": "Deep Learning",
+   "sha256": "cbf54ba83a41ab1f935e7e7c5b58acc0d91412b17146076ec083546d2f1d84da"
+  },
+  "pdf-dl-df29c63fa7-p15-c1": {
+   "chars": 796,
+   "domain": "Deep Learning",
+   "sha256": "f15526aece45486e88f56b28cf0868ac0aaf717ef64b3dac8223afe8f15dd99d"
+  },
+  "pdf-dl-df29c63fa7-p15-c2": {
+   "chars": 435,
+   "domain": "Deep Learning",
+   "sha256": "ef7ed7d94ff7a00296b317c63496697a6395a40fb84f28d69ea9e70ad50a0cbf"
+  },
+  "pdf-dl-df29c63fa7-p16-c1": {
+   "chars": 795,
+   "domain": "Deep Learning",
+   "sha256": "dbeecdd39df08f3a0ea924a2cf92f83c13c12b347f95c8d8861621aa867af5c1"
+  },
+  "pdf-dl-df29c63fa7-p16-c2": {
+   "chars": 739,
+   "domain": "Deep Learning",
+   "sha256": "787a05e266f7167569e1f7c87da979de12334e8f468d27ec717def3b191a72ac"
+  },
+  "pdf-dl-df29c63fa7-p17-c1": {
+   "chars": 797,
+   "domain": "Deep Learning",
+   "sha256": "24bfef0aedf282e4db5edc7ad186b54d00ddf6147c5fe001d75b3d55f1ac622b"
+  },
+  "pdf-dl-df29c63fa7-p17-c2": {
+   "chars": 619,
+   "domain": "Deep Learning",
+   "sha256": "ce773c4ccf5b80f642bc32ea11df8b19842226de5855a9d87e0af8287e7b34a3"
+  },
+  "pdf-dl-df29c63fa7-p18-c1": {
+   "chars": 795,
+   "domain": "Deep Learning",
+   "sha256": "9f7d473a7a8da60910cd9aff00d7cbabff05cf8f07eba783928b5fd139501079"
+  },
+  "pdf-dl-df29c63fa7-p18-c2": {
+   "chars": 787,
+   "domain": "Deep Learning",
+   "sha256": "f927ddda031d68636ffe1489d055578fcc8b48f1600f637e01dbe72e386f38cd"
+  },
+  "pdf-dl-df29c63fa7-p19-c1": {
+   "chars": 794,
+   "domain": "Deep Learning",
+   "sha256": "53af1f59e457579c018475c938281d2682911a05be0677146c2ede7ea085f951"
+  },
+  "pdf-dl-df29c63fa7-p19-c2": {
+   "chars": 614,
+   "domain": "Deep Learning",
+   "sha256": "bdf2cae6c2d2e276ad60ab07a0c56ecccb147697b5d76b6a30d79a17b1c3846e"
+  },
+  "pdf-dl-df29c63fa7-p2-c1": {
+   "chars": 798,
+   "domain": "Deep Learning",
+   "sha256": "6fd28416475014adb45ec8fba93cfc92fb3a2c2761aa1c516ed6b903258f8545"
+  },
+  "pdf-dl-df29c63fa7-p2-c2": {
+   "chars": 796,
+   "domain": "Deep Learning",
+   "sha256": "06b3473bade978331233f4e92dfb081da796ff28961a066b0cfed683a856248a"
+  },
+  "pdf-dl-df29c63fa7-p2-c3": {
+   "chars": 663,
+   "domain": "Deep Learning",
+   "sha256": "2c9a25217b05d4f9dbd836163b3274330e73860732a7935c4e5922e76fc266c9"
+  },
+  "pdf-dl-df29c63fa7-p20-c1": {
+   "chars": 799,
+   "domain": "Deep Learning",
+   "sha256": "e5dd0c477c591afbf3afb73eb167c6719eb795d8ee048749aca4ff291e874039"
+  },
+  "pdf-dl-df29c63fa7-p20-c2": {
+   "chars": 474,
+   "domain": "Deep Learning",
+   "sha256": "b9bb107d1efa4598d6baa66da53bd7134154041678615d6ddbe23ecbfa41151d"
+  },
+  "pdf-dl-df29c63fa7-p21-c1": {
+   "chars": 794,
+   "domain": "Deep Learning",
+   "sha256": "b0318d358f88a492361fd323a0b61c75283e6ad1d0a0155cd5dd2ab06d0221ef"
+  },
+  "pdf-dl-df29c63fa7-p21-c2": {
+   "chars": 799,
+   "domain": "Deep Learning",
+   "sha256": "ec94cef6950a770d61673817036a2448026ae1b6af58355ed634bd5c100154fa"
+  },
+  "pdf-dl-df29c63fa7-p21-c3": {
+   "chars": 383,
+   "domain": "Deep Learning",
+   "sha256": "62c385f79c131c995b88ca824890568c8bd64bd264fa7531b7ab36b0f4d7b552"
+  },
+  "pdf-dl-df29c63fa7-p3-c1": {
+   "chars": 799,
+   "domain": "Deep Learning",
+   "sha256": "40b7a70bb689bcbe0871d61112c170f9774aeed8e8f676775047ea24141941d2"
+  },
+  "pdf-dl-df29c63fa7-p3-c2": {
+   "chars": 793,
+   "domain": "Deep Learning",
+   "sha256": "98e6e3d73a668a08487e0518c107be33f20323dc3c22803ef2d77d32de7b97f5"
+  },
+  "pdf-dl-df29c63fa7-p3-c3": {
+   "chars": 517,
+   "domain": "Deep Learning",
+   "sha256": "eb3fe0ff85b407e2949c063c7ed88f66b59f713e64a358fa7a400b9136ad9d3c"
+  },
+  "pdf-dl-df29c63fa7-p4-c1": {
+   "chars": 798,
+   "domain": "Deep Learning",
+   "sha256": "0db3457e23212d8f73ac0273ac9f65c7a8de2dfc29d9ea62848c23ffa10c8f7a"
+  },
+  "pdf-dl-df29c63fa7-p4-c2": {
+   "chars": 796,
+   "domain": "Deep Learning",
+   "sha256": "c66b4f4fa52bcf5134e9f3d8091608091801461b8e82b4775f99f78f1d876de8"
+  },
+  "pdf-dl-df29c63fa7-p4-c3": {
+   "chars": 794,
+   "domain": "Deep Learning",
+   "sha256": "7d3cbbdea684e08de5fcc503cd8db8e70d78ff85980e425ceba8a586cb4a6a53"
+  },
+  "pdf-dl-df29c63fa7-p4-c4": {
+   "chars": 496,
+   "domain": "Deep Learning",
+   "sha256": "9fe668360509b541db0c07c558cf27ea5c7f2c049bae0a4a21be2cdd07ff19d9"
+  },
+  "pdf-dl-df29c63fa7-p5-c1": {
+   "chars": 794,
+   "domain": "Deep Learning",
+   "sha256": "83a5c7c010a2856fe619b40119b779dc043e15550ebeded982b4ad59497df2da"
+  },
+  "pdf-dl-df29c63fa7-p5-c2": {
+   "chars": 297,
+   "domain": "Deep Learning",
+   "sha256": "2932098a688f819d6af11c54c6d0248966a6de35a9a69db2b38b454fcadd7962"
+  },
+  "pdf-dl-df29c63fa7-p6-c1": {
+   "chars": 795,
+   "domain": "Deep Learning",
+   "sha256": "677e8cefc40b21407c3f84811958ad5f1482039c71b63044a6fb00e5d7f15dec"
+  },
+  "pdf-dl-df29c63fa7-p6-c2": {
+   "chars": 799,
+   "domain": "Deep Learning",
+   "sha256": "b7f09b45e5593b4afb42e77eec8644d0bda2c2cf4abdf2b193a249abee35594d"
+  },
+  "pdf-dl-df29c63fa7-p6-c3": {
+   "chars": 789,
+   "domain": "Deep Learning",
+   "sha256": "e7ce1bf519ab550db94c9b2f8cd52f556786e1602f009ea805693061f2a33155"
+  },
+  "pdf-dl-df29c63fa7-p6-c4": {
+   "chars": 288,
+   "domain": "Deep Learning",
+   "sha256": "1cca5a9aceefa924da09ec49d2cb9b43d35b34533076a9e3a1cfc55c5dd3f114"
+  },
+  "pdf-dl-df29c63fa7-p7-c1": {
+   "chars": 799,
+   "domain": "Deep Learning",
+   "sha256": "8fb1812120e6aa475b6ae1cfc796dc4296694da9d4bfcf23abb57fdff6df13b1"
+  },
+  "pdf-dl-df29c63fa7-p7-c2": {
+   "chars": 787,
+   "domain": "Deep Learning",
+   "sha256": "31c08da2a6c3224f466ccb9ae68a19cfffe205f3b25a6cad0b216be15c33cae9"
+  },
+  "pdf-dl-df29c63fa7-p8-c1": {
+   "chars": 787,
+   "domain": "Deep Learning",
+   "sha256": "89445b35505cc4f1226c637f89c292b19040065e5e7f7d6ed732d57dbbb405f2"
+  },
+  "pdf-dl-df29c63fa7-p8-c2": {
+   "chars": 794,
+   "domain": "Deep Learning",
+   "sha256": "6ad0dac964999e88472bb155c121192ccf2731846467f4ef2609dde28bbb1bc9"
+  },
+  "pdf-dl-df29c63fa7-p8-c3": {
+   "chars": 277,
+   "domain": "Deep Learning",
+   "sha256": "115242d7174d5195768bfb16eeda4a644a60aa67fc01b0077b9f0e7b11b841a3"
+  },
+  "pdf-dl-df29c63fa7-p9-c1": {
+   "chars": 792,
+   "domain": "Deep Learning",
+   "sha256": "2bdf0b8007a15f9d8f58888f88b80bdb9ac28d4e0cd8321ae65610872c1b49d6"
+  },
+  "pdf-dl-df29c63fa7-p9-c2": {
+   "chars": 795,
+   "domain": "Deep Learning",
+   "sha256": "4b371ed91fdc9230bb600f97918848145eec9b786ceace64c67ff1a3cdc8e962"
+  },
+  "pdf-dl-df29c63fa7-p9-c3": {
+   "chars": 346,
+   "domain": "Deep Learning",
+   "sha256": "a7861c91c1ecc0b8275c278b4b27d5226abf42d9576e39708b335a1a6777899e"
+  },
+  "pdf-qc-a7010b2cf3-p29-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "99e2de70ba8ed12a8b7d6df1d203771c98d27c4c611b1c00fa32f2dd3cb9f6c2"
+  },
+  "pdf-qc-a7010b2cf3-p29-c2": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "0789abf17b69935f396c55304f2d18da30653817748ce8c809b58c0ad8966aa1"
+  },
+  "pdf-qc-a7010b2cf3-p29-c3": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "ef6f38c133a9c35a710c4ac3058a1c456cca219b9ee9cceb4c5871556ef712f1"
+  },
+  "pdf-qc-a7010b2cf3-p29-c4": {
+   "chars": 615,
+   "domain": "Quantum Computing",
+   "sha256": "53e2eaf09cd3c0fe6373cae78f22cb3cc79825939134f1e6e9bbb99a78a6c800"
+  },
+  "pdf-qc-a7010b2cf3-p30-c1": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "95442dbc2cc2849b3d3a4139148eb12f7a89b97d2c79dcd705ed43c3c73d1ec6"
+  },
+  "pdf-qc-a7010b2cf3-p30-c2": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "5ff79328ecb321ed9e1a5150af5fbfcb31ca5330a1208d6ed458b10f6e9cdc4a"
+  },
+  "pdf-qc-a7010b2cf3-p30-c3": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "cbd457822d4570ff806e0ad3c1dab24873415924e2debb7f0167bc59aa621cfe"
+  },
+  "pdf-qc-a7010b2cf3-p30-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "700c773184fbd5f770d566df13aa4bf009874d46e1a59ad64d96bcf458c43eb1"
+  },
+  "pdf-qc-a7010b2cf3-p30-c5": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "480c78810d318a4dd924e3bc3f8ec67c6c3981d91dfd76319301ef5cac2687d3"
+  },
+  "pdf-qc-a7010b2cf3-p30-c6": {
+   "chars": 468,
+   "domain": "Quantum Computing",
+   "sha256": "82c42fbe3f0d85fd49d110591a61ca4331b140464b45ff82550cbefe8b2c190b"
+  },
+  "pdf-qc-a7010b2cf3-p31-c1": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "0aac27de7d659d398f5bc030e41ae786237012a9f4943d5bce59b649c19213c2"
+  },
+  "pdf-qc-a7010b2cf3-p31-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "8536b70a7d1b1c487762b1dc15ede7ca238be34a1680ab257b251eb83730f20c"
+  },
+  "pdf-qc-a7010b2cf3-p31-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "f2b04b5596896c5ffc781f8bd0df935ca836f1a4110017f8a714ef785251a607"
+  },
+  "pdf-qc-a7010b2cf3-p31-c4": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "5bfc56f3f0e70a0072ab7f8e1e0160ad62804447121f07cd9f74bfa6a5f13a9a"
+  },
+  "pdf-qc-a7010b2cf3-p31-c5": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "7f9b2f0284a5ea4e9a726036cc27eaade749e94b034beb9aade88b944e7b3235"
+  },
+  "pdf-qc-a7010b2cf3-p31-c6": {
+   "chars": 447,
+   "domain": "Quantum Computing",
+   "sha256": "57335b4575a56ddc6df38993933a21d54a389f6ad291a0e6676ea06524fa6c05"
+  },
+  "pdf-qc-a7010b2cf3-p32-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "f2543d15dea36d3e62d271329357d2bf66b1cbddd0eb54fe4cdd264fae114970"
+  },
+  "pdf-qc-a7010b2cf3-p32-c2": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "1e16500229ee6941d42f98d880701be19747ace348d402528a9755849da85b77"
+  },
+  "pdf-qc-a7010b2cf3-p32-c3": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "0d1e14b85e8f57b70fd0cd50f2fe847abb1010527350768bf44cd07ffc5d3d2c"
+  },
+  "pdf-qc-a7010b2cf3-p32-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "6a254f0ee5b029360c18c0f28b67cede6fbf2b98a3d25dde652545b778b21633"
+  },
+  "pdf-qc-a7010b2cf3-p32-c5": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "84f3a3c2dbdbe670b39b0534c365442b82081e1e15840a6677cab6eed794bd24"
+  },
+  "pdf-qc-a7010b2cf3-p32-c6": {
+   "chars": 502,
+   "domain": "Quantum Computing",
+   "sha256": "95211df593a691663d153521c24a8238b427183bfee7fb0f02daa8e47be6a9ce"
+  },
+  "pdf-qc-a7010b2cf3-p33-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "e4956f5b87d21594ff393e53d3bc84b96ec13291ebef4e6401a40e17e5729837"
+  },
+  "pdf-qc-a7010b2cf3-p33-c2": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "c68508acc597a81a7859c05eab36793967297a1e3ea82bd0ad9bf94285ff3458"
+  },
+  "pdf-qc-a7010b2cf3-p33-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "12bc8c53400703aaaea28f4ea6c7dc0ef3e7ca5f97fba403675f871256feeb0b"
+  },
+  "pdf-qc-a7010b2cf3-p33-c4": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "70cffb0f245db1c923da324daa0ab92b128a667e09371ec24f0ede9f37df6ee5"
+  },
+  "pdf-qc-a7010b2cf3-p33-c5": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "86e9e17d5920be25f440bc0a23f1c6a577a05503b3c52dc07e8cc74c95920213"
+  },
+  "pdf-qc-a7010b2cf3-p33-c6": {
+   "chars": 374,
+   "domain": "Quantum Computing",
+   "sha256": "706ca860ebe446ffe4515790125eca2928d2f53bd094c6b1b03c7a10a075cc94"
+  },
+  "pdf-qc-a7010b2cf3-p34-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "a4d5a530d6cd0d025719fd6cc3577393d2a88b2e34491cd217b44164f6af59c8"
+  },
+  "pdf-qc-a7010b2cf3-p34-c2": {
+   "chars": 790,
+   "domain": "Quantum Computing",
+   "sha256": "821353d6f1c45f8d8eb71a26fbc64125bf275bc01d3298703d4c9459b56a5590"
+  },
+  "pdf-qc-a7010b2cf3-p34-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "41fb774a0e3337f0d356906b8f23d6f00f8d1513f895350a87951f80b473d68c"
+  },
+  "pdf-qc-a7010b2cf3-p34-c4": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "699ec2dad2c340d5978c2804e49fc6654d5b8bb14a99614ebfce84cbe083c967"
+  },
+  "pdf-qc-a7010b2cf3-p34-c5": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "e5f79a84ad953a05d0a4c74e5996e02623c6c71d28018e9dec99d7179817c7b4"
+  },
+  "pdf-qc-a7010b2cf3-p34-c6": {
+   "chars": 351,
+   "domain": "Quantum Computing",
+   "sha256": "efe29e71e8cafed360785c53eb74bd3a6cf6d4621930e99626d8a0692b4adc8c"
+  },
+  "pdf-qc-a7010b2cf3-p35-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "1b1148773b493455d4aee0aa289f25a7ce78fb452b7d1c1ed9b8e8ec29ffb1da"
+  },
+  "pdf-qc-a7010b2cf3-p35-c2": {
+   "chars": 790,
+   "domain": "Quantum Computing",
+   "sha256": "da6cc1c93dab8f94d9b4cc6d198810241ba53d8029e45c4f2e853c3de131cda9"
+  },
+  "pdf-qc-a7010b2cf3-p35-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "020ffc24cad47b0b6f0b8e451aa63a3d1213cb865e95c4265746928d810f520f"
+  },
+  "pdf-qc-a7010b2cf3-p35-c4": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "f4f8ceba278a36bb6f50e57e6ff8b0857626d3fa310a8b0e172787d9113bfa03"
+  },
+  "pdf-qc-a7010b2cf3-p35-c5": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "e1e72663345a0d19f8cf1b8f9d76c1eec015d6ebb5339b61bb061956f4d4dd17"
+  },
+  "pdf-qc-a7010b2cf3-p35-c6": {
+   "chars": 558,
+   "domain": "Quantum Computing",
+   "sha256": "71071a20b4b3345a83b9e7b0c68926719ca2085765f205db782d460fd2a64af6"
+  },
+  "pdf-qc-a7010b2cf3-p36-c1": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "ecea29ae3c3f860333ca19a098b476c93ae9f79ef47fb9b797cd780addee00c4"
+  },
+  "pdf-qc-a7010b2cf3-p36-c2": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "54ac28a88ed906261b65c9fb36b4405a4d5c99e43117b9f9d40e61bfff7ce014"
+  },
+  "pdf-qc-a7010b2cf3-p36-c3": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "79c99bc1774425e863c12e6784f3d4b1e328228465b52cde8c5481fc475d2b1f"
+  },
+  "pdf-qc-a7010b2cf3-p36-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "6cb407e54259801d065b54cfd0c244ecb113416a00cd52792dff7d85fdc90352"
+  },
+  "pdf-qc-a7010b2cf3-p36-c5": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "cb41f62dda6495663bc1b7599021b12754a6092128659046eb4c43be759821f6"
+  },
+  "pdf-qc-a7010b2cf3-p36-c6": {
+   "chars": 423,
+   "domain": "Quantum Computing",
+   "sha256": "fa2e6ecac367fd77ae54d2cea786ddf204bd4cf87aac98ff3d490b67df60ea89"
+  },
+  "pdf-qc-a7010b2cf3-p37-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "06de7ec02e76df85e1de5a76197255631f8acd0c44b540e544422ce0dbe65dce"
+  },
+  "pdf-qc-a7010b2cf3-p37-c2": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "af93baeeefc8a9ef2ca82bcaf1796b89a955d5ea577e7928152627df559d5468"
+  },
+  "pdf-qc-a7010b2cf3-p37-c3": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "d1b829b6c86a50bac7367e5e1af641e08850b968ac9c94bd3d965ec3bff352f3"
+  },
+  "pdf-qc-a7010b2cf3-p37-c4": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "3d6b5b9914e090ed4fb509fbfd69063d0e9ae4988b3feecd188dabaf0de0e744"
+  },
+  "pdf-qc-a7010b2cf3-p37-c5": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "9ff4b4decefd903edbbe385074b6b2c73ff2e940139e7b76198e93c4a20a2552"
+  },
+  "pdf-qc-a7010b2cf3-p37-c6": {
+   "chars": 452,
+   "domain": "Quantum Computing",
+   "sha256": "f0894df22c009f8911583e667f59faec8f8ebc964477d8914ab1b792943c1441"
+  },
+  "pdf-qc-a7010b2cf3-p38-c1": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "034545c1c097d5ab46ab5af3ec71e59fd528f086bd968f031ca6484ad28b7b40"
+  },
+  "pdf-qc-a7010b2cf3-p38-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "cfa2012d2fd44f23d5ce490a1dc581414cf0d54256026736f4f2884bf70a5979"
+  },
+  "pdf-qc-a7010b2cf3-p38-c3": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "0cefd759c72b5deb6ac64091f8938c788b45420792118b96c56e46845be4f6b2"
+  },
+  "pdf-qc-a7010b2cf3-p38-c4": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "12d94338e0d3afd995736b18fe8cf5238a451f300e6590b3c43eea08d0777518"
+  },
+  "pdf-qc-a7010b2cf3-p38-c5": {
+   "chars": 314,
+   "domain": "Quantum Computing",
+   "sha256": "cba1605ffcd14c61406ceeb27413aa073cadb522791fa2cfc8072c5aa14922b1"
+  },
+  "pdf-qc-a7010b2cf3-p39-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "233162dbb787fbfc5a86f663d04ff838b122474a04e3a2b30eefc282498b3525"
+  },
+  "pdf-qc-a7010b2cf3-p39-c2": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "b50432794be1c7cd11f44603f242e49808767a7958c9f969afd78ae621ed7914"
+  },
+  "pdf-qc-a7010b2cf3-p39-c3": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "3fb69e6d916133cae105fe97d502d7f8602a6b27a60d2f289166f59c824acc5f"
+  },
+  "pdf-qc-a7010b2cf3-p39-c4": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "50edfa96a393da9a44bf45d1c1e8b9a76f289fd82d4f4a4ece7cb005b5ebf5c0"
+  },
+  "pdf-qc-a7010b2cf3-p39-c5": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "7f5d316277520f6c48cf3a645ee0446b0b8089e73412753680faabde5c03b952"
+  },
+  "pdf-qc-a7010b2cf3-p39-c6": {
+   "chars": 549,
+   "domain": "Quantum Computing",
+   "sha256": "0f470e58c54b6e5996c54702a1bbb7ff2102e56fbc0096205d11bb99e856f287"
+  },
+  "pdf-qc-a7010b2cf3-p40-c1": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "4d34523f21a66d88ef0b2aec2b7241141f91ac541fc6b0023f27d0f9fda4e232"
+  },
+  "pdf-qc-a7010b2cf3-p40-c2": {
+   "chars": 790,
+   "domain": "Quantum Computing",
+   "sha256": "d66b025354f3654ad7fd992979274ad99100608025028f704d77e25e1a0b51bc"
+  },
+  "pdf-qc-a7010b2cf3-p40-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "99a7a2f53664cdbf4e5ffd2019e174411d1408fa9d54730e4990a11f5fa7e845"
+  },
+  "pdf-qc-a7010b2cf3-p40-c4": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "052e7a33263591e7e02602830479490194efbe1eb301e7bb3213a3b79e6b9761"
+  },
+  "pdf-qc-a7010b2cf3-p40-c5": {
+   "chars": 739,
+   "domain": "Quantum Computing",
+   "sha256": "d968414afa714e87c10cf6aa62b01efd2e668f962496085d9d7b579ffbfaefac"
+  },
+  "pdf-qc-a7010b2cf3-p41-c1": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "6ba005fac57ea020210b07a74256dd5eda2e03912b34e04b7e979f28a3ef0edc"
+  },
+  "pdf-qc-a7010b2cf3-p41-c2": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "3da65ca1c98543a91d9009a93fd816a57cb491ac3407ca69fdab51841513c2b2"
+  },
+  "pdf-qc-a7010b2cf3-p41-c3": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "2bdf4fb2caecbba9c48cdc20ffe42ab02feb090134469138e1a4f2a02dddff22"
+  },
+  "pdf-qc-a7010b2cf3-p41-c4": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "68772ee36e256de8077394e99596586d5d9709c9375b11320bc9448244e39ac8"
+  },
+  "pdf-qc-a7010b2cf3-p41-c5": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "a63ddf2f32afceea731ff1e392cbb19b0bda96c7195f06874cc712afb88406da"
+  },
+  "pdf-qc-a7010b2cf3-p41-c6": {
+   "chars": 285,
+   "domain": "Quantum Computing",
+   "sha256": "37eda6501b8c29707c3d148cc43c82eedaad5428c4dd39e28eee350c8de310c8"
+  },
+  "pdf-qc-a7010b2cf3-p42-c1": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "021d56ad9cc5f54fd46ba672a96b73565c87039e6ff8fc1da7163aab273484de"
+  },
+  "pdf-qc-a7010b2cf3-p42-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "afad0441cab8391cf34100984ef1d97f9b52df70af1814f236d87b8e00431730"
+  },
+  "pdf-qc-a7010b2cf3-p42-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "f9098158100db0b6c09a5e4ff0ff8e5f6e9d9eaf7298be3e3af397896a58288f"
+  },
+  "pdf-qc-a7010b2cf3-p42-c4": {
+   "chars": 404,
+   "domain": "Quantum Computing",
+   "sha256": "e414e6214a18eafdb937c6ca7164e681df37b38314dfc047217ca2a5a37d8d45"
+  },
+  "pdf-qc-a7010b2cf3-p43-c1": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "a2ef85112fdefa7c45d00635a174477bd457e97cf89833d6c7e782f91637f66b"
+  },
+  "pdf-qc-a7010b2cf3-p43-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "9c05970398fef08655fd031e3bf7540f61fc0e867b519d7b4edef1c110ed33dc"
+  },
+  "pdf-qc-a7010b2cf3-p43-c3": {
+   "chars": 719,
+   "domain": "Quantum Computing",
+   "sha256": "04f94f1e72fc4a5864050b4ec95ebddd3a03aa086371b8d49abf07b55cc7ea95"
+  },
+  "pdf-qc-a7010b2cf3-p44-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "9615a05aee68e5cb653ab46b363cbc3706748537f4471ce6de2387e5e272e3be"
+  },
+  "pdf-qc-a7010b2cf3-p44-c2": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "045a2b8b88943620acbc86b0bf353d092c267f587b78401a4452f6fe398e827c"
+  },
+  "pdf-qc-a7010b2cf3-p44-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "872e3f4e4b85763ad2b92c3db5dd1d5c333520d456ee347a5b46331b73be1fea"
+  },
+  "pdf-qc-a7010b2cf3-p44-c4": {
+   "chars": 744,
+   "domain": "Quantum Computing",
+   "sha256": "e2513c507aa4864f627deffe5a34d3b05c8729b0b3e4b2a3a21055418625f5d8"
+  },
+  "pdf-qc-a7010b2cf3-p45-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "b6662347c0cde1206b8181b093bb9de92114b9add5d8609a8b61fc336e55c1f3"
+  },
+  "pdf-qc-a7010b2cf3-p45-c2": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "fde27280f30ac77bf1f8f8fcc56e676133098e2462f6a6d5a0a4a878b0916318"
+  },
+  "pdf-qc-a7010b2cf3-p45-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "a75113062b19789e5a134a976a6edf46f3f75c3676e56be701645fbe016e2411"
+  },
+  "pdf-qc-a7010b2cf3-p45-c4": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "6cfb27c17f03475466946043c5d0e2135c0162a9cbc4ee467f6c14156ccdcc58"
+  },
+  "pdf-qc-a7010b2cf3-p45-c5": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "004f4daafd25c04b6fa2b103eb78c9e488b3533d7910ee842a4e33e7a77a000d"
+  },
+  "pdf-qc-a7010b2cf3-p45-c6": {
+   "chars": 156,
+   "domain": "Quantum Computing",
+   "sha256": "0f41d9ba9de8c345c8cdb69032b85b440bb5cafcc7aca4228d27363046d46ab4"
+  },
+  "pdf-qc-a7010b2cf3-p46-c1": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "1b93a9ccf768387e4f467e6889680aa2e76bd3e8724e1be46c09a89965c23ab6"
+  },
+  "pdf-qc-a7010b2cf3-p46-c2": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "e2a32a994e10ce4f2bba7bcc6307f34593004ecef9cfb43324c6db8b62d404c5"
+  },
+  "pdf-qc-a7010b2cf3-p46-c3": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "7e2aa912d7e362910c34adb30160f25e62177651f4bfbde9644cd218d43124e3"
+  },
+  "pdf-qc-a7010b2cf3-p46-c4": {
+   "chars": 767,
+   "domain": "Quantum Computing",
+   "sha256": "935d0444b749883d931791e98ad7b707c33f2931591b0d95df857f35f5d75d42"
+  },
+  "pdf-qc-a7010b2cf3-p47-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "49bd9846d8f682b0b8836c6fb6abe03c19ce92d6c53c4c9c8d562ba29c7d6572"
+  },
+  "pdf-qc-a7010b2cf3-p47-c2": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "38987613a4f52d71ba000a3c585f7e3618480cb6113d96907b651598ef0b4e67"
+  },
+  "pdf-qc-a7010b2cf3-p47-c3": {
+   "chars": 142,
+   "domain": "Quantum Computing",
+   "sha256": "359f73bd4f29df9d1e9b93478d6fda4ff7c0cbeafbd380c4e6ee85b887d140af"
+  },
+  "pdf-qc-a7010b2cf3-p48-c1": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "1408f0faacbc5f8348e7aa9c75fb120cb8fd59615bcc2c968fe4c60980fa57ef"
+  },
+  "pdf-qc-a7010b2cf3-p48-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "934a10c764d923dd9b324e046141742b2e24ae75c2ad04c1beedcd34c7527368"
+  },
+  "pdf-qc-a7010b2cf3-p48-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "4732ef2c73b83971067b51073afe572e6aa4ade71ba5c56bd9e1697c491f6cb9"
+  },
+  "pdf-qc-a7010b2cf3-p48-c4": {
+   "chars": 713,
+   "domain": "Quantum Computing",
+   "sha256": "737ff7e5c3ac4c997ad82a6dabf74484f8bb013b1788908dd97773a329bcf637"
+  },
+  "pdf-qc-a7010b2cf3-p49-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "d9dba4ddb8fb0fca1538f575ef912e5c6502e5aa8cbf1bec73ba5e6abe25f048"
+  },
+  "pdf-qc-a7010b2cf3-p49-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "abb144efa4480726bc2d37f84b621a64911b822b89a53eb293aa4fc554760cb1"
+  },
+  "pdf-qc-a7010b2cf3-p49-c3": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "f207f4441a25303abc19e16febc006cc1c1ae425e28d98ee4af25ca4fd2ae5e5"
+  },
+  "pdf-qc-a7010b2cf3-p49-c4": {
+   "chars": 319,
+   "domain": "Quantum Computing",
+   "sha256": "286c31433d536ffa26c331a5d3b46d056d2b93bd6da09a8df5fedaa402d9baa1"
+  },
+  "pdf-qc-a7010b2cf3-p50-c1": {
+   "chars": 789,
+   "domain": "Quantum Computing",
+   "sha256": "02ec223e163ce1a2a276a618d9243bdfea761d463b1f6f50a8a383f49abfb7e4"
+  },
+  "pdf-qc-a7010b2cf3-p50-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "2cbd288dec1ad1acfc4d3f35c2adbc7c690610f7b6b7df6b93de48f936a6c84f"
+  },
+  "pdf-qc-a7010b2cf3-p50-c3": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "4e717687fad3184f9c8ff2bb081f004318b5e40d2784b9f4bbe626df8b3af1e2"
+  },
+  "pdf-qc-a7010b2cf3-p50-c4": {
+   "chars": 789,
+   "domain": "Quantum Computing",
+   "sha256": "a950145ff49985504b981b012ea1172ec9a42c03f31234c28a193d03ab1f701a"
+  },
+  "pdf-qc-a7010b2cf3-p50-c5": {
+   "chars": 612,
+   "domain": "Quantum Computing",
+   "sha256": "35c5b08940128a2c26523735ee8a7fef5ab67bc2a1ba5a7a55f0b742abd912f3"
+  },
+  "pdf-qc-a7010b2cf3-p51-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "e4cfb0a14ed13e2b5d062437a6ff374efc65b53229f0fcfabece3d00d2640cdd"
+  },
+  "pdf-qc-a7010b2cf3-p51-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "98640271772f9430cf9c541344deb96a4297461a016a8c6100ed99715fc3adf6"
+  },
+  "pdf-qc-a7010b2cf3-p51-c3": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "75d9a66d26964258db6a5b776c079d5880aa8c21d042f2727bbb687bf1723124"
+  },
+  "pdf-qc-a7010b2cf3-p51-c4": {
+   "chars": 790,
+   "domain": "Quantum Computing",
+   "sha256": "144a113b21dd0314a76aa321747f04decd496da171914002df88172dff10706d"
+  },
+  "pdf-qc-a7010b2cf3-p51-c5": {
+   "chars": 293,
+   "domain": "Quantum Computing",
+   "sha256": "bdd1b34ba5b7d0eda02c475dabd58cda8ef6db8c2182a0e37629e514ae6e5042"
+  },
+  "pdf-qc-a7010b2cf3-p52-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "8632f0d5f38cfc870026ff0beef0e1ef8a2e098caf41c3553f1cb960b4267d4f"
+  },
+  "pdf-qc-a7010b2cf3-p52-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "1ae74c1e7a897f6765a11359ab6f8106edf1bc9dcbfae2061313e8f80c110861"
+  },
+  "pdf-qc-a7010b2cf3-p52-c3": {
+   "chars": 395,
+   "domain": "Quantum Computing",
+   "sha256": "9eea96a8380f4d4ded3c369744dd8eeca46dc4cc748e52582afcd2c1b75052a4"
+  },
+  "pdf-qc-a7010b2cf3-p53-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "0ece9682065ba809d3c38446bff52ff02b42642da82a62ac3a0c6b88ac6d8e70"
+  },
+  "pdf-qc-a7010b2cf3-p53-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "b3181a88a29d847ad9a12269d2d995ed1fb2b4270749168f19016144f1f2a673"
+  },
+  "pdf-qc-a7010b2cf3-p53-c3": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "9093d45835f11dd0bc5d2fb38ac6d7ab94ffe2792ec0ef27c21e61a4375d9375"
+  },
+  "pdf-qc-a7010b2cf3-p53-c4": {
+   "chars": 389,
+   "domain": "Quantum Computing",
+   "sha256": "e8b3def774d87d32d25e6b887b87a263f98f5c3fc86b19c09eb58a7c22612848"
+  },
+  "pdf-qc-a7010b2cf3-p54-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "5c2396fd1d83804e2e9efec47fa5142fd855a16d5e6a9b6b645dd555fb1a61a9"
+  },
+  "pdf-qc-a7010b2cf3-p54-c2": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "246a35488204921458c05b72da3f5c4ef42d180de56e15c53e3199d1cdc2a1b4"
+  },
+  "pdf-qc-a7010b2cf3-p54-c3": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "0b7aca3a3c3ad54b24f76dd1fc944538b40778b934936054c426d7b72a98e043"
+  },
+  "pdf-qc-a7010b2cf3-p54-c4": {
+   "chars": 535,
+   "domain": "Quantum Computing",
+   "sha256": "2a3cb39fd0246b5cf76f7f68a641450738af2e9c68534faaee96ae97502d8a2e"
+  },
+  "pdf-qc-a7010b2cf3-p55-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "22e6e584f50df2327e788b8684cc0b419c9d4d65fdaaf422c98fc6c2064c06e9"
+  },
+  "pdf-qc-a7010b2cf3-p55-c2": {
+   "chars": 786,
+   "domain": "Quantum Computing",
+   "sha256": "45460ffac7aecd07ba2ffbafbee5b34852dd8cb036074dad57e1473cba48795a"
+  },
+  "pdf-qc-a7010b2cf3-p55-c3": {
+   "chars": 535,
+   "domain": "Quantum Computing",
+   "sha256": "1081ad5135f80d1db3fbb01144bc59953ea2b9781c79760338ffac1eb38547aa"
+  },
+  "pdf-qc-a7010b2cf3-p56-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "6d486684de7011e9af47a50c2d5ba9338f60a1e994d61f37f994dca058b77583"
+  },
+  "pdf-qc-a7010b2cf3-p56-c2": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "3f0fb317467eb1a6d211b9acb8a64a8b2a313315b505ad41b41588005af157f7"
+  },
+  "pdf-qc-a7010b2cf3-p56-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "c881c08d94bdc4c184abaa0f1dccd1ccb4ca90d450f7a4fe8ed937965dedd1a2"
+  },
+  "pdf-qc-a7010b2cf3-p56-c4": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "8449f2c97adc4c6428d22dc5a68242b03d1cb92189efd29be5ed6d5cab7f8a07"
+  },
+  "pdf-qc-a7010b2cf3-p56-c5": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "9d45e673eaeefc626c7181f89b9bd11f96a9720214177d4d33e266575f2e9c02"
+  },
+  "pdf-qc-a7010b2cf3-p56-c6": {
+   "chars": 318,
+   "domain": "Quantum Computing",
+   "sha256": "c3fc100608c1a996136da9718bd9d38bfaef66fe49dfe6f7bd6d3ab1265cdc30"
+  },
+  "pdf-qc-a7010b2cf3-p57-c1": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "49042a97c23d5cc358524b54e267204387e5a8de491a8e4efb91151ce8a86dc1"
+  },
+  "pdf-qc-a7010b2cf3-p57-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "8ad340ebc94bf3af79223eac05d0a28754c58b8464b88bd463972b478988ba8d"
+  },
+  "pdf-qc-a7010b2cf3-p57-c3": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "2a1650ffed47f2a59130ef6494131289b2672a02cd6cd337c9080abd676b603b"
+  },
+  "pdf-qc-a7010b2cf3-p57-c4": {
+   "chars": 638,
+   "domain": "Quantum Computing",
+   "sha256": "faef31f754958cd48ade3142fba9e4625f5a76d939145f20d1c2f084ea758e40"
+  },
+  "pdf-qc-a7010b2cf3-p58-c1": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "bf1a187cdf3b6a91aeef861104b381b24101928e99ce20f2308d0be9be2ee0fa"
+  },
+  "pdf-qc-a7010b2cf3-p58-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "3601d5b96057409e1f5b099586d5645f459bf13ec4f639c4b5ea6951b1159fe5"
+  },
+  "pdf-qc-a7010b2cf3-p58-c3": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "800c1220364a5d04d90bf5be46ada181a78dbfcfdbfb560cc681c361b7a1fb7a"
+  },
+  "pdf-qc-a7010b2cf3-p58-c4": {
+   "chars": 148,
+   "domain": "Quantum Computing",
+   "sha256": "167a830350c99236b17a47b1b1455d778d4ae4d12705f116b02437bb6a761ce4"
+  },
+  "pdf-qc-a7010b2cf3-p59-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "33192a238c495f1aa9ae778e3d7a176a6c28f477bd001ba3af53d11f776a0d8f"
+  },
+  "pdf-qc-a7010b2cf3-p59-c2": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "f401064ed9951eb28a38feaeb4cb24a391f2c549118790f594be09fb5b55722c"
+  },
+  "pdf-qc-a7010b2cf3-p59-c3": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "7040d2736a946a432966626d37d535398f6cabaa98bbed17c2811bfef88eebb9"
+  },
+  "pdf-qc-a7010b2cf3-p59-c4": {
+   "chars": 397,
+   "domain": "Quantum Computing",
+   "sha256": "0e008ac6c623dce7b76df39105c9c6b67a441a82f0639225aa0e7a56f0676da8"
+  },
+  "pdf-qc-a7010b2cf3-p60-c1": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "76adb59d59272d4275ddef0f8d148ebbf83c7f129fbfa2127364c01ee92c3a63"
+  },
+  "pdf-qc-a7010b2cf3-p60-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "daa44342f059ccb52435f48e29c9694dca68c8b29a921ee5f6150e80327b4a28"
+  },
+  "pdf-qc-a7010b2cf3-p60-c3": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "7b393b7519336fd08aa5ce0987d39457fb1d52cd29fa4fdf402e6f9c39c1396b"
+  },
+  "pdf-qc-a7010b2cf3-p60-c4": {
+   "chars": 292,
+   "domain": "Quantum Computing",
+   "sha256": "2b99123704c1ee30e0d17682ec6a5510f6699aa4397f3a905bba72dc326c4d32"
+  },
+  "pdf-qc-a7010b2cf3-p61-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "ee501452c2d487e63c5b7134505f0f151630b85ebb20e6f3e1efb48c051b4512"
+  },
+  "pdf-qc-a7010b2cf3-p61-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "02882cf712f3a6416f713f0aebda9cb073850caaad602d2f725b312f0aefc2ce"
+  },
+  "pdf-qc-a7010b2cf3-p61-c3": {
+   "chars": 229,
+   "domain": "Quantum Computing",
+   "sha256": "d012c30d711364a2e275409212860f429d5c946af496ff80e54381f98adbb220"
+  },
+  "pdf-qc-a7010b2cf3-p62-c1": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "42329b8ba8277c4e4cd8671c87d06a5d554e48b3932bcd9b300a3d7c8dd83f73"
+  },
+  "pdf-qc-a7010b2cf3-p62-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "4e6c53c8a17b53b477f4a5e2545102923547b04ef87e0b2a7556a6827cf5b78a"
+  },
+  "pdf-qc-a7010b2cf3-p62-c3": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "33c67bdaf4770fcf61a9702f597423f92c55d2011447b48018b1ba1330ffb1f9"
+  },
+  "pdf-qc-a7010b2cf3-p62-c4": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "468e6f55c275feee55b4fcee87c536d2a0c156cfbe06d87ba061a1956f2bc036"
+  },
+  "pdf-qc-a7010b2cf3-p62-c5": {
+   "chars": 591,
+   "domain": "Quantum Computing",
+   "sha256": "851a55f5f57efb68b7df38ad0f4c2d5e9fdffa599a80bdc227f70a5e6386b6dd"
+  },
+  "pdf-qc-a7010b2cf3-p63-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "53c9ebf846caa62b8581c5f2da44204e6bc9994a36d46b30ed28dd5862a920c9"
+  },
+  "pdf-qc-a7010b2cf3-p63-c2": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "9e5e13314612e9b7a07ccf2fed33121ba10ab4690a1aa07ce95d660232ccb054"
+  },
+  "pdf-qc-a7010b2cf3-p63-c3": {
+   "chars": 572,
+   "domain": "Quantum Computing",
+   "sha256": "f46be1ee53afaaab9d706b6667527073b8da43b64703dccd019dd5dbd5358163"
+  },
+  "pdf-qc-a7010b2cf3-p64-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "a6494f3f36e60ef43a099a7602b60e6fae6f61bae97f480d55d1dea6784abbb0"
+  },
+  "pdf-qc-a7010b2cf3-p64-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "88c1dae098dc509e8cdeeaaec713addf06ab4e7dbe0b335935cbd54a6dfafd5e"
+  },
+  "pdf-qc-a7010b2cf3-p64-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "d9b811cb6445949238fca513e488a0633f73c8977179295bf1c459fafa949fbe"
+  },
+  "pdf-qc-a7010b2cf3-p64-c4": {
+   "chars": 481,
+   "domain": "Quantum Computing",
+   "sha256": "37394237f54e0286f15621c0f29ac36ceaa7bb4b05e50c7c7ce18d131212afa0"
+  },
+  "pdf-qc-a7010b2cf3-p65-c1": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "7525a9fe9406db41f7ab3eaa26fe0d0c29b8ee2809b5d634f6355937a043f068"
+  },
+  "pdf-qc-a7010b2cf3-p65-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "9a1b5e7758c00d7016e3b1f9df62ace1fc9dc0e5bb298f1c4f79dace5149c2a5"
+  },
+  "pdf-qc-a7010b2cf3-p65-c3": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "31a0449bbf2615dd6839cbba07dac3ab264fec7f850ca68e32acbfdf061f1fb9"
+  },
+  "pdf-qc-a7010b2cf3-p65-c4": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "bed94299a129c1e0b3f3a236a8afcfb2e62d6ae3fc2d3268f93ce8764b602932"
+  },
+  "pdf-qc-a7010b2cf3-p65-c5": {
+   "chars": 128,
+   "domain": "Quantum Computing",
+   "sha256": "bf2cbaba3ed31200437f59ddd6ec91f5e5eb1d33f44d52be6b306eb3d3d9e8e1"
+  },
+  "pdf-qc-a7010b2cf3-p66-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "553770f42a05d2e0fa03b56ee8f706020a8abc127c5c2bcf27522ece4577f038"
+  },
+  "pdf-qc-a7010b2cf3-p66-c2": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "93a396d2514720ef449fe0a2a783af567cef2a02da1b4316770cf57c7c94a9a2"
+  },
+  "pdf-qc-a7010b2cf3-p66-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "10a3d60948dd19f98d9f39629b4eeed4d0334f2e25a1b62e6616dd96f0fff8a6"
+  },
+  "pdf-qc-a7010b2cf3-p66-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "26afbb6d975f0fa1bd3164cdfa6faf9866710ff5134ee6914be9b15c44f41716"
+  },
+  "pdf-qc-a7010b2cf3-p66-c5": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "1786b90c7866685b5a8dc41129c38bd52ec294f3cdbcdb37acb60a75fa83e935"
+  },
+  "pdf-qc-a7010b2cf3-p66-c6": {
+   "chars": 147,
+   "domain": "Quantum Computing",
+   "sha256": "7273e17a992fb555aa3801f59c4fabef4857a85e07907d28cf2f1f0b6affe5bd"
+  },
+  "pdf-qc-a7010b2cf3-p67-c1": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "53169f030da959a6c9ea459a5fe59a5f731f4fc8f5ce03d719d3e55a5e8d00cf"
+  },
+  "pdf-qc-a7010b2cf3-p67-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "cf0468a24b0e36dec355a93a74510c67cd0f3f6d71ae18fc32c65bddf09d659d"
+  },
+  "pdf-qc-a7010b2cf3-p67-c3": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "c11a17200186d5977edd97f90d96165e236f615575c42ab1b31fe6eee7988214"
+  },
+  "pdf-qc-a7010b2cf3-p67-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "e5a87d536819b6e6f46e839544d32edf74416854a54c6fda61b072559c26aeef"
+  },
+  "pdf-qc-a7010b2cf3-p67-c5": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "70c4367d91b7d50cee1096880c4615f840a2aeacc866191e154bbc4a435f6fdb"
+  },
+  "pdf-qc-a7010b2cf3-p67-c6": {
+   "chars": 192,
+   "domain": "Quantum Computing",
+   "sha256": "4a10a21d1e68b01e51f249d30f952bcf2bff22271bb05ed052ce82f4853ed886"
+  },
+  "pdf-qc-a7010b2cf3-p68-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "18cc43f0209e371437e2fbc0ebb659eac820a67abd5279a19408f7dd54d019b0"
+  },
+  "pdf-qc-a7010b2cf3-p68-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "bd7a820e70578ebd295dad1ec46f603d9d4eddd6e029ed6809bc819ea0ab1ca8"
+  },
+  "pdf-qc-a7010b2cf3-p68-c3": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "9923bb12e56adddfd6f73e3a30bf1016a727bd217ba0acdd7a0a5cc6688ab4b7"
+  },
+  "pdf-qc-a7010b2cf3-p68-c4": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "5767affc9ceebfae92ab9161ea6bbf00f82cbddee9d6c51ef765c02694c40773"
+  },
+  "pdf-qc-a7010b2cf3-p68-c5": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "66fcc097a9eeed0fcdc509d029da0e8d1fcd5fe614c685c202f9dea90196ac95"
+  },
+  "pdf-qc-a7010b2cf3-p68-c6": {
+   "chars": 165,
+   "domain": "Quantum Computing",
+   "sha256": "e58154d66f44994dc5f20f19ff96b559ef465de3fe5fe3104396e01711f1042b"
+  },
+  "pdf-qc-a7010b2cf3-p69-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "1483b24d83a7a43d00e9a86420f812072b98e1963d90ebeeb840d24b1a3a3fe8"
+  },
+  "pdf-qc-a7010b2cf3-p69-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "a01aeca37c825d47cba409b8987b15b80d9669b3273e8662b3cca3e8c147433c"
+  },
+  "pdf-qc-a7010b2cf3-p69-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "5a4c883e2a26e135ce808f2760ede19190a3f6accd4be2959a8cfcdd70b97d72"
+  },
+  "pdf-qc-a7010b2cf3-p69-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "b937108dbc4972eaaca0ed3f4d9a367a634ff4f2637e53b3cce16d903705a49c"
+  },
+  "pdf-qc-a7010b2cf3-p69-c5": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "63eb80af0f7ff420fb631804e59ff3c48ca032076fb9964e341b059e538b0098"
+  },
+  "pdf-qc-a7010b2cf3-p69-c6": {
+   "chars": 527,
+   "domain": "Quantum Computing",
+   "sha256": "4603caa672a85c04a0cce3740adea814be7be00e788631a4690a05cae4fc392f"
+  },
+  "pdf-qc-a7010b2cf3-p70-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "3f8e0ebc0d0bdb27e57a93550950fef28cf025900ddc7ac6149a4dde2f249e1c"
+  },
+  "pdf-qc-a7010b2cf3-p70-c2": {
+   "chars": 789,
+   "domain": "Quantum Computing",
+   "sha256": "fb49253d3e1600f9fe5516df199f54cef160ab75e57cea29c082c1a9a7469a5c"
+  },
+  "pdf-qc-a7010b2cf3-p70-c3": {
+   "chars": 155,
+   "domain": "Quantum Computing",
+   "sha256": "ad7aa641f4ad9e410338a35457490fb46e679c66f557713b73002059cefcc2de"
+  },
+  "pdf-qc-a7010b2cf3-p71-c1": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "6e4f5b3d843c201880b598c1a85aa7cdd30db01b03ea02ad8dc0a6008abcdd4f"
+  },
+  "pdf-qc-a7010b2cf3-p71-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "27525702b296309f9adae2e3e372100faa51ff7a13b813906bea886d80089fe1"
+  },
+  "pdf-qc-a7010b2cf3-p71-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "15708de2001511f8b152b241be3dd3e4235ba8c5a8615d1d97981085830e7bc6"
+  },
+  "pdf-qc-a7010b2cf3-p71-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "4f7c526934d2e67016ed383104f899e7c48d6f2001f6b31d1aaee2a8bf65c4c5"
+  },
+  "pdf-qc-a7010b2cf3-p71-c5": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "2b0994ca6467f75c31f23d46962e23b8fd53c440f585f7c52417f121a6044865"
+  },
+  "pdf-qc-a7010b2cf3-p71-c6": {
+   "chars": 253,
+   "domain": "Quantum Computing",
+   "sha256": "4070e31288b11ba631e06396d2d07b2d8eb64fde4512a79a315af0bf3b534b6c"
+  },
+  "pdf-qc-a7010b2cf3-p72-c1": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "a92835b926d11c35620f8c17bee9eb23893f0fe22a3f63f78fe5fce868530445"
+  },
+  "pdf-qc-a7010b2cf3-p72-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "0297b4d5b85c7253e87d3202b5691bfb41b99ddfc91b02bce2f2b6843d094ad3"
+  },
+  "pdf-qc-a7010b2cf3-p72-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "7dfa287145a7b1c5c60c0acf9c5d6641ab558381be09fc0fb7dac8d100fc100f"
+  },
+  "pdf-qc-a7010b2cf3-p72-c4": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "d216b0479d3436bdd7fe4493068d8f00956a3692c2b0411e14eafa3f93eaa2e6"
+  },
+  "pdf-qc-a7010b2cf3-p72-c5": {
+   "chars": 433,
+   "domain": "Quantum Computing",
+   "sha256": "e7c9e545ba800fbc4a43dd0f8eee0bebb61a93b58939bdf59a439ee580aaa74b"
+  },
+  "pdf-qc-a7010b2cf3-p73-c1": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "5ef2c480ed1b8cd17329c39ef07ec7c87f115055203954b13cfb1f822fe5cc67"
+  },
+  "pdf-qc-a7010b2cf3-p73-c2": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "7e579b1e938211696ff33730f2bbbf2c543b736f0dc210d577a3e253f901bfa5"
+  },
+  "pdf-qc-a7010b2cf3-p73-c3": {
+   "chars": 710,
+   "domain": "Quantum Computing",
+   "sha256": "7728b77726b1bcb85a67bb3cca0f30d586c3fb03e6289ea2957c5f2507c20958"
+  },
+  "pdf-qc-a7010b2cf3-p74-c1": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "0a1a6da5b91ebb8ee86b1003309df9bf8ed8790132ac33b880a715bebbe7655a"
+  },
+  "pdf-qc-a7010b2cf3-p74-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "e88c8b4f08d8641392ed8ae841943b929a1929558e63234fb24367108b78c082"
+  },
+  "pdf-qc-a7010b2cf3-p74-c3": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "55185c3f23e9970f2a0a028dda202bc1f2244f97d043459ae4aef783ea0e497f"
+  },
+  "pdf-qc-a7010b2cf3-p74-c4": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "f1906409c540e9e81fc8c13ccd0c0b416f39ab9e21687d12171eb3757ecaca91"
+  },
+  "pdf-qc-a7010b2cf3-p74-c5": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "6dbc6cb10e1c375cdbf8354550bc8899ddf389839c7b610f0ff2ecdd3b495570"
+  },
+  "pdf-qc-a7010b2cf3-p74-c6": {
+   "chars": 521,
+   "domain": "Quantum Computing",
+   "sha256": "8dafde807bdc441f131e169b1dc780b960d68a7eb7fd08ed3953a3c68d3bd64a"
+  },
+  "pdf-qc-a7010b2cf3-p75-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "f9403d574511db73428575d766484871550067a60f6c06b6b72f67ed3cf4cb61"
+  },
+  "pdf-qc-a7010b2cf3-p75-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "76715b09085cc0d0a8338c10993a6e7e4824efaac3d2a3047e3ac497b907dd9b"
+  },
+  "pdf-qc-a7010b2cf3-p75-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "e6851c912773e0928ac1d12580bc9a4edb1fd7ff727106bc2f2b41ab39d9c865"
+  },
+  "pdf-qc-a7010b2cf3-p75-c4": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "7f1cf2b244780b6db8fc100ff51942b1222d8e2f9691efa825e9212f98199a10"
+  },
+  "pdf-qc-a7010b2cf3-p75-c5": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "c07129e10e5ea89f712b39962271c76874d2f7fa859e36a95bca68e4b11b8379"
+  },
+  "pdf-qc-a7010b2cf3-p75-c6": {
+   "chars": 529,
+   "domain": "Quantum Computing",
+   "sha256": "db3444761c88d57f5d1dd19a3ccd7a7e150623147ced6d046dfe566dc1da8193"
+  },
+  "pdf-qc-a7010b2cf3-p76-c1": {
+   "chars": 784,
+   "domain": "Quantum Computing",
+   "sha256": "63b95296c841f87916b413064bacf4b997465123ca6c572cd7e30af4b7ec0957"
+  },
+  "pdf-qc-a7010b2cf3-p76-c2": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "a444ccdc9cc3a5dacc2cb74bad0fa55871be2d23af4a058d88d49150a8e9e5a4"
+  },
+  "pdf-qc-a7010b2cf3-p76-c3": {
+   "chars": 791,
+   "domain": "Quantum Computing",
+   "sha256": "b490159e55094d59fa78f3618ced652cc000bb945903deef815f1a4905487238"
+  },
+  "pdf-qc-a7010b2cf3-p76-c4": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "1772b79d6506de8fd19df72db9184d77ccfd7ea405d4b3ffd21e0e5f2ac9fb81"
+  },
+  "pdf-qc-a7010b2cf3-p76-c5": {
+   "chars": 790,
+   "domain": "Quantum Computing",
+   "sha256": "5ae785e8c514cc4f0833963cc60854ddbf9b9ad9e73dad5dec31dcf5ab8b0b7e"
+  },
+  "pdf-qc-a7010b2cf3-p76-c6": {
+   "chars": 587,
+   "domain": "Quantum Computing",
+   "sha256": "751755588f4cddbef98bd7ed9367ea89a8b12c95dcb37fc8003ab78bbc0b4884"
+  },
+  "pdf-qc-a7010b2cf3-p77-c1": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "6f681f14a71a4b35abd982791cf451682d94399c28121b90f39c68f8a76eff84"
+  },
+  "pdf-qc-a7010b2cf3-p77-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "fedb0a147230c45781eb22314c37b3a0aac1297eec44deac2330b296d06609ac"
+  },
+  "pdf-qc-a7010b2cf3-p77-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "923457e8282a573f0d3080f43cf373f77ab9ee6c4ba872f8c9063e225b10da36"
+  },
+  "pdf-qc-a7010b2cf3-p77-c4": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "dd5b99ae89b77388c1a17855740bf140bc780032efddfbfa4298b5abdf4372c5"
+  },
+  "pdf-qc-a7010b2cf3-p77-c5": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "b4487d6b054f5320ca354af06e1064acef6428ba82a77117c32d4b10c8d14ca2"
+  },
+  "pdf-qc-a7010b2cf3-p77-c6": {
+   "chars": 569,
+   "domain": "Quantum Computing",
+   "sha256": "a11dbec969cc528adda2509f574bb863b1ff3ae520a66e70cae08bbbc4b36e94"
+  },
+  "pdf-qc-a7010b2cf3-p78-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "42e0a42bd9340820949a2f57db611bd7c60791e37e9531f797cd635129b3b4b4"
+  },
+  "pdf-qc-a7010b2cf3-p78-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "e61bace990df9b4247bafcc70284b94b44f96a76d49e1674fbe0fd45d1800eab"
+  },
+  "pdf-qc-a7010b2cf3-p78-c3": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "2fa6c7d990aa0a1f08d56e4d1e336ea208d1399ace84f83100ba14852be06c4a"
+  },
+  "pdf-qc-a7010b2cf3-p78-c4": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "869180afc246d94c8232b10fe519b9a262d05237591663a6aa8530eb285d5d31"
+  },
+  "pdf-qc-a7010b2cf3-p78-c5": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "34ee29317b1e491de7cd1d53031eb0a040b52161e8cf45073d33de081d656672"
+  },
+  "pdf-qc-a7010b2cf3-p78-c6": {
+   "chars": 340,
+   "domain": "Quantum Computing",
+   "sha256": "de91404f57a15657abed6d9e8b249a744da7a3991bc9b30f796fb4dbb51e424e"
+  },
+  "pdf-qc-a7010b2cf3-p79-c1": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "19b0262c4497c7681cfd3114f3e3dfaed855caa7f5b0e521b3436efeb30f363e"
+  },
+  "pdf-qc-a7010b2cf3-p79-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "3b217640c387e25e36282130743da00ffab0d1976e1453343177fece08032a90"
+  },
+  "pdf-qc-a7010b2cf3-p79-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "4ae377508fa46e3d88edb21b5f3c6aec2af06215cc23f5e09d11be9a1754c6f9"
+  },
+  "pdf-qc-a7010b2cf3-p79-c4": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "b74ff0bb851011facfd6c88357da83322c9cb1f3ea35ffc8725af330efaa8a18"
+  },
+  "pdf-qc-a7010b2cf3-p79-c5": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "9b828eafd4f30e4359c39715926aa31d77f7307e3bdfe900a8a57a00f0d9b75f"
+  },
+  "pdf-qc-a7010b2cf3-p79-c6": {
+   "chars": 308,
+   "domain": "Quantum Computing",
+   "sha256": "d75d47afec5793d4c5ef032f278343ff5f3c3f818ca6496eba4f91ddb3b1dd07"
+  },
+  "pdf-qc-a7010b2cf3-p80-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "c78a922e2f0a7dd1ea17d666daa48bfe4a64309f9855add2fb9e02e10106490a"
+  },
+  "pdf-qc-a7010b2cf3-p80-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "395bfc2a074c3a1ff4f33aba4c314bbb6fb2fbb8ab7f6559a65a500f50b00c33"
+  },
+  "pdf-qc-a7010b2cf3-p80-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "5747d64ab016622f2b995a76ed84b481c1d6a5fbf5d6b9f545c53c8a277df5af"
+  },
+  "pdf-qc-a7010b2cf3-p80-c4": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "8def2164b4191da5c79d74713ba69c9204641f33b66b878c312c7b0158b582ec"
+  },
+  "pdf-qc-a7010b2cf3-p80-c5": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "68bf9d77ae8061d912cbbce133e733d1cf273cf77f5df29c01a038bea84c51db"
+  },
+  "pdf-qc-a7010b2cf3-p80-c6": {
+   "chars": 450,
+   "domain": "Quantum Computing",
+   "sha256": "5c98ce7fb79b590b82e1f11ed90b5cb5ba00e91314abebd1da6d0f60caef1b96"
+  },
+  "pdf-qc-a7010b2cf3-p81-c1": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "ac05eb1018cfa8f144221c390ce765fdf541c4fafcf953433b21c26bb20faf39"
+  },
+  "pdf-qc-a7010b2cf3-p81-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "963f7432a8ec030c79672dd93107309b7f5e6440fe35eb0a2c9ac96cc8fcccb3"
+  },
+  "pdf-qc-a7010b2cf3-p81-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "0a2ff75d31e6c36a0d9c5bf9bc0b56e3ed5259cd1e0e4ac5a7d6ce3231aedd09"
+  },
+  "pdf-qc-a7010b2cf3-p81-c4": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "fbdba718cf83586aacd74944fd091a22927d729b835aefc7b373537ecbd9543a"
+  },
+  "pdf-qc-a7010b2cf3-p81-c5": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "b81503575a8ea07af84f0c77f44b37bb793f0ef4a8af8767cd8a7b6341bc7c7f"
+  },
+  "pdf-qc-a7010b2cf3-p81-c6": {
+   "chars": 480,
+   "domain": "Quantum Computing",
+   "sha256": "204b8737c440fd38f63eb0662f14c144fd2dec1a990e0027d7bd864d368245ad"
+  },
+  "pdf-qc-a7010b2cf3-p82-c1": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "e567bb9876575015cd6987973edc733389a5824c00efe97c44a67e470b9fd472"
+  },
+  "pdf-qc-a7010b2cf3-p82-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "60c3721fbf31a08c87296348df13e6f8ef92389fb6c0afb10a6d30b16e2cca13"
+  },
+  "pdf-qc-a7010b2cf3-p82-c3": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "ccf4940aa38e5a402e49ada0f7409d9cf54ae27d4949a7079bef8708af69fde7"
+  },
+  "pdf-qc-a7010b2cf3-p82-c4": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "d399068efcec9e6d8b1bba8f8f4d1d4815780c4332470f3284ecd5011fdf92ce"
+  },
+  "pdf-qc-a7010b2cf3-p82-c5": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "8d651062a90d43d32532d2eff6395f797aca6a0c7d20f5d22883c9e6ec1ca2ab"
+  },
+  "pdf-qc-a7010b2cf3-p82-c6": {
+   "chars": 397,
+   "domain": "Quantum Computing",
+   "sha256": "eff4f6a162176847b205fea73afa2a9df900d6f8c34fd9c5b6d94e0061f1977c"
+  },
+  "pdf-qc-a7010b2cf3-p83-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "bb399d084378c6297ecb75ce36efb1d887a33b6ec51274cf66e8650df8b41e2c"
+  },
+  "pdf-qc-a7010b2cf3-p83-c2": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "29722a11fce9f0eaf2dcd954bc694cce4b35f048979070c1cc4793ff965d7c61"
+  },
+  "pdf-qc-a7010b2cf3-p83-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "568bf061dc6d800d3d4c8998afae533f1c1a33c6d9bfeb22c14f2f9cc2575967"
+  },
+  "pdf-qc-a7010b2cf3-p83-c4": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "ff5c88ad0944073eca2ed709931da8aac212a0b80bb53b39a6c068027097f81b"
+  },
+  "pdf-qc-a7010b2cf3-p83-c5": {
+   "chars": 551,
+   "domain": "Quantum Computing",
+   "sha256": "b71a84f60c9c5e2133b6b3efe7b9a6c5732af5fbcaabb060dd13151d4fa829c8"
+  },
+  "pdf-qc-a7010b2cf3-p84-c1": {
+   "chars": 792,
+   "domain": "Quantum Computing",
+   "sha256": "6a45de4dc66c0275921d53d9e0fca87e79f75fc46dc5b22b970e533ffd5f3b10"
+  },
+  "pdf-qc-a7010b2cf3-p84-c2": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "75402d43251eac252af8954d68e9c1d2eb87baf9a85cbf975a3dd06ebccac689"
+  },
+  "pdf-qc-a7010b2cf3-p84-c3": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "7ecb62e861cbfbcf50195f8ab29edc06855c6b062b78bf71cf6ec7073f161f3d"
+  },
+  "pdf-qc-a7010b2cf3-p84-c4": {
+   "chars": 787,
+   "domain": "Quantum Computing",
+   "sha256": "f01fe83e6645d3f9adda7c8cef3524ac9215153e3edf5ea4926ebc76ed7a7e76"
+  },
+  "pdf-qc-a7010b2cf3-p84-c5": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "cfa7cc0fac93badbef209d765b74af7f32ab4d9a4360e66b97ca274a5c5c359d"
+  },
+  "pdf-qc-a7010b2cf3-p84-c6": {
+   "chars": 439,
+   "domain": "Quantum Computing",
+   "sha256": "4d96fbde552d9bc294c63305f62dc855132efcb31aa34e623259475023b5acd4"
+  },
+  "pdf-qc-a7010b2cf3-p85-c1": {
+   "chars": 793,
+   "domain": "Quantum Computing",
+   "sha256": "fb0a0cbaefd0b85b66d9773a86b5b663cf08f57f62a33997d53b2ad0c97bded2"
+  },
+  "pdf-qc-a7010b2cf3-p85-c2": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "1a3df0da452d4da43c943ba6cf826085cf06fb3a4118d1e1d9ba114e004f4db0"
+  },
+  "pdf-qc-a7010b2cf3-p85-c3": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "736935920c148b5af7f161753dca1fcfc9a30b725b6495cbcaaa7a5310b13751"
+  },
+  "pdf-qc-a7010b2cf3-p85-c4": {
+   "chars": 789,
+   "domain": "Quantum Computing",
+   "sha256": "479104ec39787b9b19df018731488d9d1e711eb0a6a0a6bbc4732a9ffe427c10"
+  },
+  "pdf-qc-a7010b2cf3-p85-c5": {
+   "chars": 785,
+   "domain": "Quantum Computing",
+   "sha256": "f2974b3bd47192bf45793ced9e5aa7ffcdbcffd78690d413539c3a6a2cdfc34f"
+  },
+  "pdf-qc-a7010b2cf3-p85-c6": {
+   "chars": 255,
+   "domain": "Quantum Computing",
+   "sha256": "e065d5682278d946323892671e28044401980ee2e492027280a4da9f3e538843"
+  },
+  "pdf-qc-a7010b2cf3-p86-c1": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "284081546f20d45dc0aee969dc46f5a66a66a8b603680396ced8caa52583e7d4"
+  },
+  "pdf-qc-a7010b2cf3-p86-c2": {
+   "chars": 790,
+   "domain": "Quantum Computing",
+   "sha256": "8e7ca11f4ccc36b577ac520223674dffc6bf0ae11506e9bfd883dd1be9bb8693"
+  },
+  "pdf-qc-a7010b2cf3-p86-c3": {
+   "chars": 798,
+   "domain": "Quantum Computing",
+   "sha256": "617c8d65901bfa1b7090bd5f6613cae32381d7d46ccfdacf577d1bf491862e1a"
+  },
+  "pdf-qc-a7010b2cf3-p86-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "47ace65d75fabe904a89b7b7faea8e243b0377c55b08ee5828bf62a9e993fd9d"
+  },
+  "pdf-qc-a7010b2cf3-p86-c5": {
+   "chars": 371,
+   "domain": "Quantum Computing",
+   "sha256": "848f8657d1018b7f9143bf4a3b9021d0ad25211f942716865220c6afb39add4c"
+  },
+  "pdf-qc-a7010b2cf3-p87-c1": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "870286478493c2066b8aa630a1f9ba301655a8de533598a73c33d45543acf5af"
+  },
+  "pdf-qc-a7010b2cf3-p87-c2": {
+   "chars": 795,
+   "domain": "Quantum Computing",
+   "sha256": "913df836e807ae54ef781e4226efe2b402dbdb44c3fe1e26624adfc2707b3fc1"
+  },
+  "pdf-qc-a7010b2cf3-p87-c3": {
+   "chars": 797,
+   "domain": "Quantum Computing",
+   "sha256": "86cb17ecc4c7277085030499046c89e2039ea04f7a9278e42663fce0be1f20e9"
+  },
+  "pdf-qc-a7010b2cf3-p87-c4": {
+   "chars": 787,
+   "domain": "Quantum Computing",
+   "sha256": "88859f9b0474b33e0a25673c74265ab2c8db59015effe2b756294559d96bcd29"
+  },
+  "pdf-qc-a7010b2cf3-p87-c5": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "09bbfeffca89ac3708ad08ecd824beceec9bee97c4a9fe7b7d5ebbc7ee3c89fc"
+  },
+  "pdf-qc-a7010b2cf3-p87-c6": {
+   "chars": 654,
+   "domain": "Quantum Computing",
+   "sha256": "65cb3b50e92306c10f4d924aa614cbb012f2e03e47d758e78fb73046f2397175"
+  },
+  "pdf-qc-a7010b2cf3-p88-c1": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "cc7eeb6e8c2d6c5d1077401f021845e5c470a8939e9117da98e07c1270ac8003"
+  },
+  "pdf-qc-a7010b2cf3-p88-c2": {
+   "chars": 794,
+   "domain": "Quantum Computing",
+   "sha256": "c2a6ca4065214b0e4ad31453a48f0573a62bab5667d52ec9d1a0b0a168c3b4d9"
+  },
+  "pdf-qc-a7010b2cf3-p88-c3": {
+   "chars": 799,
+   "domain": "Quantum Computing",
+   "sha256": "31f9219a1e7952f6f85cede2ebdca3370a661b5da22f33bae825fc1d5c1d3636"
+  },
+  "pdf-qc-a7010b2cf3-p88-c4": {
+   "chars": 796,
+   "domain": "Quantum Computing",
+   "sha256": "e03c431658bd3d9c34d7331e08252bb6d5b9a49fda7bbd1ff3aa56ba94d581e5"
+  },
+  "pdf-qc-a7010b2cf3-p88-c5": {
+   "chars": 206,
+   "domain": "Quantum Computing",
+   "sha256": "c8837ec8d61fdb7f40d7f055fd2e4c54a470be08e70fbc4b4d36e93fae3b6279"
+  }
+ },
+ "concepts": {
+  "bio-central-dogma": "Molecular Genetics",
+  "bio-eukaryotic-transcription": "Molecular Genetics",
+  "bio-mutations": "Molecular Genetics",
+  "bio-prokaryotic-transcription": "Molecular Genetics",
+  "bio-rna-processing": "Molecular Genetics",
+  "bio-splicing": "Molecular Genetics",
+  "bio-translation": "Molecular Genetics",
+  "bio-trna-activation": "Molecular Genetics",
+  "db-b-plus-trees": "Database Systems",
+  "db-buffer-pool": "Database Systems",
+  "db-locks-and-latches": "Database Systems",
+  "db-page-layout": "Database Systems",
+  "db-relational-model": "Database Systems",
+  "db-replacement-policies": "Database Systems",
+  "db-storage-hierarchy": "Database Systems",
+  "db-storage-models": "Database Systems",
+  "dl-activation-functions": "Deep Learning",
+  "dl-backpropagation": "Deep Learning",
+  "dl-cost-functions": "Deep Learning",
+  "dl-gradient-descent": "Deep Learning",
+  "dl-multilayer-perceptrons": "Deep Learning",
+  "dl-regularization": "Deep Learning",
+  "dl-supervised-setup": "Deep Learning",
+  "dl-vectorization": "Deep Learning",
+  "net-application-protocols": "Computer Networks",
+  "net-layering": "Computer Networks",
+  "net-network-security": "Computer Networks",
+  "net-reliable-transfer": "Computer Networks",
+  "net-tcp-congestion": "Computer Networks",
+  "net-tcp-connection": "Computer Networks",
+  "net-tcp-flow-control": "Computer Networks",
+  "net-udp-transport": "Computer Networks",
+  "qc-controlled-gates": "Quantum Computing",
+  "qc-entanglement-bell": "Quantum Computing",
+  "qc-measurement-collapse": "Quantum Computing",
+  "qc-multi-qubit-systems": "Quantum Computing",
+  "qc-no-cloning": "Quantum Computing",
+  "qc-quantum-teleportation": "Quantum Computing",
+  "qc-qubits-superposition": "Quantum Computing",
+  "qc-single-qubit-gates": "Quantum Computing"
+ },
+ "domain_chunk_content_sha256": {
+  "Computer Networks": "cdf65c70ec34d0f6bd2e690b6fd2427ae02deee711bcd393b7b3452642996e92",
+  "Database Systems": "6dee2eaa8e202b66383b68cfb734c9effdcef7b2e8e1c57daaa23d86ec97a4ba",
+  "Deep Learning": "21aeb0548ca3525d954847bccbd6e3565e9ebce3e7f7efd4f7f98cd5754a5dda",
+  "Molecular Genetics": "bf8ba02120347ad49f188b3c8f42cb2e9b93a43dbbecdd1b7667a4be97b436e0",
+  "Quantum Computing": "b7ca5ada6ce16c0a11acbd9f19ee01efd32e86a05fedd7823b936dcbaa454ae4"
+ },
+ "note": "chunk ids, domains and content SHA-256 only (no text); per-domain hashes as in aura_snapshot",
+ "snapshot_run_id": "aura_snapshot-20261214-153559-1a39616-s42"
+}
