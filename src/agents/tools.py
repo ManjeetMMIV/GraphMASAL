@@ -16,6 +16,7 @@ from src.mastery.store import MasteryStore, describe_update
 from src.mastery.tracker import Observation
 from src.retrieval.hybrid import HybridRetriever
 from src.retrieval.search import SemanticSearch
+from src.retrieval.tutor_retrieval import record_retrieval
 from src.pathing.graph_adapter import GraphAdapter
 from src.pathing.roadmap import compute_student_roadmap, format_roadmap_lines
 from src.pathing.state import StateModeler
@@ -176,7 +177,7 @@ Q_TOP_PDF_CHUNK = """
                         CALL db.index.vector.queryNodes('pdf_chunk_embedding', 3, $emb)
                         YIELD node AS chunk, score
                         WHERE score > 0.6
-                        RETURN chunk.content AS content
+                        RETURN chunk.content AS content, chunk.id AS id
                         ORDER BY score DESC
                         LIMIT 1
                         """
@@ -191,6 +192,8 @@ def _enrich_result(conn, query: str, result: dict) -> str:
     from src.retrieval.compressor import compress_context
 
     concept = result.get("concept", "?")
+    # Phase 5: record what this block is built from (a no-op unless a trace collector is open).
+    record_retrieval(concept_ids=[result.get("concept_id")])
     neighborhood = result.get("graph_neighborhood", {})
     prerequisites = ", ".join(neighborhood.get("prerequisites", [])) or "None"
     downstream = ", ".join(neighborhood.get("downstream", [])) or "None"
@@ -223,6 +226,7 @@ def _enrich_result(conn, query: str, result: dict) -> str:
             report_pipeline_warning(ENRICH_STAGE, f"PDF-chunk lookup for {concept!r} failed (query returned None); "
                                                   f"no document excerpt")
         elif chunk_rows and chunk_rows[0].get("content"):
+            record_retrieval(chunk_ids=[chunk_rows[0].get("id")])
             raw_snippet = chunk_rows[0]["content"][:500].strip()
             # ── Compress the PDF chunk too ──
             try:

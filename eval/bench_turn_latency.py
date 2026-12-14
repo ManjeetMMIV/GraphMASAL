@@ -37,6 +37,12 @@ Per-turn JSONL: input, route, tier, ttft_ms, final_message_ms, total_ms, node co
 streamed token count, mastery write errors, pipeline warnings, llm_calls, tokens, cost; for v2 also
 crag_corrected, replaces_draft, swap_kind (see ``classify_swap``), draft_text and final_text (v1:
 final_text only, as it streams no draft).
+Phase 5 adds, for v2: ``--crag-policy`` / ``--retrieval-gate`` / ``--concept-video-links`` (recorded in
+the config), the
+retrieval trace (``retrieved_ids`` = concept then chunk ids, gate score and decision), the retrieved
+context and its sha256, ``abstained``, and the CRAG v2 detail (decision, kept/dropped claims, grounding
+note). ``--split dev`` = router train+val. Phase 5 policies are refused on ``--split test``: the
+Phase 4 test items were read during the Phase 5 audit and are not reused (KNOWN_DATA_ISSUES C1).
 Summary: mean/p50/p95 per arm; Wilcoxon signed-rank and paired-bootstrap 95% CIs (B = 10,000,
 seed 42) of v2 - v1 for time to first text and total time.
 
@@ -44,11 +50,13 @@ Usage:
     uv run python -m eval.bench_turn_latency --smoke-test --seed 42
     uv run python -m eval.bench_turn_latency --seed 42
     uv run python -m eval.bench_turn_latency --split test --seed 42
+    uv run python -m eval.bench_turn_latency --split dev --arms pipeline_v2 --crag-policy crag_v2 --seed 42
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -77,8 +85,10 @@ LOCK_SCOPE = "turn_latency"
 #   none          no draft was shown, or the final message equals it (no visible swap)
 #   crag_rewrite  CRAG corrected the answer, so the final text was regenerated
 #   video_suffix  the draft is an exact prefix and the rest is exactly the Tutor's YouTube block
+#   grounding_note  (Phase 5, crag_v2) the draft is kept and the fixed GROUNDING_NOTE follows it,
+#                 optionally followed by the YouTube block
 #   other         any other change (a body rewrite not flagged by CRAG, or another suffix)
-SWAP_KINDS = ("none", "video_suffix", "crag_rewrite", "other")
+SWAP_KINDS = ("none", "video_suffix", "grounding_note", "crag_rewrite", "other")
 # The block src.agents.tutor_agent._make_youtube_links appends (a test pins this to the real helper).
 _YT_SEARCH = "](https://www.youtube.com/results?search_query="
 VIDEO_SUFFIX_RE = re.compile(
@@ -100,6 +110,13 @@ def classify_swap(draft: str | None, final: str | None, crag_corrected: bool | N
         return "crag_rewrite"
     if final.startswith(draft) and VIDEO_SUFFIX_RE.fullmatch(final[len(draft):]):
         return "video_suffix"
+    from src.agents.answer_hygiene import GROUNDING_NOTE
+
+    rest = final[len(draft):] if final.startswith(draft) else None
+    if rest is not None and rest.startswith(GROUNDING_NOTE):
+        tail = rest[len(GROUNDING_NOTE):]
+        if not tail or VIDEO_SUFFIX_RE.fullmatch(tail):
+            return "grounding_note"
     return "other"
 
 Q_DELETE_STUDENT = """
@@ -206,7 +223,8 @@ async def run_v2_turn(graph, state: dict, clock=time.perf_counter) -> dict[str, 
             data = json.loads(ev["data"])
             raise RuntimeError(f"{data.get('type')}: {data.get('detail')}")
     meta = streamer.turn_meta or {}
-    return {"ttft_ms": streamer.ttft_ms, "final_message_ms": streamer.final_message_ms,
+    return {**phase5_fields(streamer.result, meta, final_text, "".join(draft)),
+            "ttft_ms": streamer.ttft_ms, "final_message_ms": streamer.final_message_ms,
             "total_ms": streamer.total_ms, "node_done_ms": node_done,
             "route": meta.get("route"), "tier": (meta.get("route_meta") or {}).get("tier"),
             "decided_by": (meta.get("route_meta") or {}).get("decided_by"),
@@ -217,6 +235,30 @@ async def run_v2_turn(graph, state: dict, clock=time.perf_counter) -> dict[str, 
             "draft_text": "".join(draft), "final_text": final_text,
             "mastery_write_errors": meta.get("mastery_write_errors") or [],
             "pipeline_warnings": meta.get("pipeline_warnings") or []}
+
+
+def phase5_fields(result: dict, meta: dict, final_text: str | None, draft: str) -> dict[str, Any]:
+    """Phase 5 per-turn logging (CLAUDE.md rule 2): what was retrieved and what CRAG decided."""
+    from src.agents.answer_hygiene import find_meta_language, has_quick_check
+
+    trace = meta.get("retrieval") or {}
+    # The full CRAG trace (verifier output, quoted claims) comes from the server-side state; the
+    # client's turn_meta.crag is a structured summary (src.api.streaming.client_crag_view).
+    crag_meta = result.get("crag") or meta.get("crag") or {}
+    context = result.get("retrieved_context") or ""
+    return {
+        "retrieved_ids": [*(trace.get("concept_ids") or []), *(trace.get("chunk_ids") or [])],
+        "retrieval": trace or None,
+        "scores": {"gate_score": trace.get("gate_score"), "tau_gate": trace.get("tau_gate"),
+                   **(trace.get("scores") or {})} if trace else {},
+        "retrieved_context": context,
+        "retrieved_context_sha256": hashlib.sha256(context.encode("utf-8")).hexdigest() if context else None,
+        "abstained": meta.get("abstained"),
+        "crag": crag_meta or None,
+        "final_meta_language": find_meta_language(final_text),
+        "draft_quick_check": has_quick_check(draft) if draft else None,
+        "final_quick_check": has_quick_check(final_text),
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -259,10 +301,27 @@ def summarize(records_by_arm: dict[str, list[dict[str, Any]]]) -> dict[str, Any]
             **{f"{f}_rate": _flag_rate(ok, f) for f in ("crag_corrected", "replaces_draft")},
             "swap_kind_counts": {k: sum(r.get("swap_kind") == k for r in ok) for k in SWAP_KINDS}
             if any(r.get("swap_kind") is not None for r in ok) else {},
+            **phase5_summary(ok),
         }
         if not unc:
             out[arm]["note"] = "no uncached turns: latency not reported (every turn hit the LLM cache)"
     return out
+
+
+def phase5_summary(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Judge-free Phase 5 counts (only for turns that log them)."""
+    p5 = [r for r in records if "final_meta_language" in r]
+    if not p5:
+        return {}
+    with_qc = [r for r in p5 if r.get("draft_quick_check")]
+    return {
+        "abstained": sum(bool(r.get("abstained")) for r in p5),
+        "final_meta_language": sum(bool(r.get("final_meta_language")) for r in p5),
+        "quick_check_retained": {"n_drafts_with_check": len(with_qc),
+                                 "n_retained": sum(bool(r.get("final_quick_check")) for r in with_qc)},
+        "crag_decisions": dict(sorted(_count((r.get("crag") or {}).get("decision") for r in p5
+                                             if (r.get("crag") or {}).get("policy") == "crag_v2").items())),
+    }
 
 
 def compare(records_by_arm: dict[str, list[dict[str, Any]]], *, seed: int, B: int = 10_000) -> dict[str, Any] | None:
@@ -310,8 +369,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_common_args(p)
     p.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
-    p.add_argument("--split", choices=("val", "test"), default="val",
-                   help="val: development (in-sample for tau); test: the one locked, reportable measurement")
+    p.add_argument("--split", choices=("train", "val", "dev", "test"), default="val",
+                   help="val: development (in-sample for tau); dev: train+val (Phase 5 development); "
+                        "test: the one locked, reportable Phase 4 measurement")
+    p.add_argument("--crag-policy", choices=("crag_v1", "crag_v2"), default="crag_v1",
+                   help="GRAPHMASAL_CRAG_POLICY for pipeline_v2 (crag_v1 = Phase 4 behaviour)")
+    p.add_argument("--concept-video-links", choices=("off", "on"), default="off",
+                   help="GRAPHMASAL_CONCEPT_VIDEO_LINKS for pipeline_v2 (off = Phase 4 last-heading video topic)")
+    p.add_argument("--retrieval-gate", choices=("off", "v2"), default="off",
+                   help="GRAPHMASAL_RETRIEVAL_GATE for pipeline_v2 (off = Phase 4 behaviour; v2 needs a tuned tau_gate)")
     p.add_argument("--allow-retest", action="store_true", help="run the test split again (recorded in the lock)")
     p.add_argument("--allow-dirty", action="store_true",
                    help="allow a test run from a git tree with uncommitted changes (recorded in the run config)")
@@ -330,6 +396,9 @@ def test_split_refusal(args: argparse.Namespace) -> str | None:
     """Why a ``--split test`` request must not run (checked before anything is loaded), or None."""
     if args.split != "test":
         return None
+    if args.crag_policy != "crag_v1" or args.retrieval_gate != "off" or args.concept_video_links != "off":
+        return ("Phase 5 policies are never run on the Phase 4 router test split: its outputs were read during "
+                "the Phase 5 audit (KNOWN_DATA_ISSUES C1). Use --split dev, or the Phase 5 held-out set.")
     if args.smoke_test:
         return "--smoke-test runs on val only; the test split is measured once, in full."
     if args.max_samples:
@@ -349,15 +418,26 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     load_dotenv(REPO_ROOT / ".env", override=True)
     os.environ["GRAPHMASAL_ROUTER_POLICY"] = args.router_policy
+    os.environ["GRAPHMASAL_CRAG_POLICY"] = args.crag_policy
+    os.environ["GRAPHMASAL_RETRIEVAL_GATE"] = args.retrieval_gate
+    os.environ["GRAPHMASAL_CONCEPT_VIDEO_LINKS"] = args.concept_video_links
+    tau_gate = None
+    if args.retrieval_gate == "v2":
+        from src.retrieval.tutor_retrieval import load_tau_gate
+
+        tau_gate = load_tau_gate()  # fails loud before anything runs if tau_gate is not tuned
     set_global_seed(args.seed)
     arms = [a for a in ARMS if a in args.arms]
 
     from langchain_core.globals import set_llm_cache
 
     split = load_router_split(args.split_seed)
-    items = select_items(router_items(split, args.split), smoke=args.smoke_test, max_samples=args.max_samples,
+    which = ("train", "val") if args.split == "dev" else args.split
+    items = select_items(router_items(split, which), smoke=args.smoke_test, max_samples=args.max_samples,
                          seed=args.seed)
-    cfg = make_run_config("turn_latency", args, split=args.split, arms=arms, router_policy=args.router_policy)
+    cfg = make_run_config("turn_latency", args, split=args.split, arms=arms, router_policy=args.router_policy,
+                          crag_policy=args.crag_policy, retrieval_gate=args.retrieval_gate, tau_gate=tau_gate,
+                          concept_video_links=args.concept_video_links)
     if args.split == "test" and cfg.git_dirty is not False and not args.allow_dirty:
         print(f"The test split must run from a clean git tree (git_dirty={cfg.git_dirty}); commit first or pass "
               "--allow-dirty (recorded).", file=sys.stderr)
@@ -390,7 +470,9 @@ def main(argv: list[str] | None = None) -> int:
         "test_lock": str(lock) if lock else None, "allow_dirty": bool(args.allow_dirty),
         "sample_qids": [it.qid for it in items], "arms": arms, "throwaway_students": students,
         "cache_namespaces": {arm: cache_namespace(arm) for arm in arms},
-        "router_policy_v2": args.router_policy, "interleaving": "arm order rotates by one position per item",
+        "router_policy_v2": args.router_policy, "crag_policy_v2": args.crag_policy,
+        "retrieval_gate_v2": args.retrieval_gate, "tau_gate": tau_gate,
+        "concept_video_links_v2": args.concept_video_links, "interleaving": "arm order rotates by one position per item",
     })
 
     by_arm: dict[str, list[dict[str, Any]]] = defaultdict(list)

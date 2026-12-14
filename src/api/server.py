@@ -8,6 +8,12 @@ from dotenv import load_dotenv
 # Load env variables
 load_dotenv()
 
+# Phase 5: GRAPHMASAL_RETRIEVAL_GATE=v2 without a valid tau_gate calibration fails here, at start-up,
+# not on the first chat turn (the graph itself is built lazily). Standard-library-only import.
+from src.retrieval.tutor_retrieval import validate_gate_config  # noqa: E402
+
+validate_gate_config()
+
 # Initialize FastAPI
 app = FastAPI(title="GraphMASAL API", version="1.0.0")
 

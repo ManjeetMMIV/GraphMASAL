@@ -1,0 +1,205 @@
+{
+  "format_version": 1,
+  "note": "Provenance of every PDFChunk source. Paths are relative to the GraphMASAL repo root. 'license' is recorded only where it was checked; pre-Phase 5 sources say so. Chunker and embedding settings apply to scripts/ingest_domain_corpus.py.",
+  "chunker": {
+    "function": "src.ingestion.pdf_pipeline._chunk_page_text",
+    "chunk_size": 800,
+    "overlap": 120
+  },
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimensions": 384,
+  "apply_requirements": "scripts/ingest_domain_corpus.py --apply refuses an entry unless its status is 'approved' (set by a person after reviewing the dry run; 'dry_run' is refused), every source file and source.license_file has a pinned sha256 (verified against the bytes on disk), 'license' is set, every embedding is 384-d, and the live pdf_chunk_embedding index is ONLINE, 384-d and cosine. Pre-Phase 5 entries (no license_file) cannot be re-applied.",
+  "linking": {
+    "method": "within-domain top-k by Neo4j-equivalent cosine score (1 + cos) / 2",
+    "top_k_per_concept": 8,
+    "min_score": 0.35,
+    "note": "Same k and floor as scripts/seed_all_curricula.py, whose Neo4j vector-index scores are (1 + cos) / 2, so 0.35 admits almost every chunk (cos >= -0.3). Kept for comparability with the other domains; see KNOWN_DATA_ISSUES."
+  },
+  "domains": {
+    "dl": {
+      "domain": "Deep Learning",
+      "corpus_version": "seed-v1",
+      "source": {
+        "type": "pdf",
+        "path": "../cs229-notes-deep_learning.pdf",
+        "sha256": "df29c63fa75ffc2819595aa794a9389bd20b515a006017e6ec1c56fe40048e49",
+        "pages": "all (21); seeder max_pages=25 was ignored"
+      },
+      "license": "not recorded (pre-Phase 5 source)",
+      "ingested_by": "scripts/seed_all_curricula.py"
+    },
+    "db": {
+      "domain": "Database Systems",
+      "corpus_version": "seed-v1",
+      "source": {
+        "type": "pdf",
+        "path": "../CMU15445.pdf",
+        "sha256": "41814c6278e34ba7616df344169053794ee1387c4f2bd3345449b950a31f74d9",
+        "pages": "all (13); seeder max_pages=15 was ignored"
+      },
+      "license": "not recorded (pre-Phase 5 source)",
+      "ingested_by": "scripts/seed_all_curricula.py"
+    },
+    "bio": {
+      "domain": "Molecular Genetics",
+      "corpus_version": "seed-v1",
+      "source": {
+        "type": "pdf",
+        "path": "../Chapter 15 - Genes and Proteins.pdf",
+        "sha256": "a6d23f542d33917de6b5314baa8d65669a0525b1a0d24fedcd75b87884783f40",
+        "pages": "all (23); seeder max_pages=25 was ignored"
+      },
+      "license": "not recorded (pre-Phase 5 source)",
+      "ingested_by": "scripts/seed_all_curricula.py"
+    },
+    "qc": {
+      "domain": "Quantum Computing",
+      "corpus_version": "seed-v1",
+      "source": {
+        "type": "pdf",
+        "path": "../QC10th_quantum_Computing.pdf",
+        "sha256": "a7010b2cf36cd72dd0b8578d1200374664497dad637ef1252c61af94b9935a1c",
+        "pages": "29-88 (start_page 28, end_page 88)"
+      },
+      "license": "not recorded (pre-Phase 5 source)",
+      "ingested_by": "scripts/seed_all_curricula.py"
+    },
+    "net": {
+      "domain": "Computer Networks",
+      "corpus_version": "toc-v1",
+      "source": {
+        "type": "pdf",
+        "path": "../Kurose_Ross_TOC_8E.pdf",
+        "sha256": "f23a8744ab59a6054d9f14adc7cc6d50739d68b67e31eb943d2c2cdd4791ccc1",
+        "pages": "all (6): a table of contents only (KNOWN_DATA_ISSUES 1)"
+      },
+      "license": "not recorded (pre-Phase 5 source)",
+      "ingested_by": "scripts/seed_all_curricula.py",
+      "replacement": "net_v2"
+    },
+    "net_v2": {
+      "domain": "Computer Networks",
+      "domain_key": "net",
+      "corpus_version": "pd-sa-v2",
+      "status": "approved",
+      "approved": "2026-12-14: by the user after reviewing the dry runs (corpus_ingest-20261214-144002-648373b-s42) and the pre-commit audit",
+      "source": {
+        "type": "rst_dir",
+        "path": "data/sources/net_systems_approach",
+        "repository": "https://github.com/SystemsApproach/book",
+        "commit": "ed40b37e5e5845ddc22671c231b57764753fb213",
+        "downloaded": "2026-12-14",
+        "files": [
+          "foundation/architecture.rst",
+          "foundation/performance.rst",
+          {
+            "file": "applications/traditional.rst",
+            "sections": [
+              "9.1.2 World Wide Web (HTTP)",
+              "Request Messages",
+              "Response Messages",
+              "Uniform Resource Identifiers",
+              "TCP Connections",
+              "HTTP/3 and QUIC",
+              "Caching"
+            ]
+          },
+          {
+            "file": "applications/infrastructure.rst",
+            "sections": [
+              "9.3.1 Name Service (DNS)",
+              "Domain Hierarchy",
+              "Name Servers",
+              "Name Resolution"
+            ]
+          },
+          "e2e/udp.rst",
+          "direct/reliable.rst",
+          {
+            "file": "e2e/tcp.rst",
+            "sections": [
+              "5.2 Reliable Byte Stream (TCP)",
+              "5.2.1 End-to-End Issues",
+              "5.2.2 Segment Format",
+              "5.2.3 Connection Establishment and Termination",
+              "Three-Way Handshake",
+              "State-Transition Diagram",
+              "5.2.4 Sliding Window Revisited",
+              "Reliable and Ordered Delivery",
+              "Flow Control",
+              "Protecting Against Wraparound",
+              "Keeping the Pipe Full",
+              "5.2.5 Triggering Transmission",
+              "Silly Window Syndrome",
+              "Nagle’s Algorithm",
+              "5.2.6 Adaptive Retransmission",
+              "Original Algorithm",
+              "Karn/Partridge Algorithm",
+              "Jacobson/Karels Algorithm"
+            ]
+          },
+          "congestion/tcpcc.rst",
+          "security/crypto.rst",
+          "security/key-distro.rst",
+          {
+            "file": "security/systems.rst",
+            "sections": [
+              "8.5.3 Transport Layer Security (TLS, SSL, HTTPS)",
+              "Handshake Protocol",
+              "Record Protocol"
+            ]
+          }
+        ],
+        "sha256_of_files": {
+          "foundation/architecture.rst": "b5e9b39f35d8c6f4b04401c2a3523eae07ed40e7fcf787a98d3e6d3f165d944a",
+          "foundation/performance.rst": "38abd122628ab63a6303ed7d83d3f70adeba753d7ac5ac9091b05422cde3ee30",
+          "applications/traditional.rst": "decbd54435bf0ce1185483ac44a1e68f527068a45c6f4561707fed285ea21402",
+          "applications/infrastructure.rst": "7b5b69b2a0d65b594c8c12e6613b537bf011d26a1f80e0b6cf248b15f43db5ec",
+          "e2e/udp.rst": "34dc8ecd2e957314b7e0834cc289e169fc41f7ff5606d20adb8f3b18552133cb",
+          "direct/reliable.rst": "c6eee2ac9fe2f668840cdbfa3c4461782a72750e838126cc22bab2b91921e9e6",
+          "e2e/tcp.rst": "517c301fedcac46d8cefbd93d04c751523b8bcbd17a98db621a09f65be43217e",
+          "congestion/tcpcc.rst": "685e830f997665e5ad55c92e99860b0ff28fd6824c49f2672154985f74e031d2",
+          "security/crypto.rst": "d44fb04b60db2c37f3bf5e0d418db9c6e0281f7d260bb2a4d41aef9adb370fbc",
+          "security/key-distro.rst": "b59ad5eaba26d2c187ba1574c36cd075fc7a9b83fd3b00eeef87fa59965bdfe1",
+          "security/systems.rst": "2027d0c351752ac6c75f78ee6bde5f3df4af1d7efd45e5d5c2c5713ae389136b"
+        },
+        "license_file": {
+          "path": "LICENSE",
+          "sha256": "a6a672c8809583e48658ecc41ced73d29a993eba6d8bbbe103a943fa44bdac7e"
+        },
+        "byte_fidelity": "Exact upstream bytes (LF line endings) fetched from raw.githubusercontent.com at the pinned commit, 2026-12-14. The first copy came from a Windows clone with core.autocrlf=true, so its files were CRLF and its hashes did not match upstream; replaced, with identical text once CRs are stripped. data/sources/.gitattributes ('* -text') keeps the bytes unconverted on checkout.",
+        "superseded_sha256_crlf_copies": {
+          "foundation/architecture.rst": "9f2b4a3c5716c702b139321b4fc9e0d2ec823097301f41dcd1a46750689c73b8",
+          "applications/traditional.rst": "cab918ec298bed83bd1d5c74d0149d4543fdd866d1376715ef48a44880c5b346",
+          "applications/infrastructure.rst": "a9699ae7bac9d1b95afa45d57968fa7b7e5ecea31b704ac338d3ae7aaca512df",
+          "e2e/udp.rst": "74fc2341aa33fc76b1090ee64a68ee893cf70787b7148fa1bbba86223a6cce75",
+          "direct/reliable.rst": "3227f8b701695f5673333ff45ee4214b9dcb813c2b5c78022d7a2487fd48c10e",
+          "e2e/tcp.rst": "2eb3224c562aa5a0a46ec29d20c9f74e6fc0def4bef9f071ec9754835340efde",
+          "congestion/tcpcc.rst": "ad3d8dd49a52d6c8337776c71cb6ab0087fa4990f9903723307ac39ee5d7360e",
+          "security/crypto.rst": "661530f510a60878c42f460b383c3f6ce9e48955515328b2dbb94da384503de0",
+          "security/key-distro.rst": "7eb33ab445b896095d59d92c2600adea48770fd8861358bc63736383bf43b9a2",
+          "security/systems.rst": "c229bba6ca86a84bfa49e2b7898abcecf65fe509432340f4b746a4f0ef12f51e"
+        }
+      },
+      "license": "CC BY 4.0",
+      "attribution": "Larry Peterson and Bruce Davie, Computer Networks: A Systems Approach (https://book.systemsapproach.org), CC BY 4.0",
+      "selection_rule_a_priori": "Sections chosen from the 8 net concept descriptions in scripts/seed_all_curricula.py before any coverage run: layering/encapsulation; HTTP (requests, responses, connections, caching) and DNS; UDP; reliable transmission (stop-and-wait, sliding window); TCP connection management, sliding window, flow control and adaptive retransmission (RTT); TCP congestion control; ciphers, authenticators, key predistribution (CAs, X.509, Diffie-Hellman) and TLS. Excluded: email, web services, SNMP, TCP extensions/performance/QUIC alternatives, Kerberos, PGP/SSH/IPsec/802.11i/firewalls.",
+      "dev_informed_additions": [
+        {
+          "file": "foundation/performance.rst",
+          "sections": "all (1.5 Performance: bandwidth/latency, delay x bandwidth, high-speed networks, application requirements)",
+          "added": "2026-12-14",
+          "reason": "After the a-priori dry run, dev question router:net:21 (queueing vs. propagation delay) missed tau_abstain; the topic is in this file, which the a-priori rule had not selected.",
+          "evidence_run": "eval/artifacts/net_coverage-20261214-142747-648373b-s42",
+          "decided_by": "user review of the Phase 5 step 2 report",
+          "note": "Chosen after seeing dev results (router train+val + RAGAS val only; no test item). Report coverage with and without it; it must not be presented as part of the a-priori selection."
+        }
+      ],
+      "review_decisions": {
+        "chunk_count": "Keep the natural P&D chunk count; no trimming toward other domains' sizes (DB 30 .. QC 300). Any crowding of other domains under the ungated global top-k path vs. the domain-filtered gate v2 is reported as a finding.",
+        "linking": "One uniform rule for all 40 concepts (top-8 within the domain, floor 0.35 on the (1+cos)/2 scale); no per-concept file allowlists, even where links land in overview sections (net-application-protocols).",
+        "decided": "2026-12-14"
+      }
+    }
+  }
+}

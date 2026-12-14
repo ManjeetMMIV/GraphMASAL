@@ -12,6 +12,9 @@ from src.agents.router_v2 import CONTINUATION_SIGNALS
 from src.agents.state import AgentState
 from src.agents.tools import _managed_connection, hybrid_retrieval_tool, record_correct_check_tool
 from src.mastery.store import UnknownConceptError
+from src.agents import answer_hygiene
+from src.retrieval import tutor_retrieval
+from src.retrieval.crag import get_crag_policy
 
 # Callback tag on the Tutor's answer-generating LLM calls. The SSE layer streams tokens only from
 # calls carrying it, so CRAG, compression, the Router and the Diagnoser never leak tokens.
@@ -57,6 +60,9 @@ def tutor_node(state: AgentState):
     Proactively teaches the student, structured as a real lesson.
     """
     print("\n--- [Tutor Agent] Executing ---")
+    crag_policy = get_crag_policy()
+    gate_policy = tutor_retrieval.get_gate_policy()
+    video_policy = answer_hygiene.get_video_link_policy()
 
     llm = get_chat_model(temperature=0.7)
     memory_context = state.get("long_term_memory", "")
@@ -125,9 +131,11 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
             logging.warning(f"Tutor: could not load concept ID map: {_e}")
             pipeline_warnings.append({"stage": "tutor_concept_map", "error": f"{type(_e).__name__}: {_e}"})
 
+    query_source = "user_input"
     if state.get("misconception_detected", False):
         affected = state.get("affected_concepts", [])
         query = ", ".join(affected) or user_input
+        query_source = "affected_concepts" if affected else "user_input"
 
     elif active_plan and (is_continuation or not chat_history):
         # Follow the selected plan — teach the first concept
@@ -140,6 +148,7 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
             query = f"{next_concept_name}. {next_concept_desc}"
         else:
             query = next_concept_id
+        query_source = "active_plan"
 
     elif is_continuation and chat_history:
         # Pick up where we left off using the last AI response as context
@@ -148,19 +157,52 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
             user_input,
         )
         query = last_ai[:200]
+        query_source = "continuation"
 
     else:
         query = user_input
 
     print(f"Tutor invoking hybrid retrieval with query: '{query[:80]}...'")
-    # Enrichment and compression failures inside the tool (worker threads included) are collected
-    # here and surfaced, instead of silently falling back.
-    with collect_pipeline_warnings() as retrieval_warnings:
-        retrieval_context = hybrid_retrieval_tool.invoke({
-            "query": query,
-            "student_id": student_id,
-        })
-    pipeline_warnings.extend(retrieval_warnings)
+    retrieved_concept_names: list = []
+    if gate_policy == "v2":
+        # Phase 5: domain-coherent retrieval with a relevance gate (src.retrieval.tutor_retrieval).
+        enforce_gate = query_source == "user_input"
+        with _managed_connection() as _conn:
+            retrieval = tutor_retrieval.retrieve_for_tutor(_conn, query, student_id, enforce_gate=enforce_gate)
+            subjects = None if retrieval.passed else tutor_retrieval.seeded_subjects(_conn)
+        retrieval_trace = {**retrieval.trace(), "query_source": query_source, "gate_enforced": enforce_gate}
+        pipeline_warnings.extend({"stage": "retrieval_gate", "error": w} for w in retrieval.warnings)
+        if not retrieval.passed:
+            # Out of curriculum: the fixed abstention message, no LLM call, no video, no mastery write.
+            if subjects is None:
+                pipeline_warnings.append({"stage": "retrieval_gate",
+                                          "error": "seeded-subject lookup failed (query returned None)"})
+            final_content = answer_hygiene.abstention_message(subjects or [])
+            return {
+                "final_response": final_content,
+                "retrieved_context": "",
+                "chat_history": [*chat_history, {"role": "user", "content": user_input},
+                                 {"role": "assistant", "content": final_content}],
+                "mastery_write_errors": [],
+                "pipeline_warnings": pipeline_warnings,
+                "crag": {"checked": False, "corrected": False, "error": None, "skipped": "out of curriculum",
+                         "policy": crag_policy},
+                "retrieval_trace": retrieval_trace,
+                "abstained": True,
+            }
+        retrieval_context = retrieval.context
+        retrieved_concept_names = list(retrieval.concept_names)
+    else:
+        # Enrichment and compression failures inside the tool (worker threads included) are collected
+        # here and surfaced, instead of silently falling back.
+        with collect_pipeline_warnings() as retrieval_warnings, \
+                tutor_retrieval.collect_retrieval_trace() as trace:
+            retrieval_context = hybrid_retrieval_tool.invoke({
+                "query": query,
+                "student_id": student_id,
+            })
+        pipeline_warnings.extend(retrieval_warnings)
+        retrieval_trace = {"policy": "off", "query_source": query_source, **trace}
 
     # ------------------------------------------------------------------ #
     # Build the system prompt
@@ -285,15 +327,26 @@ TEACHING RULES — follow these strictly at ALL TIMES:
     # CRAG Self-Correction: verify answer is grounded in context
     # ------------------------------------------------------------------ #
     crag = {"checked": False, "corrected": False, "error": None, "skipped": None}
+    if crag_policy == "crag_v2":
+        crag["policy"] = "crag_v2"
     if final_content and retrieval_context and len(final_content) > 100:
         try:
-            from src.retrieval.crag import verify_and_correct
-            crag_result = verify_and_correct(
-                question=user_input,
-                answer=final_content,
-                context=retrieval_context,
-                max_retries=1,
-            )
+            if crag_policy == "crag_v2":
+                from src.retrieval.crag import verify_and_correct_v2
+                crag_result = verify_and_correct_v2(user_input, final_content, retrieval_context, max_retries=1)
+                for key in ("decision", "claims_kept", "claims_dropped", "note_added", "rewrite_rejected",
+                            "draft_meta_language", "verification"):
+                    crag[key] = crag_result.get(key)
+                if crag_result.get("note_added"):
+                    final_content = crag_result["answer"]  # the draft plus the fixed grounding note
+            else:
+                from src.retrieval.crag import verify_and_correct
+                crag_result = verify_and_correct(
+                    question=user_input,
+                    answer=final_content,
+                    context=retrieval_context,
+                    max_retries=1,
+                )
             crag["error"] = crag_result.get("error")
             crag["checked"] = crag["error"] is None or crag["error"].startswith("corrector")
             if crag_result["was_corrected"]:
@@ -322,7 +375,16 @@ TEACHING RULES — follow these strictly at ALL TIMES:
     # ------------------------------------------------------------------ #
     # Extract ALL ### headings from the response and only add videos for the LAST one
     # (the last heading is always the NEW concept being taught, not a previously mastered one)
-    if final_content and "### " in final_content:
+    if video_policy == "on":
+        # Phase 5 (GRAPHMASAL_CONCEPT_VIDEO_LINKS=on, independent of the CRAG policy): the taught
+        # concept, not a generic last heading ("### Example:", "### Quick Check:").
+        concept_for_video = answer_hygiene.pick_video_concept(
+            final_content, plan_concept=next_concept_name if query_source == "active_plan" else None,
+            retrieved_concepts=retrieved_concept_names)
+        if concept_for_video:
+            print(f"Tutor: appending YouTube suggestions for '{concept_for_video}'")
+            final_content = final_content + _make_youtube_links(concept_for_video)
+    elif final_content and "### " in final_content:
         headings = []
         for line in final_content.splitlines():
             stripped = line.strip()
@@ -351,6 +413,8 @@ TEACHING RULES — follow these strictly at ALL TIMES:
         "mastery_write_errors": mastery_write_errors,
         "pipeline_warnings": pipeline_warnings,
         "crag": crag,
+        "retrieval_trace": retrieval_trace,
+        "abstained": False,
     }
 
 

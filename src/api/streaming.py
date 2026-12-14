@@ -49,6 +49,34 @@ NODE_STATE_KEYS = (
 APPEND_KEYS = ("mastery_write_errors", "pipeline_warnings")
 
 
+def client_crag_view(crag: dict | None) -> dict | None:
+    """The CRAG record as sent to the client: structured fields and counts only.
+
+    The verifier's raw output (``verification``) and the quoted claim spans/evidence
+    (``claims_kept`` / ``claims_dropped``) are verifier prose and stay server-side (graph state, the
+    turn log's ``crag_trace``, the eval JSONL). A v1 record has none of those keys and is passed
+    through unchanged (Phase 4 parity).
+    """
+    if not crag:
+        return crag or None
+    view = {k: v for k, v in crag.items() if k not in ("verification", "claims_kept", "claims_dropped")}
+    if "claims_kept" in crag or "claims_dropped" in crag:
+        kept = crag.get("claims_kept") or []
+        dropped = crag.get("claims_dropped") or []
+        reasons: dict[str, int] = {}
+        for c in dropped:
+            reasons[str(c.get("reason"))] = reasons.get(str(c.get("reason")), 0) + 1
+        view["claim_counts"] = {
+            "kept": len(kept),
+            "contradicted": sum(c.get("status") == "contradicted" for c in kept),
+            "unsupported": sum(c.get("status") == "unsupported" for c in kept),
+            "endorses_student": sum(bool(c.get("endorses_student")) for c in kept),
+            "dropped": len(dropped),
+            "dropped_by_reason": dict(sorted(reasons.items())),
+        }
+    return view
+
+
 def _sanitize(value: Any) -> Any:
     """JSON-safe copy: non-finite floats become null (JS ``JSON.parse`` rejects NaN/Infinity)."""
     if isinstance(value, float):
@@ -122,10 +150,12 @@ class TurnStreamer:
             "affected_concepts": list(self.result.get("affected_concepts") or []),
             "mastery_write_errors": list(self.result["mastery_write_errors"]),
             "pipeline_warnings": list(self.result["pipeline_warnings"]),
-            "crag": self.result.get("crag") or None,
-            # The live Tutor has no abstention path (Adaptive CH-RAG v2 is bench-only); the field is
-            # reserved so the contract need not change when one is added.
-            "abstained": None,
+            # Structured verdict and counts only; the full CRAG trace stays in self.result["crag"].
+            "crag": client_crag_view(self.result.get("crag")),
+            # Phase 5: True when the retrieval gate (GRAPHMASAL_RETRIEVAL_GATE=v2) sent the fixed
+            # out-of-curriculum message; None when the Tutor did not report it.
+            "abstained": self.result.get("abstained"),
+            "retrieval": self.result.get("retrieval_trace") or None,
             "timing": {"ttft_ms": self.ttft_ms, "final_message_ms": self.final_message_ms,
                        "total_ms": self.total_ms},
             "streamed_tokens": self.streamed_tokens,

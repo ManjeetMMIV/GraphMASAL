@@ -17,6 +17,65 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
   2. Re-seed only the `net` domain (`scripts/seed_all_curricula.py --domain net`) and recompute the `COVERS_CONCEPT` links.
   3. Then retune theta/tau_abstain on val, because a corpus change invalidates the current thresholds.
 
+### Phase 5 findings (2026-12-14; Aura checked read-only in `aura_snapshot-20261214-141419-648373b-s42`)
+
+- **Why it happened.** `scripts/seed_all_curricula.py` points `net` at `Kurose_Ross_TOC_8E.pdf`, the only Networks file in the project. No Networks textbook was ever available locally.
+- **Seeder defects that block a clean re-ingest:**
+  - **Stale chunks.** `doc_id = pdf-<key>-<sha[:10]>`, and chunks are MERGEd and never deleted, so re-seeding with a new PDF would *add* chunks next to the TOC.
+  - **`max_pages` ignored** (see below).
+  - **Linking post-filter.** `COVERS_CONCEPT` linking takes the global vector top-8 and then filters by domain.
+    - A dry run of the TOC with within-domain linking plans 64 links; Aura holds 61 (net-reliable-transfer has 5, every other net concept 8).
+    - The difference is the post-filter dropping net chunks when other domains fill the top 8.
+  - **0.35 floor (confirmed, never binding).** The link floor is applied to Neo4j's vector-index score, which is (1 + cos) / 2.
+    - Evidence: `vector.similarity.cosine` gives 1.0 / 0.5 / 0.0 for same / orthogonal / opposite vectors. Index scores match (1 + cos)/2 to 3.9e-8 (vs. 0.188 max error for raw cos).
+    - So 0.35 means cos ≥ -0.3. The lowest link score in Aura is 0.615 (cos 0.23), so the floor never removed a link: links are purely top-8 per concept.
+    - `tools.Q_TOP_PDF_CHUNK`'s `score > 0.6` means cos > 0.2.
+    - The Phase 5 ingest keeps 0.35 on the same scale for comparability; tightening it is a separate, dev-tuned decision.
+- **Offline coverage of the TOC.** Run `net_coverage-20261214-140322-648373b-s42` used 34 Networks dev questions (router train+val plus RAGAS val; no test item).
+  - 2/34 (5.9%) reach the Phase 1 `tau_abstain` (0.352).
+  - The median best cross-encoder score is 0.0006.
+- **Fix in progress (Phase 5).**
+  - The new `scripts/ingest_domain_corpus.py` provides:
+    - a manifest (`data/corpus_manifest.json`) with sha256 and license;
+    - dry-run by default;
+    - `--apply` only for an `approved` entry, with every source file and the license file pinned and verified, 384-d embeddings, and a live 384-d cosine `pdf_chunk_embedding` index;
+    - a domain-scoped delete and re-link in one transaction. It refuses before deleting if the corpus carries any relationship other than in-domain `HAS_CHUNK`/`COVERS_CONCEPT`, and rolls back if anything outside the target corpus changes: other domains' chunk counts, content and embedding hashes, documents and links; node counts by label and domain; relationship counts by type. It also rolls back if this domain's concepts or edges change, or its new corpus is not exactly as planned;
+    - `summary.json` written on failure too, with the stage and rollback outcome.
+  - The source is Peterson & Davie, *Computer Networks: A Systems Approach* (CC BY 4.0), pinned to commit `ed40b37e`. 10 `.rst` files are in `data/sources/net_systems_approach/`. Sections were chosen a priori from the concept specs, before any coverage run.
+- **P&D dry runs, not applied to Aura.** Coverage was measured on the same 34 dev questions; no test item was used.
+  - **A-priori selection** (`corpus_ingest-20261214-142716-648373b-s42`): 345 chunks, 64 links, 8 per concept.
+  - **Plus `foundation/performance.rst` (dev-informed addition)** (`corpus_ingest-20261214-144002-648373b-s42`, `corpus_version` `pd-sa-v2`): 376 chunks, 64 links.
+    - The links are identical to the a-priori run: no concept covers performance, so the 31 new chunks help query-based retrieval only.
+    - The other 345 chunks have identical text.
+  - Coverage, run `net_coverage-20261214-144150-648373b-s42`:
+
+    | | TOC | P&D a-priori | P&D + performance (dev-informed) |
+    |---|---|---|---|
+    | chunks | 14 | 345 | 376 |
+    | ≥ tau_abstain | 2/34 (5.9%) | 26/34 (76.5%) | 27/34 (79.4%) |
+    | best-CE median | 0.0006 | 0.830 | 0.859 |
+    | best-CE p90 | 0.085 | 0.998 | 0.998 |
+
+  - **Dev-informed label.** `foundation/performance.rst` was added after the a-priori dry run showed that net:21 (queueing vs. propagation delay) missed. It is labelled in the manifest (`dev_informed_additions`).
+    - It changes two questions: net:21 goes from 0.082 to 0.962, and net:44 from 0.017 to 0.043 (still below tau). Other differences are float noise below 1e-7.
+    - Reports must give both columns and must not present the file as part of the a-priori selection.
+  - **The 7 remaining misses:**
+    - 4 are false-statement items (net:33/39/44/47), which a relevance cross-encoder scores low by design.
+    - 3 are not covered by the book: SYN flood/cookies (net:19), ETag/If-None-Match (net:16), and "UDP for streaming and DNS" (net:4), whose best match is generic TCP text.
+- **Byte fidelity of the sources (fixed 2026-12-14, before any apply or commit).**
+  - The first copy came from a Windows clone with `core.autocrlf=true`, so the files were CRLF and their manifest hashes did not match upstream.
+  - All 12 files were replaced with exact upstream bytes from the pinned commit. Their text is identical once CRs are stripped.
+  - `data/sources/.gitattributes` (`* -text`) stops a later checkout from converting them.
+  - `build_chunks` now fails if a pinned source lists a file without a hash, or if the license file's hash changed.
+- **Review decisions (2026-12-14), recorded in the manifest:**
+  - **Chunk count.** Keep the natural P&D chunk count (376, now the largest domain). There is no trimming. Crowding of other domains in the ungated global top-k path, compared with the domain-filtered gate v2, is to be measured and reported.
+  - **Linking.** One uniform rule for all 40 concepts. net-application-protocols links land 7/8 in `foundation/architecture.rst`, not the HTTP/DNS sections. This is kept as is, with no per-concept allowlists.
+  - **Phase 5 question set**, stratified into three groups:
+    - (a) in-domain `retrieve` questions: coverage, gold-chunk retrieval, groundedness, CRAG rewrite/label rate;
+    - (b) in-domain `diagnose` questions: misconception attribution, CRAG false positives, student-claim leakage;
+    - (c) OOD os/api questions: gate abstention at $0 LLM cost.
+    - Coverage metrics use (a) only.
+
 ## 2. Many in-domain questions have no supporting chunk (affects the Phase 5 dataset)
 
 - **What:** the RAGAS question sets were written without checking that the corpus answers them. In full val tuning (run `tune_adaptive_v2-20261212-185816-b1e5f2f-s42`), 7 of the 20 in-domain val questions got no supporting evidence from either branch: best cross-encoder score ≤ 0.03 and context_recall < 0.5.
@@ -124,6 +183,20 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
 - **Bounds:** the caps and strict tool validation in S3 apply whatever the history says.
 - **Fix:** load history server-side from the session store.
 
+### S7. A documents endpoint deletes the whole curriculum corpus (pre-existing; not fixed in Phase 5)
+
+- **What:** `src/api/controllers/documents_controller.py:126-127` runs two unscoped deletes:
+  - `MATCH (c:PDFChunk) DETACH DELETE c`
+  - `MATCH (d:PDFDocument) DETACH DELETE d`
+- **Scope:** these match every `PDFChunk` and `PDFDocument` in the database, not only one student's uploads. That includes the seeded curriculum corpora of all five domains (496 chunks and 5 documents in `aura_snapshot-20261214-141419-648373b-s42`), their `HAS_CHUNK` edges and all 317 `COVERS_CONCEPT` links.
+- **Impact:** one call empties retrieval for every domain. Nothing rolls back, and the corpus must then be re-seeded: `scripts/seed_all_curricula.py`, or `scripts/ingest_domain_corpus.py --apply` once a domain's manifest entry is approved.
+- **Found:** Phase 5 audit of the Networks re-ingest (2026-12-14). Not caused by Phase 5.
+- **Phase 5 decision:** logged only. `documents_controller.py` is not modified in Phase 5.
+- **Fix (later phase):**
+  - scope both deletes to the requesting, authenticated student's own uploads, as lines 97 and 101 already do through `HAS_UPLOADED`;
+  - or remove the endpoint;
+  - keep curriculum chunks out of reach of any student-facing route.
+
 ## Router evaluation data (Phase 4)
 
 - **R1. Five router-eval items appear in v1's few-shot prompt.**
@@ -169,7 +242,58 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
     - Total turn 15,307 → 10,057
   - Final message is the apples-to-apples comparison: the time until the verified text, because v1 streams no draft and its first text is its final text. The pre-specified paired tests (Wilcoxon) cover TTFT (p = 1.0e-24) and Total turn (p = 3.4e-23) only; none is reported for Final message.
   - Report v2's TTFT only together with the 60.7% CRAG-rewrite rate: in those turns the first text a student sees is replaced by a different body.
-  - The 0/6 factual-fix breakdown above comes from the 10-item smoke audit. The test-run texts (`draft_text` / `final_text` in that run's `samples.jsonl`) have not been audited turn by turn; that is Phase 5/6 work.
+  - The 0/6 factual-fix breakdown above comes from the 10-item smoke audit. The full test run is audited turn by turn below (Phase 5).
+
+### C1 (Phase 5): audit of all 85 test-run CRAG rewrites
+
+- **Method.** Zero cost, read only:
+  - The verifier verdicts were recovered from the run's LLM disk cache (`eval/cache/llm_turn_pipeline_v2`): the corrector output equals the logged final body, and the verdict is the `UNGROUNDED` entry just before it. 85/85 were recovered.
+  - Root causes were assigned by hand. A PDF term search separated retrieval misses from corpus gaps.
+  - The rule-based re-run (`eval/audit_crag_rewrites.py`) is run `crag_audit-20261214-135615-648373b-s42` (v2) and `…-135642-…` (v1).
+- **Leakage note.** These outputs come from the Phase 4 router *test* split, and they informed the Phase 5 design. That split is therefore never used to tune or evaluate Phase 5, and `bench_turn_latency` refuses `--split test` with a Phase 5 policy. Phase 5 is measured on dev data (router train+val, RAGAS val) and on a new held-out set.
+- **Primary root cause per rewrite (api / os / net / db / dl / bio / qc = total):**
+  - Unseeded domain: cross-domain context, then a hedge or a topic swap (api:43 and api:47 taught TCP or DB storage instead). 19 / 20 / – / – / – / – / – = **39**
+  - Networks TOC stub, no net evidence (net:20's context was DB concepts). – / – / 5 / – / – / – / – = **5**
+  - Thin context, retrieval miss (the topic is in the ingested PDF pages: Deutsch–Jozsa, heap file, Kozak, mini-batch, broadcast). – / – / – / 1 / 3 / 1 / 1 = **6**
+  - Thin context, corpus gap (the topic is absent: WAL, LRU-K, epoch, decoherence, density matrix, wobble…). – / – / – / 6 / 3 / 2 / 5 = **16**
+  - Verifier blames the **student's** claim on the draft (the bio:32 pattern; 16 found by script, dl:42 and db:29 by hand). – / – / 4 / 1 / 4 / 6 / 2 = **17**
+  - Verifier takes the student's claim **as evidence** (db:33). – / – / – / 1 / – / – / – = **1**
+  - Verifier anchored on the concept-description wording; rewrite neutral (db:42). – / – / – / 1 / – / – / – = **1**
+  - **Genuine fix of a wrong draft: 0.**
+- **db:33 is harmful.**
+  - The draft correctly called pinning temporary.
+  - The verifier read "permanently locking a page into RAM" from the student's message as context.
+  - The final answer now tells the student their misconception is correct.
+- **Side effects over the 85 rewrites:**
+  - Verifier meta-language in the final answer: 53/85 (production detector `src/agents/answer_hygiene.py`; a broader scratch regex gave 62).
+  - Hedges: 45.
+  - Quick Check lost: 51 (82 drafts had one; 31 finals do).
+- **Frozen v1 runs the same CRAG.** Its finals contain meta-language in 53/140 turns (v2: 53/140).
+- **YouTube heading quirk.** The video block was keyed on a generic heading ("Quick check:", "Example:", "Summary", "Conclusion") in 11/140 v2 finals and 1/140 v1 finals.
+- **CLAUDE.md rule 2 gap (fixed in Phase 5).** `bench_turn_latency` logged `retrieved_ids: []` and saved neither the context nor the verdict. It now logs concept and chunk ids, the context and its sha256, the gate score and decision, and the CRAG v2 detail.
+- **Phase 5 fixes:** off by default until dev runs justify them. `GRAPHMASAL_CRAG_POLICY=crag_v1`, `GRAPHMASAL_RETRIEVAL_GATE=off` and `GRAPHMASAL_CONCEPT_VIDEO_LINKS=off` reproduce Phase 4's answer text.
+  - `crag_v2`:
+    - the student's message is a separate, fenced input;
+    - the verdict is strict JSON, and every flagged span must be in the draft;
+    - a span that matches the student's message is dropped only when the draft explicitly attributes or refutes it (the bio:32 pattern, e.g. "… is not correct", "You might think …");
+    - a span the draft repeats as its own, or affirms ("Yes, …", "You're right …"), is kept and marked `endorses_student`, so the db:33 failure (the draft agreeing with the misconception) is flagged, not hidden. Doubtful cases keep the flag;
+    - a contradiction needs evidence quoted verbatim from the first 3,000 characters of the context, the window the verifier saw: at least 24 normalised characters and 4 words;
+    - a rewrite happens only on a contradiction;
+    - an answer with only unsupported claims keeps the draft and gets a fixed note;
+    - a rewrite is rejected, and the draft kept with the note, if it:
+      - contains meta-language;
+      - drops the Quick Check;
+      - collapses;
+      - is identical to the draft;
+      - still contains a contradicted span verbatim.
+    - The client's SSE `turn_meta.crag` carries structured fields and counts only. The verifier's raw output and the quoted claims stay server-side: graph state, the turn log's `crag_trace`, and the bench JSONL.
+  - The video-topic fix (the taught concept, never a generic heading) has its own flag, `GRAPHMASAL_CONCEPT_VIDEO_LINKS=on`, independent of `crag_v2`, so a crag_v1 vs crag_v2 ablation changes one thing. `bench_turn_latency --concept-video-links` sets it and refuses it on `--split test`.
+- **Not byte-identical under the defaults (contract, not answer text):** the Tutor now returns `retrieval_trace` and `abstained`. SSE `turn_meta` therefore gains `retrieval`, and `abstained` is `False` instead of `None` on Tutor turns. The bench summary's `swap_kind_counts` gains `grounding_note: 0`. `SSE_CONTRACT_VERSION` is still 2.
+  - Gate `v2`:
+    - needs a calibration file with `0 < tau_gate < 1`, `tuned_on` dev/val, `calibration_run_id` and `split_hash`, validated at API start-up and graph build;
+    - domain-coherent concepts, with a warning when the top concept has no domain;
+    - query-based excerpts scored exactly over the domain's own chunks, so a large domain cannot crowd a small one out of a global, BINARY-quantised top-k; 0 excerpts raises a warning;
+    - a cross-encoder relevance gate on free questions, which sends a fixed abstention message with no LLM call.
 
 ## Paper Discrepancies for Phase 6
 

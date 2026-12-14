@@ -1,0 +1,3 @@
+# Third-party sources are hashed in data/corpus_manifest.json: keep their bytes exactly as downloaded
+# (no autocrlf line-ending conversion on checkout).
+* -text

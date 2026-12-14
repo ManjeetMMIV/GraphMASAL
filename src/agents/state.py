@@ -50,6 +50,13 @@ class AgentState(TypedDict):
     # CRAG outcome for this turn: {"checked", "corrected", "error"}
     crag: Dict[str, Any]
 
+    # Phase 5: what the Tutor retrieved this turn (policy, concept/chunk ids, gate score and decision)
+    retrieval_trace: Dict[str, Any]
+
+    # Phase 5: True when the retrieval gate found the question out of curriculum and the Tutor sent
+    # the fixed abstention message (no LLM call); False otherwise
+    abstained: bool
+
     # The topic the student wants to learn
     topic: str
 

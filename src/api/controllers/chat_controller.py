@@ -15,6 +15,16 @@ MAX_MESSAGE_CHARS = 4000
 # so Render can bind to the port before hitting memory limits
 _graph_app = None
 
+def _logged_turn_meta(streamer) -> dict | None:
+    """The turn log keeps the full CRAG v2 trace (verifier output, quoted claims) that the client's
+    ``turn_meta.crag`` omits. A crag_v1 turn is logged exactly as before."""
+    meta = streamer.turn_meta
+    crag = streamer.result.get("crag") or {}
+    if meta is not None and crag.get("policy") == "crag_v2":
+        return {**meta, "crag_trace": crag}
+    return meta
+
+
 def _get_graph():
     global _graph_app
     if _graph_app is None:
@@ -119,7 +129,7 @@ async def chat_stream_logic(request: Request, body: ChatRequest, current_user: d
             retrieved_context=result.get("retrieved_context", ""),
             response_time_ms=int(streamer.total_ms) if streamer.total_ms is not None else None,
             model_used=describe_chat_model(),
-            turn_meta=streamer.turn_meta,
+            turn_meta=_logged_turn_meta(streamer),
         )
 
     streamer = TurnStreamer(_get_graph(), state, config=run_cfg, t_start=t_start, after_turn=log_turn)

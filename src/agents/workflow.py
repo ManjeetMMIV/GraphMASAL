@@ -86,7 +86,19 @@ def initial_state(user_input: str, student_id: str, chat_history=None, *, active
 def route_after_router(state: AgentState):
     return state.get("route", "retrieve")
 
+def validate_turn_policies() -> dict:
+    """Phase 5: check every policy flag the Tutor reads, and the retrieval-gate calibration, when the
+    graph is built, so a bad flag or an uncalibrated gate fails at start-up instead of on a turn."""
+    from src.agents.answer_hygiene import get_video_link_policy
+    from src.retrieval.crag import get_crag_policy
+    from src.retrieval.tutor_retrieval import validate_gate_config
+
+    return {"crag_policy": get_crag_policy(), "concept_video_links": get_video_link_policy(),
+            "retrieval_gate": validate_gate_config()}
+
+
 def build_graph():
+    validate_turn_policies()
     # Initialize the graph builder using our strictly typed AgentState
     graph_builder = StateGraph(AgentState)
     

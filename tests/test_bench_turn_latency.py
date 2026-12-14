@@ -260,7 +260,7 @@ def test_summarize_counts_swap_kinds_over_successful_turns():
     for r, kind in zip(recs, ["none", "video_suffix", "video_suffix", "crag_rewrite", "other", "other"]):
         r["swap_kind"] = kind
     s = btl.summarize({"pipeline_v2": recs})["pipeline_v2"]
-    assert s["swap_kind_counts"] == {"none": 1, "video_suffix": 2, "crag_rewrite": 1, "other": 1}
+    assert s["swap_kind_counts"] == {"none": 1, "video_suffix": 2, "grounding_note": 0, "crag_rewrite": 1, "other": 1}
 
 
 def test_v2_turn_failure_raises_instead_of_reporting_a_time():
