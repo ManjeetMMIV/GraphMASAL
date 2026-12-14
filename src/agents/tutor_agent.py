@@ -1,11 +1,22 @@
+import logging
 import urllib.parse
 
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 
+from src.agents import concepts
+from src.agents.guardrails import (CORRECT_CHECK_TOOL, MAX_TUTOR_CORRECT_CHECKS_PER_TURN, UNTRUSTED_NOTE,
+                                   CorrectCheckToolArgs, collect_pipeline_warnings, fence_untrusted,
+                                   validated_tool_calls)
 from src.agents.llm import get_chat_model
+from src.agents.router_v2 import CONTINUATION_SIGNALS
 from src.agents.state import AgentState
-from src.agents.tools import hybrid_retrieval_tool, store_memory_tool
+from src.agents.tools import _managed_connection, hybrid_retrieval_tool, record_correct_check_tool
 from src.mastery.store import UnknownConceptError
+
+# Callback tag on the Tutor's answer-generating LLM calls. The SSE layer streams tokens only from
+# calls carrying it, so CRAG, compression, the Router and the Diagnoser never leak tokens.
+TUTOR_ANSWER_TAG = "tutor_answer"
+ANSWER_CONFIG = {"tags": [TUTOR_ANSWER_TAG]}
 
 
 def _make_youtube_links(concept_name: str) -> str:
@@ -83,10 +94,9 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
     pace_block = _PACE_INSTRUCTIONS.get(pace, _PACE_INSTRUCTIONS["normal"])
 
     # Determine if this is a "start/continue" signal or an actual question
-    START_SIGNALS = {"lets start", "let's start", "yes", "ok", "okay", "sure",
-                     "go ahead", "start", "begin", "continue", "next", "proceed",
-                     "ready", "i'm ready", "yep", "yeah", "alright", "got it"}
-    is_continuation = user_input.strip().lower() in START_SIGNALS
+    # (the signal set now lives in router_v2, whose Tier-1 rule uses the same test)
+    is_continuation = user_input.strip().lower() in CONTINUATION_SIGNALS
+    pipeline_warnings = []
 
     # ------------------------------------------------------------------ #
     # Build retrieval query + concept ID mapping for the LLM
@@ -99,23 +109,21 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
     # Pre-fetch concept ID → name mapping for the entire active plan
     if active_plan:
         try:
-            import os as _os
-            from src.graph.db import Neo4jConnection as _Neo4jConn
-            _conn = _Neo4jConn(
-                _os.getenv("NEO4J_URI", ""),
-                _os.getenv("NEO4J_USERNAME", ""),
-                _os.getenv("NEO4J_PASSWORD", ""),
-            )
-            rows = _conn.query(
-                "UNWIND $ids AS cid MATCH (c:Concept {id: cid}) RETURN c.id AS id, c.name AS name, c.description AS desc",
-                {"ids": active_plan}
-            )
-            _conn.close()
+            # Phase 4: the shared pooled connection instead of a new driver per turn.
+            with _managed_connection() as _conn:
+                rows = _conn.query(
+                    "UNWIND $ids AS cid MATCH (c:Concept {id: cid}) RETURN c.id AS id, c.name AS name, c.description AS desc",
+                    {"ids": active_plan}
+                )
+            if rows is None:
+                # The frozen db layer returns None when the query raised (it only prints the error).
+                pipeline_warnings.append({"stage": "tutor_concept_map",
+                                          "error": "active-plan concept lookup failed (query returned None)"})
             for r in (rows or []):
                 concept_id_map[r["name"]] = r["id"]
         except Exception as _e:
-            import logging as _logging
-            _logging.warning(f"Tutor: could not load concept ID map: {_e}")
+            logging.warning(f"Tutor: could not load concept ID map: {_e}")
+            pipeline_warnings.append({"stage": "tutor_concept_map", "error": f"{type(_e).__name__}: {_e}"})
 
     if state.get("misconception_detected", False):
         affected = state.get("affected_concepts", [])
@@ -145,24 +153,35 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
         query = user_input
 
     print(f"Tutor invoking hybrid retrieval with query: '{query[:80]}...'")
-    retrieval_context = hybrid_retrieval_tool.invoke({
-        "query": query,
-        "student_id": student_id,
-    })
+    # Enrichment and compression failures inside the tool (worker threads included) are collected
+    # here and surfaced, instead of silently falling back.
+    with collect_pipeline_warnings() as retrieval_warnings:
+        retrieval_context = hybrid_retrieval_tool.invoke({
+            "query": query,
+            "student_id": student_id,
+        })
+    pipeline_warnings.extend(retrieval_warnings)
 
     # ------------------------------------------------------------------ #
     # Build the system prompt
     # ------------------------------------------------------------------ #
+    # Phase 4: memories and retrieved documents can contain text a student (or a document author)
+    # wrote, so they enter the prompt as fenced, explicitly untrusted data.
+    fenced_memory = fence_untrusted(memory_context, "long_term_memory")
+    fenced_retrieval = fence_untrusted(retrieval_context, "knowledge_graph_retrieval")
     if state.get("misconception_detected", False):
         affected = state.get("affected_concepts", [])
         paths = "\n".join(state.get("learning_paths", []))
         system_prompt = f"""You are an expert, structured AI tutor. The student is: {student_id}.
 {pace_block}
-Long-term memory: {memory_context}
+{UNTRUSTED_NOTE}
+Long-term memory:
+{fenced_memory}
 
 The student has a misconception about: {affected}.
 Their mastery estimate for these concepts has been lowered.
-Knowledge context: {retrieval_context}
+Knowledge context:
+{fenced_retrieval}
 Recommended learning path: {paths}
 
 TEACHING RULES — follow these strictly:
@@ -205,8 +224,11 @@ Do NOT pass display names like "What is Motion?". Pass the concept_id like "what
 
         system_prompt = f"""You are an expert, proactive AI tutor. The student is: {student_id}.
 {pace_block}
-Long-term memory: {memory_context}
-Knowledge retrieved from the Knowledge Graph: {retrieval_context}
+{UNTRUSTED_NOTE}
+Long-term memory:
+{fenced_memory}
+Knowledge retrieved from the Knowledge Graph:
+{fenced_retrieval}
 {plan_section}{concept_id_reference}
 TEACHING RULES — follow these strictly at ALL TIMES:
 1. You are a TEACHER, not a chatbot. When the student signals they are ready (says "yes", "ok", "lets start", "next", etc.), DO NOT ask them what topic to start with. IMMEDIATELY begin teaching the next logical piece of content.
@@ -227,52 +249,42 @@ TEACHING RULES — follow these strictly at ALL TIMES:
     # ------------------------------------------------------------------ #
     # Invoke LLM with full conversation history and tools
     # ------------------------------------------------------------------ #
-    from src.agents.tools import record_correct_check_tool
     llm_with_tools = llm.bind_tools([record_correct_check_tool])
     messages = _build_messages_with_history(system_prompt, chat_history, user_input)
 
     print("Tutor is generating teaching response...")
-    response = llm_with_tools.invoke(messages)
+    response = llm_with_tools.invoke(messages, config=ANSWER_CONFIG)
 
-    # Process tool calls if the tutor recorded a correct Quick Check
+    # Validate every tool call before any write (wrong tool name, unparseable call or bad
+    # arguments raise LLMOutputError and nothing is recorded).
+    calls = validated_tool_calls(response, agent="Tutor", tool_name=CORRECT_CHECK_TOOL,
+                                 args_model=CorrectCheckToolArgs)
     final_content = response.content
     mastery_write_errors = []
-    tool_results = {}
-    if response.tool_calls:
-        print(f"Tutor invoked {len(response.tool_calls)} tools for mastery update.")
-        for tool_call in response.tool_calls:
-            print(f" -> Calling {tool_call['name']} with args: {tool_call['args']}")
-            # The evidence always goes to this turn's student, as in the Diagnoser. An LLM-supplied
-            # student_id is ignored: the store MERGEs the Student node, so a hallucinated id would
-            # otherwise create a phantom student and record the check there.
-            llm_student_id = tool_call["args"].get("student_id")
-            if llm_student_id not in (None, student_id):
-                print(f"Tutor: ignoring LLM-supplied student_id {llm_student_id!r}; recording for {student_id!r}")
-            tool_args = {"student_id": student_id, "concept_id": tool_call["args"].get("concept_id")}
-            try:
-                tool_results[tool_call["id"]] = record_correct_check_tool.invoke(tool_args)
-            except UnknownConceptError as exc:
-                # Unknown concept id: skip this write, surface it, keep the turn going.
-                print(f"Tutor: WARNING mastery not recorded: {exc}")
-                mastery_write_errors.append({"agent": "Tutor", "concept_id": str(tool_args["concept_id"]),
-                                             "error": str(exc)})
-                tool_results[tool_call["id"]] = f"Not recorded: {exc}"
+    tool_results = _record_correct_checks(calls, student_id, mastery_write_errors)
 
-        # If the LLM only returned a tool call and no text, we need to prompt it again
-        # to generate the congratulatory message and the next concept.
+    # If the LLM only returned a tool call and no text, prompt it once more for the
+    # congratulatory message and the next concept. That follow-up is the last LLM call: any tool
+    # call it makes is not executed, only surfaced.
+    if calls and not final_content:
+        messages.append(response)  # Add the AIMessage with tool_calls
+        # Tell the LLM what the tool actually did
+        for call_id, _ in calls:
+            messages.append(ToolMessage(content=tool_results[call_id], tool_call_id=call_id))
+        print("Tutor generating follow-up response after tool call...")
+        followup = llm_with_tools.invoke(messages, config=ANSWER_CONFIG)
+        final_content = followup.content
+        if getattr(followup, "tool_calls", None) or getattr(followup, "invalid_tool_calls", None):
+            n = len(followup.tool_calls or []) + len(followup.invalid_tool_calls or [])
+            pipeline_warnings.append({"stage": "tutor_followup",
+                                      "error": f"follow-up made {n} tool call(s); not executed (one write round per turn)"})
         if not final_content:
-            messages.append(response) # Add the AIMessage with tool_calls
-            # Tell the LLM what the tool actually did
-            from langchain_core.messages import ToolMessage
-            for tc in response.tool_calls:
-                messages.append(ToolMessage(content=tool_results[tc["id"]], tool_call_id=tc["id"]))
-            print("Tutor generating follow-up response after tool call...")
-            followup = llm_with_tools.invoke(messages)
-            final_content = followup.content
+            pipeline_warnings.append({"stage": "tutor_followup", "error": "follow-up returned no text"})
 
     # ------------------------------------------------------------------ #
     # CRAG Self-Correction: verify answer is grounded in context
     # ------------------------------------------------------------------ #
+    crag = {"checked": False, "corrected": False, "error": None, "skipped": None}
     if final_content and retrieval_context and len(final_content) > 100:
         try:
             from src.retrieval.crag import verify_and_correct
@@ -282,13 +294,24 @@ TEACHING RULES — follow these strictly at ALL TIMES:
                 context=retrieval_context,
                 max_retries=1,
             )
+            crag["error"] = crag_result.get("error")
+            crag["checked"] = crag["error"] is None or crag["error"].startswith("corrector")
             if crag_result["was_corrected"]:
                 print(f"CRAG: Answer was corrected (verification: {crag_result['verification'][:80]}...)")
                 final_content = crag_result["answer"]
+                crag["corrected"] = True
+            elif crag["error"]:
+                print(f"CRAG: {crag['error']}")
             else:
                 print("CRAG: Answer verified as grounded.")
         except Exception as _crag_err:
-            print(f"CRAG: Verification skipped ({_crag_err})")
+            logging.exception("CRAG failed; the unverified answer is used")
+            crag["error"] = f"{type(_crag_err).__name__}: {_crag_err}"
+        if crag["error"]:
+            pipeline_warnings.append({"stage": "crag", "error": crag["error"]})
+    else:
+        crag["skipped"] = ("no answer" if not final_content else "no retrieval context" if not retrieval_context
+                           else "answer of 100 characters or fewer")
 
     # ------------------------------------------------------------------ #
     # Append YouTube suggestions when a new concept is introduced
@@ -319,22 +342,61 @@ TEACHING RULES — follow these strictly at ALL TIMES:
     updated_chat_history.append({"role": "user", "content": user_input})
     updated_chat_history.append({"role": "assistant", "content": final_content})
 
-    memory_topics = state.get("affected_concepts", []) or [state.get("route", "retrieve")]
-    store_memory_tool.invoke({
-        "student_id": student_id,
-        "memory_type": state.get("route", "retrieve"),
-        "content": (
-            f"User said: {user_input} | "
-            f"Route: {state.get('route', 'retrieve')} | "
-            f"Tutor taught: {final_content[:300]}"
-        ),
-        "topics": ", ".join(memory_topics),
-        "importance": 0.8 if state.get("misconception_detected", False) else 0.5,
-    })
-
+    # The long-term memory write moved to the MemoryWriter node (src.agents.memory_agent), which
+    # runs after the final message has been streamed.
     return {
         "final_response": final_content,
         "retrieved_context": retrieval_context,
         "chat_history": updated_chat_history,
         "mastery_write_errors": mastery_write_errors,
+        "pipeline_warnings": pipeline_warnings,
+        "crag": crag,
     }
+
+
+def _record_correct_checks(calls, student_id: str, mastery_write_errors: list) -> dict:
+    """Record validated correct-check calls; return the tool result text per call id.
+
+    Every concept reference must resolve exactly against the active curriculum graph. Unknown
+    references and calls beyond the per-turn cap are skipped and surfaced. The evidence always goes
+    to this turn's student: an LLM-supplied ``student_id`` is ignored (the store MERGEs the Student
+    node, so a hallucinated id would otherwise create a phantom student).
+    """
+    tool_results: dict = {}
+    if not calls:
+        return tool_results
+    print(f"Tutor invoked {len(calls)} tools for mastery update.")
+    catalog = concepts.get_active_catalog()
+    recorded: list = []
+    for call_id, args in calls:
+        print(f" -> Calling {CORRECT_CHECK_TOOL} with args: {args.model_dump()}")
+        if args.student_id not in (None, student_id):
+            print(f"Tutor: ignoring LLM-supplied student_id {args.student_id!r}; recording for {student_id!r}")
+        try:
+            concept_id = catalog.resolve_id(args.concept_id)
+        except UnknownConceptError as exc:
+            # Unknown concept id: skip this write, surface it, keep the turn going.
+            print(f"Tutor: WARNING mastery not recorded: {exc}")
+            mastery_write_errors.append({"agent": "Tutor", "concept_id": args.concept_id, "error": str(exc)})
+            tool_results[call_id] = f"Not recorded: {exc}"
+            continue
+        if concept_id in recorded:
+            tool_results[call_id] = f"Already recorded this turn for {concept_id!r}; counted once."
+            continue
+        if len(recorded) >= MAX_TUTOR_CORRECT_CHECKS_PER_TURN:
+            error = (f"per-turn cap: the Tutor records at most {MAX_TUTOR_CORRECT_CHECKS_PER_TURN} correct check per "
+                     f"turn; {concept_id!r} was not recorded")
+            print(f"Tutor: WARNING {error}")
+            mastery_write_errors.append({"agent": "Tutor", "concept_id": concept_id, "error": error})
+            tool_results[call_id] = f"Not recorded: {error}"
+            continue
+        try:
+            tool_results[call_id] = record_correct_check_tool.invoke({"student_id": student_id, "concept_id": concept_id})
+        except UnknownConceptError as exc:
+            # The concept left the graph after the catalog was read. Every other error propagates.
+            print(f"Tutor: WARNING mastery not recorded: {exc}")
+            mastery_write_errors.append({"agent": "Tutor", "concept_id": concept_id, "error": str(exc)})
+            tool_results[call_id] = f"Not recorded: {exc}"
+            continue
+        recorded.append(concept_id)
+    return tool_results

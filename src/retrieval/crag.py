@@ -36,7 +36,11 @@ def verify_and_correct(
             "answer": str,          # Final (possibly corrected) answer
             "was_corrected": bool,  # Whether correction was applied
             "verification": str,    # Verifier's assessment
+            "error": str | None,    # Phase 4: why a step failed (verifier or corrector), else None
         }
+
+    An LLM failure still returns the original answer, as before, but it is reported in ``error``
+    instead of only in the free-text ``verification`` field, so callers can surface it.
     """
     llm = get_chat_model(temperature=0.0)
 
@@ -65,12 +69,13 @@ Your verdict:"""
 
     try:
         verification = llm.invoke(messages).content.strip()
-    except Exception:
+    except Exception as exc:
         # If verification fails, return original answer
         return {
             "answer": answer,
             "was_corrected": False,
             "verification": "Verification skipped (LLM error)",
+            "error": f"verifier: {type(exc).__name__}: {exc}",
         }
 
     # ── Step 2: If grounded, return as-is ─────────────────────────────────
@@ -79,6 +84,7 @@ Your verdict:"""
             "answer": answer,
             "was_corrected": False,
             "verification": verification,
+            "error": None,
         }
 
     # ── Step 3: Regenerate with correction instruction ────────────────────
@@ -87,6 +93,7 @@ Your verdict:"""
             "answer": answer,
             "was_corrected": False,
             "verification": verification,
+            "error": None,
         }
 
     correction_prompt = f"""You are an expert tutor. You previously generated an answer that contained ungrounded claims.
@@ -117,15 +124,17 @@ Corrected answer:"""
 
     try:
         corrected = llm.invoke(messages).content.strip()
-    except Exception:
+    except Exception as exc:
         return {
             "answer": answer,
             "was_corrected": False,
             "verification": verification,
+            "error": f"corrector: {type(exc).__name__}: {exc}",
         }
 
     return {
         "answer": corrected,
         "was_corrected": True,
         "verification": verification,
+        "error": None,
     }

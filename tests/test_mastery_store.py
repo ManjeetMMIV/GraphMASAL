@@ -334,14 +334,16 @@ class FakeLLM:
     def __init__(self, responses):
         self.responses = list(responses)
         self.calls: list[list] = []
+        self.configs: list = []
         self.bound: list[str] = []
 
     def bind_tools(self, tools):
         self.bound = [t.name for t in tools]
         return self
 
-    def invoke(self, messages):
+    def invoke(self, messages, config=None, **kwargs):
         self.calls.append(list(messages))
+        self.configs.append(config)
         return self.responses.pop(0)
 
 
@@ -351,13 +353,14 @@ def tool_call(name, i=1, **args):
 
 @pytest.fixture
 def agent_env(monkeypatch):
-    """Routes every tools._managed_connection() to one fake graph."""
-    import src.agents.diagnoser_agent as diag
+    """Routes every tools._managed_connection() to one fake graph, whose concepts are the active catalog."""
+    import src.agents.concepts as concepts
     import src.agents.tools as tools
 
     g = chain_graph({GD: 0.9, BP: 0.9, MLP: 0.9}, student="stu")
     monkeypatch.setattr(tools, "get_connection", lambda: FakeConn(g))
-    monkeypatch.setattr(diag, "_get_concepts_list", lambda: [{"id": c, "name": n, "desc": ""} for c, n in CHAIN.items()])
+    catalog = concepts.ConceptCatalog.from_rows([{"id": c, "name": n, "description": ""} for c, n in CHAIN.items()])
+    monkeypatch.setattr(concepts, "get_active_catalog", lambda **kw: catalog)
     return g
 
 
@@ -456,7 +459,6 @@ def run_tutor(monkeypatch, first_calls, followup="Correct! Next we cover MLPs.",
     llm = FakeLLM([AIMessage(content="", tool_calls=first_calls), AIMessage(content=followup)])
     monkeypatch.setattr(tutor, "get_chat_model", lambda **kw: llm)
     monkeypatch.setattr(tutor, "hybrid_retrieval_tool", SimpleNamespace(invoke=lambda args: ""))
-    monkeypatch.setattr(tutor, "store_memory_tool", SimpleNamespace(invoke=lambda args: "ok"))
     out = tutor.tutor_node({"student_id": "stu", "user_input": "It applies the chain rule backwards",
                             "chat_history": [], "learning_pace": "normal", **state})
     return out, llm
@@ -507,7 +509,7 @@ def test_tutor_and_diagnoser_errors_accumulate_in_state():
 
     from src.agents.workflow import build_graph
 
-    assert {"Router", "Diagnoser", "Planner", "Tutor"} <= set(build_graph().get_graph().nodes)
+    assert {"Router", "MemoryRecall", "Diagnoser", "Planner", "Tutor", "MemoryWriter"} <= set(build_graph().get_graph().nodes)
 
 
 # --------------------------------------------------------------------------- #

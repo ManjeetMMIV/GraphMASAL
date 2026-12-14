@@ -618,7 +618,7 @@ function appendMessage(role, content) {
                 <i class="fa-regular fa-user"></i>
             </div>
             <div class="bg-primary/90 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-[80%] text-sm leading-relaxed shadow-md chat-bubble">
-                ${marked.parse(content)}
+                ${renderMarkdown(content)}
             </div>`;
     } else {
         div.innerHTML = `
@@ -626,7 +626,7 @@ function appendMessage(role, content) {
                 <i class="fa-solid fa-robot"></i>
             </div>
             <div class="bg-card border border-border rounded-2xl rounded-tl-none px-4 py-3 max-w-[80%] text-sm leading-relaxed text-slate-800 shadow-sm chat-bubble">
-                ${content ? marked.parse(content) : typingDots()}
+                ${content ? renderMarkdown(content) : typingDots()}
             </div>`;
     }
 
@@ -676,58 +676,116 @@ chatForm.addEventListener('submit', async (e) => {
             }),
         });
 
-        if (!res.ok) throw new Error('API error');
+        if (!res.ok) {
+            // 403 (not your session), 422 (empty or oversized message), ...: show the server's reason.
+            let detail = `API error (${res.status})`;
+            try {
+                const errData = await res.json();
+                if (errData && errData.detail) {
+                    detail = typeof errData.detail === 'string' ? errData.detail : JSON.stringify(errData.detail);
+                }
+            } catch (_) {}
+            const apiErr = new Error(detail);
+            apiErr.isApiError = true;
+            throw apiErr;
+        }
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder('utf-8');
         let fullResponse = '';
+        let draft = '';
+        let turnError = null;
+        let sawDone = false;
+        let renderQueued = false;
         bubbleContent.innerHTML = ''; // strip typing dots
 
+        // Tokens can arrive faster than the screen refreshes: re-render the draft once per frame.
+        const renderDraft = () => {
+            if (renderQueued) return;
+            renderQueued = true;
+            requestAnimationFrame(() => {
+                renderQueued = false;
+                if (fullResponse || turnError) return;  // the final message already replaced the draft
+                bubbleContent.innerHTML = renderMarkdown(draft);  // sanitized (public/js/safe_html.js)
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            });
+        };
+
+        const handleEvent = (eventType, dataStr) => {
+            let data;
+            try {
+                data = JSON.parse(dataStr);
+            } catch (parseErr) {
+                console.warn('Unparseable SSE data for event', eventType, dataStr);
+                return;
+            }
+            if (eventType === 'node_update') {
+                updateAgentBar(String(data.node || '').toLowerCase());
+                appendTraceEntry(data.node, data.state);
+
+            } else if (eventType === 'token') {
+                draft += data.delta || '';
+                renderDraft();
+
+            } else if (eventType === 'message') {
+                // The authoritative final answer: it replaces the streamed draft (CRAG may have
+                // corrected it, and video suggestions are appended).
+                fullResponse = data.content;
+                bubbleContent.innerHTML = renderMarkdown(fullResponse);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            } else if (eventType === 'warning') {
+                console.warn('Tutor pipeline warning:', data);
+                appendTraceEntry('warning', data);
+
+            } else if (eventType === 'turn_meta') {
+                appendTraceEntry('turn_meta', data);
+                appendTurnMeta(assistantDiv, data);
+
+            } else if (eventType === 'done') {
+                sawDone = true;
+                resetAgentBar();
+
+            } else if (eventType === 'error') {
+                turnError = data.detail || 'Unknown error';
+                if (!fullResponse) {
+                    // No answer yet: the error replaces the draft. An answer that already
+                    // arrived stays visible, with the error noted under it (finalizeTurn).
+                    const errSpan = document.createElement('span');
+                    errSpan.className = 'text-red-400';
+                    errSpan.textContent = `Error: ${turnError}`;
+                    bubbleContent.replaceChildren(errSpan);
+                }
+                resetAgentBar();
+            }
+        };
+
+        // SSE framing (buffered across network chunks; CRLF-safe): public/js/sse_parser.js
+        const parser = createSseParser(handleEvent);
         while (true) {
             const { value, done } = await reader.read();
-            if (done) break;
-
-            const chunk = decoder.decode(value, { stream: true });
-            const lines = chunk.split('\n');
-
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-                if (!line.startsWith('event: ')) continue;
-
-                const eventType = line.substring(7).trim();
-                const dataLine = lines[i + 1];
-                if (!dataLine?.startsWith('data: ')) continue;
-                const dataStr = dataLine.substring(6).trim();
-
-                if (eventType === 'node_update') {
-                    const data = JSON.parse(dataStr);
-                    updateAgentBar(data.node.toLowerCase());
-                    appendTraceEntry(data.node, data.state);
-
-                } else if (eventType === 'message') {
-                    const data = JSON.parse(dataStr);
-                    fullResponse = data.content;
-                    bubbleContent.innerHTML = marked.parse(fullResponse);
-                    chatContainer.scrollTop = chatContainer.scrollHeight;
-
-                } else if (eventType === 'done') {
-                    resetAgentBar();
-
-                } else if (eventType === 'error') {
-                    bubbleContent.innerHTML = `<span class="text-red-400">Error: ${JSON.parse(dataStr).detail}</span>`;
-                    resetAgentBar();
-                }
-
-                i++; // skip data line
+            if (done) {
+                parser.end(decoder.decode());
+                break;
             }
+            parser.push(decoder.decode(value, { stream: true }));
         }
 
-        // Commit to local history
-        state.chatHistory.push({ role: 'user', content: text });
-        state.chatHistory.push({ role: 'assistant', content: fullResponse || 'Workflow completed.' });
-
-        if (!fullResponse) {
-            bubbleContent.innerHTML = marked.parse('Workflow completed with no specific output.');
+        // How the turn ended decides what is shown and what is committed (public/js/chat_turn.js).
+        // An unverified draft from an interrupted stream is never committed as a finished turn.
+        const outcome = finalizeTurn({ sawDone, turnError, finalMessage: fullResponse, draft });
+        if (outcome.displayMarkdown !== null) {
+            bubbleContent.innerHTML = renderMarkdown(outcome.displayMarkdown);
+        }
+        if (outcome.notice) {
+            appendTurnNotice(assistantDiv, outcome.notice, outcome.status);
+        }
+        if (outcome.status === 'interrupted') {
+            resetAgentBar();
+        }
+        if (outcome.commit) {
+            state.chatHistory.push({ role: 'user', content: text });
+            state.chatHistory.push({ role: 'assistant', content: outcome.assistantContent });
         }
 
         // Refresh sidebar + graph after turn completes
@@ -736,7 +794,10 @@ chatForm.addEventListener('submit', async (e) => {
         refreshGraphAfterTurn();  // silently re-fetches mastery, updates graph colors live
 
     } catch (err) {
-        bubbleContent.innerHTML = `<span class="text-red-400">Connection error. Is the server running?</span>`;
+        const errSpan = document.createElement('span');
+        errSpan.className = 'text-red-400';
+        errSpan.textContent = err && err.isApiError ? `Error: ${err.message}` : 'Connection error. Is the server running?';
+        bubbleContent.replaceChildren(errSpan);
         resetAgentBar();
     } finally {
         state.isProcessing = false;
@@ -759,6 +820,8 @@ const FRIENDLY_STATUSES = {
 
 function updateAgentBar(activeNode) {
     const nodeKey = (activeNode || '').toLowerCase();
+    // Nodes without a chip (memoryrecall, memorywriter) must not mark every chip as done.
+    if (!AGENT_ORDER.includes(nodeKey)) return;
     const chips = agentPipeline.querySelectorAll('.agent-chip');
     let foundActive = false;
     chips.forEach(chip => {
@@ -782,15 +845,50 @@ function resetAgentBar() {
     agentPipeline.querySelectorAll('.agent-chip').forEach(c => c.classList.remove('active', 'done'));
 }
 
+// A warning line under an assistant bubble (interrupted stream, error after the answer). Text only.
+function appendTurnNotice(messageDiv, text, status) {
+    if (!messageDiv || !text) return;
+    const note = document.createElement('div');
+    note.className = `turn-notice text-[11px] mt-1 font-medium ${status === 'error' ? 'text-red-500' : 'text-amber-600'}`;
+    note.textContent = `⚠ ${text}`;
+    const bubble = messageDiv.querySelector('.chat-bubble');
+    (bubble && bubble.parentElement ? bubble.parentElement : messageDiv).appendChild(note);
+}
+
+// A one-line routing/latency footnote under an assistant bubble, from the SSE turn_meta event.
+function appendTurnMeta(messageDiv, meta) {
+    if (!messageDiv || !meta) return;
+    const rm = meta.route_meta || {};
+    const parts = [];
+    if (meta.route) parts.push(`route: ${meta.route}`);
+    if (rm.tier) parts.push(rm.decided_by === 'rule' ? `tier 1 (${rm.rule})` : `tier ${rm.tier}`);
+    const t = meta.timing || {};
+    if (typeof t.ttft_ms === 'number') parts.push(`first text ${(t.ttft_ms / 1000).toFixed(1)} s`);
+    if (typeof t.total_ms === 'number') parts.push(`total ${(t.total_ms / 1000).toFixed(1)} s`);
+    if ((meta.mastery_write_errors || []).length) parts.push(`${meta.mastery_write_errors.length} mastery write(s) skipped`);
+    if ((meta.pipeline_warnings || []).length) parts.push(`${meta.pipeline_warnings.length} warning(s)`);
+    if (!parts.length) return;
+    const note = document.createElement('div');
+    note.className = 'turn-meta text-[10px] text-slate-500 mt-1';
+    note.textContent = parts.join(' · ');
+    const bubble = messageDiv.querySelector('.chat-bubble');
+    (bubble && bubble.parentElement ? bubble.parentElement : messageDiv).appendChild(note);
+}
+
 // ------------------------------------------------------------------ //
 // Trace Panel
 // ------------------------------------------------------------------ //
 function appendTraceEntry(node, stateObj) {
     const div = document.createElement('div');
     div.className = 'flex gap-1.5';
-    div.innerHTML = `
-        <span class="text-indigo-400 font-bold flex-shrink-0">[${node}]</span>
-        <span class="text-gray-500 break-all">${JSON.stringify(stateObj)}</span>`;
+    // textContent, not innerHTML: node state carries LLM- and user-derived text.
+    const label = document.createElement('span');
+    label.className = 'text-indigo-400 font-bold flex-shrink-0';
+    label.textContent = `[${node}]`;
+    const body = document.createElement('span');
+    body.className = 'text-gray-500 break-all';
+    body.textContent = JSON.stringify(stateObj);
+    div.append(label, body);
     traceLogs.appendChild(div);
     traceLogs.scrollTop = traceLogs.scrollHeight;
 }
@@ -1593,7 +1691,7 @@ function showNotesModal(conceptName, notesMarkdown) {
             </div>
             <!-- Content -->
             <div id="notesContent" style="padding:24px 28px; overflow-y:auto; flex:1; font-size:0.875rem; line-height:1.7; color:#334155;" class="custom-scrollbar prose prose-sm max-w-none">
-                ${marked.parse(notesMarkdown)}
+                ${renderMarkdown(notesMarkdown)}
             </div>
         </div>
     `;
@@ -2211,7 +2309,7 @@ function renderStudentProgress(data) {
                 <div>
                     <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">Tutor Guidance / Explanation</span>
                     <div class="text-xs text-slate-700 mt-1 chat-bubble max-w-none bg-white border border-border p-2.5 rounded-xl leading-relaxed">
-                        ${marked.parse(d.final_response)}
+                        ${renderMarkdown(d.final_response)}
                     </div>
                 </div>
                 ${d.affected_concepts && d.affected_concepts.length > 0 ? `
@@ -2241,7 +2339,7 @@ function renderStudentProgress(data) {
                 <div class="flex items-start gap-1.5">
                     <span class="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider mt-0.5 flex-shrink-0 w-8">Tutor:</span>
                     <div class="text-xs text-slate-700 chat-bubble max-w-none p-0 bg-transparent border-none leading-relaxed">
-                        ${marked.parse(turn.final_response)}
+                        ${renderMarkdown(turn.final_response)}
                     </div>
                 </div>
             </div>

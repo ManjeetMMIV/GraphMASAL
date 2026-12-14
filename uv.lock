@@ -588,6 +588,7 @@ dependencies = [
 dev = [
     { name = "matplotlib" },
     { name = "pytest" },
+    { name = "scikit-learn" },
 ]
 
 [package.metadata]
@@ -625,6 +626,7 @@ requires-dist = [
 dev = [
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pytest", specifier = ">=9.2.0" },
+    { name = "scikit-learn", specifier = ">=1.8.0" },
 ]
 
 [[package]]

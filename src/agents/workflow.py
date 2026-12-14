@@ -44,9 +44,43 @@ from src.agents.llm import describe_chat_model
 from src.agents.state import AgentState
 from src.agents.router_agent import router_node
 from src.agents.diagnoser_agent import diagnoser_node
+from src.agents.memory_agent import memory_recall_node, memory_writer_node
 from src.agents.planner_agent import planner_node
 from src.agents.tutor_agent import tutor_node
 from src.storage.qa_store import init_db, log_qa_turn
+
+# The longest path (Router -> Diagnoser -> Planner -> Tutor -> MemoryWriter) takes 5 supersteps,
+# which LangGraph runs under any recursion_limit >= 6. Its default limit is 10000, i.e. effectively
+# unbounded, so every entry point (API, CLI, benches) runs a turn with this cap via turn_run_config().
+MAX_GRAPH_STEPS = 10
+
+
+def turn_run_config(config: dict | None = None) -> dict:
+    """A per-turn run config with the step cap applied (any caller value is overridden)."""
+    return {**(config or {}), "recursion_limit": MAX_GRAPH_STEPS}
+
+
+def initial_state(user_input: str, student_id: str, chat_history=None, *, active_plan=None,
+                  topic: str = "", learning_pace: str = "normal") -> dict:
+    """The initial AgentState for one turn (the API, the CLI and the benches all build it here)."""
+    return {
+        "student_id": student_id,
+        "user_input": user_input,
+        "chat_history": [dict(m) for m in (chat_history or [])],
+        "route": "retrieve",
+        "route_reason": "",
+        "route_meta": {},
+        "misconception_detected": False,
+        "affected_concepts": [],
+        "learning_paths": [],
+        "retrieved_context": "",
+        "long_term_memory": "",
+        "final_response": "",
+        "crag": {},
+        "active_plan": list(active_plan or []),
+        "topic": topic,
+        "learning_pace": learning_pace,
+    }
 
 
 def route_after_router(state: AgentState):
@@ -58,15 +92,19 @@ def build_graph():
     
     # 1. Add all our agent nodes
     graph_builder.add_node("Router", router_node)
+    graph_builder.add_node("MemoryRecall", memory_recall_node)
     graph_builder.add_node("Diagnoser", diagnoser_node)
     graph_builder.add_node("Planner", planner_node)
     graph_builder.add_node("Tutor", tutor_node)
+    graph_builder.add_node("MemoryWriter", memory_writer_node)
     
     # 2. Define the workflow order
-    # START -> Router
-    # Router -> "diagnose" -> Diagnoser -> Planner -> Tutor
-    # Router -> "retrieve" -> Planner -> Tutor
+    # START -> Router and, in parallel, START -> MemoryRecall
+    # Router -> "diagnose" -> Diagnoser -> Planner
+    # Router -> "retrieve" -> Planner
+    # (Planner + MemoryRecall) -> Tutor -> MemoryWriter -> END
     graph_builder.add_edge(START, "Router")
+    graph_builder.add_edge(START, "MemoryRecall")
     graph_builder.add_conditional_edges(
         "Router",
         route_after_router,
@@ -76,8 +114,10 @@ def build_graph():
         },
     )
     graph_builder.add_edge("Diagnoser", "Planner")
-    graph_builder.add_edge("Planner", "Tutor")
-    graph_builder.add_edge("Tutor", END)
+    # The Tutor waits for both branches: the plan and the recalled memory.
+    graph_builder.add_edge(["Planner", "MemoryRecall"], "Tutor")
+    graph_builder.add_edge("Tutor", "MemoryWriter")
+    graph_builder.add_edge("MemoryWriter", END)
     
     # Compile it into a runnable LangChain instance
     agent_graph = graph_builder.compile()
@@ -130,19 +170,7 @@ if __name__ == "__main__":
             print("Goodbye!")
             break
             
-        initial_state = {
-            "student_id": "student_123",
-            "user_input": user_input,
-            "chat_history": chat_history,
-            "route": "retrieve",
-            "route_reason": "",
-            "misconception_detected": False,
-            "affected_concepts": [],
-            "learning_paths": [],
-            "retrieved_context": "",
-            "long_term_memory": "",
-            "final_response": ""
-        }
+        turn_state = initial_state(user_input, "student_123", chat_history)
         
         print("\n[System]: Analyzing your query and consulting knowledge base...\n")
         sys.stdout.flush()
@@ -165,7 +193,7 @@ if __name__ == "__main__":
                 }
 
             # invoke() is more reliable than stream() for interactive CLI
-            result = app.invoke(initial_state, config=run_cfg if run_cfg else None)
+            result = app.invoke(turn_state, config=turn_run_config(run_cfg))
             elapsed_ms = int((time.monotonic() - t0) * 1000)
             chat_history = result.get("chat_history", chat_history)
             

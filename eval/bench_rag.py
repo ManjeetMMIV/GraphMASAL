@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -106,15 +107,22 @@ def select_questions(qs: Sequence[Any], *, smoke_test: bool, max_samples: int | 
 # Test-split one-shot lock and run failure rule
 # --------------------------------------------------------------------------- #
 
-def lock_path(split_sha256: str, locks_dir: Path = LOCKS_DIR) -> Path:
-    return locks_dir / f"test_split_{split_sha256[:16]}.json"
+def lock_path(split_sha256: str, locks_dir: Path = LOCKS_DIR, scope: str | None = None) -> Path:
+    """``test_split_<sha16>.json``, or ``test_split_<sha16>_<scope>.json`` for a scoped lock."""
+    if scope is not None and not re.fullmatch(r"[a-z0-9_]+", scope):
+        raise ValueError(f"lock scope must match [a-z0-9_]+, got {scope!r}")
+    suffix = f"_{scope}" if scope else ""
+    return locks_dir / f"test_split_{split_sha256[:16]}{suffix}.json"
 
 
 def acquire_test_lock(split_sha256: str, *, allow_retest: bool, run_id: str, argv: Sequence[str],
-                      git_sha: str | None = None, locks_dir: Path = LOCKS_DIR) -> Path:
+                      git_sha: str | None = None, locks_dir: Path = LOCKS_DIR, scope: str | None = None) -> Path:
     """One test run per split-file hash (CLAUDE.md rule 4). The first run creates the lock atomically;
-    a second one raises unless ``allow_retest``, in which case it is appended to the lock's ``retests``."""
-    path = lock_path(split_sha256, locks_dir)
+    a second one raises unless ``allow_retest``, in which case it is appended to the lock's ``retests``.
+
+    ``scope`` gives a separate lock for a different measurement on the same test split (e.g. the
+    turn-latency bench), so it neither consumes nor is blocked by the router-accuracy lock."""
+    path = lock_path(split_sha256, locks_dir, scope)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     entry = {"run_id": run_id, "at": now, "argv": list(argv), "git_sha": git_sha}
     locks_dir.mkdir(parents=True, exist_ok=True)

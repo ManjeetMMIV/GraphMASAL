@@ -1,4 +1,21 @@
+"""Router agent: decides between the diagnose-and-plan path and direct retrieval tutoring.
+
+Phase 4 keeps v1's routing procedure here, byte-for-byte in its prompt, cues and few-shots
+(``build_v1_messages``, ``parse_v1_lenient``, ``apply_confidence_gating``), and adds the policy
+switch. ``GRAPHMASAL_ROUTER_POLICY`` selects:
+
+* ``hybrid_v2`` (default): ``src.agents.router_v2``. Local Tier-1 rules plus a MiniLM logistic
+  classifier; the v1 LLM prompt only runs when Tier 1 is not confident enough.
+* ``llm_v1``: v1's LLM-only routing with the same decisions, except that parse failures are
+  recorded in ``route_meta.error`` instead of disappearing into the ``retrieve`` default.
+
+The router no longer writes ``long_term_memory``: the ``MemoryRecall`` node fetches it in
+parallel with routing (``src.agents.workflow``). The router recalls memory only for its own LLM
+prompt, so memory recall is skipped whenever no LLM call is made.
+"""
 import json as _json
+import math
+import time
 
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 
@@ -131,35 +148,26 @@ Your answer: {"route": "diagnose", "reason": "Student makes an assertion about d
 """
 
 
-def router_node(state: AgentState):
-    """
-    Decide whether the request should go through the diagnosis-and-planning path
-    or directly to tutoring with retrieval.
-    """
-    print("\n--- [Router Agent] Executing ---")
+DEFINITION_SHORTCUT_REASON = "User asked a direct, short factual definition."
+DEFAULT_REASON = "Defaulted to retrieval-oriented tutoring."
+GATING_CONFIDENCE = 0.6
+ROUTES = ("diagnose", "retrieve")
 
-    memory_context = recall_memory_tool.invoke({
-        "query": state["user_input"],
-        "student_id": state["student_id"],
-    })
 
-    user_text = state["user_input"].strip().lower()
+def is_pure_definition(user_text: str) -> bool:
+    """v1's definition shortcut, verbatim. ``user_text`` must already be ``strip().lower()``-ed."""
+    return user_text.startswith(("what is ", "what are ", "define ")) and len(user_text.split()) <= 7 and not any(k in user_text for k in ("my", "i ", "me", "code", "fail", "crash", "bug", "wrong", "error"))
 
-    # ── Heuristics: Only shortcut trivial/pure textbook definitions ──
-    # For all nuanced, multi-clause, or personal queries, let the LLM classify.
-    is_pure_definition = user_text.startswith(("what is ", "what are ", "define ")) and len(user_text.split()) <= 7 and not any(k in user_text for k in ("my", "i ", "me", "code", "fail", "crash", "bug", "wrong", "error"))
-    if is_pure_definition:
-        print("Router selected retrieve path via simple definition shortcut.")
-        return {
-            "route": "retrieve",
-            "route_reason": "User asked a direct, short factual definition.",
-            "long_term_memory": memory_context,
-        }
 
-    # ── Tier 2: LLM classification with rich few-shot CoT examples ─────────────────
-    llm = get_chat_model(temperature=0)
+def has_diagnosis_cue(user_text: str) -> bool:
+    """v1's diagnosis-cue test (substring match on the lower-cased message)."""
+    return any(cue in user_text for cue in DIAGNOSIS_CUES)
+
+
+def build_v1_messages(user_input: str, student_id: str, chat_history, memory_context: str) -> list:
+    """The exact message list v1's router sends to the LLM (prompt parity is tested against baseline_v1)."""
     system_prompt = f"""You are a routing classifier for an adaptive tutoring system.
-The current student's ID is {state['student_id']}.
+The current student's ID is {student_id}.
 
 Your task: classify the student's message into exactly ONE route.
 
@@ -195,36 +203,62 @@ Return ONLY a JSON object (no markdown fencing):
 
     # Build messages with full conversation history so routing is context-aware
     messages = [SystemMessage(content=system_prompt)]
-    for turn in state.get("chat_history", []):
+    for turn in chat_history or []:
         if turn.get("role") == "user":
             messages.append(HumanMessage(content=turn["content"]))
         elif turn.get("role") == "assistant":
             messages.append(AIMessage(content=turn["content"]))
-    messages.append(HumanMessage(content=state["user_input"]))
+    messages.append(HumanMessage(content=user_input))
+    return messages
 
-    response = llm.invoke(messages).content
 
-    # ── Parse structured JSON output ──────────────────────────────────────
+def strip_code_fence(response: str) -> str:
+    """v1's markdown-fence stripping."""
+    cleaned = response.strip()
+    if cleaned.startswith("```"):
+        cleaned = "\n".join(cleaned.split("\n")[1:])
+    if cleaned.endswith("```"):
+        cleaned = "\n".join(cleaned.split("\n")[:-1])
+    return cleaned.strip()
+
+
+def parse_v1_lenient(response: str) -> tuple[str, str, float, str | None]:
+    """v1's parse, with the same decisions, plus a record of what was wrong with the output.
+
+    Returns ``(route, reason, confidence, error)``. ``route``/``reason``/``confidence`` are exactly
+    what v1 would use. ``error`` is None for a well-formed answer, otherwise a description of
+    every problem v1 silently papered over (unparseable JSON, an invalid or missing route, a
+    missing, non-numeric, non-finite or out-of-range confidence).
+
+    One deliberate difference: a non-numeric ``confidence`` such as ``null`` or a list raises an
+    uncaught ``TypeError`` in v1 and crashes the turn; here it takes v1's text-fallback branch
+    and is recorded.
+    """
     route = "retrieve"
-    reason = "Defaulted to retrieval-oriented tutoring."
+    reason = DEFAULT_REASON
     confidence = 0.5
+    problems: list[str] = []
 
     try:
-        # Strip markdown code fences if present
-        cleaned = response.strip()
-        if cleaned.startswith("```"):
-            cleaned = "\n".join(cleaned.split("\n")[1:])
-        if cleaned.endswith("```"):
-            cleaned = "\n".join(cleaned.split("\n")[:-1])
-        cleaned = cleaned.strip()
-
-        parsed = _json.loads(cleaned)
-        candidate = parsed.get("route", "").strip().lower()
+        parsed = _json.loads(strip_code_fence(response))
+        raw_route = parsed.get("route", "")
+        candidate = raw_route.strip().lower()
         if candidate in {"diagnose", "retrieve"}:
             route = candidate
+        else:
+            problems.append(f"invalid route {raw_route!r} (v1 default 'retrieve' kept)")
         reason = parsed.get("reason", reason)
+        if "confidence" not in parsed:
+            problems.append("missing confidence (v1 default 0.5 used)")
+        elif isinstance(parsed["confidence"], bool) or not isinstance(parsed["confidence"], (int, float)):
+            problems.append(f"confidence {parsed['confidence']!r} is not a JSON number (v1 coerces it)")
         confidence = float(parsed.get("confidence", 0.5))
-    except (_json.JSONDecodeError, ValueError, AttributeError):
+        if not math.isfinite(confidence):
+            problems.append(f"non-finite confidence {confidence!r}")
+        elif not 0.0 <= confidence <= 1.0:
+            problems.append(f"confidence {confidence!r} outside [0, 1]")
+    except (_json.JSONDecodeError, ValueError, AttributeError, TypeError) as exc:
+        problems.append(f"unparseable router output ({type(exc).__name__}: {exc}); v1 text fallback used")
         # Fall back to line-based parsing for robustness
         for line in response.splitlines():
             normalized = line.strip()
@@ -235,16 +269,89 @@ Return ONLY a JSON object (no markdown fencing):
             elif normalized.upper().startswith("REASON:"):
                 reason = normalized.split(":", 1)[1].strip() or reason
 
-    # ── Tier 3: Confidence gating ─────────────────────────────────────────
+    return route, reason, confidence, ("; ".join(problems) or None)
+
+
+def apply_confidence_gating(route: str, reason, confidence: float, user_text: str) -> tuple[str, object]:
+    """v1's Tier-3 gating: a low-confidence LLM answer plus a diagnosis cue routes to diagnose."""
     # If LLM confidence is low and diagnosis cues are present, defer to diagnose (safety first)
-    has_diagnose_cue = any(cue in user_text for cue in DIAGNOSIS_CUES)
-    if confidence < 0.6 and has_diagnose_cue:
+    if confidence < GATING_CONFIDENCE and has_diagnosis_cue(user_text):
         route = "diagnose"
         reason = f"Low-confidence LLM ({confidence:.2f}) overridden by diagnose cue."
+    return route, reason
 
-    print(f"Router selected {route} path (confidence={confidence:.2f}).")
+
+def recall_for_prompt(user_input: str, student_id: str) -> str:
+    """Long-term memory for the router prompt (the same tool call v1 makes)."""
+    return recall_memory_tool.invoke({"query": user_input, "student_id": student_id})
+
+
+def new_route_meta(policy: str) -> dict:
+    """Every ``route_meta`` key, so the SSE/log contract is stable whatever path was taken."""
     return {
-        "route": route,
-        "route_reason": reason,
-        "long_term_memory": memory_context,
+        "policy": policy,
+        "tier": None,            # 1 = local rules/classifier decided, 2 = an LLM call was made
+        "decided_by": None,      # "rule" | "tier1" | "tier2" | "tier1_fallback"
+        "rule": None,            # "continuation" | "definition_shortcut"
+        "confidence": None,      # confidence of the component that decided (None for rules)
+        "p_diagnose": None,      # Tier-1 classifier P(diagnose), when it ran
+        "llm_confidence": None,  # Tier-2 confidence, when valid and finite
+        "tau": None,             # Tier-1 acceptance threshold in force
+        "fallback_reason": None, # why Tier 2 was consulted
+        "error": None,           # malformed LLM output, recorded rather than hidden
+        "tier1_ms": None,
+        "recall_ms": None,
+        "tier2_ms": None,
+        "llm_calls": 0,
     }
+
+
+def _finite_or_none(x) -> float | None:
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) else None
+
+
+def llm_v1_route(user_input: str, student_id: str, chat_history=None) -> dict:
+    """v1's routing decision procedure (definition shortcut, then the LLM, then gating)."""
+    meta = new_route_meta("llm_v1")
+    user_text = user_input.strip().lower()
+
+    # ── Heuristics: Only shortcut trivial/pure textbook definitions ──
+    t0 = time.perf_counter()
+    if is_pure_definition(user_text):
+        meta.update(tier=1, decided_by="rule", rule="definition_shortcut",
+                    tier1_ms=(time.perf_counter() - t0) * 1000.0)
+        print("Router selected retrieve path via simple definition shortcut.")
+        return {"route": "retrieve", "route_reason": DEFINITION_SHORTCUT_REASON, "route_meta": meta}
+
+    t1 = time.perf_counter()
+    memory_context = recall_for_prompt(user_input, student_id)
+    meta["recall_ms"] = (time.perf_counter() - t1) * 1000.0
+
+    # ── LLM classification with rich few-shot CoT examples ─────────────────
+    llm = get_chat_model(temperature=0)
+    t2 = time.perf_counter()
+    response = llm.invoke(build_v1_messages(user_input, student_id, chat_history, memory_context)).content
+    meta["tier2_ms"] = (time.perf_counter() - t2) * 1000.0
+    meta["llm_calls"] = 1
+
+    route, reason, confidence, error = parse_v1_lenient(response)
+    route, reason = apply_confidence_gating(route, reason, confidence, user_text)
+    meta.update(tier=2, decided_by="tier2", error=error,
+                confidence=_finite_or_none(confidence), llm_confidence=_finite_or_none(confidence))
+    print(f"Router selected {route} path (confidence={confidence:.2f}).")
+    return {"route": route, "route_reason": reason, "route_meta": meta}
+
+
+def router_node(state: AgentState):
+    """
+    Decide whether the request should go through the diagnosis-and-planning path
+    or directly to tutoring with retrieval.
+    """
+    print("\n--- [Router Agent] Executing ---")
+    from src.agents.router_v2 import route_message  # router_v2 imports this module
+
+    return route_message(state["user_input"], state["student_id"], state.get("chat_history", []))

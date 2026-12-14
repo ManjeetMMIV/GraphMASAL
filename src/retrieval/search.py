@@ -1,5 +1,6 @@
 import os
 import logging
+import threading
 from contextlib import redirect_stderr
 from contextlib import redirect_stdout
 from functools import lru_cache
@@ -19,6 +20,12 @@ def _verbose_retrieval() -> bool:
 def _quiet_hf_load_noise() -> None:
     logging.getLogger("transformers").setLevel(logging.ERROR)
     logging.getLogger("sentence_transformers").setLevel(logging.ERROR)
+
+
+# Phase 4: the shared MiniLM model is used concurrently (the Tier-1 router and retrieval run in
+# parallel graph branches). Hugging Face fast tokenizers are not safe to call from several threads
+# at once ("Already borrowed"), so every encode of a shared model goes through this lock.
+ENCODE_LOCK = threading.Lock()
 
 
 @lru_cache(maxsize=2)
@@ -60,7 +67,8 @@ class SemanticSearch:
 
         if _verbose_retrieval():
             print(f"Embedding query: '{query_text}'")
-        query_embedding = self.model.encode(embedding_text).tolist()
+        with ENCODE_LOCK:
+            query_embedding = self.model.encode(embedding_text).tolist()
         
         # We query the vector index and simultaneously match the student's mastery IF it exists
         cypher_query = """

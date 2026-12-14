@@ -58,6 +58,90 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
   2. Treat an empty or unmatched ID as unknown: no detection, no write, and an entry in `mastery_write_errors`. (An ID the store rejects already gets this treatment since the Phase 3 audit fix. What remains is to stop the fallback from turning empty or unmatched input into a valid ID.)
   3. Make `_get_concepts_list` (line 242) fail loud, instead of silently falling back to a hardcoded API/OS concept list on any exception.
   4. Add tests for empty input, single letters, fragments, exact aliases and unknown IDs. Leave `baseline_v1` unchanged and record the behaviour difference.
+- **Status (2026-12-14): fixed in src in Phase 4. `baseline_v1` is unchanged.**
+  - The new `src/agents/concepts.py` resolves an ID against the active curriculum graph in this order: an exact concept ID; an exact alias whose target is loaded; a unique exact concept name. Anything else raises `UnknownConceptError`. A name shared by two concepts raises `AmbiguousConceptError`. There is no substring or fuzzy matching.
+  - The catalog is read from Neo4j (60 s cache). If it cannot be loaded, `ConceptCatalogError` is raised. The hardcoded fallback list is gone.
+  - The Diagnoser and the Tutor's correct-check path resolve every tool call before any write. An unresolved ID gives no detection and no write, plus an entry in `mastery_write_errors`.
+  - `_normalize_concept_id` is kept, because `tests/eval_diagnoser.py` imports it, but it is now strict (exact alias only; see P11).
+  - Tests are in `tests/test_safety_guardrails.py`:
+    - empty input, whitespace and punctuation;
+    - all 26 single letters and the 8 fragments above;
+    - hallucinated and near-miss IDs;
+    - exact ID, alias and name;
+    - an alias to a curriculum that is not loaded;
+    - ambiguity;
+    - catalog failure.
+
+    `test_frozen_v1_still_maps_fragments_to_other_concepts_and_src_does_not` records the behaviour difference from v1.
+
+### S2. Other student-scoped routes still trust a client-supplied `student_id` (not fixed)
+
+- **Where:**
+  - `src/api/routes/documents_routes.py`: list, upload, delete all.
+  - `src/api/routes/graph_routes.py`: roadmap, concepts, knowledge graph, videos.
+  - `src/api/routes/sessions_routes.py`: list sessions, create a session for any `student_id`, and `GET` / `DELETE /api/session/{session_id}`.
+  - `src/api/routes/teacher_routes.py`.
+- **What:**
+  - These routers require a login (`get_current_user`), but they never compare the `student_id` in the path, query or form with the logged-in user, so any logged-in user can read or change another student's documents, roadmap and sessions.
+  - `GET /api/session/{session_id}` returns any session's info and full history, and `DELETE /api/session/{session_id}` deletes any session, for whoever is logged in. Since Phase 4 the stored turns also carry `turn_meta` (routing details, mastery write errors, pipeline warnings).
+  - The teacher routes check the role but not the teacher–student link. Any teacher can read any student's progress (`/api/teacher/student/{student_id}/progress`) and act under any `teacher_id`.
+- **Fixed in Phase 4 for `/api/chat` only:** a foreign `student_id`, or a session that is missing or owned by someone else, returns 403 before the graph runs or anything is written. A failed session lookup returns 503. Covered in `tests/test_safety_guardrails.py`.
+- **Fix:** apply the same ownership check to every student-scoped route. For teachers, check the teacher–student link.
+
+### S3. A student can still raise their own mastery through the Tutor (bounded)
+
+- **What:** the Tutor may call `record_correct_check_tool` when the student answers a check question correctly. A student who asks the Tutor to "record that I got it right" can persuade it to make that call. In the other direction, a student who claims misconceptions can lower their own mastery through the Diagnoser.
+- **Bounds in Phase 4:**
+  - Writes always target the turn's authenticated `student_id`. A forged `student_id` argument is rejected by the strict tool schema.
+  - No tool takes a score argument.
+  - The Tutor records at most 1 correct check per turn (`MAX_TUTOR_CORRECT_CHECKS_PER_TURN`), which is one BKT step, and never runs tool calls from its follow-up call.
+  - The Diagnoser records at most 3 concepts per turn (`MAX_DIAGNOSER_CONCEPTS_PER_TURN`).
+  - Excess calls are not written and appear in `mastery_write_errors`.
+- **Residual:** self-inflation of one step per turn remains possible, so the mastery estimate is not tamper-proof against its own student. Treat it as formative, not as an assessment record.
+
+### S4. The frozen db layer still swallows memory and query errors
+
+- **What:** `Neo4jConnection.query` in `src/graph/db.py` (kept byte-identical to v1) prints an exception and returns `None`.
+  - Memory writes (`store_memory_tool`, now run by the `MemoryWriter` node) and memory recall can therefore fail silently.
+- **Surfaced in Phase 4:**
+  - Retrieval enrichment (`src/agents/tools.py::_enrich_result`, run in parallel worker threads) used to swallow three kinds of failure with a bare `except Exception: pass`: description compression, the PDF-chunk lookup, and excerpt compression. Each still falls back as before (full description, no excerpt, uncompressed excerpt), but now reports a `retrieval_enrichment` warning. A PDF-chunk lookup that returns `None` (the db layer swallowed the error, e.g. a missing `pdf_chunk_embedding` index) is reported too.
+  - The context compressor (`src/retrieval/compressor.py`) still falls back to the uncompressed text on an LLM error, but reports a `compression` warning and no longer caches the fallback, so one transient error does not turn compression off for that (query, chunk) pair for the rest of the process.
+  - These reports travel through `guardrails.collect_pipeline_warnings`, a ContextVar collector that the Tutor opens around `hybrid_retrieval_tool`; worker threads see it because `ContextThreadPoolExecutor` copies the context.
+  - The Planner and the Tutor's concept-map load now report a `None` result or an exception as a `pipeline_warnings` entry.
+  - Each such entry reaches the client as an SSE `warning` event and is stored in `turn_meta`.
+  - CRAG verifier and corrector errors are reported the same way.
+- **Fix:** surface errors from the db layer itself, in the phase that is allowed to change `src/graph/db.py`.
+
+### S5. Long-term memory is not fenced in the router's Tier-2 prompt
+
+- **What:** the Tutor wraps memory and retrieved context in an untrusted-data block (`guardrails.fence_untrusted`). The router's Tier-2 fallback still sends v1's prompt verbatim, with the recalled memory inline.
+- **Why kept:** the `llm_v1` arm and Tier 2 must match v1's prompt exactly for the routing comparison.
+- **Impact:** a stored memory written by the student could steer a single routing decision. A routing decision chooses between two read paths (diagnose or retrieve) and grants no write by itself.
+
+### S6. `chat_history` is supplied by the client
+
+- **What:** `/api/chat` takes `chat_history` from the request body. A client can forge earlier "assistant" turns, which the Tutor and Diagnoser see as conversation context.
+- **Bounds:** the caps and strict tool validation in S3 apply whatever the history says.
+- **Fix:** load history server-side from the session store.
+
+## Router evaluation data (Phase 4)
+
+- **R1. Five router-eval items appear in v1's few-shot prompt.**
+  - `dl:26`, `os:28` and `os:29` appear verbatim; `os:30` and `os:31` near-verbatim (difflib ratio 0.80 and 0.83; the next-closest item scores 0.68).
+  - `eval/router_splits.py` detects them in code (ratio ≥ 0.75 against the frozen v1 few-shot block) and forces them into train. Val and test never contain them.
+  - Legacy v1 routing accuracy on those domains (98% OS, 100% DL) therefore included items the prompt had already seen.
+- **R2. The router data is single-turn.** All 350 items are standalone messages, so multi-turn routing is unvalidated.
+  - In `hybrid_v2`, a short message with chat history (≤ 3 words, not a continuation signal) always goes to the Tier-2 LLM, because Tier 1 has seen only single-turn data.
+  - Continuation signals ("next", "continue", …) are routed by rule to retrieve, as the Tutor already treated them.
+- **R3. OS and API are 30 retrieve / 20 diagnose; the other five domains are 25/25.** The split is stratified per (domain, label) cell: test 40%, val 30%, the rest train. That gives 100 train / 110 val / 140 test (`eval/splits/router_split_s42.json`).
+- **R4. The Tier-1 lexical cues were written alongside the OS/API router data.**
+  - Two of Tier 1's six lexical features (`diagnosis_cue`, `retrieve_cue`) reuse v1's hand-written `DIAGNOSIS_CUES` and `RETRIEVE_CUES` (`src/agents/router_agent.py`). Those lists were added in commit `2dd6ef6`, the same commit that added the OS/API router datasets. The five STEM datasets (dl, db, bio, net, qc) came later, in `87e3de3`.
+  - So for OS and API, including their val and test items, the cue lists may have been shaped by the evaluation messages, and "Tier 1 is fitted on train only" holds only for the learned weights. For the STEM domains the cues are out-of-sample.
+  - Mitigation: `eval/bench_router.py` reports every arm's accuracy, macro-F1 and fallback rate for all 7 domains and for the 5 STEM domains only (`slices.stem5`), plus a STEM-5 paired bootstrap against v1. Lead with the STEM-5 numbers when claiming generalisation.
+  - A train/val/test near-duplicate check (difflib, lower-cased) found nothing at or above 0.75 between splits (highest 0.73) and no exact duplicates.
+- **R5. Router-bench latency is not end-to-end latency.**
+  - In `eval/bench_router.py`, the `router_v1_llm` arm recalls long-term memory from Neo4j before every LLM call, while a message that Tier 1 decides alone makes no recall in the v2 arms. In the real v2 workflow, memory is still recalled for every turn, in the parallel `MemoryRecall` node. The router-level latency gap therefore overstates the end-to-end gain; report it as routing cost only and cite `eval/bench_turn_latency.py` for turn latency.
+  - `eval/bench_turn_latency.py --split val` is in-sample for tau: val is where tau is calibrated, so on val the share of messages Tier 1 handles alone, and hence v2's latency, is optimistic. Only `--split test` (complete, clean tree, its own one-shot lock `test_split_<sha16>_turn_latency.json`) gives a reportable turn-latency number.
 
 ## Paper Discrepancies for Phase 6
 
@@ -147,6 +231,7 @@ The entries below come from Phase 3 (mastery tracking: `src/mastery/`, `eval/ben
 
 - **Context:** Phase 3 changed the src Diagnoser prompt. It now has a severity rubric and calls `record_misconception_tool` with a required severity. The paper's Diagnoser table (`tab:diagnoser`, about line 600: macro accuracy 94.67%, F1 0.9482, concept attribution 84.72%) and the legacy `data/eval_diagnoser_*_report*.json` files were produced with the v1 prompt and tool.
 - **Impact:** those numbers describe `baseline_v1`, not src. The new prompt may shift detection and attribution. Since the Phase 3 audit fix (2026-12-14), src's detection outputs also differ from v1's in meaning: `misconception_detected` and `affected_concepts` count only concepts the mastery store recorded. `tests/eval_diagnoser.py` scores those outputs, and its default OS dataset and its API dataset name concepts that are not in the current graph (see "The OS and API seeders delete every concept"). On today's graph, a src re-run would score every correct OS/API detection as a miss, which measures the graph, not the Diagnoser. None of this has been re-measured, because that needs live LLM calls.
+- **Phase 4 (S1) changes the attribution scorer too:** `tests/eval_diagnoser.py` normalises expected and predicted concepts with `src.agents.diagnoser_agent._normalize_concept_id`. That function is now strict: an exact alias maps to its canonical ID and anything else stays as it is. Under v1's substring fallback, a predicted fragment could match the expected concept by accident (for example `"tree"` to `db-b-plus-trees`). A re-run therefore scores attribution more strictly than the paper-era runs did, in addition to the prompt change.
 - **Fix:** in the LLM evaluation phase, re-run the Diagnoser eval against src and report v1 and src side by side, with LLM calls cached under `eval/cache/`. Run it on a graph that contains every evaluated concept, or score the Diagnoser's tool calls before the store write, so a missing concept is not counted as a missed detection. If the dataset gains severity labels, report severity agreement too.
 
 ### P12. How to frame the mastery-simulation results
@@ -162,3 +247,10 @@ These caveats come from the Phase 3 benchmark audit (2026-12-14). They limit wha
 - **Propagation is only tested under strict prerequisite gating.** A simulated student can learn a concept only once its prerequisite is truly known, so a misconception on a prerequisite means its dependents are unknown too, unless the wrong answer was a slip. That is the premise of v2's propagation, so the simulator can only show propagation doing harm after slips. Present `bkt_severity_v2` vs `bkt_v2_noprop` as conditional on strict gating; real prerequisites are softer.
 - **`p_flag = 1.0` is v1's worst case.** By default every wrong answer, slips included, becomes a flagged misconception (`DEFAULT_P_FLAG` in `eval/mastery_sim.py`), so every slip resets v1 to 0.0, while the src Diagnoser only flags misconceptions a student asserts. Report the sensitivity run next to the main run: `uv run python -m eval.bench_mastery_sim --seed 42 --p-flag 0.5`. Its run name is also `mastery_sim`, so plot it with `--run-dir`: by default `eval/plot_mastery_sim.py` plots the latest non-smoke `mastery_sim` run, which could be either one.
 - **The `all` row is an equal-weight mix of four archetypes.** The roster is round-robin over four archetypes (125 each in a 500-student run), and two of them (`careless_slipper`, `lucky_guesser`) were built around v1's two known failure modes. Label the pooled row "equal-weight 4-archetype mix", not a population estimate, and lead with the per-archetype results.
+
+### P13. The uncommitted paper edits do not compile (`\node[reg]`)
+
+- **Where:** `paper/KGMASAL_IEEE_Report.tex`, line 271, in the Fig. `fig:kg_structure` TikZ picture: `\node[reg]      at (5.1, 1.8) [weak] (reg) {Regulariz.\\(L1/L2)};`.
+- **What:** `reg` is not a defined TikZ style (the picture defines `weak/.style`, among others), so LaTeX stops with "I do not know the key '/tikz/reg'". The committed version had `\node[weak] (reg) at (5.1, 1.8) {...}`.
+- **Origin:** part of an uncommitted rewrite of the paper (abstract, introduction, related work, framework) dated 2026-11-07. It predates Phase 0 and is not Phase 4 work, so it must stay out of the Phase 4 commit.
+- **Fix:** in Phase 6, restore `\node[weak] (reg) at (5.1, 1.8) {Regulariz.\\(L1/L2)};` and decide whether to keep the rest of the rewrite.

@@ -1,9 +1,14 @@
+import atexit
 import os
+import threading
 from contextlib import contextmanager
 from typing import Literal
 
 from dotenv import load_dotenv
+from langchain_core.runnables.config import ContextThreadPoolExecutor
 from langchain_core.tools import tool
+
+from src.agents.guardrails import report_pipeline_warning
 
 from src.graph.db import Neo4jConnection
 from src.graph.student import StudentManager
@@ -25,18 +30,46 @@ USER = os.getenv("NEO4J_USERNAME", "")
 PWD = os.getenv("NEO4J_PASSWORD", "")
 
 
+_shared_lock = threading.Lock()
+_shared_conn: Neo4jConnection | None = None
+
+
 def get_connection():
-    return Neo4jConnection(URI, USER, PWD)
+    """The process-wide Neo4j connection (Phase 4).
+
+    v1 built a new driver for every tool call, and ``Neo4jConnection.__init__`` runs
+    ``verify_connectivity()``, so each call paid a full connection round trip to Aura (about 5-7 per
+    turn). The driver is thread-safe and ``Neo4jConnection.query`` opens a session per call, so one
+    connection is shared. A failed connection (``driver is None``) is returned but never cached, so
+    the next call retries and callers fail exactly as before.
+    """
+    global _shared_conn
+    with _shared_lock:
+        if _shared_conn is not None and _shared_conn.driver is not None:
+            return _shared_conn
+        conn = Neo4jConnection(URI, USER, PWD)
+        if conn.driver is not None:
+            _shared_conn = conn
+        return conn
+
+
+def close_shared_connection() -> None:
+    """Close the shared driver (registered with ``atexit``)."""
+    global _shared_conn
+    with _shared_lock:
+        conn, _shared_conn = _shared_conn, None
+    if conn is not None:
+        conn.close()
+
+
+atexit.register(close_shared_connection)
 
 
 @contextmanager
 def _managed_connection():
-    """Bug 4 fix: always close the connection, even on exception."""
-    conn = get_connection()
-    try:
-        yield conn
-    finally:
-        conn.close()
+    """Yield the shared connection. It is no longer closed after each use: closing it would tear
+    down the pool every other caller shares."""
+    yield get_connection()
 
 
 # ---------------------------------------------------------
@@ -115,7 +148,6 @@ def hybrid_retrieval_tool(query: str, student_id: str) -> str:
     Returns enriched context including concept descriptions and relevant PDF chunk snippets
     so the tutor has real, grounded teaching material.
     """
-    # Bug 4 fix: use managed connection so it always closes
     with _managed_connection() as conn:
         searcher = HybridRetriever(conn)
         results = searcher.retrieve(query, student_id, top_k=3)
@@ -123,63 +155,93 @@ def hybrid_retrieval_tool(query: str, student_id: str) -> str:
         if not results:
             return "No relevant concepts found."
 
-        lines = ["=== Retrieved Knowledge Context ==="]
-        for result in results:
-            neighborhood = result.get("graph_neighborhood", {})
-            prerequisites = ", ".join(neighborhood.get("prerequisites", [])) or "None"
-            downstream = ", ".join(neighborhood.get("downstream", [])) or "None"
+        # Phase 4: each result's enrichment (description compression, PDF-chunk lookup, snippet
+        # compression) is independent, so the results are enriched concurrently instead of one
+        # after another. Queries, prompts, thresholds and the output order are unchanged.
+        # ContextThreadPoolExecutor copies contextvars, so LangChain callbacks (LangGraph streaming,
+        # the eval usage tracker) still see every LLM call made in the worker threads.
+        if len(results) == 1:
+            blocks = [_enrich_result(conn, query, results[0])]
+        else:
+            with ContextThreadPoolExecutor(max_workers=min(ENRICH_WORKERS, len(results))) as pool:
+                futures = [pool.submit(_enrich_result, conn, query, result) for result in results]
+                blocks = [f.result() for f in futures]
 
-            # Bug 1 fix: include actual description text, not just concept name
-            description = result.get("description") or "(no description)"
+        return "\n".join(["=== Retrieved Knowledge Context ===", *blocks])
 
-            # ── Contextual Compression: compress description to remove noise ──
-            try:
-                from src.retrieval.compressor import compress_context
-                compressed_desc = compress_context(query, description)
-                if compressed_desc.strip():
-                    description = compressed_desc
-            except Exception:
-                pass  # Fall back to full description
 
-            # Bug 2 fix: attempt to fetch top PDF chunk via the concept's own embedding
-            chunk_text = ""
-            embedding = result.get("embedding")
-            if embedding:
-                try:
-                    chunk_rows = conn.query(
-                        """
+ENRICH_WORKERS = 3
+ENRICH_STAGE = "retrieval_enrichment"
+Q_TOP_PDF_CHUNK = """
                         CALL db.index.vector.queryNodes('pdf_chunk_embedding', 3, $emb)
                         YIELD node AS chunk, score
                         WHERE score > 0.6
                         RETURN chunk.content AS content
                         ORDER BY score DESC
                         LIMIT 1
-                        """,
-                        {"emb": embedding},
-                    )
-                    if chunk_rows and chunk_rows[0].get("content"):
-                        raw_snippet = chunk_rows[0]["content"][:500].strip()
-                        # ── Compress the PDF chunk too ──
-                        try:
-                            compressed_snippet = compress_context(query, raw_snippet)
-                            if compressed_snippet.strip():
-                                raw_snippet = compressed_snippet
-                        except Exception:
-                            pass
-                        chunk_text = f'\n  📄 Relevant document excerpt: "{raw_snippet}"'
-                except Exception:
-                    pass  # pdf_chunk_embedding index may not exist yet — skip gracefully
+                        """
 
-            lines.append(
-                f"\n--- Concept: {result['concept']} ---"
-                f"\n  Description: {description}"
-                f"\n  Student Mastery: {result['mastery']:.0%} | Hybrid Score: {result.get('hybrid_score', 0.0):.2f}"
-                f"\n  Prerequisites: {prerequisites}"
-                f"\n  Unlocks next: {downstream}"
-                f"{chunk_text}"
-            )
 
-        return "\n".join(lines)
+def _enrich_result(conn, query: str, result: dict) -> str:
+    """One retrieved concept as a context block (the v1 per-result loop body).
+
+    Each enrichment step still falls back as in v1 (full description, no excerpt), but a failure
+    is no longer silent: it is reported with ``report_pipeline_warning``, which reaches the
+    Tutor's ``pipeline_warnings`` (and the client) even from the worker threads."""
+    from src.retrieval.compressor import compress_context
+
+    concept = result.get("concept", "?")
+    neighborhood = result.get("graph_neighborhood", {})
+    prerequisites = ", ".join(neighborhood.get("prerequisites", [])) or "None"
+    downstream = ", ".join(neighborhood.get("downstream", [])) or "None"
+
+    # Bug 1 fix: include actual description text, not just concept name
+    description = result.get("description") or "(no description)"
+
+    # ── Contextual Compression: compress description to remove noise ──
+    try:
+        compressed_desc = compress_context(query, description)
+        if compressed_desc.strip():
+            description = compressed_desc
+    except Exception as exc:  # fall back to the full description, and say so
+        report_pipeline_warning(ENRICH_STAGE, f"description compression for {concept!r} failed "
+                                              f"({type(exc).__name__}: {exc}); full description used")
+
+    # Bug 2 fix: attempt to fetch top PDF chunk via the concept's own embedding
+    chunk_text = ""
+    embedding = result.get("embedding")
+    if embedding:
+        try:
+            chunk_rows = conn.query(Q_TOP_PDF_CHUNK, {"emb": embedding})
+        except Exception as exc:  # no excerpt, and say so
+            chunk_rows = []
+            report_pipeline_warning(ENRICH_STAGE, f"PDF-chunk lookup for {concept!r} failed "
+                                                  f"({type(exc).__name__}: {exc}); no document excerpt")
+        if chunk_rows is None:
+            # The frozen db layer returns None when the query raised (it only prints the error),
+            # e.g. when the pdf_chunk_embedding index does not exist.
+            report_pipeline_warning(ENRICH_STAGE, f"PDF-chunk lookup for {concept!r} failed (query returned None); "
+                                                  f"no document excerpt")
+        elif chunk_rows and chunk_rows[0].get("content"):
+            raw_snippet = chunk_rows[0]["content"][:500].strip()
+            # ── Compress the PDF chunk too ──
+            try:
+                compressed_snippet = compress_context(query, raw_snippet)
+                if compressed_snippet.strip():
+                    raw_snippet = compressed_snippet
+            except Exception as exc:  # keep the uncompressed excerpt, and say so
+                report_pipeline_warning(ENRICH_STAGE, f"excerpt compression for {concept!r} failed "
+                                                      f"({type(exc).__name__}: {exc}); uncompressed excerpt used")
+            chunk_text = f'\n  📄 Relevant document excerpt: "{raw_snippet}"'
+
+    return (
+        f"\n--- Concept: {result['concept']} ---"
+        f"\n  Description: {description}"
+        f"\n  Student Mastery: {result['mastery']:.0%} | Hybrid Score: {result.get('hybrid_score', 0.0):.2f}"
+        f"\n  Prerequisites: {prerequisites}"
+        f"\n  Unlocks next: {downstream}"
+        f"{chunk_text}"
+    )
 
 
 @tool

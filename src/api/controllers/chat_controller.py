@@ -1,8 +1,15 @@
-import json
-from fastapi import Request
-from sse_starlette.sse import EventSourceResponse
-from pydantic import BaseModel
+import logging
+import time
 from typing import List
+
+from fastapi import HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel, field_validator
+from sse_starlette.sse import EventSourceResponse
+
+logger = logging.getLogger(__name__)
+
+MAX_MESSAGE_CHARS = 4000
 
 # Lazy import - only load the heavy LangGraph workflow on first request
 # so Render can bind to the port before hitting memory limits
@@ -26,35 +33,61 @@ class ChatRequest(BaseModel):
     message: str
     chat_history: List[ChatMessage] = []
 
-async def chat_stream_logic(request: Request, body: ChatRequest):
-    active_plan: list = []
-    learning_pace: str = "normal"
-    if body.session_id:
-        try:
-            from src.storage.qa_store import get_db as _qa_get_db
-            session_doc = _qa_get_db()["sessions"].find_one({"session_id": body.session_id})
-            if session_doc:
-                active_plan = session_doc.get("active_plan", [])
-                learning_pace = session_doc.get("learning_pace", "normal")
-        except Exception:
-            pass 
+    @field_validator("message")
+    @classmethod
+    def _message_length(cls, v: str) -> str:
+        # Phase 4: an empty or oversized message is a client error (422), not an LLM call.
+        n = len(v.strip())
+        if not 1 <= n <= MAX_MESSAGE_CHARS:
+            raise ValueError(f"message must be 1-{MAX_MESSAGE_CHARS} characters after trimming (got {n})")
+        return v
 
-    initial_state = {
-        "student_id": body.student_id,
-        "user_input": body.message,
-        "chat_history": [{"role": m.role, "content": m.content} for m in body.chat_history],
-        "route": "retrieve",
-        "route_reason": "",
-        "misconception_detected": False,
-        "affected_concepts": [],
-        "learning_paths": [],
-        "retrieved_context": "",
-        "long_term_memory": "",
-        "final_response": "",
-        "active_plan": active_plan,
-        "topic": body.topic,
-        "learning_pace": learning_pace,
-    }
+
+def _find_session(session_id: str):
+    from src.storage.qa_store import get_db as _qa_get_db
+
+    return _qa_get_db()["sessions"].find_one({"session_id": session_id})
+
+
+async def authorize_chat(body: ChatRequest, current_user: dict) -> dict | None:
+    """Ownership checks (Phase 4). Returns the session document, if any.
+
+    The caller may only chat as itself: ``body.student_id`` must be the authenticated user, and a
+    given ``session_id`` must exist and belong to that student. Both checks run before the graph or
+    any write. 403 is used for a missing session too, so session ids cannot be probed.
+    """
+    if body.student_id != current_user.get("user_id"):
+        raise HTTPException(status_code=403, detail="You can only chat as the signed-in student")
+    if not body.session_id:
+        return None
+    try:
+        session_doc = await run_in_threadpool(_find_session, body.session_id)
+    except Exception as exc:
+        # Fail closed: without the session store the ownership check cannot be made.
+        logger.exception("chat: session lookup failed")
+        raise HTTPException(status_code=503, detail="Session store unavailable") from exc
+    if not session_doc or session_doc.get("student_id") != body.student_id:
+        raise HTTPException(status_code=403, detail="This session does not belong to the signed-in student")
+    return session_doc
+
+
+async def chat_stream_logic(request: Request, body: ChatRequest, current_user: dict):
+    t_start = time.perf_counter()
+    session_doc = await authorize_chat(body, current_user)
+    active_plan = (session_doc or {}).get("active_plan", [])
+    learning_pace = (session_doc or {}).get("learning_pace", "normal")
+
+    from src.agents.workflow import initial_state
+    from src.api.streaming import TurnStreamer
+
+    state = initial_state(
+        body.message,
+        body.student_id,
+        [{"role": m.role, "content": m.content} for m in body.chat_history],
+        active_plan=active_plan,
+        topic=body.topic,
+        learning_pace=learning_pace,
+    )
 
     run_cfg = {
         "run_name": f"graphmasal-api-{body.session_id[:8]}",
@@ -64,78 +97,30 @@ async def chat_stream_logic(request: Request, body: ChatRequest):
         },
     }
 
-    async def event_generator():
-        final_response = ""
-        route = ""
-        route_reason = ""
-        misconception_detected = False
-        affected_concepts = []
-        learning_paths = []
-        retrieved_context = ""
+    async def log_turn(streamer: TurnStreamer) -> None:
+        result = streamer.result
+        if not (result.get("final_response") and body.session_id):
+            return
+        from src.agents.llm import describe_chat_model
+        from src.storage.qa_store import log_qa_turn
 
-        try:
-            for event in _get_graph().stream(initial_state, stream_mode="updates", config=run_cfg):
-                if await request.is_disconnected():
-                    break
+        await run_in_threadpool(
+            log_qa_turn,
+            session_id=body.session_id,
+            student_id=body.student_id,
+            topic=body.topic,
+            user_input=body.message,
+            final_response=result["final_response"],
+            route=result.get("route", ""),
+            route_reason=result.get("route_reason", ""),
+            misconception_detected=bool(result.get("misconception_detected", False)),
+            affected_concepts=result.get("affected_concepts", []),
+            learning_paths=result.get("learning_paths", []),
+            retrieved_context=result.get("retrieved_context", ""),
+            response_time_ms=int(streamer.total_ms) if streamer.total_ms is not None else None,
+            model_used=describe_chat_model(),
+            turn_meta=streamer.turn_meta,
+        )
 
-                if not isinstance(event, dict):
-                    continue
-
-                for node_name, payload in event.items():
-                    summary_payload = {}
-                    if isinstance(payload, dict):
-                        for k in ["route", "route_reason", "misconception_detected", "affected_concepts", "learning_paths", "final_response", "mastery_write_errors"]:
-                            if k in payload:
-                                summary_payload[k] = payload[k]
-
-                        if "route" in payload:
-                            route = payload["route"]
-                        if "route_reason" in payload:
-                            route_reason = payload["route_reason"]
-                        if "misconception_detected" in payload:
-                            misconception_detected = payload["misconception_detected"]
-                        if "affected_concepts" in payload:
-                            affected_concepts = payload["affected_concepts"]
-                        if "learning_paths" in payload:
-                            learning_paths = payload["learning_paths"]
-                        if "retrieved_context" in payload:
-                            retrieved_context = payload["retrieved_context"]
-                        if "final_response" in payload and payload["final_response"]:
-                            final_response = payload["final_response"]
-
-                    yield {
-                        "event": "node_update",
-                        "data": json.dumps({"node": node_name, "state": summary_payload})
-                    }
-
-                    if "final_response" in payload and payload.get("final_response"):
-                        yield {
-                            "event": "message",
-                            "data": json.dumps({"content": payload["final_response"]})
-                        }
-
-            if final_response and body.session_id:
-                try:
-                    from src.storage.qa_store import log_qa_turn
-                    log_qa_turn(
-                        session_id=body.session_id,
-                        student_id=body.student_id,
-                        topic=body.topic,
-                        user_input=body.message,
-                        final_response=final_response,
-                        route=route,
-                        route_reason=route_reason,
-                        misconception_detected=misconception_detected,
-                        affected_concepts=affected_concepts,
-                        learning_paths=learning_paths,
-                        retrieved_context=retrieved_context,
-                    )
-                except Exception as e:
-                    pass 
-
-            yield {"event": "done", "data": "{}"}
-
-        except Exception as e:
-            yield {"event": "error", "data": json.dumps({"detail": str(e)})}
-
-    return EventSourceResponse(event_generator())
+    streamer = TurnStreamer(_get_graph(), state, config=run_cfg, t_start=t_start, after_turn=log_turn)
+    return EventSourceResponse(streamer.events(is_disconnected=request.is_disconnected))

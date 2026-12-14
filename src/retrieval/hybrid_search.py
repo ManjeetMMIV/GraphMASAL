@@ -178,11 +178,18 @@ class BM25Index:
 
 
 def default_embed_fn(model_name: str = "all-MiniLM-L6-v2") -> Callable[[str], list[float]]:
-    """The same cached MiniLM loader the app's ``SemanticSearch`` uses."""
-    from src.retrieval.search import _get_sentence_transformer
+    """The same cached MiniLM loader the app's ``SemanticSearch`` uses. The model is shared with
+    the router and retrieval, whose fast tokenizer is not thread-safe, so every encode holds
+    ``ENCODE_LOCK``."""
+    from src.retrieval.search import ENCODE_LOCK, _get_sentence_transformer
 
     model = _get_sentence_transformer(model_name)
-    return lambda text: model.encode(text).tolist()
+
+    def embed(text: str) -> list[float]:
+        with ENCODE_LOCK:
+            return model.encode(text).tolist()
+
+    return embed
 
 
 class HybridChunkSearch:

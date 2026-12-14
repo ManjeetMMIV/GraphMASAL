@@ -16,6 +16,7 @@ are directly relevant to the student's query. This dramatically improves:
 from __future__ import annotations
 
 import hashlib
+import threading
 from typing import Optional
 
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -26,6 +27,9 @@ from src.agents.llm import get_chat_model
 # ── Cache to avoid re-compressing identical (query, chunk) pairs ──────────
 _compression_cache: dict[str, str] = {}
 _MAX_CACHE = 512
+# Phase 4: hybrid_retrieval_tool compresses its results concurrently, so cache reads and the
+# evict-then-insert step are guarded. The LLM call itself runs outside the lock.
+_cache_lock = threading.Lock()
 
 
 def _cache_key(query: str, chunk: str) -> str:
@@ -47,8 +51,10 @@ def compress_context(query: str, chunk_text: str, *, min_chunk_len: int = 250) -
         return chunk_text.strip()
 
     key = _cache_key(query, chunk_text)
-    if key in _compression_cache:
-        return _compression_cache[key]
+    with _cache_lock:
+        cached = _compression_cache.get(key)
+    if cached is not None:
+        return cached
 
     llm = get_chat_model(temperature=0.0)
 
@@ -75,14 +81,21 @@ Relevant extract:"""
             result = chunk_text  # Safeguard: overly short snippet loses vital context
         else:
             result = response
-    except Exception:
-        result = chunk_text  # Fall back to original on error
+    except Exception as exc:
+        # Fall back to the original text, as before, but report it and do NOT cache the fallback:
+        # a transient LLM error must not disable compression for this (query, chunk) pair.
+        from src.agents.guardrails import report_pipeline_warning
 
-    # Cache result
-    if len(_compression_cache) >= _MAX_CACHE:
-        oldest = next(iter(_compression_cache))
-        del _compression_cache[oldest]
-    _compression_cache[key] = result
+        report_pipeline_warning("compression", f"context compression failed ({type(exc).__name__}: {exc}); "
+                                               f"uncompressed text used")
+        return chunk_text
+
+    # Cache result (successful compressions only)
+    with _cache_lock:
+        if key not in _compression_cache and len(_compression_cache) >= _MAX_CACHE:
+            oldest = next(iter(_compression_cache))
+            del _compression_cache[oldest]
+        _compression_cache[key] = result
 
     return result
 
@@ -102,4 +115,5 @@ def compress_contexts(query: str, chunks: list[str], *, min_chunk_len: int = 50)
 
 def clear_compression_cache() -> None:
     """Clear the context compression cache."""
-    _compression_cache.clear()
+    with _cache_lock:
+        _compression_cache.clear()

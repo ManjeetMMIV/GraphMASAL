@@ -1,0 +1,590 @@
+{
+  "format_version": 1,
+  "seed": 42,
+  "fractions": {
+    "test": 0.4,
+    "val": 0.3,
+    "train": "rest"
+  },
+  "method": "per (domain, label) cell seeded shuffle of non-contaminated items: first round(0.4n) -> test, next round(0.3n) -> val, rest + contaminated -> train",
+  "contamination": {
+    "reference": "baseline_v1.agents.router_agent._FEW_SHOT_EXAMPLES",
+    "reference_sha256": "970c277826c4f25eb8d50161d67b635f1d7bbb1e6b96636520eb1e5ffee5e6cf",
+    "n_reference_messages": 14,
+    "metric": "difflib.SequenceMatcher ratio, lower-cased",
+    "threshold": 0.75,
+    "items": [
+      {
+        "qid": "dl:26",
+        "label": "diagnose",
+        "ratio": 1.0,
+        "matched_example": "L1 regularization prevents overfitting by shrinking all weights proportionally by a constant fraction."
+      },
+      {
+        "qid": "os:28",
+        "label": "retrieve",
+        "ratio": 1.0,
+        "matched_example": "Can you explain how a multi-level feedback queue works? I'm having a hard time grasping the concept."
+      },
+      {
+        "qid": "os:29",
+        "label": "retrieve",
+        "ratio": 1.0,
+        "matched_example": "I am so lost. Please just tell me what DMA (Direct Memory Access) stands for and what it does."
+      },
+      {
+        "qid": "os:30",
+        "label": "diagnose",
+        "ratio": 0.7955,
+        "matched_example": "Explain why my specific code snippet `int *p; *p = 5;` causes a crash."
+      },
+      {
+        "qid": "os:31",
+        "label": "diagnose",
+        "ratio": 0.8312,
+        "matched_example": "I understand TLBs, but in my simulation the hit rate is 10%. Is my matrix loop causing thrashing?"
+      }
+    ]
+  },
+  "domains": {
+    "os": {
+      "path": "tests/data/router_eval_dataset.json",
+      "sha256": "05b76d2a9ca738104a77bc0cc5bdc290240d45b222c743365af76c2f2fdf0740",
+      "n": 50,
+      "cells": {
+        "diagnose": {
+          "n": 20,
+          "train": 6,
+          "val": 6,
+          "test": 8,
+          "contaminated_in_train": 2
+        },
+        "retrieve": {
+          "n": 30,
+          "train": 9,
+          "val": 9,
+          "test": 12,
+          "contaminated_in_train": 2
+        }
+      },
+      "train": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        13,
+        14,
+        19,
+        28,
+        29,
+        30,
+        31,
+        39,
+        43,
+        45
+      ],
+      "val": [
+        2,
+        7,
+        11,
+        15,
+        18,
+        23,
+        24,
+        32,
+        34,
+        35,
+        41,
+        42,
+        47,
+        48,
+        49
+      ],
+      "test": [
+        0,
+        1,
+        9,
+        10,
+        12,
+        16,
+        17,
+        20,
+        21,
+        22,
+        25,
+        26,
+        27,
+        33,
+        36,
+        37,
+        38,
+        40,
+        44,
+        46
+      ]
+    },
+    "api": {
+      "path": "tests/data/router_eval_dataset_api.json",
+      "sha256": "927fbc7b983f5ad817e1dd6d2c947df14a64212c432525d559ee269a78298e16",
+      "n": 50,
+      "cells": {
+        "diagnose": {
+          "n": 20,
+          "train": 6,
+          "val": 6,
+          "test": 8,
+          "contaminated_in_train": 0
+        },
+        "retrieve": {
+          "n": 30,
+          "train": 9,
+          "val": 9,
+          "test": 12,
+          "contaminated_in_train": 0
+        }
+      },
+      "train": [
+        0,
+        4,
+        7,
+        10,
+        12,
+        15,
+        16,
+        22,
+        28,
+        30,
+        32,
+        35,
+        38,
+        40,
+        41
+      ],
+      "val": [
+        8,
+        14,
+        17,
+        18,
+        19,
+        20,
+        21,
+        23,
+        26,
+        31,
+        34,
+        37,
+        39,
+        45,
+        48
+      ],
+      "test": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        9,
+        11,
+        13,
+        24,
+        25,
+        27,
+        29,
+        33,
+        36,
+        42,
+        43,
+        44,
+        46,
+        47,
+        49
+      ]
+    },
+    "dl": {
+      "path": "tests/data/router_eval_dataset_dl.json",
+      "sha256": "d8021f01d8a6780002456a6523539eec7b5cbe9444129f4faf2d8439e747a997",
+      "n": 50,
+      "cells": {
+        "diagnose": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 1
+        },
+        "retrieve": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        }
+      },
+      "train": [
+        5,
+        7,
+        8,
+        10,
+        11,
+        15,
+        16,
+        26,
+        29,
+        35,
+        37,
+        38,
+        48,
+        49
+      ],
+      "val": [
+        3,
+        4,
+        6,
+        14,
+        17,
+        19,
+        22,
+        23,
+        31,
+        34,
+        36,
+        39,
+        40,
+        43,
+        46,
+        47
+      ],
+      "test": [
+        0,
+        1,
+        2,
+        9,
+        12,
+        13,
+        18,
+        20,
+        21,
+        24,
+        25,
+        27,
+        28,
+        30,
+        32,
+        33,
+        41,
+        42,
+        44,
+        45
+      ]
+    },
+    "db": {
+      "path": "tests/data/router_eval_dataset_db.json",
+      "sha256": "2d7d05ec5f44509ca2755f20a57dfb34797644ac5193f26a54d2d1bfad990758",
+      "n": 50,
+      "cells": {
+        "diagnose": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        },
+        "retrieve": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        }
+      },
+      "train": [
+        6,
+        9,
+        12,
+        14,
+        18,
+        22,
+        24,
+        30,
+        31,
+        34,
+        36,
+        41,
+        46,
+        47
+      ],
+      "val": [
+        1,
+        3,
+        4,
+        7,
+        8,
+        16,
+        17,
+        20,
+        26,
+        32,
+        37,
+        38,
+        39,
+        40,
+        44,
+        49
+      ],
+      "test": [
+        0,
+        2,
+        5,
+        10,
+        11,
+        13,
+        15,
+        19,
+        21,
+        23,
+        25,
+        27,
+        28,
+        29,
+        33,
+        35,
+        42,
+        43,
+        45,
+        48
+      ]
+    },
+    "bio": {
+      "path": "tests/data/router_eval_dataset_bio.json",
+      "sha256": "c9ae63790aa96936216844bf785adff981039209ca54b2caf579f42029c59333",
+      "n": 50,
+      "cells": {
+        "diagnose": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        },
+        "retrieve": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        }
+      },
+      "train": [
+        1,
+        3,
+        6,
+        8,
+        17,
+        18,
+        20,
+        26,
+        29,
+        33,
+        35,
+        36,
+        42,
+        47
+      ],
+      "val": [
+        2,
+        7,
+        10,
+        13,
+        15,
+        16,
+        23,
+        24,
+        25,
+        28,
+        30,
+        32,
+        38,
+        39,
+        43,
+        45
+      ],
+      "test": [
+        0,
+        4,
+        5,
+        9,
+        11,
+        12,
+        14,
+        19,
+        21,
+        22,
+        27,
+        31,
+        34,
+        37,
+        40,
+        41,
+        44,
+        46,
+        48,
+        49
+      ]
+    },
+    "net": {
+      "path": "tests/data/router_eval_dataset_net.json",
+      "sha256": "1659ebb7a677fe1bd132e86e9d293524d603a4e00a897c8bd5b80a7a23acce01",
+      "n": 50,
+      "cells": {
+        "diagnose": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        },
+        "retrieve": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        }
+      },
+      "train": [
+        5,
+        7,
+        8,
+        12,
+        14,
+        17,
+        19,
+        33,
+        37,
+        39,
+        42,
+        44,
+        46,
+        49
+      ],
+      "val": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        16,
+        21,
+        22,
+        25,
+        26,
+        30,
+        31,
+        32,
+        38,
+        47,
+        48
+      ],
+      "test": [
+        0,
+        9,
+        10,
+        11,
+        13,
+        15,
+        18,
+        20,
+        23,
+        24,
+        27,
+        28,
+        29,
+        34,
+        35,
+        36,
+        40,
+        41,
+        43,
+        45
+      ]
+    },
+    "qc": {
+      "path": "tests/data/router_eval_dataset_qc.json",
+      "sha256": "f895e4e1044cfadf5ad02257248bd999343428d25f7331f1c1d1f33e023ece35",
+      "n": 50,
+      "cells": {
+        "diagnose": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        },
+        "retrieve": {
+          "n": 25,
+          "train": 7,
+          "val": 8,
+          "test": 10,
+          "contaminated_in_train": 0
+        }
+      },
+      "train": [
+        0,
+        2,
+        3,
+        9,
+        17,
+        21,
+        23,
+        26,
+        27,
+        32,
+        34,
+        38,
+        41,
+        43
+      ],
+      "val": [
+        4,
+        5,
+        8,
+        10,
+        12,
+        13,
+        15,
+        16,
+        25,
+        28,
+        30,
+        39,
+        45,
+        46,
+        47,
+        48
+      ],
+      "test": [
+        1,
+        6,
+        7,
+        11,
+        14,
+        18,
+        19,
+        20,
+        22,
+        24,
+        29,
+        31,
+        33,
+        35,
+        36,
+        37,
+        40,
+        42,
+        44,
+        49
+      ]
+    }
+  }
+}

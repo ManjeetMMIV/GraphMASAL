@@ -159,8 +159,13 @@ def log_qa_turn(
     response_time_ms: Optional[int] = None,
     model_used: str = "",
     langsmith_run_id: str = "",
+    turn_meta: Optional[Dict[str, Any]] = None,
 ) -> str:
-    """Insert one Q&A turn into MongoDB. Returns the inserted ID string."""
+    """Insert one Q&A turn into MongoDB. Returns the inserted ID string.
+
+    ``turn_meta`` (Phase 4) is the SSE ``turn_meta`` payload: routing tier and confidences, mastery
+    write errors, pipeline warnings, CRAG outcome and server-side timings.
+    """
     turns = _turns_coll()
     now = datetime.now(timezone.utc).isoformat()
 
@@ -180,6 +185,7 @@ def log_qa_turn(
         "response_time_ms": response_time_ms,
         "model_used": model_used,
         "langsmith_run_id": langsmith_run_id,
+        "turn_meta": turn_meta,
     }
 
     result = turns.insert_one(doc)

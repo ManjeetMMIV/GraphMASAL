@@ -27,3 +27,13 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         if "live" in item.keywords:
             item.add_marker(skip_live)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _no_langsmith_tracing():
+    """Never upload traces from tests. ``src.agents.workflow`` loads ``.env`` with override=True, so
+    the LANGCHAIN_TRACING_V2 env var cannot be relied on; LangSmith's process-wide switch wins."""
+    from langsmith.run_trees import configure
+
+    configure(enabled=False)
+    yield
