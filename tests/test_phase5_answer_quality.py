@@ -220,11 +220,73 @@ def test_malformed_verdict_and_llm_errors_keep_the_draft(crag_llm, monkeypatch):
     assert crag.verify_and_correct_v2(STUDENT, DRAFT, CONTEXT)["decision"] == "grounded"
 
     class Down:
-        def invoke(self, messages):
+        def invoke(self, messages, **kwargs):
             raise TimeoutError("down")
     monkeypatch.setattr(crag, "get_chat_model", lambda **kw: Down())
     out = crag.verify_and_correct_v2(STUDENT, DRAFT, CONTEXT)
     assert out["answer"] == DRAFT and out["error"] == "verifier: TimeoutError: down"
+
+
+# The exact verifier output of p5:bio:r:07 in phase5_ablation-20261214-181508-44c0e84-s42 (phase5_policy):
+# a valid empty verdict followed by one stray closing brace -> JSONDecodeError "Extra data".
+BIO_R07_RAW = '{"claims":[]}}'
+
+
+def test_bio_r07_payload_fails_strict_parsing_but_is_repaired():
+    with pytest.raises(crag.VerdictParseError, match="Extra data"):
+        crag.parse_verdict(BIO_R07_RAW)
+    verdict, stripped = crag.parse_verdict_tolerant(BIO_R07_RAW)
+    assert verdict.claims == [] and stripped == "}"
+    assert crag.parse_verdict_tolerant(V()) == (crag.VerifierVerdict(claims=[]), None)
+    assert crag.parse_verdict_tolerant(V() + "\n\n")[1] is None           # whitespace is not a repair
+
+
+def test_bio_r07_payload_end_to_end_is_grounded_with_a_pipeline_warning(crag_llm):
+    from src.agents.guardrails import collect_pipeline_warnings
+
+    crag_llm([BIO_R07_RAW])
+    with collect_pipeline_warnings() as warnings:
+        out = crag.verify_and_correct_v2(STUDENT, DRAFT, CONTEXT)
+    assert out["decision"] == "grounded" and out["error"] is None and out["answer"] == DRAFT
+    assert out["verification"] == BIO_R07_RAW and "'}'" in out["verifier_repair"]
+    assert warnings == [{"stage": "crag", "error": "verifier: " + out["verifier_repair"]}]
+
+
+@pytest.mark.parametrize("raw", [
+    '{"claims":[',                                                         # truncated JSON
+    'Sure! {"claims": []}',                                                # prose before the object
+    '{}',                                                                  # missing the required "claims"
+    '{}}',                                                                 # ... also after a repair
+    '{"claims": "none"}',                                                  # wrong type
+    '{"claims": [], "verdict": "ok"}',                                     # unknown field
+    '{"claims": []} {"claims": [{"answer_span": "x y z", "status": "unsupported"}]}',  # trailing claims
+    '[{"claims": []}]',                                                    # not an object
+])
+def test_genuinely_invalid_verdicts_still_fail_to_verifier_error(crag_llm, raw):
+    with pytest.raises(crag.VerdictParseError):
+        crag.parse_verdict_tolerant(raw)
+    crag_llm([raw])
+    out = crag.verify_and_correct_v2(STUDENT, DRAFT, CONTEXT)
+    assert out["decision"] == "verifier_error" and out["error"].startswith("verifier:") and out["answer"] == DRAFT
+    assert out["verifier_repair"] is None
+
+
+def test_v2_verifier_uses_json_mode_and_the_corrector_and_v1_do_not(monkeypatch):
+    seen = []
+
+    class Recorder(FakeLLM):
+        def invoke(self, messages, config=None, **kwargs):
+            seen.append(kwargs)
+            return super().invoke(messages, config)
+
+    fixed = DRAFT.replace("exactly one", "one")
+    monkeypatch.setattr(crag, "get_chat_model", lambda **kw: Recorder([V(CONTRA), fixed]))
+    assert crag.verify_and_correct_v2(STUDENT, DRAFT, CONTEXT)["decision"] == "rewritten"
+    assert seen == [{"response_format": {"type": "json_object"}}, {}]   # verifier, then corrector
+    seen.clear()
+    monkeypatch.setattr(crag, "get_chat_model", lambda **kw: Recorder(["GROUNDED"] * 3))
+    crag.verify_and_correct(question="q", answer=DRAFT, context=CONTEXT, max_retries=1)
+    assert seen and all(kw == {} for kw in seen)                         # crag_v1 unchanged
 
 
 def test_the_verifier_sees_the_student_message_as_a_separate_untrusted_input(crag_llm):
@@ -400,6 +462,19 @@ def test_v2_thin_context_keeps_the_draft_with_the_note_and_a_topical_video(tutor
     assert "search_query=Genetic+Code" in out["final_response"] and "Quick+Check" not in out["final_response"]
     assert out["crag"]["policy"] == "crag_v2" and out["crag"]["note_added"] and not out["crag"]["corrected"]
     assert len(crag_llm.calls) == 1
+
+
+def test_v2_repaired_verifier_output_reaches_the_tutor_pipeline_warnings(tutor):
+    out, _, _ = tutor("### Example:\n" + "A" * 150, [BIO_R07_RAW], env=V2)
+    assert out["crag"]["decision"] == "grounded" and out["crag"]["checked"] and not out["crag"]["error"]
+    assert "'}'" in out["crag"]["verifier_repair"]
+    assert {"stage": "crag", "error": "verifier: " + out["crag"]["verifier_repair"]} in out["pipeline_warnings"]
+
+
+def test_v2_clean_verifier_output_adds_no_warning(tutor):
+    out, _, _ = tutor("### Example:\n" + "A" * 150, [V()], env=V2)
+    assert out["crag"]["verifier_repair"] is None
+    assert not [w for w in out["pipeline_warnings"] if w["stage"] == "crag"]
 
 
 def test_v2_never_ships_a_rewrite_with_meta_language(tutor, monkeypatch):

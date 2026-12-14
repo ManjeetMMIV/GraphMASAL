@@ -333,9 +333,12 @@ TEACHING RULES — follow these strictly at ALL TIMES:
         try:
             if crag_policy == "crag_v2":
                 from src.retrieval.crag import verify_and_correct_v2
-                crag_result = verify_and_correct_v2(user_input, final_content, retrieval_context, max_retries=1)
+                # A repaired verifier output (stray text after the JSON verdict) is reported as a warning.
+                with collect_pipeline_warnings() as crag_warnings:
+                    crag_result = verify_and_correct_v2(user_input, final_content, retrieval_context, max_retries=1)
+                pipeline_warnings.extend(crag_warnings)
                 for key in ("decision", "claims_kept", "claims_dropped", "note_added", "rewrite_rejected",
-                            "draft_meta_language", "verification"):
+                            "draft_meta_language", "verification", "verifier_repair"):
                     crag[key] = crag_result.get(key)
                 if crag_result.get("note_added"):
                     final_content = crag_result["answer"]  # the draft plus the fixed grounding note

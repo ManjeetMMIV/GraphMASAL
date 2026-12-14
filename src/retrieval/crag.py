@@ -200,7 +200,7 @@ class VerifierClaim(BaseModel):
 class VerifierVerdict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    claims: list[VerifierClaim] = Field(default_factory=list)
+    claims: list[VerifierClaim]  # required: an empty object ``{}`` is not a verdict (JSON mode can return one)
 
 
 class VerdictParseError(ValueError):
@@ -216,6 +216,36 @@ def parse_verdict(raw: str) -> VerifierVerdict:
         return VerifierVerdict.model_validate(json.loads(text))
     except (json.JSONDecodeError, ValidationError, TypeError) as exc:
         raise VerdictParseError(f"verifier output is not a valid verdict: {type(exc).__name__}: {str(exc)[:200]}") from exc
+
+
+# Trailing text that may carry claims of its own: never stripped (the verdict would lose them).
+_CLAIM_MARKERS = ('"claims"', '"answer_span"')
+
+
+def parse_verdict_tolerant(raw: str) -> tuple[VerifierVerdict, str | None]:
+    """``parse_verdict``, but a complete JSON verdict followed by stray text is accepted.
+
+    Returns ``(verdict, stripped)``: ``stripped`` is the trailing text that was dropped (None when
+    the output parsed as it was). Only text after one complete, schema-valid JSON object is
+    dropped (e.g. the extra ``}`` of ``{"claims":[]}}``); trailing text that mentions claims, an
+    output that does not start with a JSON object, and a schema mismatch still raise
+    ``VerdictParseError``."""
+    try:
+        return parse_verdict(raw), None
+    except VerdictParseError as strict_error:
+        text = _FENCE_RE.sub("", (raw or "").strip())
+        try:
+            obj, end = json.JSONDecoder().raw_decode(text)
+        except json.JSONDecodeError:
+            raise strict_error from None
+        trailing = text[end:].strip()
+        if not trailing or any(m in trailing for m in _CLAIM_MARKERS):
+            raise strict_error from None
+        try:
+            return VerifierVerdict.model_validate(obj), trailing
+        except (ValidationError, TypeError) as exc:
+            raise VerdictParseError(f"verifier output is not a valid verdict: {type(exc).__name__}: "
+                                    f"{str(exc)[:200]}") from exc
 
 
 def _norm(text: str | None) -> str:
@@ -412,8 +442,14 @@ Rewrite the LESSON with the smallest possible change:
 Return only the rewritten lesson."""
 
 
-def _invoke_text(llm, system: str, prompt: str) -> str:
-    return llm.invoke([SystemMessage(content=system), HumanMessage(content=prompt)]).content.strip()
+def _invoke_text(llm, system: str, prompt: str, **call_kwargs) -> str:
+    return llm.invoke([SystemMessage(content=system), HumanMessage(content=prompt)], **call_kwargs).content.strip()
+
+
+# OpenAI JSON mode for the v2 verifier: the API then only returns a syntactically valid JSON object
+# (the system prompt says "JSON", as JSON mode requires). Passed per call, so the shared chat model
+# and every other caller (v1 CRAG, the v2 corrector) are unchanged.
+VERIFY_V2_CALL_KWARGS = {"response_format": {"type": "json_object"}}
 
 
 def check_rewrite(draft: str, rewrite: str, contradicted_spans: Sequence[str] = ()) -> list[str]:
@@ -452,24 +488,30 @@ def verify_and_correct_v2(student_message: str, answer: str, context: str, *, ma
 
     out = {"answer": answer, "was_corrected": False, "verification": None, "error": None, "policy": "crag_v2",
            "claims_kept": [], "claims_dropped": [], "decision": None, "note_added": False,
-           "rewrite_rejected": [], "draft_meta_language": find_meta_language(answer)}
+           "rewrite_rejected": [], "draft_meta_language": find_meta_language(answer), "verifier_repair": None}
     llm = get_chat_model(temperature=0.0)
     ctx = fence_untrusted(context_window(context), "knowledge_graph_retrieval")
     student = fence_untrusted(student_message, "student_message")
 
     try:
         raw = _invoke_text(llm, VERIFY_V2_SYSTEM, VERIFY_V2_PROMPT.format(
-            untrusted_note=UNTRUSTED_NOTE, context=ctx, student_message=student, answer=answer))
+            untrusted_note=UNTRUSTED_NOTE, context=ctx, student_message=student, answer=answer),
+            **VERIFY_V2_CALL_KWARGS)
     except Exception as exc:
         out.update(verification="Verification skipped (LLM error)", error=f"verifier: {type(exc).__name__}: {exc}",
                    decision="verifier_error")
         return out
     out["verification"] = raw
     try:
-        verdict = parse_verdict(raw)
+        verdict, stripped = parse_verdict_tolerant(raw)
     except VerdictParseError as exc:
         out.update(error=f"verifier: {exc}", decision="verifier_error")
         return out
+    if stripped is not None:
+        from src.agents.guardrails import report_pipeline_warning
+
+        out["verifier_repair"] = f"stripped {len(stripped)} trailing character(s) after the JSON verdict: {stripped[:80]!r}"
+        report_pipeline_warning("crag", f"verifier: {out['verifier_repair']}")
 
     # Evidence is checked against the same window the verifier saw (screen_claims truncates too).
     kept, dropped = screen_claims(verdict, answer=answer, student_message=student_message,
