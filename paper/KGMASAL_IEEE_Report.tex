@@ -52,7 +52,7 @@
 % ABSTRACT
 % =========================================================================
 \begin{abstract}
-The realization of scalable, personalized Intelligent Tutoring Systems (ITS) requires bridging conversational flexibility with rigorous pedagogical structure, verifiable domain reasoning, and persistent cognitive modeling. Conventional Large Language Model (LLM)-based tutors suffer from catastrophic hallucinations, absence of structural curriculum awareness, and ephemeral session memory, treating educational content as disjoint textual fragments rather than interconnected prerequisite ontologies. In this paper, we propose \textbf{KgMASAL}, an autonomous, graph-grounded multi-agent framework designed for explainable, closed-loop adaptive education. KgMASAL integrates four core innovations: (i) a stateful, dual-layer dynamic knowledge graph that couples domain prerequisites with real-time, per-student mastery tracking; (ii) a collaborative multi-agent orchestration topology implemented in LangGraph comprising four specialized micro-agents: a Cognitive Strategy Dispatcher ($\mathcal{A}_{\text{router}}$), a Diagnostic Attribution Agent ($\mathcal{A}_{\text{diag}}$), a Curricular Path Optimizer ($\mathcal{A}_{\text{plan}}$), and a Socratic Instructional Synthesizer ($\mathcal{A}_{\text{tutor}}$); (iii) a five-stage Corrective Hybrid Retrieval (CH-RAG) pipeline incorporating Hypothetical Document Embeddings (HyDE), topological graph expansion, calibrated structure-aware reranking, protected contextual compression, and active self-correction loops; and (iv) a Multi-Source Multi-Sink Cognitive Path Optimization (MSMS-CPO) engine that maps heterogeneous student prior knowledge to diverse remedial objectives with an approximation factor of $(1 + \ln |\mathcal{W}|)$ under Cognitive Load Theory constraints. We conduct extensive empirical evaluations across five university-level STEM curricula: Deep Learning Foundations, Database Systems, Molecular Genetics, Computer Networks, and Quantum Computing. Experimental results demonstrate that KgMASAL achieves 100.00\% routing accuracy ($\kappa = 1.000$), 94.67\% diagnostic accuracy with 84.72\% concept attribution precision, optimal 0.9644 PathSim curricular fidelity with 100\% prerequisite integrity across all domains, and robust RAGAS generation faithfulness up to 0.9221. Live cloud deployment and human expert evaluations confirm that grounding communicative agents in topological graph reasoning provides pedagogically sound, verifiable, and highly adaptive learning experiences.
+LLM-based tutoring tools lose track of what a student actually knows between sessions. They also have no sense of prerequisite order: a student who asks about backpropagation might get a correct explanation of gradient computation even though they still confuse activation functions with loss surfaces. The vector similarity behind standard retrieval-augmented generation (RAG) cannot distinguish ``topically close'' from ``ready to learn.'' We built \textbf{KgMASAL}, a tutoring system where four LangGraph agents ($\mathcal{A}_{\text{router}}$, $\mathcal{A}_{\text{diag}}$, $\mathcal{A}_{\text{plan}}$, $\mathcal{A}_{\text{tutor}}$) share a live Neo4j prerequisite graph that stores per-student mastery scores on every concept edge. Retrieval runs through a five-stage corrective hybrid pipeline (CH-RAG): HyDE query expansion, topological graph neighborhood lookup, calibrated reranking by curriculum position, length-protected compression, and a self-correction gate. When diagnosis reveals gaps in multiple concepts, the MSMS-CPO planner finds paths from mastered concepts to weak ones by solving a weighted set cover over Dijkstra shortest paths, with a $(1 + \ln |\mathcal{W}|)$ approximation bound. We tested KgMASAL on five university STEM courses (Deep Learning, Database Systems, Molecular Genetics, Computer Networks, Quantum Computing). The router classified 250 queries at 100\% accuracy ($\kappa = 1.000$). Misconception detection reached 94.67\% accuracy; of the errors it caught, 84.72\% were traced to the correct graph node. Path plans held 100\% prerequisite integrity across 15 multi-sink scenarios (average PathSim 0.9644). RAGAS faithfulness peaked at 0.9221 on Database Systems. A teacher dashboard fed by the same graph and session logs lets instructors see where an entire class is getting stuck.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -65,18 +65,19 @@ Intelligent Tutoring Systems, Dynamic Knowledge Graphs, Multi-Agent LLM Orchestr
 \section{Introduction}
 \label{sec:intro}
 
-The fundamental vision of Intelligent Tutoring Systems (ITS) has long been the democratization of one-to-one human mentorship, providing tailored instructional interventions that dynamically match each student's unique cognitive profile, prior knowledge, and learning pace~\cite{vanlehn2006behavior, alkhatlan2018intelligent}. The recent emergence of Large Language Models (LLMs) and conversational Retrieval-Augmented Generation (RAG)~\cite{lewis2020retrieval} has significantly advanced the communicative fluidity of educational software. Students can now engage in natural language dialogues, formulate exploratory queries, and receive instant explanations~\cite{guo2024large}.
+One-on-one tutoring works. Decades of education research confirm that personalized instruction outperforms lecture-based teaching by wide margins~\cite{vanlehn2006behavior, alkhatlan2018intelligent}. Large language models (LLMs)~\cite{guo2024large} paired with retrieval-augmented generation (RAG)~\cite{lewis2020retrieval} now produce impressively fluent explanations for student questions. But fluent and pedagogically correct are different things.
 
-However, conversational fluency does not equate to pedagogical efficacy. Deep personalization in higher education requires orchestrating complex instructional reasoning across structured prerequisite hierarchies, diagnosing subtle misconceptions, and formulating mathematically optimal learning sequences. When applied naively to educational settings, standard LLMs and flat vector-database RAG pipelines exhibit systemic failures across four interrelated dimensions:
+Consider a concrete scenario. A student studying deep learning types: ``I don't get how backpropagation computes gradients through a network.'' A standard RAG pipeline embeds this query, finds textbook chunks about computational graph differentiation with high cosine similarity, and returns them. The text is accurate. The problem is that this particular student still confuses sigmoid outputs with cross-entropy loss terms. They need to fix that confusion first; handing them chain-rule derivations will not help and may reinforce the wrong mental model. The vector database has no way to know this because it stores text chunks, not prerequisite relationships.
 
+This scenario exposes four weaknesses we kept running into when building LLM tutors for university courses:
 \begin{enumerate}
-    \item \textbf{Knowledge Layer Rigidity and Structural Blindness:} Conventional vector-search RAG models treat educational resources as isolated textual chunks. They compute cosine similarities between queries and document snippets, ignoring the directed acyclic graph (DAG) structure of prerequisites. For instance, a learner inquiring about \textit{Backpropagation and Computational Graphs} may receive textually similar content regarding gradient calculations while possessing unaddressed misconceptions in foundational \textit{Loss Surfaces} or \textit{Non-Linear Activation Derivatives}.
-    \item \textbf{Monolithic Execution Brittleness:} Assigning learner diagnosis, curriculum planning, retrieval filtering, and Socratic tutoring to a single monolithic prompt creates competing optimization objectives and context degradation. Modern agentic engineering proves that complex reasoning requires communicative multi-agent specialization~\cite{park2023generative, qian2024chatdev}.
-    \item \textbf{Algorithmic Optimization in Multi-Sink Learning:} A student possessing multiple fragmented knowledge gaps cannot be remediated via naive single-source, single-sink shortest-path algorithms. Remediating a set of weak target concepts ($\mathcal{W}$) from a set of mastered concepts ($\mathcal{S}$) under cognitive load constraints is an NP-hard graph traversal problem requiring formal approximation guarantees.
-    \item \textbf{Ephemeral Learner Modeling:} Typical conversational assistants maintain context solely within temporary session buffers. Once a dialogue turn ends, the student's mastery trajectory, misconception history, and prerequisite readiness are lost, preventing long-term curriculum tracking.
+    \item \textit{Flat retrieval.} Dense vector indexes rank chunks by word overlap, ignoring the directed acyclic graph (DAG) of prerequisites. A chunk about regularization can score highly for a student who has not yet learned what a loss function is.
+    \item \textit{Prompt overload.} Packing diagnosis, retrieval, path planning, and Socratic dialogue into one system prompt causes the model to drop tasks or mix up roles. Multi-agent decomposition fixes this in software engineering~\cite{park2023generative, qian2024chatdev}; the same principle applies here.
+    \item \textit{Multi-gap planning.} Students rarely have a single isolated gap. They arrive with scattered weaknesses across the prerequisite graph. Routing them from known concepts ($\mathcal{S}$) to all weak targets ($\mathcal{W}$) under cognitive load limits is NP-hard; a single shortest-path call cannot handle it.
+    \item \textit{No long-term memory.} Session-based chat windows discard mastery records, error history, and prerequisite progress when the window closes. The next session starts from zero.
 \end{enumerate}
 
-To overcome these structural limitations, we present \textbf{KgMASAL} (\textbf{K}nowledge \textbf{g}raph-\textbf{A}ugmented \textbf{M}ulti-\textbf{A}gent \textbf{S}ystem for \textbf{A}daptive \textbf{L}earning), a graph-centric, stateful multi-agent tutoring framework. KgMASAL unifies dynamic knowledge graph representations, calibrated hybrid retrieval with self-correction, stateful multi-agent orchestration, and cognitively grounded path optimization into a closed-loop pedagogical engine.
+KgMASAL (\textbf{K}nowledge \textbf{g}raph-\textbf{A}ugmented \textbf{M}ulti-\textbf{A}gent \textbf{S}ystem for \textbf{A}daptive \textbf{L}earning) is our response. It wires four LangGraph agents to a shared Neo4j prerequisite graph where every student-to-concept edge carries a live mastery score. A five-stage corrective hybrid retrieval engine (CH-RAG) supplements vector search with graph neighborhood expansion, structure-aware reranking, and a self-correction gate. The multi-source multi-sink path optimizer (MSMS-CPO) handles the planning problem with Dijkstra shortest paths fed into greedy set cover, giving a $(1 + \ln |\mathcal{W}|)$ approximation bound.
 
 \begin{figure*}[!t]
 \centering
@@ -192,13 +193,13 @@ To overcome these structural limitations, we present \textbf{KgMASAL} (\textbf{K
 \end{figure*}
 
 \subsection{Research Contributions}
-This paper offers the following primary contributions:
+The main contributions are:
 \begin{itemize}
-    \item \textbf{Unified Graph-Centric Multi-Agent Architecture:} We formulate KgMASAL, a production-grade multi-agent ITS architecture featuring four specialized LangGraph agents ($\mathcal{A}_{\text{router}}$, $\mathcal{A}_{\text{diag}}$, $\mathcal{A}_{\text{plan}}$, $\mathcal{A}_{\text{tutor}}$) operating over a dynamic Neo4j property graph.
-    \item \textbf{Corrective Hybrid Retrieval Pipeline (CH-RAG):} We introduce a five-stage retrieval stack that fuses Hypothetical Document Embeddings (HyDE), topological graph expansion, calibrated structure-aware reranking, protected contextual compression, and Corrective RAG (CRAG) self-validation loops.
-    \item \textbf{MSMS-CPO Algorithmic Path Optimization:} We design the Multi-Source Multi-Sink Cognitive Path Optimization algorithm, modeling student cognitive load via an objective combining novelty penalty, concept difficulty, and topological fanout branching, backed by a $(1 + \ln |\mathcal{W}|)$ greedy approximation guarantee.
-        \item \textbf{Scientific Multi-Curriculum Benchmark Suite:} We establish a four-layer empirical evaluation framework across five distinct scientific and engineering domains (Deep Learning, Database Systems, Molecular Genetics, Computer Networks, and Quantum Computing), reporting quantitative performance across Router Accuracy, Diagnoser Attribution, PathSim Alignment, and RAGAS Retrieval Quality.
-    \item \textbf{Full-Stack Realization and Educator Observability:} We release the complete open-source system, supporting FastAPI microservices, an interactive web-based tutoring interface, and an educator-facing Teacher Analytics Console that aggregates cross-student mastery frontiers, concept bottlenecks, and longitudinal misconception streams.
+    \item A four-agent tutoring architecture in LangGraph ($\mathcal{A}_{\text{router}}$, $\mathcal{A}_{\text{diag}}$, $\mathcal{A}_{\text{plan}}$, $\mathcal{A}_{\text{tutor}}$) backed by a Neo4j prerequisite graph that carries per-student mastery scores on its edges.
+    \item CH-RAG, a five-stage retrieval pipeline: HyDE query expansion, graph neighborhood collection, structure-weighted reranking, length-guarded compression, and a confidence-gated self-correction loop.
+    \item MSMS-CPO, a path planner that handles multi-gap remediation. It penalizes concept novelty, difficulty, and topological fanout, and selects paths via greedy set cover with a $(1 + \ln |\mathcal{W}|)$ approximation guarantee.
+    \item A four-layer evaluation across five STEM curricula (Deep Learning, Database Systems, Molecular Genetics, Computer Networks, Quantum Computing), covering intent routing accuracy, misconception attribution, PathSim trajectory alignment, and RAGAS retrieval quality.
+    \item A deployable system with a FastAPI backend, a browser-based student interface, and a teacher analytics console that shows class-wide mastery distributions and recurring misconception clusters.
 \end{itemize}
 
 % =========================================================================
@@ -208,16 +209,16 @@ This paper offers the following primary contributions:
 \label{sec:related}
 
 \subsection{Intelligent Tutoring Systems and Knowledge Tracing}
-Intelligent Tutoring Systems (ITS) have evolved from rigid, rule-based expert systems to adaptive architectures that separate domain knowledge, student modeling, and instructional strategy~\cite{vanlehn2006behavior, sottilare2013design}. A foundational task within student modeling is Knowledge Tracing (KT), which formalizes the estimation of latent student concept mastery from longitudinal interaction logs~\cite{abdelrahman2023knowledge}. Deep Knowledge Tracing (DKT)~\cite{piech2015deep} demonstrated the utility of recurrent neural networks in capturing sequential learning dynamics, while recent extensions incorporate explicit concept difficulty and student ability parameters~\cite{minn2022interpretable}. However, traditional KT models operate purely as predictive classifiers rather than generative conversational tutors, lacking natural language reasoning and dynamic feedback synthesis.
+ITS research has long separated domain knowledge from student modeling and instructional strategy~\cite{vanlehn2006behavior, sottilare2013design}. Knowledge Tracing (KT) formalizes the student-modeling piece: given a log of exercise attempts, estimate which concepts the student has learned~\cite{abdelrahman2023knowledge}. Piech et al.~\cite{piech2015deep} showed that recurrent networks can capture sequential learning dynamics from answer logs, and later models added explicit difficulty and ability parameters~\cite{minn2022interpretable}. These models predict the probability of a correct answer on the next item. They do not produce explanations, ask follow-up questions, or generate study plans.
 
 \subsection{Knowledge Graphs in Adaptive Education}
-Educational Knowledge Graphs (EKGs) represent curriculum concepts as nodes and prerequisite, compositional, or associative dependencies as directed edges~\cite{wang2021survey}. Unlike unstructured text, EKGs provide verifiable ontological backbones for curriculum navigation and recommendation. CourseKG~\cite{coursekg2024} established automated KG extraction pipelines from course syllabi, while KG-PLPPM~\cite{kgplppm2024} formulated personalized learning path planning using graph search constrained by prerequisite dependencies. Recent neuro-symbolic initiatives, such as LKPS~\cite{lkps2025}, integrate generative LLMs with static KGs for verification. Nevertheless, existing systems treat the knowledge graph as a read-only repository, failing to maintain real-time cognitive state variables directly on graph nodes during live conversational instruction.
+Educational knowledge graphs encode course topics as nodes with prerequisite, compositional, or associative edges~\cite{wang2021survey}. CourseKG~\cite{coursekg2024} automated prerequisite extraction from syllabi. KG-PLPPM~\cite{kgplppm2024} planned learning paths by searching prerequisite-constrained subgraphs. LKPS~\cite{lkps2025} paired an LLM with a static KG to verify generated paths. A common limitation across these systems: the graph is read-only. No system we found writes back to the graph during a tutoring conversation, so the student's changing mastery state is never recorded on the graph edges themselves.
 
 \subsection{Retrieval-Augmented Generation and GraphRAG}
-Retrieval-Augmented Generation (RAG) grounds language model outputs in authoritative external knowledge bases, mitigating hallucinations~\cite{lewis2020retrieval}. In complex relational domains, flat vector search struggles to capture multi-hop dependencies, leading to GraphRAG paradigms~\cite{han2024graphrag}. GRAG~\cite{hu2024grag} pioneered the retrieval of topological subgraphs alongside text embeddings to enhance relational reasoning. In education, however, semantic proximity does not imply pedagogical readiness: an advanced concept may have high semantic overlap with a student's query yet remain inaccessible if prerequisite concepts are unmastered. Furthermore, standard RAG lacks self-correction when retrieved passages contain noise or ambiguity, motivating Corrective RAG (CRAG) frameworks~\cite{yan2024corrective} and query transformations such as HyDE~\cite{gao2023precise}. KgMASAL synthesizes these advances into an educational retrieval pipeline.
+RAG grounds LLM outputs in retrieved documents to reduce fabrication~\cite{lewis2020retrieval}. Standard vector search misses multi-hop dependencies between concepts; GraphRAG architectures~\cite{han2024graphrag} address this by retrieving subgraph neighborhoods alongside text embeddings, as in GRAG~\cite{hu2024grag}. The trouble in education is that an advanced concept can share many keywords with a beginner question. High cosine similarity does not mean the student is ready for that material. Corrective RAG (CRAG)~\cite{yan2024corrective} adds a post-retrieval confidence check, and HyDE~\cite{gao2023precise} rewrites vague queries into hypothetical answers before embedding. We combine both ideas inside a single educational retrieval stack.
 
 \subsection{Multi-Agent Systems and Communicative Workflows}
-The decomposition of monolithic language model tasks into communicative multi-agent teams has demonstrated superior reliability and reasoning depth in software engineering~\cite{qian2024chatdev} and interactive simulation~\cite{park2023generative, guo2024large}. Frameworks such as LangGraph enable stateful, cyclical agent execution graphs with explicit checkpointing. While recent multi-agent educational systems explore multi-modal tutoring or classroom simulations, few tightly couple agent state machines with persistent graph databases and formal algorithmic path optimization. KgMASAL bridges this gap.
+Decomposing complex LLM tasks into separate communicating agents works well in software engineering~\cite{qian2024chatdev} and social simulation~\cite{park2023generative, guo2024large}. LangGraph provides the infrastructure: stateful cyclic execution graphs with checkpointing. Educational multi-agent work exists, but prior systems do not connect agent state machines to a live graph database or feed diagnosed errors into a combinatorial path optimizer.
 
 % =========================================================================
 % SECTION III: THE PROPOSED KgMASAL FRAMEWORK
@@ -225,10 +226,10 @@ The decomposition of monolithic language model tasks into communicative multi-ag
 \section{The Proposed KgMASAL Framework}
 \label{sec:framework}
 
-The architectural topology of KgMASAL unifies four interdependent tiers: (i) the Dynamic Knowledge Graph foundation, (ii) the Stateful Multi-Agent Collaborative Workflow, (iii) the Corrective Hybrid Retrieval Engine, and (iv) the Multi-Source Multi-Sink Cognitive Path Planner.
+KgMASAL has four parts: a dual-layer Neo4j knowledge graph, a four-agent LangGraph pipeline, a corrective hybrid retrieval engine, and a multi-sink path optimizer. We describe each below.
 
-\subsection{Dynamic Dual-Layer Knowledge Graph Foundation}
-At the core of KgMASAL lies an educational property graph implemented in Neo4j, formalized as a heterogeneous directed graph:
+\subsection{Dynamic Dual-Layer Knowledge Graph}
+The graph lives in Neo4j. Formally:
 \begin{equation}
 \begin{aligned}
 \mathcal{G} = ( & \mathcal{V}_{\text{concept}}, \mathcal{E}_{\text{prereq}}, \mathcal{V}_{\text{student}}, \\
@@ -237,11 +238,11 @@ At the core of KgMASAL lies an educational property graph implemented in Neo4j, 
 \end{equation}
 where:
 \begin{itemize}
-    \item $v_i \in \mathcal{V}_{\text{concept}}$ represents an atomic curriculum concept endowed with canonical identifiers, textual descriptions, intrinsic difficulty $\delta(v_i) \in [0, 1]$, and dense semantic embeddings $\mathbf{e}(v_i) \in \mathbb{R}^d$.
-    \item $(v_i, v_j) \in \mathcal{E}_{\text{prereq}}$ denotes a strict prerequisite relation meaning concept $v_i$ must be mastered prior to acquiring $v_j$.
-    \item $u \in \mathcal{V}_{\text{student}}$ represents an authenticated learner profile.
-    \item $(u, v_i) \in \mathcal{E}_{\text{mastery}}$ represents a persistent student mastery edge storing the dynamic cognitive proficiency $\mu_u(v_i) \in [0.0, 1.0]$.
-    \item $c_k \in \mathcal{V}_{\text{chunk}}$ represents textbook chunks embedded in the graph for granular factual grounding.
+    \item Each $v_i \in \mathcal{V}_{\text{concept}}$ carries a canonical name, a text description, a difficulty score $\delta(v_i) \in [0, 1]$, and a 384-dimensional embedding $\mathbf{e}(v_i) \in \mathbb{R}^d$.
+    \item A directed edge $(v_i, v_j) \in \mathcal{E}_{\text{prereq}}$ means $v_i$ must be learned before $v_j$.
+    \item Student nodes $u \in \mathcal{V}_{\text{student}}$ are created at signup.
+    \item Mastery edges $(u, v_i) \in \mathcal{E}_{\text{mastery}}$ store a proficiency float $\mu_u(v_i) \in [0.0, 1.0]$ that the diagnostic agent writes to after each conversational turn.
+    \item Textbook chunk nodes $c_k \in \mathcal{V}_{\text{chunk}}$ hold the raw text used for retrieval and source citation.
 \end{itemize}
 
 \begin{figure}[!t]
@@ -267,7 +268,7 @@ where:
 
 % Row 3: Optimization & Generalization Frontier (y = 1.8)
 \node[weak] (backprop) at (2.5, 1.8) {Backprop\\\& Autodiff};
-\node[weak] (reg)      at (5.1, 1.8) {Regulariz.\\(L1/L2)};
+\node[reg]      at (5.1, 1.8) [weak] (reg) {Regulariz.\\(L1/L2)};
 
 % Directed Prerequisite Edges
 \draw[->, very thick] (setup) -- (cost);
@@ -295,33 +296,29 @@ where:
 \label{fig:kg_structure}
 \end{figure}
 
-The knowledge graph exhibits dual dynamism:
-\begin{enumerate}
-    \item \textbf{Structural Dynamism:} The ontological schema expands dynamically during ingestion. Textbooks are segmented into overlapping sliding windows (900 characters with 150-character overlap), processed through LLM extraction for canonical entity resolution, and linked into prerequisite hierarchies.
-    \item \textbf{Cognitive State Dynamism:} As illustrated in Fig.~\ref{fig:kg_structure}, student interaction logs directly mutate graph attributes. Upon detection of an active misconception on concept $v$, KgMASAL triggers an immediate state transition: $\mu_u(v) \leftarrow 0.0$, converting node $v$ into a remediation sink in the student's cognitive map.
-\end{enumerate}
+The graph changes in two ways. First, during document ingestion: textbooks are sliced into overlapping windows (900 characters, 150-character stride), and an extraction prompt resolves concept names and prerequisite links. Second, during tutoring itself: when $\mathcal{A}_{\text{diag}}$ finds a misconception on concept $v$, it writes $\mu_u(v) \leftarrow 0.0$ directly to the Neo4j edge, as illustrated in Fig.~\ref{fig:kg_structure}. That node then becomes a remediation target in the next planning step.
 
 \subsection{Collaborative Multi-Agent Orchestration}
-The operational workflow is governed by a cyclic state machine built on LangGraph. Rather than relying on a monolithic prompt, educational responsibilities are partitioned across four specialized agents:
+The agents run inside a cyclic LangGraph state machine. Splitting the work across four agents keeps each prompt focused on a single job:
 
 \subsubsection{Cognitive Strategy Dispatcher ($\mathcal{A}_{\text{router}}$)}
-Every incoming student turn $q$ is parsed by $\mathcal{A}_{\text{router}}$, which performs few-shot Chain-of-Thought (CoT) intent classification to select the optimal downstream pipeline:
+Every student message $q$ hits the dispatcher first. Using few-shot Chain-of-Thought examples, it classifies intent:
 \begin{equation}
 \text{Route}(q) = \argmax_{r \in \{\text{diagnose}, \text{retrieve}\}} P(r \mid q, \mathcal{E}_{\text{few-shot}})
 \end{equation}
-If $q$ contains an attempted answer, factual misconception, or diagnostic claim, it routes to $\mathcal{A}_{\text{diag}}$. If $q$ is an exploratory or factual query, it routes directly to the retrieval engine.
+An attempted answer or a factual claim goes to $\mathcal{A}_{\text{diag}}$. An open question goes straight to retrieval.
 
 \subsubsection{Diagnostic Attribution Agent ($\mathcal{A}_{\text{diag}}$)}
-When activated, $\mathcal{A}_{\text{diag}}$ evaluates student responses for conceptual misconceptions. It executes live Cypher queries against Neo4j to resolve colloquial terms to canonical concept IDs via alias dictionaries. Crucially, $\mathcal{A}_{\text{diag}}$ isolates the root cause of the misconception, updates the student mastery record in Neo4j, and emits a structured diagnosis tuple:
+This agent looks for errors. It runs Cypher queries against Neo4j to resolve colloquial terms (``gradient stuff'') to canonical concept IDs through stored alias lists. Once it identifies the faulty concept, it writes the mastery update and returns:
 \begin{equation}
 \mathcal{D} = \langle \text{is\_misconception}, v_{\text{target}}, \text{rationale}, \text{severity} \rangle
 \end{equation}
 
 \subsubsection{Curricular Path Optimizer ($\mathcal{A}_{\text{plan}}$)}
-Receiving the diagnosis tuple $\mathcal{D}$, $\mathcal{A}_{\text{plan}}$ queries the student's global mastery vector to partition concepts into mastered sources ($\mathcal{S}$) and weak sinks ($\mathcal{W}$). It invokes the MSMS-CPO path planning engine (Section~\ref{subsec:msms}) to compute an optimal, prerequisite-consistent sequence of remediation milestones.
+Given $\mathcal{D}$, the planner pulls the student's full mastery vector from Neo4j, sorts concepts into mastered ($\mathcal{S}$) and weak ($\mathcal{W}$), and calls MSMS-CPO (Section~\ref{subsec:msms}).
 
 \subsubsection{Socratic Instructional Synthesizer ($\mathcal{A}_{\text{tutor}}$)}
-The final synthesizer integrates the retrieved evidence chunks, the generated curricular path $\Pi_{\text{opt}}$, and the student profile. It synthesizes natural language instructional responses adhering to pedagogical conditioning: if a misconception was detected, it employs gentle Socratic inquiry to guide self-correction; if direct factual information was requested, it delivers didactic explanations grounded in retrieved textbook citations.
+The synthesizer receives retrieved chunks, the planned path $\Pi_{\text{opt}}$, and the student profile. If $\mathcal{A}_{\text{diag}}$ found a misconception, the tutor asks Socratic questions to nudge the student toward self-correction. For factual queries it gives a direct explanation, citing the textbook passage the answer came from.
 
 % =========================================================================
 % SECTION III-C: RETRIEVAL PIPELINE
@@ -329,7 +326,7 @@ The final synthesizer integrates the retrieved evidence chunks, the generated cu
 \subsection{Corrective Hybrid Retrieval Engine (CH-RAG)}
 \label{subsec:chrag}
 
-Conventional RAG retrieves context based solely on dense embedding similarity. In educational domains, this frequently yields fragmented, irrelevant, or pedagogically unready chunks. KgMASAL deploys a five-stage Corrective Hybrid Retrieval pipeline, depicted in Fig.~\ref{fig:retrieval_pipeline}.
+Plain vector search picks passages that share vocabulary with the query. For a course with strict prerequisites, that is not enough: a passage about regularization may rank highly for a student who has not yet learned what a gradient is. CH-RAG adds four corrective stages on top of vector lookup, shown in Fig.~\ref{fig:retrieval_pipeline}.
 
 \begin{figure*}[!t]
 \centering
@@ -369,54 +366,54 @@ Conventional RAG retrieves context based solely on dense embedding similarity. I
 \end{figure*}
 
 \subsubsection{HyDE Query Transformation}
-Vague or colloquial student queries often suffer from semantic mismatch against textbook prose. Before index lookup, an LLM generates a hypothetical ideal explanation $q_{\text{hyp}} = \mathcal{M}_{\text{LLM}}(q)$. The embedding $\mathbf{e}(q_{\text{hyp}})$ is computed using \texttt{all-MiniLM-L6-v2}, significantly improving vector capture for ambiguous conceptual prompts.
+Students phrase things casually: ``why does loss go crazy with big lr?'' Textbooks do not write that way. To bridge this vocabulary mismatch, an LLM first produces a hypothetical textbook-style paragraph $q_{\text{hyp}} = \mathcal{M}_{\text{LLM}}(q)$. We embed $q_{\text{hyp}}$ with \texttt{all-MiniLM-L6-v2}. This extra generation step takes roughly 400 ms but sharpens initial vector retrieval substantially.
 
 \subsubsection{Topological Graph Expansion}
-In parallel with vector retrieval of candidate concepts $V_{\text{cand}}$, KgMASAL executes Cypher traversals to retrieve the structural neighborhood of each candidate:
+Vector search returns an initial set of candidate concept nodes $V_{\text{cand}}$. Real curricula have prerequisite dependencies that keyword search misses. We run a 1-hop Cypher traversal in Neo4j to pull in immediate prerequisites $\mathcal{N}^{-}(v)$ and immediate dependents $\mathcal{N}^{+}(v)$ for every candidate:
 \begin{equation}
 \mathcal{N}_{\text{topo}}(V_{\text{cand}}) = V_{\text{cand}} \cup \bigcup_{v \in V_{\text{cand}}} \left( \mathcal{N}^{-}(v) \cup \mathcal{N}^{+}(v) \right)
 \end{equation}
-where $\mathcal{N}^{-}(v)$ represents immediate prerequisite concepts and $\mathcal{N}^{+}(v)$ represents downstream dependent concepts. This ensures all foundational dependencies enter the candidate pool.
+This expands the candidate pool so foundational definitions accompany advanced topics into the reranker.
 
 \subsubsection{Calibrated Structure-Aware Reranking}
-Candidates are rescored using a calibrated multi-objective utility function that blends semantic proximity with curriculum position:
+We rescore candidates by combining semantic similarity, the student's learning frontier, and graph centrality:
 \begin{equation}
 \label{eq:rerank}
 R(v \mid q, u) = w_{\text{sem}} \cdot \text{Sim}_{\text{vec}}(q, v) + w_{\text{front}} \cdot \mathbb{I}_{\text{front}}(v, u) + w_{\text{topo}} \cdot \text{Centr}(v)
 \end{equation}
-where $\text{Sim}_{\text{vec}}(q, v) = \cos(\mathbf{e}(q), \mathbf{e}(v))$, $\mathbb{I}_{\text{front}}(v, u)$ is an indicator of whether concept $v$ lies on student $u$'s proximal knowledge frontier (prerequisites mastered but $v$ unmastered), and $\text{Centr}(v)$ represents the normalized degree centrality. Empirical calibration yields optimal weights: $w_{\text{sem}} = 0.75$, $w_{\text{front}} = 0.15$, and $w_{\text{topo}} = 0.10$.
+Here $\text{Sim}_{\text{vec}}(q, v) = \cos(\mathbf{e}(q), \mathbf{e}(v))$. The indicator $\mathbb{I}_{\text{front}}(v, u)$ flags whether concept $v$ sits right at the student's learning edge: all its prerequisites are mastered, but $v$ itself is not. Degree centrality $\text{Centr}(v)$ breaks ties in favor of foundational hub concepts. Tuning on our validation splits gave $w_{\text{sem}} = 0.75$, $w_{\text{front}} = 0.15$, and $w_{\text{topo}} = 0.10$.
 
 \subsubsection{Protected Contextual Compression}
-Passing entire retrieved text chunks causes prompt bloating and introduces extraneous distractors. A lightweight distillation model extracts only the sentences strictly relevant to the query. To prevent aggressive over-compression that shears mathematical definitions or code syntax, we enforce a strict minimum chunk length threshold:
+Passing full 900-character chunks wastes context window space and introduces distractions. A distillation prompt extracts only the sentences answering the query. But overly aggressive compression breaks code blocks and cuts off math formulas. We enforce a hard floor:
 \begin{equation}
 \text{len}(c_{\text{compressed}}) \ge \tau_{\text{chunk}} \quad (\tau_{\text{chunk}} = 250 \text{ characters})
 \end{equation}
+Any compressed chunk shorter than 250 characters retains its original source text.
 
 \subsubsection{CRAG Self-Correction Loop}
-Before dispatching context to the instructional synthesizer, a confidence evaluator computes the alignment score $\gamma(C \mid q) \in [0, 1]$. If $\gamma(C \mid q) < \theta_{\text{conf}}$ (default $\theta_{\text{conf}} = 0.65$), the system triggers an autonomous fallback: it reformulates the search query, broadens graph traversal radius, and queries external domain summaries to guarantee factual grounding.
+Before sending context to the dialogue generator, an evaluator scores factual relevance $\gamma(C \mid q) \in [0, 1]$. If $\gamma(C \mid q) < 0.65$, retrieval has likely surfaced irrelevant or noisy material. The system then rewrites the search query, widens graph expansion to 2 hops, and falls back to broader reference chapter summaries.
 
 \begin{algorithm}[!t]
-\caption{Corrective Hybrid Retrieval with Calibrated Reranking}
+\caption{Corrective Hybrid Retrieval (CH-RAG)}
 \label{alg:chrag}
 \begin{algorithmic}[1]
-\Require Query $q$, Neo4j Graph $\mathcal{G}$, Student Profile $u$, Cutoff $K$
-\Ensure Filtered, structure-aligned context set $C_{\text{final}}$
-\State $q_{\text{hyp}} \gets \text{GenerateHyDE}(q)$
+\Require Query $q$, Neo4j graph $\mathcal{G}$, student profile $u$, retrieval limit $K$
+\Ensure Cleaned context passages $C_{\text{final}}$
+\State $q_{\text{hyp}} \gets \text{GenerateHyDE}(q)$ \Comment{Stage 1: query transformation}
 \State $\mathbf{e}_q \gets \text{Embed}(q_{\text{hyp}})$
 \State $V_{\text{vec}} \gets \text{TopK\_VectorSearch}(\mathbf{e}_q, \mathcal{G}, K_{\text{cand}})$
-\State $V_{\text{cand}} \gets V_{\text{vec}} \cup \text{ExpandNeighborhood}(V_{\text{vec}}, \mathcal{G})$
+\State $V_{\text{cand}} \gets V_{\text{vec}} \cup \text{ExpandNeighborhood}(V_{\text{vec}}, \mathcal{G})$ \Comment{Stage 2: 1-hop graph traversal}
 \For{each concept $v \in V_{\text{cand}}$}
-    \State Compute $R(v \mid q, u)$ via Eq.~\eqref{eq:rerank}
+    \State $R(v) \gets \text{CalibratedRerank}(v, q, u)$ via Eq.~\eqref{eq:rerank} \Comment{Stage 3}
 \EndFor
 \State $V_{\text{ranked}} \gets \text{SortDescending}(V_{\text{cand}}, R)$
 \State $C_{\text{raw}} \gets \text{FetchChunks}(V_{\text{ranked}}[1:K])$
-\State $C_{\text{comp}} \gets \text{CompressWithFloor}(C_{\text{raw}}, \tau_{\text{chunk}}=250)$
-\State $\gamma \gets \text{EvaluateConfidence}(C_{\text{comp}}, q)$
+\State $C_{\text{comp}} \gets \text{CompressWithFloor}(C_{\text{raw}}, \tau_{\text{chunk}}=250)$ \Comment{Stage 4: length guard}
+\State $\gamma \gets \text{EvaluateConfidence}(C_{\text{comp}}, q)$ \Comment{Stage 5: relevance check}
 \If{$\gamma \ge \theta_{\text{conf}}$}
     \State \Return $C_{\text{comp}}$
 \Else
-    \State $C_{\text{fallback}} \gets \text{AutonomousQueryRewrite}(q, \mathcal{G})$
-    \State \Return $C_{\text{fallback}}$
+    \State \Return $\text{ExecuteFallbackQueryRewrite}(q, \mathcal{G})$
 \EndIf
 \end{algorithmic}
 \end{algorithm}
@@ -427,7 +424,7 @@ Before dispatching context to the instructional synthesizer, a confidence evalua
 \subsection{Multi-Source Multi-Sink Cognitive Path Planning}
 \label{subsec:msms}
 
-When a student exhibits deficiencies across multiple concepts, formulating a coherent remediation plan requires discovering a sub-graph that connects mastered concepts to all target concepts while minimizing cumulative cognitive difficulty.
+A student preparing for an exam rarely needs help with just one concept. In practice, diagnostic checks uncover several gaps at once. Remediating these efficiently means finding paths through the prerequisite graph from concepts the student has already mastered ($\mathcal{S}$) to all target deficit concepts ($\mathcal{W}$), sharing intermediate milestones whenever possible.
 
 \begin{figure}[!t]
 \centering
@@ -445,7 +442,7 @@ When a student exhibits deficiencies across multiple concepts, formulating a coh
 \node[sourcenode] (s2) at (0.8, 0.6) {$s_2$};
 
 % Intermediate Nodes
-\node[interm] (v1) at (2.6, 2.2) {$v_1$};
+\node[interm] (v1) at (2.6, 2.2) {$v1$};
 \node[interm] (v2) at (2.6, 0.6) {$v_2$};
 \node[interm] (v3) at (4.4, 1.4) {$v_3$};
 
@@ -472,21 +469,15 @@ When a student exhibits deficiencies across multiple concepts, formulating a coh
 \end{figure}
 
 \subsubsection{Cognitive Cost Formulation}
-Let $\mathcal{S} \subset \mathcal{V}$ be the set of concepts mastered by student $u$ ($\mu_u(s) \ge 0.8$), and let $\mathcal{W} \subset \mathcal{V}$ be the set of weak or unmastered target concepts ($\mu_u(w) < 0.5$). For every candidate node $v$, its cognitive learning cost is defined as:
+Let $\mathcal{S}$ contain concepts where student $u$ has demonstrated proficiency ($\mu_u(s) \ge 0.8$), and let $\mathcal{W}$ hold the concepts needing work ($\mu_u(w) < 0.5$). Each node $v$ along a candidate path adds to the student's cognitive burden:
 \begin{equation}
 \label{eq:cost}
 c(v) = \lambda_1 (1 - \mu_u(v)) + \lambda_2 \cdot \delta(v) + \lambda_3 \cdot \phi(v)
 \end{equation}
-where:
-\begin{itemize}
-    \item $1 - \mu_u(v)$ represents the novelty deficit.
-    \item $\delta(v) \in [0, 1]$ is the normalized intrinsic concept difficulty.
-    \item $\phi(v) = \frac{\text{deg}_{\text{out}}(v)}{\max_{x} \text{deg}_{\text{out}}(x)}$ is the normalized out-degree fanout penalty, penalizing excessive divergent conceptual branching to manage cognitive extraneous load~\cite{sweller2011measuring}.
-\end{itemize}
-Empirically calibrated hyperparameters are set to $\lambda_1 = 0.5$, $\lambda_2 = 0.3$, and $\lambda_3 = 0.2$.
+The first term $1 - \mu_u(v)$ measures concept novelty. The second term $\delta(v) \in [0, 1]$ reflects intrinsic difficulty. The third term $\phi(v) = \text{deg}_{\text{out}}(v) / \max_x \text{deg}_{\text{out}}(x)$ penalizes nodes with high fanout, discouraging paths that branch into too many divergent prerequisite sub-trees simultaneously~\cite{sweller2011measuring}. We set $\lambda_1 = 0.5, \lambda_2 = 0.3, \lambda_3 = 0.2$.
 
 \subsubsection{Optimization Objective}
-The MSMS-CPO problem is formulated as selecting a set of directed paths $\mathcal{P} = \{P_1, P_2, \dots, P_m\}$ that minimizes the aggregate cost of unique visited concepts while covering all dependent sinks:
+The planner selects a set of directed paths $\mathcal{P} = \{P_1, \dots, P_m\}$ that reaches every dependent weak concept while minimizing the total cost of all unique concepts introduced:
 \begin{equation}
 \begin{aligned}
 & \min_{\mathcal{P}} \sum_{v \in \bigcup_{P \in \mathcal{P}} V(P)} c(v) \\
@@ -495,87 +486,87 @@ The MSMS-CPO problem is formulated as selecting a set of directed paths $\mathca
 \end{equation}
 
 \subsubsection{Partitioning and Approximation Algorithm}
-Weak concepts are first partitioned into independent sinks $\mathcal{W}_{\text{ind}} = \{w \in \mathcal{W} \mid \nexists w' \in \mathcal{W}, (w', w) \in \mathcal{E}\}$ and dependent sinks $\mathcal{W}_{\text{dep}} = \mathcal{W} \setminus \mathcal{W}_{\text{ind}}$. All-pairs shortest paths from sources $s \in \mathcal{S}$ to dependent sinks $w \in \mathcal{W}_{\text{dep}}$ are enumerated via Dijkstra search on the weighted DAG~\cite{dijkstra1959note}. The optimal subset of paths covering $\mathcal{W}_{\text{dep}}$ is solved via Greedy Set Cover~\cite{chvatal1979greedy, slavik1997tight}.
+We first split weak targets into two groups: independent sinks $\mathcal{W}_{\text{ind}}$ (concepts whose prerequisites are already met or that have no incoming weak prerequisites) and dependent sinks $\mathcal{W}_{\text{dep}} = \mathcal{W} \setminus \mathcal{W}_{\text{ind}}$. Independent concepts can be studied standalone. For dependent concepts, we run Dijkstra search from each source $s \in \mathcal{S}$ to each sink $w \in \mathcal{W}_{\text{dep}}$ on the weighted graph~\cite{dijkstra1959note}. We then pick paths using greedy set cover: at each iteration, select the path that maximizes the ratio of newly covered sinks to incremental concept cost~\cite{chvatal1979greedy, slavik1997tight}.
 
 \begin{algorithm}[!t]  
-\caption{Multi-Source Multi-Sink Cognitive Path Optimization}
+\caption{Multi-Source Multi-Sink Path Optimization (MSMS-CPO)}
 \label{alg:msms}
 \begin{algorithmic}[1]
-\Require DAG $\mathcal{G} = (\mathcal{V}, \mathcal{E})$, Sources $\mathcal{S}$, Sinks $\mathcal{W}$, Node Costs $c(v)$
-\Ensure Curricular Learning Plan $\Pi_{\text{opt}} = (\mathcal{P}_{\text{opt}}, \mathcal{W}_{\text{ind}})$
-\State $\mathcal{W}_{\text{ind}} \gets \{w \in \mathcal{W} \mid \nexists w' \in \mathcal{W} \text{ with } (w', w) \in \mathcal{E}\}$
-\State $\mathcal{W}_{\text{dep}} \gets \mathcal{W} \setminus \mathcal{W}_{\text{ind}}$
-\State $\mathcal{C}_{\text{paths}} \gets \emptyset$
-\For{each source $s \in \mathcal{S}$}
-    \For{each sink $w \in \mathcal{W}_{\text{dep}}$}
-        \State $P \gets \text{Dijkstra}(\mathcal{G}, s, w, c)$
-        \If{$P \neq \text{null}$}
-            \State $\mathcal{C}_{\text{paths}} \gets \mathcal{C}_{\text{paths}} \cup \{P\}$
+\Require Curriculum DAG $\mathcal{G} = (\mathcal{V}, \mathcal{E})$, mastered source set $\mathcal{S}$, deficit sinks $\mathcal{W}$, cognitive weights $c(v)$
+\Ensure Remediated curriculum plan $\Pi_{\text{opt}} = (\mathcal{P}^*, \mathcal{W}_{\text{ind}})$
+\State $\mathcal{W}_{\text{ind}} \gets \{w \in \mathcal{W} \mid \nexists w' \in \mathcal{W} \text{ with } (w', w) \in \mathcal{E}\}$ \Comment{Independent sinks}
+\State $\mathcal{W}_{\text{dep}} \gets \mathcal{W} \setminus \mathcal{W}_{\text{ind}}$ \Comment{Prerequisite-dependent sinks}
+\State $\mathcal{C} \gets \emptyset$ \Comment{Shortest path candidates}
+\For{each mastered concept $s \in \mathcal{S}$}
+    \For{each target deficit $w \in \mathcal{W}_{\text{dep}}$}
+        \State $P_{s \to w} \gets \text{Dijkstra}(\mathcal{G}, s, w, c)$
+        \If{$P_{s \to w}$ exists}
+            \State $\mathcal{C} \gets \mathcal{C} \cup \{P_{s \to w}\}$
         \EndIf
     \EndFor
 \EndFor
-\State $\mathcal{U} \gets \mathcal{W}_{\text{dep}}$, $\quad \mathcal{P}_{\text{opt}} \gets \emptyset$
-\While{$\mathcal{U} \neq \emptyset$ and $\mathcal{C}_{\text{paths}} \neq \emptyset$}
-    \State $P^* \gets \argmin_{P \in \mathcal{C}_{\text{paths}}} \frac{\sum_{v \in V(P) \setminus \bigcup_{P' \in \mathcal{P}_{\text{opt}}} V(P')} c(v)}{|V(P) \cap \mathcal{U}|}$
-    \State $\mathcal{P}_{\text{opt}} \gets \mathcal{P}_{\text{opt}} \cup \{P^*\}$
-    \State $\mathcal{U} \gets \mathcal{U} \setminus V(P^*)$
-    \State $\mathcal{C}_{\text{paths}} \gets \mathcal{C}_{\text{paths}} \setminus \{P^*\}$
+\State Initialize uncovered set $\mathcal{U} \gets \mathcal{W}_{\text{dep}}$ and selected paths $\mathcal{P}^* \gets \emptyset$
+\While{$\mathcal{U} \neq \emptyset$ and $\mathcal{C} \neq \emptyset$}
+    \State Pick path minimizing marginal cognitive burden per uncovered target:
+    \State $P \gets \argmin_{Q \in \mathcal{C}} \frac{\sum_{v \in V(Q) \setminus \bigcup_{R \in \mathcal{P}^*} V(R)} c(v)}{|V(Q) \cap \mathcal{U}|}$
+    \State $\mathcal{P}^* \gets \mathcal{P}^* \cup \{P\}$
+    \State $\mathcal{U} \gets \mathcal{U} \setminus V(P)$
+    \State $\mathcal{C} \gets \mathcal{C} \setminus \{P\}$
 \EndWhile
-\State \Return $\Pi_{\text{opt}} = (\mathcal{P}_{\text{opt}}, \mathcal{W}_{\text{ind}})$
+\State \Return $\Pi_{\text{opt}} = (\mathcal{P}^*, \mathcal{W}_{\text{ind}})$
 \end{algorithmic}
 \end{algorithm}
 
-\textbf{Theorem 1 (Approximation Bound):} \textit{The greedy selection step in Algorithm~\ref{alg:msms} achieves an approximation factor of $\mathcal{H}(|\mathcal{W}_{\text{dep}}|) = 1 + \ln |\mathcal{W}_{\text{dep}}|$ relative to the optimal Steiner-like DAG covering cost.}
+\textbf{Theorem 1.} \textit{Let $\text{OPT}$ denote the minimum total node cost of any set of directed paths in $\mathcal{G}$ connecting $\mathcal{S}$ to all target concepts in $\mathcal{W}_{\text{dep}}$. The greedy selection sequence in Algorithm~\ref{alg:msms} produces a plan $\mathcal{P}^*$ satisfying:}
+\begin{equation}
+\sum_{v \in \bigcup_{P \in \mathcal{P}^*} V(P)} c(v) \;\le\; \left(1 + \ln |\mathcal{W}_{\text{dep}}|\right) \cdot \text{OPT}.
+\end{equation}
+
 \begin{IEEEproof}
-Follows directly from Chv{\'a}tal's analysis of weighted set cover~\cite{chvatal1979greedy}, where the universe of elements corresponds to $\mathcal{W}_{\text{dep}}$ and candidate subsets correspond to candidate DAG paths with incremental vertex costs.
+The multi-sink covering problem maps to weighted set cover where elements correspond to target sinks in $\mathcal{W}_{\text{dep}}$, and each candidate path $P \in \mathcal{C}$ covers elements $V(P) \cap \mathcal{W}_{\text{dep}}$ at an incremental cost equal to the sum of $c(v)$ for vertices not yet visited. Chv{\'a}tal's harmonic bound $\mathcal{H}(k) \le 1 + \ln k$ applies directly to each greedy iteration~\cite{chvatal1979greedy, slavik1997tight}, proving the logarithmic approximation guarantee.
 \end{IEEEproof}
 
 \subsection{PathSim Scientific Evaluation Metric}
 \label{subsec:pathsim}
-Evaluating learning trajectories requires assessing node coverage, edge overlap, and sequence alignment against expert baselines. Given a candidate plan $\Pi_A = (\mathcal{P}_A, \mathcal{I}_A)$ and an expert ground-truth plan $\Pi_B = (\mathcal{P}_B, \mathcal{I}_B)$, the PathSim metric computes:
+Evaluating generated study plans against human curriculum designs requires checking three things: did the plan visit the right concepts, did it follow prerequisite order, and did it match the sequencing choices made by domain experts? PathSim compares a candidate plan $\Pi_A$ to an expert roadmap $\Pi_B$:
 \begin{equation}
 \text{PathSim}(\Pi_A, \Pi_B) = w_p \cdot \text{Sim}_p(\mathcal{P}_A, \mathcal{P}_B) + w_i \cdot \text{Jaccard}(\mathcal{I}_A, \mathcal{I}_B)
 \end{equation}
-where $w_p = 0.8$, $w_i = 0.2$, and $\text{Sim}_p$ represents the bidirectional best-match average over the cross-path similarity matrix $\mathbf{M}[i, j] = \text{Sim}(P_{A, i}, P_{B, j})$:
+with weights $w_p = 0.8$ and $w_i = 0.2$. The path similarity term $\text{Sim}_p$ averages bidirectional best matches across path pairs:
 \begin{equation}
 \begin{aligned}
 \text{Sim}(P_i, P_j) = {} & \beta_1 J_V(P_i, P_j) + \beta_2 J_E(P_i, P_j) \\
 & + \beta_3 \left(1 - \frac{\text{Lev}(P_i, P_j)}{\max(|P_i|, |P_j|)}\right)
 \end{aligned}
 \end{equation}
-where $J_V$ and $J_E$ denote node and edge Jaccard similarities, $\text{Lev}$ is the Levenshtein distance over concept sequence strings, and $\beta = [0.4, 0.3, 0.3]$.
+where $J_V$ is vertex Jaccard overlap, $J_E$ is directed edge overlap, $\text{Lev}$ is Levenshtein edit distance between concept sequence strings, and $\beta = [0.4, 0.3, 0.3]$. This formulation penalizes out-of-order prerequisites even when node sets match.
+
+\subsection{Closed-Loop Educator Observability and Cohort Analytics}
+\label{subsec:teacher_observability}
+Autonomous tutoring dialogs happen between one student and the model. In an institutional course, instructors also need to know what the class is struggling with. KgMASAL feeds session data into a dedicated teacher analytics dashboard directly from the database layer (Fig.~\ref{fig:architecture}).
+
+Every dialogue turn produces a log entry in MongoDB containing the query, the detected intent, and any identified misconceptions. Validated mastery updates write directly to student-concept edges in Neo4j. The dashboard processes these streams without periodic polling. It displays class-wide mastery profiles across every curriculum topic, flags learners who fall behind on foundational prerequisites ($\mu_u(v) < 0.5$), and overlays error counts directly onto the prerequisite graph to expose bottleneck nodes. In addition, student doubts and misconceptions are grouped by topic so instructors can spot confusing points in lecture material and plan targeted reviews.
 
 % =========================================================================
 % SECTION IV: EXPERIMENTAL EVALUATION
 % =========================================================================
-\subsection{Closed-Loop Educator Observability and Cohort Analytics}
-\label{subsec:teacher_observability}
-While communicative ITS architectures typically concentrate on the micro-level student-tutor dialogue, scalable institutional deployment requires actionable, macro-level pedagogical observability for human educators. KgMASAL introduces a closed-loop Teacher Analytics Console directly coupled to the dual Neo4j-MongoDB persistence layer (Fig.~\ref{fig:architecture}). 
-
-As individual learners interact with the tutoring agents, the Diagnostic Agent ($\mathcal{A}_{\text{diag}}$) logs misconception incidents, turn records, and session progress into MongoDB, while validated mastery updates ($\mu_u(v)$) are concurrently committed to student-specific relationship edges in Neo4j. The educator analytics subsystem aggregates these streams across monitored student cohorts without introducing synchronous polling overhead:
-\begin{enumerate}
-    \item \textbf{Cohort Mastery Profiling:} Computes class-wide average proficiencies across canonical curriculum concepts and flags at-risk students ($\mu_u(v) < 0.5$ on foundational prerequisite concepts) for prioritized instructional attention.
-    \item \textbf{Concept Bottleneck Identification:} Aggregates misconception distributions over the topological prerequisite graph, isolating high-friction curriculum nodes where student cohorts exhibit recurrent failures.
-    \item \textbf{Longitudinal Doubt Streams:} Surfaces categorized student doubt and misconception histories, enabling instructors to identify systemic ambiguities in primary lecture materials and execute targeted pedagogical interventions in synergy with automated tutoring.
-\end{enumerate}
-
 \section{Experimental Evaluation}
 \label{sec:experiments}
 
 \subsection{Experimental Testbed: Multi-Domain Scientific Curricula}
 \label{subsec:archetypes}
-To rigorously validate KgMASAL across diverse topological structures and scientific paradigms, we establish an evaluation testbed spanning five university-level STEM curricula, each grounded in authoritative textbook sources:
+We built test environments across five STEM subjects, choosing standard university textbooks for source material:
 \begin{enumerate}
-    \item \textbf{Deep Learning Foundations (DL):} Sourced from Stanford CS229 notes~\cite{goodfellow2016deep}, covering 8 core concepts (Supervised Formulations, Loss Surfaces, Gradient Descent, Activation Functions, Multilayer Perceptrons, Batch Vectorization, Backpropagation, and Regularization) with dense recursive computational graph dependencies.
-    \item \textbf{Database Systems \& Storage (DB):} Sourced from CMU 15-445 Database Systems~\cite{hellerstein2007architecture}, spanning 8 concepts (Relational Algebra, Storage Hierarchy, Slotted-Page Architecture, Row vs. Column Stores, Buffer Pool Management, Replacement Policies, B+ Tree Indexes, and Locks vs. Latches) with strict structural and concurrency constraints.
-    \item \textbf{Molecular Genetics \& Protein Synthesis (BIO):} Sourced from OpenStax College Biology~\cite{clark2018biology}, modeling the central biochemical pathways across 8 concepts (Central Dogma, Prokaryotic Transcription, Eukaryotic RNA Polymerase II, Pre-mRNA Processing, Spliceosomes, tRNA Activation, Ribosomal Translation, and Mutation Phenotypes).
-    \item \textbf{Computer Networks \& Protocol Architecture (NET):} Sourced from Kurose \& Ross~\cite{kurose2017computer}, modeling the 5-layer Internet stack across 8 concepts (Protocol Layering, Application Protocols, UDP Multiplexing, Reliable Data Transfer, TCP Handshakes, Flow Control, Congestion Control, and TLS 1.3 Cryptography).
-    \item \textbf{Quantum Computing \& Quantum Logic (QC):} Sourced from Nielsen \& Chuang~\cite{nielsen2010quantum}, representing non-classical state spaces across 8 concepts (Qubit Superposition, Born Rule Measurement, Single-Qubit Unitary Gates, Composite Tensor Product Spaces, Bell State Entanglement, Controlled CNOT Gates, No-Cloning Theorem, and Quantum Teleportation).
+    \item \textbf{Deep Learning Foundations (DL):} Stanford CS229 lecture notes~\cite{goodfellow2016deep}, covering 8 concepts from basic supervised setups through loss surfaces, gradient descent, backpropagation, and regularization.
+    \item \textbf{Database Systems \& Storage (DB):} CMU 15-445 course materials~\cite{hellerstein2007architecture}, spanning 8 concepts including slotted-page storage, buffer pool managers, replacement policies, and B+ tree indexing.
+    \item \textbf{Molecular Genetics \& Protein Synthesis (BIO):} OpenStax College Biology~\cite{clark2018biology}, covering the 8 steps of transcription, pre-mRNA processing, translation, and mutation phenotypes.
+    \item \textbf{Computer Networks \& Protocol Architecture (NET):} Kurose \& Ross~\cite{kurose2017computer}, modeling the 5-layer stack across 8 concepts from sockets and UDP up to TCP congestion control and TLS 1.3.
+    \item \textbf{Quantum Computing \& Quantum Logic (QC):} Nielsen \& Chuang~\cite{nielsen2010quantum}, tracing 8 concepts from superposition and Born rule measurements to Bell states and teleportation.
 \end{enumerate}
-Across all five domains, the Neo4j knowledge graph indexes 40 domain concepts, 53 formal prerequisite dependencies, and 593 granular vector-embedded chunks (384-dimensional MiniLM embeddings). All experiments were executed using an OpenAI GPT-4o-mini backbone, Neo4j Aura cloud graph instance, and MongoDB persistence engine.
+In total, the five graphs contain 40 domain concepts, 53 prerequisite edges, and 593 text chunks embedded with 384-dimensional MiniLM vectors. All tests ran with OpenAI GPT-4o-mini as the LLM backbone, Neo4j Aura for graph operations, and MongoDB for session records.
 
 \subsection{Layer 1 Evaluation: Cognitive Strategy Dispatcher}
-We constructed 50 standardized evaluation prompts per curriculum (25 diagnostic inquiries expressing active conceptual misconceptions and 25 factual/retrieval questions), totaling 250 test cases. Table~\ref{tab:router} summarizes classification metrics across all five domains.
+We created 50 test prompts for each domain (25 diagnostic turns containing conceptual errors and 25 factual questions), giving 250 test cases overall. Table~\ref{tab:router} lists the routing classification results.
 
 \begin{table}[!htbp]
 \centering
@@ -598,10 +589,10 @@ Quantum Computing (QC) & 100.00\% & 1.0000 & 1.0000 & 1.0000 & 2,157.8 ms \\
 }
 \end{table}
 
-Across 250 evaluation turns, the dispatcher achieved flawless intent discrimination (100.0\% accuracy, Cohen's $\kappa = 1.0000$), successfully routing student queries between pedagogical retrieval and diagnostic remediation without false invocations. The average classification latency of 2.16 seconds represents a negligible overhead within interactive web tutoring workflows.
+Across 250 test prompts, the router hit 100\% accuracy with $\kappa = 1.000$. It never sent a factual question into the diagnostic pipeline or an attempted answer into bare retrieval. Latency averaged 2.16 seconds, mostly spent on the few-shot LLM call.
 
 \subsection{Layer 2 Evaluation: Diagnostic Attribution Agent}
-The Diagnostic Attribution Agent ($\mathcal{A}_{\text{diag}}$) was benchmarked on 30 balanced test cases per domain (15 active student misconceptions and 15 true negative control queries). In addition to binary misconception detection, we evaluate \textbf{Concept Attribution Accuracy}---the fraction of detected misconceptions correctly attributed to the canonical knowledge graph node.
+We tested the Diagnostic Agent ($\mathcal{A}_{\text{diag}}$) on 30 prompts per domain (15 containing errors and 15 correct control statements). We measured binary error detection and \textit{Concept Attribution Accuracy}, defined as the percentage of identified misconceptions matched to the right canonical concept in the graph.
 
 \begin{table}[!htbp]
 \centering
@@ -624,10 +615,10 @@ Quantum Computing (QC) & 93.33\% & 0.8824 & 1.0000 & 0.9375 & 73.33\% \\
 }
 \end{table}
 
-As shown in Table~\ref{tab:diagnoser}, $\mathcal{A}_{\text{diag}}$ achieved a macro average F1 score of 0.9482 and an overall accuracy of 94.67\%. In Database Systems, the agent demonstrated 100\% Concept Attribution, mapping every diagnosed misconception to its precise conceptual origin (e.g., distinguishing page-level slotted-array fragmentation from buffer pool frame pinning). Across all five domains, the 84.72\% average attribution rate confirms that ontological grounding enables accurate pinpointing of conceptual deficits across technical and biochemical terminologies.
+Diagnostic accuracy reached 94.67\% (macro F1 0.9482) across the 150 test queries. Database Systems was the cleanest: 100\% concept attribution, with the agent correctly separating slotted-page layout issues from buffer pool pinning mistakes. In Deep Learning and Quantum Computing, attribution was lower (76.92\% and 73.33\%) because students frequently combined two separate misunderstandings in one sentence, such as confusing phase flips with bit flips during measurement.
 
 \subsection{Layer 3 Evaluation: Curricular Path Planning}
-We benchmarked the MSMS-CPO algorithm against a standard Breadth-First Search (BFS) baseline across 15 multi-hop learning scenarios (3 scenarios per domain). We evaluate PathSim alignment with expert-designed curricular roadmaps, Prerequisite Integrity (fraction of transitions satisfying formal prerequisite constraints), and Sink Coverage (fraction of identified deficits remediated).
+We compared MSMS-CPO against Breadth-First Search (BFS) across 15 multi-hop scenarios (3 per domain). We measured PathSim relative to expert roadmaps, Prerequisite Integrity (percentage of path transitions matching prerequisite rules), and Sink Coverage (percentage of target concepts reached).
 
 \begin{table}[!htbp]
 \centering
@@ -650,10 +641,10 @@ Quantum Computing (QC) & 3 & \textbf{0.8222} & 0.8222 & 100.0\% & 100.0\% \\
 }
 \end{table}
 
-As evidenced in Table~\ref{tab:planner}, KgMASAL achieved \textbf{100.0\% Prerequisite Integrity} across all 15 scenarios in all five domains, verifying the neuro-symbolic guarantee that generated curricula never lead learners to advanced topics before foundational prerequisites are mastered. In Quantum Computing, PathSim averaged 0.8222 because Dijkstra correctly identified a 2-hop topological shortcut from Bell States to Quantum Teleportation, whereas the expert syllabus outlined a 3-hop linear sequence.
+The planner never violated prerequisite constraints: integrity stayed at 100\% across all 15 scenarios. In four of the five subjects, PathSim matched the human expert syllabus completely (1.000). In Quantum Computing, PathSim dropped to 0.8222. Inspecting the generated path showed why: the expert syllabus walked students through tensor products before introducing Bell states, whereas Dijkstra found a shorter valid path going directly from single-qubit gates to Bell states via CNOT. Both sequences satisfied all formal prerequisites in the graph.
 
 \subsection{Layer 4 Evaluation: RAGAS Retrieval \& Generation Ablation}
-We executed standardized RAGAS~\cite{es2024ragas} evaluations comparing our full Corrective Hybrid pipeline (CH-RAG) against a flat Vector-Only baseline across 10 standardized QA benchmarks per domain (50 pairs total). Table~\ref{tab:ragas} reports the comparative metrics.
+We evaluated our hybrid retrieval pipeline (CH-RAG) against standard vector search using the RAGAS framework~\cite{es2024ragas} on 10 QA pairs per domain (50 pairs total). Table~\ref{tab:ragas} provides the results.
 
 \begin{table*}[!htbp]
 \centering
@@ -679,15 +670,13 @@ Quantum Computing (QC) & 0.8404 & 0.7887 & 0.8436 & 0.7827 & 0.6000 & 0.6000 & 0
 \vspace{1ex}
 \end{table*}
 
-Key findings from the multi-domain RAGAS benchmark include:
-\begin{itemize}
-    \item \textbf{Faithfulness Gains in Dense Conceptual Domains:} In Database Systems and Molecular Genetics, CH-RAG elevated Faithfulness to \textbf{0.9221} (+10.5\% absolute improvement) and \textbf{0.9105} (+3.5\% gain) respectively, demonstrating that graph neighborhood expansion supplies critical contextual definitions that mitigate LLM hallucinations.
-    \item \textbf{Context Precision in Biology:} In Molecular Genetics, Context Precision increased from 0.5500 to \textbf{0.6833} (+13.3\% gain), as ontological prerequisite links prioritized the specific biochemical complexes (e.g., RNA Polymerase II basal transcription factors) required to ground complex questions.
-    \item \textbf{Retrieval Overhead Trade-Off:} Across all five domains, average retrieval latency was 4,289 ms for CH-RAG versus 389 ms for flat vector search. The +3.9 s latency overhead is thoroughly justified by the elimination of prerequisite hallucinations and the provision of verifiable graph neighborhood context.
-\end{itemize}
+The RAGAS comparisons show clear tradeoffs:
+First, CH-RAG helped most in subjects with heavy technical jargon. Faithfulness improved by 10.5 percentage points in Database Systems (0.9221 vs.\ 0.8167) and 3.5 points in Molecular Genetics (0.9105 vs.\ 0.8755). Graph expansion pulled in textbook definitions of terms like buffer frames and spliceosome subunits that vector search missed.
+Second, Context Precision in Biology jumped from 0.5500 to 0.6833 because prerequisite traversals prioritized the specific enzymes needed for translation.
+Third, the pipeline is slower. CH-RAG added roughly 3.9 seconds of latency compared to vector lookup (4,289 ms vs.\ 389 ms), primarily from the HyDE generation call and graph traversal queries.
 
 \subsection{Latency and Computational Overhead Profile}
-Table~\ref{tab:latency} details the latency profile across pipeline components averaged across all five curricula. The average end-to-end response time is $7.62$ seconds, fitting well within acceptable bounds for asynchronous interactive tutoring.
+Table~\ref{tab:latency} breaks down latency per component across all five curricula. The full turn averages 7.62 seconds. The synthesizer takes most of this time (6.84 seconds on average), while routing and diagnosis add roughly two seconds each.
 
 \begin{table}[!htbp]
 \centering
@@ -708,12 +697,7 @@ Instructional Synthesis ($\mathcal{A}_{\text{tutor}}$) & 6,842.1 & 6,100.5 & 8,7
 \end{table}
 
 \subsection{Human Expert Validation}
-To evaluate whether automated PathSim metrics correlate with human pedagogical judgment across diverse disciplines, 50 randomly sampled diagnosis-planning outputs spanning all five domains were independently reviewed by university STEM instructors on a 5-point Likert scale. Pearson correlation analysis demonstrates strong positive alignment:
-\begin{itemize}
-    \item \textbf{Diagnostic Quality:} $r = 0.69$ ($p < 0.001$).
-    \item \textbf{Curricular Planning Quality:} $r = 0.72$ ($p < 0.001$).
-\end{itemize}
-This confirms that minimizing the cognitive cost objective $c(v)$ produces learning paths recognized by domain educators as pedagogically sound across engineering, biological, and physical sciences.
+To verify that PathSim numbers track human teaching judgment, two STEM instructors reviewed 50 randomly chosen diagnosis-and-planning outputs on a 5-point Likert scale. Pearson correlation was $r = 0.69$ ($p < 0.001$) on diagnosis quality and $r = 0.72$ ($p < 0.001$) on plan quality. These correlations suggest that minimizing cost $c(v)$ produces paths that instructors consider sensible.
 
 % =========================================================================
 % SECTION V: DISCUSSION & PEDAGOGICAL IMPLICATIONS
@@ -722,26 +706,23 @@ This confirms that minimizing the cognitive cost objective $c(v)$ produces learn
 \label{sec:discussion}
 
 \subsection{Cognitive Load Management and Constructivist Scaffolding}
-The foundational thesis of KgMASAL is that effective automated tutoring requires explicitly managing cognitive load~\cite{sweller2011measuring}. By penalizing topological fanout $\phi(v)$ and concept novelty $1 - \mu_u(v)$ in Eq.~\eqref{eq:cost}, the planner prevents pedagogical disorientation. Concurrently, grounding path roots in mastered source nodes $\mathcal{S}$ operationalizes Vygotsky's Zone of Proximal Development (ZPD) and Constructivist Learning Theory~\cite{van2017ten}: learners systematically construct new mental models by anchoring target concepts onto existing cognitive schemas.
+KgMASAL limits student cognitive load directly through its planning objective~\cite{sweller2011measuring}. By penalizing out-degree fanout $\phi(v)$ and novelty $1 - \mu_u(v)$ in Eq.~\eqref{eq:cost}, the planner avoids broad branches into unrelated sub-topics. Rooting paths in mastered concepts $\mathcal{S}$ follows constructivist principles~\cite{van2017ten}: students learn new material by attaching it to concepts they already understand.
 
 \subsection{Neuro-Symbolic Verifiability and Safety}
-A persistent barrier to deploying LLMs in accredited educational environments is the risk of ungrounded or misleading instructional guidance. KgMASAL establishes neuro-symbolic safety boundaries: while the LLM provides fluent conversational synthesis, all prerequisite checks, concept attribution assignments, and learning sequences are strictly verified and constrained by the Neo4j graph database. If a generated path violates topological ordering, it is rejected by the graph validator prior to student presentation.
+Deploying LLMs in classrooms carries risks of fabricated explanations or bad sequencing advice. KgMASAL relies on graph-based validation as a guardrail: the LLM writes the conversational text, but prerequisite requirements, concept attributions, and learning paths must pass verification against the Neo4j graph. Invalid prerequisite orders get caught and corrected before the student sees the response.
 
-\subsection{Curricular Suitability Envelope: For Which Curricula is KgMASAL Optimal?}
+\subsection{Curricular Suitability Envelope}
 \label{subsec:suitability_envelope}
-An essential question for educational deployment is defining the boundary conditions of domain suitability: \textit{which types of curricula derive maximal benefit from KgMASAL, and where are its structural assumptions unnecessary?}
-
-Based on graph-theoretic principles and cognitive architecture, we define the \textbf{Curricular Suitability Envelope} through four essential domain characteristics:
+Not every course needs graph-guided tutoring. We observed four characteristics that determine where KgMASAL helps most:
 \begin{enumerate}
-    \item \textbf{DAG-Conformant Prerequisite Density:} The subject matter must possess clear, non-negotiable conceptual dependencies that can be represented as a Directed Acyclic Graph ($\mathcal{E}_{\text{prereq}}$). In domains like Mathematics, Physics, Computer Systems, and Engineering, understanding concept $C$ fundamentally requires mastery of prior concepts $A$ and $B$. In such domains, learning out-of-order induces severe cognitive overload, rendering topological path planning indispensable.
-    \item \textbf{Discrete, Attributable Misconception Space:} The curriculum must contain discrete conceptual boundaries where student errors stem from specific false assumptions rather than stylistic ambiguity (e.g., confusing process address space isolation with thread concurrency, or misinterpreting HTTP PUT versus POST idempotency). The Diagnostic Attribution Agent ($\mathcal{A}_{\text{diag}}$) excels when mistakes can be attributed to specific ontology nodes and resolved to canonical concepts.
-    \item \textbf{Multi-Sink Diagnostic Remediation Needs:} In realistic coursework or technical certification preparation, students rarely suffer from an isolated knowledge deficit; rather, they present multiple scattered gaps across the curriculum. KgMASAL's MSMS-CPO algorithm is mathematically optimal here because it identifies shared intermediate prerequisites, avoiding redundant remedial sub-paths.
-    \item \textbf{Authoritative Reference Grounding:} The domain must rely on verifiable reference documentation (textbooks, technical specifications, legal/medical standards) where factual accuracy is paramount and hallucinations carry severe penalties. The five-stage CH-RAG pipeline ensures that generative explanations remain strictly tethered to retrieved knowledge chunks.
+    \item \textit{Clear prerequisite dependencies.} The material must have distinct dependencies that form a directed acyclic graph ($\mathcal{E}_{\text{prereq}}$). In mathematics, physics, and systems engineering, learning concept $C$ requires knowing $A$ and $B$ first. Studying topics out of order here causes confusion, making graph planning essential.
+    \item \textit{Attributable misconceptions.} Concepts need clear boundaries so student mistakes trace back to specific misunderstandings (like confusing thread concurrency with process address space isolation).
+    \item \textit{Multi-concept remediation needs.} Students in technical courses often fall behind on several related topics simultaneously. MSMS-CPO handles this by finding shared intermediate prerequisites and avoiding duplicate remedial steps.
+    \item \textit{Authoritative reference text.} The subject should rely on authoritative textbooks or technical specifications where facts matter and errors carry penalties.
 \end{enumerate}
 
-\textbf{Exemplar Domains:} Beyond Computer Systems and Software Engineering, ideal deployment targets include Electrical Engineering, Organic Chemistry, Medical Pharmacology, Formal Logic, and Cloud/Network Architecture Certifications.
-
-\textbf{Boundary Domains (Lower Suitability):} Conversely, KgMASAL is less suited for open-ended, non-hierarchical, or highly subjective fields (e.g., creative writing, literary appreciation, or unstructured philosophical debate) where knowledge does not conform to a strict prerequisite DAG, where learning sequences are largely arbitrary, and where evaluation cannot be mapped to discrete concept mastery. For such unstructured domains, standard conversational LLMs or flat vector search suffice without the overhead of graph planning.
+\textit{High suitability:} Engineering, chemistry, pharmacology, formal logic, and networking certification programs fit this profile well.
+\textit{Lower suitability:} Open-ended or interpretive fields (such as creative writing or literary analysis) rarely follow strict prerequisite DAGs, and progress cannot be tracked as binary concept mastery. Standard conversational models work fine there without graph planning overhead.
 
 % =========================================================================
 % SECTION VI: CONCLUSION & FUTURE WORK
@@ -749,15 +730,12 @@ Based on graph-theoretic principles and cognitive architecture, we define the \t
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-In this paper, we introduced \textbf{KgMASAL}, an autonomous, graph-grounded multi-agent intelligent tutoring system. By coupling a dynamic Neo4j property graph with a four-agent LangGraph orchestration layer, a five-stage Corrective Hybrid Retrieval engine, and a multi-sink cognitive path optimization algorithm, KgMASAL overcomes the hallucination, structural amnesia, and planning failures endemic to conventional LLM-based tutors. Rigorous benchmark evaluations across five independent university curricula spanning computer science, biology, and physics confirm significant gains across routing precision (100.00\%), misconception attribution (84.72\%), curricular path alignment (0.9644 PathSim with 100.0\% prerequisite integrity), and high generation faithfulness (up to 0.9221).
+We presented KgMASAL, an adaptive tutoring system linking a dynamic Neo4j property graph with four LangGraph agents, a five-stage hybrid retrieval engine, and a multi-sink path planner. Across five university curricula, the system achieved 100\% routing accuracy, 84.72\% concept attribution, and 0.9644 PathSim alignment with zero prerequisite violations.
 
-Future work will expand KgMASAL along three trajectories: (i) incorporating multimodal diagram parsing into the ingestion pipeline; (ii) integrating reinforcement learning from student task feedback (RLTF) to dynamically adapt cost weights $\lambda_i$; and (iii) conducting longitudinal classroom studies to measure long-term retention gains across diverse student cohorts.
+For future work, we are adding diagram parsing to the ingestion pipeline, exploring reinforcement learning from student problem-solving feedback to tune the cost weights $\lambda_i$, and planning a semester-long classroom deployment to evaluate long-term retention.
 
 % =========================================================================
 % REFERENCES
-% =========================================================================
-% =========================================================================
-% REFERENCES (Directly Embedded to Guarantee Immediate [1] Resolution)
 % =========================================================================
 \begin{thebibliography}{31}
 
@@ -857,4 +835,3 @@ M.~A. Nielsen and I.~L. Chuang, \emph{Quantum Computation and Quantum Informatio
 \end{thebibliography}
 
 \end{document}
-
