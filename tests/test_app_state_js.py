@@ -131,6 +131,24 @@ const groups = {
         assert.equal(S.roadmapNodeLabel('Embeddings', -1, 0.5), 'Embeddings');
         assert.equal(S.roadmapNodeLabel('A very long concept name indeed', 0, 0), 'A very long concept …\n#1');
     },
+    documentSelection() {
+        const all = ['rag', 'pypsa'];
+        assert.equal(S.isDocumentSelected(null, 'pypsa'), true);            // default: all uploads
+        assert.equal(S.isDocumentSelected(['rag'], 'pypsa'), false);
+        assert.deepEqual(S.toggleDocumentSelection(null, all, 'pypsa', false), ['rag']);   // untick PyPSA-BD
+        assert.deepEqual(S.toggleDocumentSelection(['rag'], all, 'rag', false), []);       // course material only
+        assert.equal(S.toggleDocumentSelection(['rag'], all, 'pypsa', true), null);        // all ticked: back to null
+        assert.deepEqual(S.toggleDocumentSelection(['gone', 'rag'], all, 'rag', true), ['rag']);  // deleted ids drop
+        assert.deepEqual(S.toggleDocumentSelection([], all, 'pypsa', true), ['pypsa']);
+        assert.equal(S.documentSelectionSummary(null, all), 'This chat uses all 2 documents');
+        assert.equal(S.documentSelectionSummary(['rag'], all), 'This chat uses 1 of 2 documents');
+        assert.equal(S.documentSelectionSummary([], all), 'This chat uses course material only');
+        assert.equal(S.documentSelectionSummary(null, ['rag']), 'This chat uses your document');
+        assert.equal(S.documentSelectionSummary(null, []), '');
+        assert.equal(S.documentIdsQuery(null), '');
+        assert.equal(S.documentIdsQuery(['rag', 'pypsa']), '&document_ids=rag%2Cpypsa');
+        assert.equal(S.documentIdsQuery([]), '&document_ids=');
+    },
     checkChip() {
         const base = { ran: true, error: null, answered_check: true, correct: true, concept_id: 'agentic-chunking',
                        concept_name: 'Agentic Chunking', recorded: true };
@@ -154,7 +172,8 @@ process.stdout.write('ok');
 
 
 @pytest.mark.parametrize("group", ["auth", "lastSessionAndDrafts", "routes", "pickSession", "titlesAndHistory",
-                                   "composerAndScroll", "learningProgress", "checkChip"])
+                                   "composerAndScroll", "learningProgress", "checkChip",
+                                   "documentSelection"])
 def test_app_state(tmp_path, group):
     harness = tmp_path / "harness.js"
     harness.write_text(HARNESS, encoding="utf-8")

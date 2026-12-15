@@ -82,8 +82,12 @@ def init_db() -> None:
 # Session Management
 # --------------------------------------------------------------------------- #
 
-def create_session(*, student_id: str, topic: str, learning_pace: str = "normal") -> Dict[str, Any]:
-    """Create a new chat session document. Returns the session dict."""
+def create_session(*, student_id: str, topic: str, learning_pace: str = "normal",
+                   document_ids: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Create a new chat session document. Returns the session dict.
+
+    ``document_ids`` are the student's uploads this chat uses; None (the default) means all of them,
+    including later uploads."""
     sessions = _sessions_coll()
     session_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
@@ -92,6 +96,7 @@ def create_session(*, student_id: str, topic: str, learning_pace: str = "normal"
         "student_id": student_id,
         "topic": topic,
         "learning_pace": learning_pace,
+        "document_ids": None if document_ids is None else list(document_ids),
         "created_at": now,
         "updated_at": now,
     }
@@ -223,6 +228,27 @@ def log_qa_turn(
 # --------------------------------------------------------------------------- #
 # Cleanup
 # --------------------------------------------------------------------------- #
+
+def set_session_documents(session_id: str, document_ids: Optional[List[str]]) -> bool:
+    """Set the uploads a chat uses (None = all of the student's uploads). True if the session exists."""
+    result = _sessions_coll().update_one(
+        {"session_id": session_id},
+        {"$set": {"document_ids": None if document_ids is None else list(document_ids),
+                  "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return result.matched_count == 1
+
+
+def forget_documents(student_id: str, document_ids: List[str], concept_ids: List[str]) -> None:
+    """After documents are deleted: drop them from the student's chat selections and drop their
+    concepts from the chats' active plans."""
+    sessions = _sessions_coll()
+    if document_ids:
+        sessions.update_many({"student_id": student_id, "document_ids": {"$type": "array"}},
+                             {"$pull": {"document_ids": {"$in": list(document_ids)}}})
+    if concept_ids:
+        sessions.update_many({"student_id": student_id, "active_plan": {"$type": "array"}},
+                             {"$pull": {"active_plan": {"$in": list(concept_ids)}}})
+
 
 def delete_student_history(student_id: str) -> int:
     """Deletes all sessions and turns for a specific student."""

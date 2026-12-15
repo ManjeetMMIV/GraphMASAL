@@ -14,7 +14,7 @@ from src.agents.tools import _managed_connection, hybrid_retrieval_tool, record_
 from src.mastery import MASTERY_THRESHOLD
 from src.mastery.store import UnknownConceptError
 from src.agents import answer_hygiene
-from src.retrieval import tutor_retrieval
+from src.retrieval import document_scope, tutor_retrieval
 from src.retrieval.crag import get_crag_policy
 
 # Callback tag on the Tutor's answer-generating LLM calls. The SSE layer streams tokens only from
@@ -68,7 +68,15 @@ def tutor_node(state: AgentState):
     """
     The Tutor Agent.
     Proactively teaches the student, structured as a real lesson.
+
+    Retrieval runs inside the chat's document scope (``excluded_document_ids``, set by the API from the
+    documents the student ticked for this chat); without it nothing is filtered.
     """
+    with document_scope.scoped(state.get("excluded_document_ids")):
+        return _tutor_turn(state)
+
+
+def _tutor_turn(state: AgentState):
     print("\n--- [Tutor Agent] Executing ---")
     crag_policy = get_crag_policy()
     gate_policy = tutor_retrieval.get_gate_policy()

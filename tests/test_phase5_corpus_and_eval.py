@@ -713,8 +713,13 @@ def test_audit_docstring_matches_its_thresholds():
     assert au.verdict_quotes_student("UNGROUNDED: " + student, student)
 
 
-def test_s7_is_logged_and_still_cites_the_unscoped_deletes():
+def test_s7_is_fixed_no_api_code_deletes_the_whole_corpus():
+    import re
+
     ledger = (REPO / "eval" / "KNOWN_DATA_ISSUES.md").read_text(encoding="utf-8")
-    assert "### S7. A documents endpoint deletes the whole curriculum corpus" in ledger
-    lines = (REPO / "src" / "api" / "controllers" / "documents_controller.py").read_text(encoding="utf-8").splitlines()
-    assert 'MATCH (c:PDFChunk) DETACH DELETE c' in lines[125] and 'MATCH (d:PDFDocument) DETACH DELETE d' in lines[126]
+    assert "### S7. A documents endpoint deletes the whole curriculum corpus (fixed 2026-12-15)" in ledger
+    # An unscoped match of every chunk or document followed by a delete, anywhere in the API.
+    unscoped = re.compile(r"MATCH \(\w+:(?:PDFChunk|PDFDocument)\)\s*(?:DETACH\s+)?DELETE")
+    hits = [f"{path.relative_to(REPO)}:{i}" for path in sorted((REPO / "src" / "api").rglob("*.py"))
+            for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1) if unscoped.search(line)]
+    assert hits == []

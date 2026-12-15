@@ -23,6 +23,8 @@ const state = {
     authToken: (S.loadAuth(store) || {}).token || '',
     abortController: null,   // the in-flight /api/chat request (Stop button)
     stickToBottom: true,     // auto-scroll only while the reader is at the bottom
+    documentIds: null,       // uploads this chat uses: null = all, [] = none, [ids] = only these
+    myDocuments: [],         // the student's uploads, as /api/documents lists them
 };
 
 // ------------------------------------------------------------------ //
@@ -413,7 +415,8 @@ function showSourceSinkModal(concepts) {
                 body: JSON.stringify({
                     student_id: state.studentId,
                     source_ids: sources,
-                    sink_ids: sinks
+                    sink_ids: sinks,
+                    document_ids: state.documentIds,
                 })
             });
             const pathData = await msmsRes.json();
@@ -575,7 +578,8 @@ async function signOut({ message = '', revoke = true } = {}) {
         }
         S.clearAuth(store);
         Object.assign(state, { studentId: '', topic: '', sessionId: null, chatHistory: [], authToken: '',
-                               teacherId: '', selectedStudentId: '', isProcessing: false });
+                               teacherId: '', selectedStudentId: '', isProcessing: false,
+                               documentIds: null, myDocuments: [] });
         clearChat();
         sessionList.innerHTML = '';
         history.replaceState(null, '', location.pathname + location.search);
@@ -622,6 +626,8 @@ function startNewChat({ replaceUrl = false } = {}) {
     state.sessionId = null;
     state.topic = '';
     state.chatHistory = [];
+    state.documentIds = null;           // a new chat uses all uploads until the student unticks one
+    renderDocumentList(state.myDocuments);
     setHeaderTitle(S.DEFAULT_TITLE);
     clearChat();
     resetAgentBar();
@@ -638,7 +644,8 @@ newChatBtn.addEventListener('click', () => startNewChat());
 async function createSession(topic) {
     const res = await authFetch('/api/sessions/new', {
         method: 'POST',
-        body: JSON.stringify({ student_id: state.studentId, topic: topic || '', learning_pace: S.getPace(store) }),
+        body: JSON.stringify({ student_id: state.studentId, topic: topic || '', learning_pace: S.getPace(store),
+                               document_ids: state.documentIds }),
     });
     if (!res.ok) throw new Error(await errorDetail(res, 'Could not create the chat'));
     return res.json();
@@ -682,6 +689,8 @@ async function openSession(sessionId, { updateUrl = true, replaceUrl = false } =
     state.sessionId = sessionId;
     state.topic = data.info?.topic || '';
     state.chatHistory = S.toChatHistory(data.history);
+    state.documentIds = Array.isArray(data.info?.document_ids) ? data.info.document_ids : null;
+    renderDocumentList(state.myDocuments);
     setHeaderTitle(S.sessionTitle(data.info));
     clearChat();
     resetAgentBar();
@@ -1423,8 +1432,12 @@ async function uploadFile(file) {
 
         if (res.ok) {
             uploadStatus.innerHTML = `<p class="text-[10px] text-center text-emerald-400 font-medium mt-1">
-                <i class="fa-solid fa-check mr-1"></i>${data.chunk_count} chunks + ${data.concept_count ?? 0} concepts added from "${data.file_name}"
+                <i class="fa-solid fa-check mr-1"></i>${data.chunk_count} chunks + ${data.concept_count ?? 0} concepts added from "${escapeHtml(data.file_name)}"
             </p>`;
+            // A chat that uses only some uploads also uses the one just added.
+            if (Array.isArray(state.documentIds) && data.document_id && !state.documentIds.includes(data.document_id)) {
+                await saveDocumentSelection([...state.documentIds, data.document_id]);
+            }
             loadDocuments();
         } else {
             uploadStatus.innerHTML = `<p class="text-[10px] text-center text-red-400 mt-1">Error: ${data.detail}</p>`;
@@ -1452,7 +1465,8 @@ async function loadDocuments() {
 }
 
 function renderDocumentList(docs) {
-    if (!docs.length) {
+    state.myDocuments = docs || [];
+    if (!state.myDocuments.length) {
         documentList.innerHTML = `
             <div class="text-center text-gray-600 text-xs py-8">
                 <i class="fa-solid fa-file-pdf text-2xl mb-2 block"></i>
@@ -1460,15 +1474,83 @@ function renderDocumentList(docs) {
             </div>`;
         return;
     }
-
-    documentList.innerHTML = docs.map(d => `
-        <div class="doc-item">
+    const allIds = state.myDocuments.map(d => d.document_id);
+    const summary = S.documentSelectionSummary(state.documentIds, allIds);
+    documentList.innerHTML = `
+        <div class="doc-scope-note" title="Untick a document to keep it out of this chat's answers and learning plans. The built-in course material is always used.">
+            <i class="fa-solid fa-filter text-[10px]"></i> ${escapeHtml(summary)}
+        </div>` + state.myDocuments.map(d => {
+        const used = S.isDocumentSelected(state.documentIds, d.document_id);
+        return `
+        <div class="doc-item ${used ? '' : 'doc-unused'}" data-doc-id="${escapeHtml(d.document_id)}">
+            <input type="checkbox" class="doc-use" ${used ? 'checked' : ''}
+                   aria-label="Use ${escapeHtml(d.file_name)} in this chat" title="Use in this chat">
             <i class="fa-solid fa-file-pdf text-red-500 text-xs flex-shrink-0"></i>
             <span class="doc-name" title="${escapeHtml(d.file_name)}">${escapeHtml(d.file_name)}</span>
             <span class="doc-chunks">${d.chunk_count} chunks</span>
-        </div>
-    `).join('');
+            <button type="button" class="doc-delete" data-action="delete-doc"
+                    aria-label="Delete ${escapeHtml(d.file_name)}" title="Delete document">
+                <i class="fa-solid fa-trash-can text-[11px]"></i>
+            </button>
+        </div>`;
+    }).join('');
 }
+
+// Save which uploads the current chat uses. A chat not stored yet keeps the choice until it is created.
+async function saveDocumentSelection(next) {
+    const prev = state.documentIds;
+    state.documentIds = next;
+    renderDocumentList(state.myDocuments);
+    if (!state.sessionId) return true;
+    try {
+        const res = await authFetch(`/api/session/${encodeURIComponent(state.sessionId)}/documents`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ document_ids: next }),
+        });
+        if (!res.ok) throw new Error(await errorDetail(res, "Could not update this chat's documents"));
+        updateQuickPlanDropdown();
+        return true;
+    } catch (err) {
+        state.documentIds = prev;
+        renderDocumentList(state.myDocuments);
+        showToast(err.message, 'error');
+        return false;
+    }
+}
+
+async function deleteDocument(documentId) {
+    const doc = state.myDocuments.find(d => d.document_id === documentId);
+    const name = doc ? doc.file_name : documentId;
+    if (!(await confirmDialog({
+        title: 'Delete this document?',
+        message: `"${name}" will be removed from your knowledge base: its text, the concepts extracted only from it, and your progress on those concepts. Your chats are kept. This cannot be undone.`,
+        confirmLabel: 'Delete document', danger: true,
+    }))) return;
+    try {
+        const res = await authFetch(`/api/documents/${encodeURIComponent(documentId)}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(await errorDetail(res, 'Could not delete the document'));
+        if (Array.isArray(state.documentIds)) state.documentIds = state.documentIds.filter(id => id !== documentId);
+        showToast(`Deleted "${name}".`, 'success');
+        await loadDocuments();
+        updateQuickPlanDropdown();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+documentList.addEventListener('change', (e) => {
+    const box = e.target.closest('.doc-use');
+    const item = box && box.closest('.doc-item');
+    if (!item) return;
+    const allIds = state.myDocuments.map(d => d.document_id);
+    saveDocumentSelection(S.toggleDocumentSelection(state.documentIds, allIds, item.dataset.docId, box.checked));
+});
+documentList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="delete-doc"]');
+    const item = btn && btn.closest('.doc-item');
+    if (item) deleteDocument(item.dataset.docId);
+});
 
 refreshDocsBtn.addEventListener('click', loadDocuments);
 
@@ -1522,7 +1604,7 @@ if (choosePlanBtn) {
                 method: 'POST',
                 body: JSON.stringify({ student_id: state.studentId })
             });
-            const res = await authFetch(`/api/concepts?student_id=${encodeURIComponent(state.studentId)}`);
+            const res = await authFetch(`/api/concepts?student_id=${encodeURIComponent(state.studentId)}${S.documentIdsQuery(state.documentIds)}`);
             const data = await res.json();
             const concepts = data.concepts || [];
             // Always show the modal — if no concepts, it shows a helpful message inside
@@ -1572,7 +1654,9 @@ clearDocsBtn.addEventListener('click', async () => {
         const res = await authFetch(`/api/documents?student_id=${encodeURIComponent(stdId)}`, { method: 'DELETE' });
         const data = await res.json();
         if (res.ok) {
+            state.documentIds = null;
             loadDocuments();
+            updateQuickPlanDropdown();
             showToast('All your documents were removed from the knowledge base.', 'success');
         } else {
             showToast(`Error: ${data.detail}`, 'error');

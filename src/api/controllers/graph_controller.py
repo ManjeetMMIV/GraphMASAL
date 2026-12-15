@@ -1,3 +1,5 @@
+from typing import List, Optional
+
 from fastapi import HTTPException
 from pydantic import BaseModel
 
@@ -10,9 +12,26 @@ class SelectPlanRequest(BaseModel):
     concept_sequence: list[str]
 
 class ComputePathRequest(BaseModel):
-    student_id: str
+    student_id: Optional[str] = None
     source_ids: list
     sink_ids: list
+    # The uploads the chat uses (None = all): concepts from other uploads are left out of the plan.
+    document_ids: Optional[List[str]] = None
+
+
+def restrict_to_documents(nx_graph, document_ids, *, keep=()):
+    """The student's concept graph without concepts extracted from uploads outside ``document_ids``.
+
+    ``None`` leaves the graph unchanged. Concepts with no source document and the ids in ``keep``
+    (an active plan the student already chose) always stay. Mutates and returns ``nx_graph``
+    (``GraphAdapter`` hands out copies)."""
+    if document_ids is None:
+        return nx_graph
+    allowed, keep = set(document_ids), set(keep)
+    drop = [n for n, d in nx_graph.nodes(data=True)
+            if n not in keep and d.get("source_document") is not None and d["source_document"] not in allowed]
+    nx_graph.remove_nodes_from(drop)
+    return nx_graph
 
 def _concept_display_name(nodes: list, concept_id: str) -> str:
     """Display name of ``concept_id`` from the roadmap nodes, else the id itself.
@@ -53,7 +72,7 @@ def get_roadmap_logic(student_id: str, session_id: str = ""):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-def list_concepts_logic(student_id: str):
+def list_concepts_logic(student_id: str, document_ids: Optional[List[str]] = None):
     conn = get_neo4j_connection()
     if not conn:
         raise HTTPException(status_code=500, detail="Neo4j credentials are missing.")
@@ -61,10 +80,11 @@ def list_concepts_logic(student_id: str):
         rows = conn.query(
             """
             MATCH (s:Student {id: $student_id})-[:HAS_EXTRACTED]->(c:Concept)
+            WHERE $document_ids IS NULL OR c.source_document IS NULL OR c.source_document IN $document_ids
             RETURN c.id AS id, c.name AS name, c.description AS desc 
             ORDER BY c.name
             """,
-            {"student_id": student_id}
+            {"student_id": student_id, "document_ids": document_ids}
         )
         concepts = [{"id": r["id"], "name": r["name"], "desc": r.get("desc", "")}
                     for r in (rows or [])]
@@ -83,7 +103,7 @@ def compute_path_logic(req: ComputePathRequest):
         from src.pathing.msms import MSMSOptimizer
 
         adapter = GraphAdapter(conn)
-        nx_graph = adapter.get_networkx_graph(student_id=req.student_id)
+        nx_graph = restrict_to_documents(adapter.get_networkx_graph(student_id=req.student_id), req.document_ids)
 
         if nx_graph.number_of_nodes() == 0:
             return {"path": [], "path_names": [], "message": f"No concept graph found for student {req.student_id}. Please upload and extract concepts first."}
@@ -170,6 +190,17 @@ def get_knowledge_graph_logic(student_id: str, session_id: str = ""):
         )
         mastery_map = {row["id"]: row["score"] for row in (mastery_rows or [])}
 
+        session_doc = None
+        if session_id:
+            try:
+                from src.storage.qa_store import get_db as _qa_get_db
+                session_doc = _qa_get_db()["sessions"].find_one({"session_id": session_id})
+            except Exception:
+                pass
+        # Only the uploads this chat uses (its active plan always stays visible).
+        restrict_to_documents(nx_graph, (session_doc or {}).get("document_ids"),
+                              keep=(session_doc or {}).get("active_plan") or [])
+
         nodes = [
             {
                 "id": n,
@@ -184,15 +215,7 @@ def get_knowledge_graph_logic(student_id: str, session_id: str = ""):
             for u, v in nx_graph.edges()
         ]
 
-        active_plan = []
-        if session_id:
-            try:
-                from src.storage.qa_store import get_db as _qa_get_db
-                session_doc = _qa_get_db()["sessions"].find_one({"session_id": session_id})
-                if session_doc:
-                    active_plan = session_doc.get("active_plan", [])
-            except Exception:
-                pass
+        active_plan = (session_doc or {}).get("active_plan", [])
 
         current_concept = None
         mastered_in_plan = []

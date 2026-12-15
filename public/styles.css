@@ -192,7 +192,8 @@ body {
     font-size: 0.75rem;
     font-weight: 500;
     color: #334155;
-    word-break: break-all;
+    overflow-wrap: anywhere;   /* break at spaces first, long tokens only when they must */
+    min-width: 0;
     line-clamp: 2;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -208,6 +209,37 @@ body {
     background: #f1f5f9;
     padding: 0.2rem 0.5rem;
     border-radius: 99px;
+}
+
+.doc-item.doc-unused {
+    opacity: 0.55;
+}
+.doc-item .doc-use {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex-shrink: 0;
+    accent-color: #6366f1;
+    cursor: pointer;
+}
+.doc-item .doc-delete {
+    flex-shrink: 0;
+    color: #94a3b8;
+    padding: 0.2rem 0.3rem;
+    border-radius: 0.4rem;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+.doc-item .doc-delete:hover,
+.doc-item .doc-delete:focus-visible {
+    color: #ef4444;
+    background: #fef2f2;
+}
+.doc-scope-note {
+    font-size: 0.65rem;
+    color: #64748b;
+    padding: 0 0.2rem 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
 }
 
 /* Input Fields */

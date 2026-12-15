@@ -65,6 +65,8 @@ class AgentState(TypedDict):
 
     # The student's selected learning plan (ordered list of concept IDs)
     active_plan: List[str]
+    # Uploaded documents this chat must not retrieve from (src.retrieval.document_scope); empty = no filter.
+    excluded_document_ids: List[str]
 
     # The student's preferred learning pace: 'slow', 'normal', or 'fast'
     learning_pace: str

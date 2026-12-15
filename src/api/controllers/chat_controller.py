@@ -59,6 +59,25 @@ def _find_session(session_id: str):
     return _qa_get_db()["sessions"].find_one({"session_id": session_id})
 
 
+def _excluded_documents(student_id: str, selection) -> list:
+    """Uploaded documents this turn must not retrieve from: other students' uploads and the student's own
+    uploads not ticked for this chat (``selection`` None = all own uploads). Fails closed: without the
+    owner lookup the turn cannot be scoped, so it is refused rather than run over everyone's uploads."""
+    from src.api.dependencies import get_neo4j_connection
+    from src.retrieval.document_scope import DocumentScopeError, excluded_for
+
+    conn = get_neo4j_connection()
+    if not conn:
+        raise HTTPException(status_code=503, detail="Knowledge graph unavailable")
+    try:
+        return excluded_for(conn, student_id, selection)
+    except DocumentScopeError as exc:
+        logger.error("chat: %s", exc)
+        raise HTTPException(status_code=503, detail="Knowledge graph unavailable") from exc
+    finally:
+        conn.close()
+
+
 async def authorize_chat(body: ChatRequest, current_user: dict) -> dict | None:
     """Ownership checks (Phase 4). Returns the session document, if any.
 
@@ -86,6 +105,7 @@ async def chat_stream_logic(request: Request, body: ChatRequest, current_user: d
     session_doc = await authorize_chat(body, current_user)
     active_plan = (session_doc or {}).get("active_plan", [])
     learning_pace = (session_doc or {}).get("learning_pace", "normal")
+    excluded = await run_in_threadpool(_excluded_documents, body.student_id, (session_doc or {}).get("document_ids"))
 
     from src.agents.workflow import initial_state
     from src.api.streaming import TurnStreamer
@@ -97,6 +117,7 @@ async def chat_stream_logic(request: Request, body: ChatRequest, current_user: d
         active_plan=active_plan,
         topic=body.topic,
         learning_pace=learning_pace,
+        excluded_document_ids=excluded,
     )
 
     run_cfg = {

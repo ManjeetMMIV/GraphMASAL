@@ -185,6 +185,35 @@
         return `check: correct · ${name}`;
     }
 
+    // ---------------------------------------------------------------- documents used by a chat
+    // A chat's selection: null = all of the student's uploads (also later ones), [] = none (course
+    // material only), [ids] = only these. Ticking every document goes back to null.
+    function isDocumentSelected(selection, id) {
+        return selection == null || selection.includes(id);
+    }
+
+    function toggleDocumentSelection(selection, allIds, id, checked) {
+        const all = (allIds || []).slice();
+        const current = selection == null ? all : selection.filter((x) => all.includes(x));
+        const chosen = new Set(checked ? [...current, id] : current.filter((x) => x !== id));
+        const next = all.filter((x) => chosen.has(x));
+        return next.length === all.length ? null : next;
+    }
+
+    function documentSelectionSummary(selection, allIds) {
+        const n = (allIds || []).length;
+        if (!n) return '';
+        const used = selection == null ? n : allIds.filter((x) => selection.includes(x)).length;
+        if (used === n) return n === 1 ? 'This chat uses your document' : `This chat uses all ${n} documents`;
+        if (used === 0) return 'This chat uses course material only';
+        return `This chat uses ${used} of ${n} documents`;
+    }
+
+    // Query-string suffix for /api/concepts: '' for "all" (the server default), else the chosen ids.
+    function documentIdsQuery(selection) {
+        return selection == null ? '' : `&document_ids=${encodeURIComponent(selection.join(','))}`;
+    }
+
     const api = {
         AUTH_KEY, PACE_KEY, DEFAULT_TITLE, MASTERY_THRESHOLD,
         loadAuth, saveAuth, clearAuth,
@@ -193,6 +222,7 @@
         deriveTitle, sessionTitle, toChatHistory,
         isSendKey, isNearBottom,
         masteryPct, progressBadge, roadmapNodeLabel, checkGradeChip,
+        isDocumentSelected, toggleDocumentSelection, documentSelectionSummary, documentIdsQuery,
     };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;

@@ -16,6 +16,7 @@ from src.mastery.store import MasteryStore, describe_update
 from src.mastery.tracker import Observation
 from src.retrieval.hybrid import HybridRetriever
 from src.retrieval.search import SemanticSearch
+from src.retrieval import document_scope
 from src.retrieval.tutor_retrieval import record_retrieval
 from src.pathing.graph_adapter import GraphAdapter
 from src.pathing.roadmap import compute_student_roadmap, format_roadmap_lines
@@ -183,6 +184,26 @@ Q_TOP_PDF_CHUNK = """
                         """
 
 
+# Per-chat document scope (src.retrieval.document_scope): the same lookup without excluded uploads.
+Q_TOP_PDF_CHUNK_SCOPED = """
+                        CALL db.index.vector.queryNodes('pdf_chunk_embedding', $fetch_k, $emb)
+                        YIELD node AS chunk, score
+                        WHERE score > 0.6
+                          AND (chunk.document_id IS NULL OR NOT chunk.document_id IN $excluded)
+                        RETURN chunk.content AS content, chunk.id AS id
+                        ORDER BY score DESC
+                        LIMIT 1
+                        """
+
+
+def _top_pdf_chunk(conn, embedding):
+    excluded = document_scope.excluded_documents()
+    if excluded:
+        return conn.query(Q_TOP_PDF_CHUNK_SCOPED, {"emb": embedding, "fetch_k": document_scope.SCOPED_FETCH_K,
+                                                   "excluded": sorted(excluded)})
+    return conn.query(Q_TOP_PDF_CHUNK, {"emb": embedding})
+
+
 def _enrich_result(conn, query: str, result: dict) -> str:
     """One retrieved concept as a context block (the v1 per-result loop body).
 
@@ -215,7 +236,7 @@ def _enrich_result(conn, query: str, result: dict) -> str:
     embedding = result.get("embedding")
     if embedding:
         try:
-            chunk_rows = conn.query(Q_TOP_PDF_CHUNK, {"emb": embedding})
+            chunk_rows = _top_pdf_chunk(conn, embedding)
         except Exception as exc:  # no excerpt, and say so
             chunk_rows = []
             report_pipeline_warning(ENRICH_STAGE, f"PDF-chunk lookup for {concept!r} failed "

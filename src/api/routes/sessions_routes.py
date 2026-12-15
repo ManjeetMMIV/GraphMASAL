@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends
 from src.api.dependencies import get_current_user
 from src.api.controllers.sessions_controller import (
     NewSessionRequest,
+    SessionDocumentsRequest,
     create_new_session,
+    set_session_documents_logic,
     list_sessions,
     get_session,
     delete_session_logic
@@ -35,3 +37,9 @@ async def get_session_route(session_id: str, current_user: dict = Depends(get_cu
 @session_router.delete("/{session_id}")
 async def delete_session_route(session_id: str, current_user: dict = Depends(get_current_user)):
     return delete_session_logic(session_id, current_user)
+
+
+@session_router.put("/{session_id}/documents")
+async def set_session_documents_route(session_id: str, req: SessionDocumentsRequest,
+                                      current_user: dict = Depends(get_current_user)):
+    return set_session_documents_logic(session_id, req, current_user)

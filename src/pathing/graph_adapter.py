@@ -44,11 +44,12 @@ class GraphAdapter:
         if student_id:
             query_nodes = """
             MATCH (s:Student {id: $student_id})-[:HAS_EXTRACTED]->(c:Concept)
-            RETURN c.id AS id, c.name AS name, c.description AS desc
+            RETURN c.id AS id, c.name AS name, c.description AS desc, c.source_document AS doc
             """
             params = {"student_id": student_id}
         else:
-            query_nodes = "MATCH (c:Concept) RETURN c.id AS id, c.name AS name, c.description AS desc"
+            query_nodes = ("MATCH (c:Concept) RETURN c.id AS id, c.name AS name, c.description AS desc, "
+                           "c.source_document AS doc")
             params = {}
             
         nodes = self.conn.query(query_nodes, params)
@@ -59,7 +60,9 @@ class GraphAdapter:
         # Track valid IDs for this student to filter edges later
         valid_ids = set()
         for record in nodes:
-            G.add_node(record["id"], name=record["name"], description=record["desc"])
+            # source_document: the upload the concept was extracted from (per-chat document scope).
+            G.add_node(record["id"], name=record["name"], description=record["desc"],
+                       source_document=record.get("doc"))
             valid_ids.add(record["id"])
 
         # 2. Fetch all prerequisite edges

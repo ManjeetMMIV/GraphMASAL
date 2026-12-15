@@ -142,9 +142,13 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
 
     `test_frozen_v1_still_maps_fragments_to_other_concepts_and_src_does_not` records the behaviour difference from v1.
 
-### S2. Other student-scoped routes still trust a client-supplied `student_id` (not fixed)
+### S2. Other student-scoped routes still trust a client-supplied `student_id` (partly fixed)
 
-- **Where:**
+- **Status (2026-12-15):** fixed for the sessions routes (UX Tier 1) and for the documents and graph routes (documents feature).
+  - They act for the signed-in student. A `student_id` that is sent must match it (403), and a `session_id` must be theirs (404).
+  - `tests/test_sessions_api.py` and `tests/test_documents_scope.py` cover this.
+  - **Still open:** `src/api/routes/teacher_routes.py` (teacher–student link).
+- **Where (as found):**
   - `src/api/routes/documents_routes.py`: list, upload, delete all.
   - `src/api/routes/graph_routes.py`: roadmap, concepts, knowledge graph, videos.
   - `src/api/routes/sessions_routes.py`: list sessions, create a session for any `student_id`, and `GET` / `DELETE /api/session/{session_id}`.
@@ -192,19 +196,17 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
 - **Bounds:** the caps and strict tool validation in S3 apply whatever the history says.
 - **Fix:** load history server-side from the session store.
 
-### S7. A documents endpoint deletes the whole curriculum corpus (pre-existing; not fixed in Phase 5)
+### S7. A documents endpoint deletes the whole curriculum corpus (fixed 2026-12-15)
 
-- **What:** `src/api/controllers/documents_controller.py:126-127` runs two unscoped deletes:
+- **What it was:** `reset_data_logic` in `src/api/controllers/documents_controller.py` ran two unscoped deletes:
   - `MATCH (c:PDFChunk) DETACH DELETE c`
   - `MATCH (d:PDFDocument) DETACH DELETE d`
-- **Scope:** these match every `PDFChunk` and `PDFDocument` in the database, not only one student's uploads. That includes the seeded curriculum corpora of all five domains (496 chunks and 5 documents in `aura_snapshot-20261214-141419-648373b-s42`), their `HAS_CHUNK` edges and all 317 `COVERS_CONCEPT` links.
-- **Impact:** one call empties retrieval for every domain. Nothing rolls back, and the corpus must then be re-seeded: `scripts/seed_all_curricula.py`, or `scripts/ingest_domain_corpus.py --apply` once a domain's manifest entry is approved.
-- **Found:** Phase 5 audit of the Networks re-ingest (2026-12-14). Not caused by Phase 5.
-- **Phase 5 decision:** logged only. `documents_controller.py` is not modified in Phase 5.
-- **Fix (later phase):**
-  - scope both deletes to the requesting, authenticated student's own uploads, as lines 97 and 101 already do through `HAS_UPLOADED`;
-  - or remove the endpoint;
-  - keep curriculum chunks out of reach of any student-facing route.
+- **Scope:** these matched every `PDFChunk` and `PDFDocument` in the database, not only one student's uploads. That included the seeded curriculum corpora of all five domains (496 chunks and 5 documents in `aura_snapshot-20261214-141419-648373b-s42`; 858 chunks after the Phase 5 Networks apply), their `HAS_CHUNK` edges and all `COVERS_CONCEPT` links. Any student could trigger it with "Reset Student Data".
+- **Found:** Phase 5 audit of the Networks re-ingest (2026-12-14). Not caused by Phase 5. It was never triggered: the corpus counts are unchanged.
+- **Fix (2026-12-15, documents feature):**
+  - Reset, "Clear All Documents" and the new single-document delete all go through `delete_document_for_student`. It removes only documents the signed-in student uploaded (`HAS_UPLOADED`), and a document and its chunks only once no other student has the same file.
+  - Curriculum documents have no uploader, so no student-facing route can reach them. Concepts with a `domain` or covered by course chunks are never deleted.
+  - `tests/test_documents_scope.py` checks the delete queries, and `tests/test_phase5_corpus_and_eval.py` checks that no API controller contains an unscoped chunk or document delete.
 
 ## Router evaluation data (Phase 4)
 

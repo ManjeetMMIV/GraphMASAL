@@ -20,9 +20,9 @@ def api(monkeypatch):
                           sessions={"s-alice": {"session_id": "s-alice", "student_id": "alice", "topic": "os"},
                                     "s-bob": {"session_id": "s-bob", "student_id": "bob", "topic": "db"}})
 
-    def create_session(*, student_id, topic, learning_pace):
+    def create_session(*, student_id, topic, learning_pace, document_ids=None):
         doc = {"session_id": f"s-new-{len(box.created)}", "student_id": student_id, "topic": topic,
-               "learning_pace": learning_pace}
+               "learning_pace": learning_pace, "document_ids": document_ids}
         box.created.append(doc)
         return doc
 
@@ -108,7 +108,8 @@ def test_teachers_have_no_chat_sessions(api):
 def test_a_chat_can_start_without_a_topic(api):
     r = api.client.post("/api/sessions/new", json={})
     assert r.status_code == 200
-    assert api.created == [{"session_id": "s-new-0", "student_id": "alice", "topic": "", "learning_pace": "normal"}]
+    assert api.created == [{"session_id": "s-new-0", "student_id": "alice", "topic": "", "learning_pace": "normal",
+                            "document_ids": None}]
 
 
 def test_topic_is_normalised_and_bounded(api):

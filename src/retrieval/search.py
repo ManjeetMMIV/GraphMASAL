@@ -10,7 +10,23 @@ from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer
 
 from src.graph.db import Neo4jConnection
+from src.retrieval import document_scope
 from src.retrieval.reranker import StructureAwareReranker
+
+SCOPED_CONCEPT_QUERY = """
+CALL db.index.vector.queryNodes('concept_embedding', $fetch_k, $embedding)
+YIELD node AS concept, score AS similarity
+WHERE concept.source_document IS NULL OR NOT concept.source_document IN $excluded
+WITH concept, similarity
+ORDER BY similarity DESC
+LIMIT $top_k
+OPTIONAL MATCH (s:Student {id: $student_id})-[r:HAS_MASTERY_OF]->(concept)
+RETURN concept.id AS concept_id,
+       concept.name AS name,
+       concept.description AS description,
+       similarity,
+       COALESCE(r.score, 0.0) AS mastery_score
+"""
 
 
 def _verbose_retrieval() -> bool:
@@ -87,6 +103,12 @@ class SemanticSearch:
             "top_k": top_k,
             "student_id": student_id
         }
+        excluded = document_scope.excluded_documents()
+        if excluded:
+            # Per-chat document scope: skip concepts extracted from excluded uploads. More candidates
+            # are fetched so the filter still leaves top_k (unscoped calls keep the query above).
+            cypher_query = SCOPED_CONCEPT_QUERY
+            parameters.update(fetch_k=max(document_scope.SCOPED_FETCH_K, top_k), excluded=sorted(excluded))
         
         results = self.conn.query(cypher_query, parameters)
         

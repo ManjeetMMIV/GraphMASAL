@@ -61,7 +61,7 @@ def turn_run_config(config: dict | None = None) -> dict:
 
 
 def initial_state(user_input: str, student_id: str, chat_history=None, *, active_plan=None,
-                  topic: str = "", learning_pace: str = "normal") -> dict:
+                  topic: str = "", learning_pace: str = "normal", excluded_document_ids=None) -> dict:
     """The initial AgentState for one turn (the API, the CLI and the benches all build it here)."""
     return {
         "student_id": student_id,
@@ -78,6 +78,7 @@ def initial_state(user_input: str, student_id: str, chat_history=None, *, active
         "final_response": "",
         "crag": {},
         "active_plan": list(active_plan or []),
+        "excluded_document_ids": list(excluded_document_ids or []),
         "topic": topic,
         "learning_pace": learning_pace,
     }
