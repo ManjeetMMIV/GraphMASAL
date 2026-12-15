@@ -5,6 +5,11 @@
 // ------------------------------------------------------------------ //
 // State
 // ------------------------------------------------------------------ //
+// What survives a refresh (sign-in, last chat, drafts) lives in localStorage: public/js/app_state.js
+const S = window.GraphMasalState;
+const store = window.localStorage;
+try { sessionStorage.removeItem('authToken'); } catch (_) { /* older builds kept only the token here */ }
+
 const state = {
     studentId: '',
     topic: '',
@@ -15,7 +20,9 @@ const state = {
     teacherId: '',
     monitoredStudents: [],
     selectedStudentId: '',
-    authToken: sessionStorage.getItem('authToken') || '',
+    authToken: (S.loadAuth(store) || {}).token || '',
+    abortController: null,   // the in-flight /api/chat request (Stop button)
+    stickToBottom: true,     // auto-scroll only while the reader is at the bottom
 };
 
 // ------------------------------------------------------------------ //
@@ -96,7 +103,7 @@ function escapeHtml(str) {
  * For FormData bodies the Content-Type header is omitted so the browser sets
  * the correct multipart boundary automatically.
  */
-function authFetch(url, options = {}) {
+async function authFetch(url, options = {}) {
     const headers = { ...(options.headers || {}) };
     if (state.authToken) {
         headers['Authorization'] = `Bearer ${state.authToken}`;
@@ -105,8 +112,121 @@ function authFetch(url, options = {}) {
     if (!(options.body instanceof FormData) && !headers['Content-Type']) {
         headers['Content-Type'] = 'application/json';
     }
-    return fetch(url, { ...options, headers });
+    const res = await fetch(url, { ...options, headers });
+    // An expired or revoked token: sign out once, with a message, instead of failing silently.
+    if (res.status === 401 && state.authToken && !String(url).startsWith('/api/auth/')) {
+        signOut({ message: 'Your session expired. Please sign in again.', revoke: false });
+    }
+    return res;
 }
+
+async function errorDetail(res, fallback) {
+    try {
+        const data = await res.json();
+        if (data && data.detail) return typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+    } catch (_) { /* not JSON */ }
+    return `${fallback} (${res.status})`;
+}
+
+// ------------------------------------------------------------------ //
+// Toasts and dialogs (in place of the browser's alert / confirm / prompt)
+// ------------------------------------------------------------------ //
+const TOAST_STYLES = {
+    info:    { icon: 'fa-circle-info',          cls: 'border-indigo-200 text-slate-700' },
+    success: { icon: 'fa-circle-check',         cls: 'border-emerald-200 text-slate-700' },
+    error:   { icon: 'fa-triangle-exclamation', cls: 'border-red-200 text-red-700' },
+};
+
+function showToast(message, kind = 'info', { timeout = 4500 } = {}) {
+    let host = document.getElementById('toastHost');
+    if (!host) {
+        host = document.createElement('div');
+        host.id = 'toastHost';
+        host.className = 'fixed top-4 right-4 z-[80] flex flex-col gap-2 items-end pointer-events-none';
+        host.setAttribute('aria-live', 'polite');
+        document.body.appendChild(host);
+    }
+    const style = TOAST_STYLES[kind] || TOAST_STYLES.info;
+    const toast = document.createElement('div');
+    toast.className = `toast pointer-events-auto max-w-sm bg-white border ${style.cls} shadow-xl rounded-xl px-4 py-3 text-sm flex items-start gap-2`;
+    const icon = document.createElement('i');
+    icon.className = `fa-solid ${style.icon} mt-0.5`;
+    const text = document.createElement('div');
+    text.className = 'whitespace-pre-line leading-snug';
+    text.textContent = message;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'ml-2 text-slate-400 hover:text-slate-700';
+    close.innerHTML = '<i class="fa-solid fa-xmark text-xs"></i>';
+    close.addEventListener('click', () => toast.remove());
+    toast.append(icon, text, close);
+    host.appendChild(toast);
+    if (timeout) setTimeout(() => toast.remove(), timeout);
+}
+
+// A small modal. Resolves to true/false (confirm) or the entered text / null (prompt).
+function openDialog({ title, message = '', confirmLabel = 'OK', cancelLabel = 'Cancel', danger = false, input = null }) {
+    return new Promise((resolve) => {
+        const overlay = document.createElement('div');
+        overlay.className = 'fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4';
+        const box = document.createElement('div');
+        box.className = 'bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-modal', 'true');
+        const h = document.createElement('h3');
+        h.className = 'text-base font-semibold text-slate-800';
+        h.textContent = title;
+        box.appendChild(h);
+        if (message) {
+            const p = document.createElement('p');
+            p.className = 'text-sm text-slate-600 whitespace-pre-line';
+            p.textContent = message;
+            box.appendChild(p);
+        }
+        let field = null;
+        if (input) {
+            field = document.createElement('textarea');
+            field.rows = 3;
+            field.className = 'w-full border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none';
+            field.placeholder = input.placeholder || '';
+            field.value = input.value || '';
+            box.appendChild(field);
+        }
+        const row = document.createElement('div');
+        row.className = 'flex justify-end gap-2 pt-1';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'px-4 py-2 text-sm rounded-xl border border-border text-slate-600 hover:bg-slate-50';
+        cancelBtn.textContent = cancelLabel;
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = `px-4 py-2 text-sm rounded-xl text-white ${danger ? 'bg-red-600 hover:bg-red-500' : 'bg-primary hover:bg-indigo-500'}`;
+        okBtn.textContent = confirmLabel;
+        row.append(cancelBtn, okBtn);
+        box.appendChild(row);
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+
+        const finish = (value) => {
+            document.removeEventListener('keydown', onKey, true);
+            overlay.remove();
+            resolve(value);
+        };
+        const ok = () => finish(input ? field.value : true);
+        const cancel = () => finish(input ? null : false);
+        const onKey = (e) => {
+            if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+            else if (e.key === 'Enter' && !e.shiftKey && (!input || e.ctrlKey || e.metaKey)) { e.preventDefault(); ok(); }
+        };
+        document.addEventListener('keydown', onKey, true);
+        okBtn.addEventListener('click', ok);
+        cancelBtn.addEventListener('click', cancel);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) cancel(); });
+        (field || okBtn).focus();
+    });
+}
+const confirmDialog = (opts) => openDialog(opts);
+const promptDialog = (opts) => openDialog({ ...opts, input: { placeholder: opts.placeholder || '', value: opts.value || '' } });
 
 // Pace picker toggle logic
 document.querySelectorAll('.pace-btn').forEach(btn => {
@@ -161,11 +281,12 @@ onboardingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const studentId = onboardStudentId.value.trim();
     const password  = onboardPassword.value;
-    const topic     = onboardTopic.value.trim();
-    if (!studentId || !password || !topic) return;
+    const topic     = onboardTopic.value.trim();   // optional: empty means "continue where I left off"
+    if (!studentId || !password) return;
 
     startBtn.disabled = true;
-    startBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Please wait…';
+    startBtn.querySelector('i').className = 'fa-solid fa-circle-notch fa-spin';
+    startBtnLabel.textContent = 'Please wait…';
     studentAuthError.classList.add('hidden');
 
     try {
@@ -184,48 +305,23 @@ onboardingForm.addEventListener('submit', async (e) => {
             return;
         }
 
-        // 2. Store token
+        // 2. Remember the sign-in (survives refresh) and the chosen pace for new chats
         state.authToken = authData.token;
-        sessionStorage.setItem('authToken', authData.token);
+        S.saveAuth(store, { token: authData.token, userId: authData.user_id || studentId, role: 'student' });
+        S.setPace(store, onboardPace?.value || 'normal');
+        onboardPassword.value = '';
+        onboardTopic.value = '';
 
-        // 3. Create session
-        const res = await authFetch('/api/sessions/new', {
-            method: 'POST',
-            body: JSON.stringify({
-                student_id: studentId,
-                topic,
-                learning_pace: onboardPace?.value || 'normal',
-            }),
-        });
-        if (!res.ok) {
-            let errorMsg = 'Session creation failed';
-            try {
-                const errData = await res.json();
-                if (errData && errData.detail) errorMsg = errData.detail;
-            } catch (_) {}
-            throw new Error(errorMsg);
-        }
-        const session = await res.json();
-
-        state.studentId = studentId;
-        state.topic = topic;
-        state.sessionId = session.session_id;
-        state.chatHistory = [];
-
-        // 4. Launch the app
-        launchApp();
-        addWelcomeMessage(topic);
-        loadSessions();
-        loadDocuments();
-        updateQuickPlanDropdown();
+        // 3. Open the app: a new chat on the given topic, else the last / most recent chat
+        await enterStudentApp(authData.user_id || studentId, { topic });
 
     } catch (err) {
         studentAuthError.textContent = err?.message || 'Could not connect to backend. Is the server running?';
         studentAuthError.classList.remove('hidden');
     } finally {
         startBtn.disabled = false;
-        startBtnLabel.textContent = _studentAuthMode === 'register' ? 'Register & Start Learning' : 'Sign In & Start Learning';
         startBtn.querySelector('i').className = 'fa-solid fa-rocket';
+        startBtnLabel.textContent = _studentAuthMode === 'register' ? 'Register & Start Learning' : 'Sign In & Start Learning';
     }
 });
 
@@ -323,34 +419,33 @@ function showSourceSinkModal(concepts) {
             const pathData = await msmsRes.json();
             const conceptSequence = pathData.path || [];
 
-            // 2. Save Plan to Session
-            await authFetch('/api/select_plan', {
+            // 2. Save the plan to this chat (a new chat is created for it if needed)
+            const sessionId = await ensureSession(state.topic || 'Learning plan');
+            const planRes = await authFetch('/api/select_plan', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     student_id: state.studentId,
-                    session_id: state.sessionId,
+                    session_id: sessionId,
                     plan_id: 'custom_path',
                     concept_sequence: conceptSequence,
                 }),
             });
-            
+            if (!planRes.ok) throw new Error(await errorDetail(planRes, 'Saving the plan failed'));
+
             if (conceptSequence.length > 0) {
-                alert(`✅ Optimal path generated! ${conceptSequence.length} concepts to learn.\nPath:\n` + pathData.path_names.join(' → '));
+                showToast(`Learning path ready: ${conceptSequence.length} concepts.\n${(pathData.path_names || []).join(' → ')}`, 'success', { timeout: 8000 });
             } else {
-                alert(`ℹ️ Pathing returned no concepts. ${pathData.message || ''}`);
+                showToast(`The planner returned no concepts. ${pathData.message || ''}`, 'info');
             }
 
         } catch (err) {
             console.error(err);
-            alert("Error computing path.");
+            showToast(`Could not compute the learning path. ${err?.message || ''}`, 'error');
         }
 
         modal.remove();
-        launchApp();
-        addWelcomeMessage(state.topic);
         loadSessions();
-        loadDocuments();
         updateQuickPlanDropdown();
     };
 
@@ -367,165 +462,413 @@ function showSourceSinkModal(concepts) {
 }
 
 
-function launchApp() {
-    // Animate onboarding out
-    onboardingOverlay.classList.add('fade-out');
-    setTimeout(() => {
-        onboardingOverlay.classList.add('hidden');
-        appShell.classList.remove('hidden');
-        appShell.classList.add('flex');
-    }, 380);
+function showShell(shell) {
+    document.getElementById('bootSplash')?.classList.add('hidden');
+    onboardingOverlay.classList.add('hidden');
+    for (const el of [appShell, teacherShellEl()]) {
+        if (!el) continue;
+        el.classList.toggle('hidden', el !== shell);
+        el.classList.toggle('flex', el === shell);
+    }
+}
+const teacherShellEl = () => document.getElementById('teacherShell');
 
-    headerTopic.textContent = state.topic;
+function showLogin(message = '') {
+    document.getElementById('bootSplash')?.classList.add('hidden');
+    appShell.classList.add('hidden');
+    appShell.classList.remove('flex');
+    teacherShellEl()?.classList.add('hidden');
+    teacherShellEl()?.classList.remove('flex');
+    onboardingOverlay.classList.remove('hidden', 'fade-out');
+    if (message) {
+        studentAuthError.textContent = message;
+        studentAuthError.classList.remove('hidden');
+    }
+}
+
+function launchApp() {
+    showShell(appShell);
     sidebarStudentId.textContent = state.studentId;
     chatInput.focus();
 }
 
-// ------------------------------------------------------------------ //
-// New Chat
-// ------------------------------------------------------------------ //
-async function startNewChat() {
-    const topic = prompt('What topic do you want to study now?', state.topic);
-    if (!topic || !topic.trim()) return;
-
+// Signed-in student: show the app, then open a chat (new on `topic`, else from URL / last / recent).
+async function enterStudentApp(studentId, { topic = '' } = {}) {
+    state.studentId = studentId;
+    launchApp();
+    // Until the right chat is open: a loading line, and no sending (nothing can race the choice).
+    showChatLoading();
+    setComposerEnabled(false);
     try {
-        const res = await authFetch('/api/sessions/new', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ student_id: state.studentId, topic: topic.trim() }),
+        const sessions = await loadSessions();
+        if (topic) {
+            try {
+                const session = await createSession(topic);
+                if (await openSession(session.session_id)) { loadSessions(); return; }
+            } catch (err) {
+                showToast(err?.message || 'Could not create the chat.', 'error');
+            }
+        }
+        const choice = S.pickSessionToOpen({
+            route: S.parseRoute(location.hash),
+            lastSessionId: S.getLastSession(store, studentId),
+            sessions,
         });
-        const session = await res.json();
-        state.sessionId = session.session_id;
-        state.topic = topic.trim();
-        state.chatHistory = [];
-
-        headerTopic.textContent = state.topic;
-        clearChat();
-        addWelcomeMessage(state.topic);
-        loadSessions();
-        resetAgentBar();
-        updateQuickPlanDropdown();
-    } catch (err) {
-        alert('Failed to create new session.');
+        if (choice.action === 'open' && await openSession(choice.sessionId, { replaceUrl: true })) return;
+        startNewChat({ replaceUrl: true });
+    } finally {
+        setComposerEnabled(true);
+        chatInput.focus();
+        loadDocuments();  // after the chat list: the documents query is the slow one
     }
 }
 
-newChatBtn.addEventListener('click', startNewChat);
+function showChatLoading() {
+    chatContainer.innerHTML = `
+        <div class="h-full flex items-center justify-center text-slate-400 text-sm gap-2">
+            <i class="fa-solid fa-circle-notch fa-spin text-indigo-400"></i> Loading your chats…
+        </div>`;
+    setHeaderTitle('Loading…');
+}
+
+function setComposerEnabled(enabled) {
+    chatInput.disabled = !enabled;
+    sendBtn.disabled = !enabled;
+}
+
+// Restore a saved sign-in on page load (GET /api/auth/me validates the stored token).
+async function bootstrap() {
+    const auth = S.loadAuth(store);
+    if (!auth) { showLogin(); return; }
+    document.getElementById('bootSplash')?.classList.remove('hidden');
+    onboardingOverlay.classList.add('hidden');
+    state.authToken = auth.token;
+    let me;
+    try {
+        const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${auth.token}` } });
+        if (res.status === 401) {
+            S.clearAuth(store);
+            state.authToken = '';
+            showLogin('Your session expired. Please sign in again.');
+            return;
+        }
+        if (!res.ok) throw new Error(`server error ${res.status}`);
+        me = await res.json();
+    } catch (err) {
+        // Keep the stored sign-in: the server may just be restarting.
+        showLogin('Could not reach the server to restore your session. Is it running? Refresh to try again.');
+        return;
+    }
+    if (me.role === 'teacher') await enterTeacherApp(me.user_id);
+    else await enterStudentApp(me.user_id);
+}
+
+// Sign out (button, or an expired token): revoke the token, forget it, back to the sign-in screen.
+let _signingOut = false;
+async function signOut({ message = '', revoke = true } = {}) {
+    if (_signingOut) return;
+    _signingOut = true;
+    try {
+        if (state.abortController) state.abortController.abort();
+        if (revoke && state.authToken) {
+            await fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${state.authToken}` } }).catch(() => {});
+        }
+        S.clearAuth(store);
+        Object.assign(state, { studentId: '', topic: '', sessionId: null, chatHistory: [], authToken: '',
+                               teacherId: '', selectedStudentId: '', isProcessing: false });
+        clearChat();
+        sessionList.innerHTML = '';
+        history.replaceState(null, '', location.pathname + location.search);
+        document.title = 'GraphMASAL';
+        showLogin(message);
+    } finally {
+        _signingOut = false;
+    }
+}
 
 // ------------------------------------------------------------------ //
-// Welcome Message
+// Chats: new / open / delete, and the URL (#/c/<id>, #/new)
 // ------------------------------------------------------------------ //
-function addWelcomeMessage(topic) {
-    const content = `👋 Welcome! I'm your AI tutor for **${topic}**.
+function setHeaderTitle(title) {
+    headerTopic.textContent = title;
+    document.title = `${title} · GraphMASAL`;
+}
 
-I'll start by checking what you already know, plan the best learning path for you, and then teach you step by step.
+function navigateTo(sessionId, { replace = false } = {}) {
+    const hash = S.routeFor(sessionId);
+    if (location.hash === hash) return;
+    history[replace ? 'replaceState' : 'pushState'](null, '', hash);
+}
 
-Your conversation history for this topic will be saved automatically — you can return anytime and pick up right where you left off.
+function saveCurrentDraft() {
+    if (state.studentId) S.setDraft(store, state.studentId, state.sessionId, chatInput.value);
+}
 
-**Ask me your first question, or just say "Let's begin!" to start.**`;
-    appendMessage('assistant', content);
+function restoreDraft() {
+    chatInput.value = state.studentId ? S.getDraft(store, state.studentId, state.sessionId) : '';
+    autoGrowComposer();
+}
+
+function busyGuard() {
+    if (!state.isProcessing) return false;
+    showToast('Wait for the current answer to finish, or press Stop.', 'info');
+    return true;
+}
+
+// A new chat is not stored until its first message (or a learning plan) needs it: ensureSession.
+function startNewChat({ replaceUrl = false } = {}) {
+    if (busyGuard()) return;
+    saveCurrentDraft();
+    state.sessionId = null;
+    state.topic = '';
+    state.chatHistory = [];
+    setHeaderTitle(S.DEFAULT_TITLE);
+    clearChat();
+    resetAgentBar();
+    addWelcomeMessage();
+    markActiveSession(null);
+    navigateTo(null, { replace: replaceUrl });
+    restoreDraft();
+    updateQuickPlanDropdown();
+    chatInput.focus();
+}
+
+newChatBtn.addEventListener('click', () => startNewChat());
+
+async function createSession(topic) {
+    const res = await authFetch('/api/sessions/new', {
+        method: 'POST',
+        body: JSON.stringify({ student_id: state.studentId, topic: topic || '', learning_pace: S.getPace(store) }),
+    });
+    if (!res.ok) throw new Error(await errorDetail(res, 'Could not create the chat'));
+    return res.json();
+}
+
+// The current chat's id, creating the chat (titled from `titleHint`) if it is still unsaved.
+async function ensureSession(titleHint) {
+    if (state.sessionId) return state.sessionId;
+    const session = await createSession(S.deriveTitle(titleHint));
+    state.sessionId = session.session_id;
+    state.topic = session.topic || '';
+    setHeaderTitle(S.sessionTitle(session));
+    S.setDraft(store, state.studentId, null, '');
+    S.setLastSession(store, state.studentId, state.sessionId);
+    navigateTo(state.sessionId, { replace: true });
+    loadSessions();
+    return state.sessionId;
+}
+
+async function openSession(sessionId, { updateUrl = true, replaceUrl = false } = {}) {
+    if (busyGuard()) return false;
+    let res;
+    try {
+        res = await authFetch(`/api/session/${encodeURIComponent(sessionId)}`);
+    } catch (err) {
+        showToast('Could not load that chat. Check your connection.', 'error');
+        return false;
+    }
+    if (!res.ok) {
+        if (res.status === 404) {
+            if (S.getLastSession(store, state.studentId) === sessionId) S.setLastSession(store, state.studentId, null);
+            showToast('That chat no longer exists.', 'info');
+        } else if (res.status !== 401) {
+            showToast(await errorDetail(res, 'Could not load that chat'), 'error');
+        }
+        return false;
+    }
+    const data = await res.json();
+    saveCurrentDraft();
+
+    state.sessionId = sessionId;
+    state.topic = data.info?.topic || '';
+    state.chatHistory = S.toChatHistory(data.history);
+    setHeaderTitle(S.sessionTitle(data.info));
+    clearChat();
+    resetAgentBar();
+
+    if (!state.chatHistory.length) {
+        addWelcomeMessage();
+    } else {
+        for (const msg of data.history || []) {
+            if (!msg.content) continue;
+            const div = appendMessage(msg.role, msg.content);
+            if (msg.role === 'assistant') {
+                addMessageActions(div, msg.content);
+                if (msg.meta) appendTurnMeta(div, msg.meta);
+            }
+        }
+    }
+    scrollToBottom(true);
+    markActiveSession(sessionId);
+    S.setLastSession(store, state.studentId, sessionId);
+    if (updateUrl) navigateTo(sessionId, { replace: replaceUrl });
+    restoreDraft();
+    updateQuickPlanDropdown();
+    return true;
+}
+
+// Back / forward and hand-edited URLs.
+window.addEventListener('popstate', handleRoute);
+window.addEventListener('hashchange', handleRoute);
+let _routeInFlight = null;  // popstate and hashchange both fire for one Back press
+async function handleRoute() {
+    if (!state.studentId || appShell.classList.contains('hidden')) return;
+    if (_routeInFlight === location.hash) return;
+    _routeInFlight = location.hash;
+    try {
+        const route = S.parseRoute(location.hash);
+        if (route.view === 'chat' && route.sessionId !== state.sessionId) {
+            if (!(await openSession(route.sessionId, { updateUrl: false }))) navigateTo(state.sessionId, { replace: true });
+        } else if (route.view === 'new' && state.sessionId !== null) {
+            startNewChat({ replaceUrl: true });
+        }
+    } finally {
+        _routeInFlight = null;
+    }
+}
+
+// ------------------------------------------------------------------ //
+// Welcome message (not stored; shown in an empty chat)
+// ------------------------------------------------------------------ //
+const STARTER_PROMPTS = [
+    "Let's begin",
+    'What should I learn next?',
+    "Quiz me on what I've learned so far",
+    'Explain my current concept with an example',
+];
+
+function addWelcomeMessage() {
+    const content = `👋 Hi${state.studentId ? ` **${state.studentId}**` : ''}! I'm your AI tutor.
+
+I check what you already know, plan the best learning path for you, and teach you step by step. Your chats are saved automatically — pick up any of them from the sidebar, even after a refresh.
+
+**Ask a question, or pick a starting point:**`;
+    const div = appendMessage('assistant', content);
+    const row = document.createElement('div');
+    row.className = 'flex flex-wrap gap-2 mt-2';
+    for (const prompt of STARTER_PROMPTS) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'starter-chip text-xs px-3 py-1.5 rounded-full border border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors';
+        chip.textContent = prompt;
+        chip.addEventListener('click', () => {
+            if (state.isProcessing) return;
+            chatInput.value = prompt;
+            chatForm.requestSubmit();
+        });
+        row.appendChild(chip);
+    }
+    div.querySelector('.chat-bubble').appendChild(row);
 }
 
 // ------------------------------------------------------------------ //
 // Session Sidebar
 // ------------------------------------------------------------------ //
 async function loadSessions() {
-    if (!state.studentId) return;
+    if (!state.studentId) return [];
     try {
-        const res = await authFetch(`/api/sessions?student_id=${encodeURIComponent(state.studentId)}`);
+        const res = await authFetch('/api/sessions');
+        if (!res.ok) throw new Error(`status ${res.status}`);
         const data = await res.json();
-        renderSessionList(data.sessions || []);
+        state.activeSessions = data.sessions || [];
+        renderSessionList(state.activeSessions);
     } catch (err) {
         console.warn('Failed to load sessions', err);
     }
+    return state.activeSessions;
 }
 
 function renderSessionList(sessions) {
+    sessionList.replaceChildren();
     if (!sessions.length) {
         sessionList.innerHTML = `
             <div class="text-center text-slate-500 text-xs py-8">
                 <i class="fa-solid fa-comment-slash text-2xl mb-2 block"></i>
-                No past sessions yet
+                No chats yet — say hello to start one
             </div>`;
         return;
     }
+    for (const s of sessions) {
+        const item = document.createElement('div');
+        item.className = `session-item group ${s.session_id === state.sessionId ? 'active' : ''}`;
+        item.dataset.id = s.session_id;
+        item.tabIndex = 0;
+        item.setAttribute('role', 'button');
 
-    sessionList.innerHTML = sessions.map(s => `
-        <div class="session-item group ${s.session_id === state.sessionId ? 'active' : ''}"
-             data-id="${s.session_id}" onclick="loadSession('${s.session_id}','${escapeHtml(s.topic || '')}')">
-            <div class="flex items-center justify-between gap-2 mb-0.5">
-                <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                    <i class="fa-solid fa-book text-indigo-500 text-[9px] flex-shrink-0"></i>
-                    <span class="session-topic truncate">${escapeHtml(s.topic || 'Untitled')}</span>
-                </div>
-                <button onclick="event.stopPropagation(); deleteSession('${s.session_id}')" class="delete-session-btn opacity-60 hover:opacity-100 text-red-500 hover:text-red-600 px-2 py-1 rounded flex-shrink-0 transition-all hover:bg-red-50" title="Delete conversation">
-                    <i class="fa-solid fa-trash-can text-sm"></i>
-                </button>
-            </div>
-            <div class="session-meta flex gap-2">
-                <span>${s.turn_count || 0} turns</span>
-                <span>·</span>
-                <span>${timeAgo(s.updated_at || s.created_at)}</span>
-            </div>
-        </div>
-    `).join('');
-}
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-2 mb-0.5';
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-1.5 min-w-0 flex-1';
+        left.innerHTML = '<i class="fa-solid fa-book text-indigo-500 text-[9px] flex-shrink-0"></i>';
+        const title = document.createElement('span');
+        title.className = 'session-topic truncate';
+        title.textContent = S.sessionTitle(s);
+        title.title = S.sessionTitle(s);
+        left.appendChild(title);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.dataset.action = 'delete';
+        del.title = 'Delete chat';
+        del.className = 'delete-session-btn opacity-60 hover:opacity-100 text-red-500 hover:text-red-600 px-2 py-1 rounded flex-shrink-0 transition-all hover:bg-red-50';
+        del.innerHTML = '<i class="fa-solid fa-trash-can text-sm"></i>';
+        top.append(left, del);
 
-async function deleteSession(sessionId) {
-    if (!confirm('Are you sure you want to delete this conversation? This cannot be undone.')) return;
-
-
-    try {
-        const res = await authFetch(`/api/session/${sessionId}`, { method: 'DELETE' });
-        if (!res.ok) throw new Error('Failed to delete session');
-
-        if (state.sessionId === sessionId) {
-            state.sessionId = null;
-            state.topic = '';
-            state.chatHistory = [];
-            document.getElementById('headerTopic').textContent = 'No active session';
-            clearChat();
-        }
-        
-        loadSessions();
-    } catch (err) {
-        console.error(err);
-        alert('Failed to delete session.');
+        const meta = document.createElement('div');
+        meta.className = 'session-meta flex gap-2';
+        meta.textContent = `${s.turn_count || 0} turns · ${timeAgo(s.updated_at || s.created_at)}`;
+        item.append(top, meta);
+        sessionList.appendChild(item);
     }
 }
 
-async function loadSession(sessionId, topic) {
-    if (sessionId === state.sessionId && !confirm('Reload this session from history?')) return;
+function markActiveSession(sessionId) {
+    sessionList.querySelectorAll('.session-item').forEach((el) => {
+        el.classList.toggle('active', !!sessionId && el.dataset.id === sessionId);
+    });
+}
 
+sessionList.addEventListener('click', (e) => {
+    const item = e.target.closest('.session-item');
+    if (!item) return;
+    if (e.target.closest('[data-action="delete"]')) {
+        e.stopPropagation();
+        deleteSession(item.dataset.id);
+    } else if (item.dataset.id !== state.sessionId) {
+        openSession(item.dataset.id);
+    }
+});
+sessionList.addEventListener('keydown', (e) => {
+    const item = e.target.closest('.session-item');
+    if (item && (e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) {
+        e.preventDefault();
+        if (item.dataset.id !== state.sessionId) openSession(item.dataset.id);
+    }
+});
+
+async function deleteSession(sessionId) {
+    const s = state.activeSessions.find((x) => x.session_id === sessionId);
+    const ok = await confirmDialog({
+        title: 'Delete this chat?',
+        message: `"${S.sessionTitle(s)}" and its messages will be deleted. This cannot be undone.`,
+        confirmLabel: 'Delete',
+        danger: true,
+    });
+    if (!ok) return;
     try {
-        const res = await authFetch(`/api/session/${sessionId}`);
-        const data = await res.json();
-
-        state.sessionId = sessionId;
-        state.topic = topic || data.info?.topic || '';
-        state.chatHistory = data.history || [];
-
-        headerTopic.textContent = state.topic;
-        clearChat();
-        resetAgentBar();
-
-        // Replay history into chat window
-        if (!data.history || data.history.length === 0) {
-            addWelcomeMessage(state.topic);
-        } else {
-            for (const msg of data.history) {
-                if (msg.content) appendMessage(msg.role, msg.content);
-            }
+        const res = await authFetch(`/api/session/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
+        if (!res.ok && res.status !== 404) throw new Error(await errorDetail(res, 'Delete failed'));
+        S.setDraft(store, state.studentId, sessionId, '');
+        if (S.getLastSession(store, state.studentId) === sessionId) S.setLastSession(store, state.studentId, null);
+        if (state.sessionId === sessionId) {
+            if (state.isProcessing && state.abortController) state.abortController.abort();
+            state.isProcessing = false;
+            startNewChat({ replaceUrl: true });
         }
-
-        // Highlight active session
-        document.querySelectorAll('.session-item').forEach(el => {
-            el.classList.toggle('active', el.dataset.id === sessionId);
-        });
-        
-        updateQuickPlanDropdown();
+        await loadSessions();
+        showToast('Chat deleted.', 'success', { timeout: 2500 });
     } catch (err) {
-        alert('Failed to load session.');
+        console.error(err);
+        showToast(err?.message || 'Failed to delete the chat.', 'error');
     }
 }
 
@@ -631,7 +974,7 @@ function appendMessage(role, content) {
     }
 
     chatContainer.appendChild(div);
-    chatContainer.scrollTop = chatContainer.scrollHeight;
+    scrollToBottom();
     return div;
 }
 
@@ -644,31 +987,155 @@ function typingDots() {
     </div>`;
 }
 
+// ------------------------------------------------------------------ //
+// Scrolling: follow new text only while the reader is at the bottom
+// ------------------------------------------------------------------ //
+const jumpToLatestBtn = document.getElementById('jumpToLatestBtn');
+
+function scrollToBottom(force = false) {
+    if (force) state.stickToBottom = true;
+    if (state.stickToBottom) chatContainer.scrollTop = chatContainer.scrollHeight;
+    updateJumpButton();
+}
+function updateJumpButton() {
+    if (!jumpToLatestBtn) return;
+    const overflow = chatContainer.scrollHeight > chatContainer.clientHeight + 4;
+    jumpToLatestBtn.classList.toggle('hidden', state.stickToBottom || !overflow);
+}
+chatContainer.addEventListener('scroll', () => {
+    state.stickToBottom = S.isNearBottom(chatContainer);
+    updateJumpButton();
+}, { passive: true });
+jumpToLatestBtn?.addEventListener('click', () => {
+    chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+    state.stickToBottom = true;
+    updateJumpButton();
+});
+
+// ------------------------------------------------------------------ //
+// Message actions: Copy (finished answers) and Retry (failed or stopped turns)
+// ------------------------------------------------------------------ //
+function actionRow(messageDiv) {
+    const bubble = messageDiv.querySelector('.chat-bubble');
+    const parent = bubble && bubble.parentElement ? bubble.parentElement : messageDiv;
+    let row = parent.querySelector(':scope > .message-actions');
+    if (!row) {
+        row = document.createElement('div');
+        row.className = 'message-actions flex items-center gap-1 mt-1 text-slate-400';
+        parent.appendChild(row);
+    }
+    return row;
+}
+
+function actionButton(icon, label) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'text-[11px] px-2 py-1 rounded-md hover:bg-slate-100 hover:text-slate-700 transition-colors flex items-center gap-1';
+    btn.innerHTML = `<i class="fa-regular ${icon}"></i>`;
+    btn.append(document.createTextNode(` ${label}`));
+    btn.title = label;
+    return btn;
+}
+
+function addMessageActions(messageDiv, markdown) {
+    if (!messageDiv || !markdown) return;
+    const copy = actionButton('fa-copy', 'Copy');
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(markdown);
+            showToast('Copied to clipboard.', 'success', { timeout: 1800 });
+        } catch (_) {
+            showToast('Could not copy: the browser blocked clipboard access.', 'error');
+        }
+    });
+    actionRow(messageDiv).appendChild(copy);
+}
+
+function addRetryButton(assistantDiv, userDiv, text) {
+    const retry = actionButton('fa-rotate-right', 'Retry');
+    retry.classList.add('text-indigo-600');
+    retry.addEventListener('click', () => {
+        if (state.isProcessing) return;
+        assistantDiv.remove();
+        userDiv.remove();
+        chatInput.value = text;
+        chatForm.requestSubmit();
+    });
+    actionRow(assistantDiv).appendChild(retry);
+}
+
+// ------------------------------------------------------------------ //
+// Composer: grows with its text, Enter sends, Shift+Enter is a new line, drafts survive refresh
+// ------------------------------------------------------------------ //
+const stopBtn = document.getElementById('stopBtn');
+const COMPOSER_MAX_PX = 200;
+
+function autoGrowComposer() {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = `${Math.min(chatInput.scrollHeight, COMPOSER_MAX_PX)}px`;
+    chatInput.style.overflowY = chatInput.scrollHeight > COMPOSER_MAX_PX ? 'auto' : 'hidden';
+}
+
+chatInput.addEventListener('keydown', (e) => {
+    if (S.isSendKey(e)) {
+        e.preventDefault();
+        if (!state.isProcessing) chatForm.requestSubmit();
+    }
+});
+chatInput.addEventListener('input', () => {
+    autoGrowComposer();
+    saveCurrentDraft();
+});
+
+function setBusy(busy) {
+    sendBtn.classList.toggle('hidden', busy);
+    stopBtn?.classList.toggle('hidden', !busy);
+    sendBtn.disabled = busy;
+}
+stopBtn?.addEventListener('click', () => {
+    if (state.abortController) state.abortController.abort();
+});
+
 chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = chatInput.value.trim();
     if (!text || state.isProcessing) return;
-    if (!state.sessionId) { alert('No active session. Please reload.'); return; }
 
-    appendMessage('user', text);
+    // A new chat is stored now, titled from its first message.
+    state.isProcessing = true;
+    let sessionId;
+    try {
+        sessionId = await ensureSession(text);
+    } catch (err) {
+        state.isProcessing = false;
+        showToast(err?.message || 'Could not start the chat.', 'error');
+        return;
+    }
+
+    state.stickToBottom = true;
+    const userDiv = appendMessage('user', text);
     chatInput.value = '';
+    autoGrowComposer();
+    S.setDraft(store, state.studentId, sessionId, '');
     toggleTraceBtn.classList.remove('hidden');
 
     // Placeholder assistant bubble
     const assistantDiv = appendMessage('assistant', '');
     const bubbleContent = assistantDiv.querySelector('.chat-bubble');
 
-    state.isProcessing = true;
-    chatInput.disabled = true;
-    sendBtn.disabled = true;
+    const controller = new AbortController();
+    state.abortController = controller;
+    let stopped = false;
+    setBusy(true);
     updateAgentBar('router');
 
     try {
         const res = await authFetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
             body: JSON.stringify({
-                session_id: state.sessionId,
+                session_id: sessionId,
                 student_id: state.studentId,
                 topic: state.topic,
                 message: text,
@@ -707,7 +1174,7 @@ chatForm.addEventListener('submit', async (e) => {
                 renderQueued = false;
                 if (fullResponse || turnError) return;  // the final message already replaced the draft
                 bubbleContent.innerHTML = renderMarkdown(draft);  // sanitized (public/js/safe_html.js)
-                chatContainer.scrollTop = chatContainer.scrollHeight;
+                scrollToBottom();
             });
         };
 
@@ -732,7 +1199,7 @@ chatForm.addEventListener('submit', async (e) => {
                 // corrected it, and video suggestions are appended).
                 fullResponse = data.content;
                 bubbleContent.innerHTML = renderMarkdown(fullResponse);
-                chatContainer.scrollTop = chatContainer.scrollHeight;
+                scrollToBottom();
 
             } else if (eventType === 'warning') {
                 console.warn('Tutor pipeline warning:', data);
@@ -762,13 +1229,18 @@ chatForm.addEventListener('submit', async (e) => {
 
         // SSE framing (buffered across network chunks; CRLF-safe): public/js/sse_parser.js
         const parser = createSseParser(handleEvent);
-        while (true) {
-            const { value, done } = await reader.read();
-            if (done) {
-                parser.end(decoder.decode());
-                break;
+        try {
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) {
+                    parser.end(decoder.decode());
+                    break;
+                }
+                parser.push(decoder.decode(value, { stream: true }));
             }
-            parser.push(decoder.decode(value, { stream: true }));
+        } catch (readErr) {
+            if (readErr?.name !== 'AbortError') throw readErr;
+            stopped = true;  // Stop pressed: no `done`, so finalizeTurn treats the turn as interrupted
         }
 
         // How the turn ended decides what is shown and what is committed (public/js/chat_turn.js).
@@ -776,6 +1248,11 @@ chatForm.addEventListener('submit', async (e) => {
         const outcome = finalizeTurn({ sawDone, turnError, finalMessage: fullResponse, draft });
         if (outcome.displayMarkdown !== null) {
             bubbleContent.innerHTML = renderMarkdown(outcome.displayMarkdown);
+        }
+        if (stopped && outcome.status === 'interrupted') {
+            outcome.notice = outcome.commit
+                ? 'You stopped this turn after the answer arrived; it may not have been saved.'
+                : 'You stopped this answer. Any text above is an unverified draft and was not saved.';
         }
         if (outcome.notice) {
             appendTurnNotice(assistantDiv, outcome.notice, outcome.status);
@@ -786,6 +1263,9 @@ chatForm.addEventListener('submit', async (e) => {
         if (outcome.commit) {
             state.chatHistory.push({ role: 'user', content: text });
             state.chatHistory.push({ role: 'assistant', content: outcome.assistantContent });
+            addMessageActions(assistantDiv, outcome.assistantContent);
+        } else {
+            addRetryButton(assistantDiv, userDiv, text);
         }
 
         // Refresh sidebar + graph after turn completes
@@ -795,14 +1275,17 @@ chatForm.addEventListener('submit', async (e) => {
 
     } catch (err) {
         const errSpan = document.createElement('span');
-        errSpan.className = 'text-red-400';
-        errSpan.textContent = err && err.isApiError ? `Error: ${err.message}` : 'Connection error. Is the server running?';
+        errSpan.className = err?.name === 'AbortError' ? 'text-slate-500 italic' : 'text-red-400';
+        errSpan.textContent = err?.name === 'AbortError'
+            ? 'Stopped before any answer arrived.'
+            : (err && err.isApiError ? `Error: ${err.message}` : 'Connection error. Is the server running?');
         bubbleContent.replaceChildren(errSpan);
+        addRetryButton(assistantDiv, userDiv, text);
         resetAgentBar();
     } finally {
         state.isProcessing = false;
-        chatInput.disabled = false;
-        sendBtn.disabled = false;
+        state.abortController = null;
+        setBusy(false);
         chatInput.focus();
     }
 });
@@ -1003,12 +1486,12 @@ if (extractConceptsBtn) {
             });
             const data = await res.json();
             if (res.ok) {
-                alert(`✅ Extracted ${data.total_concepts} concepts from ${(data.documents||[]).length} document(s). You can now use \'Start Learning\' to get a plan!`);
+                showToast(`✅ Extracted ${data.total_concepts} concepts from ${(data.documents||[]).length} document(s). Use Choose Learning Plan to get a path.`, 'success');
             } else {
-                alert(`Error: ${data.detail}`);
+                showToast(`Error: ${data.detail}`, 'error');
             }
         } catch (err) {
-            alert('Failed to extract concepts: ' + err.message);
+            showToast('Failed to extract concepts: ' + err.message, 'error');
         } finally {
             extractConceptsBtn.innerHTML = orig;
             extractConceptsBtn.disabled = false;
@@ -1025,7 +1508,7 @@ const clearDocsBtn  = document.getElementById('clearDocsBtn');
 if (choosePlanBtn) {
     choosePlanBtn.addEventListener('click', async () => {
         if (!state.studentId) {
-            alert('Please start a session first.');
+            showToast('Please sign in first.', 'info');
             return;
         }
         choosePlanBtn.disabled = true;
@@ -1055,7 +1538,7 @@ if (choosePlanBtn) {
 // Reset
 // ------------------------------------------------------------------ //
 resetDataBtn.addEventListener('click', async () => {
-    if (!confirm(`Reset all data for "${state.studentId}"? This cannot be undone.`)) return;
+    if (!(await confirmDialog({ title: 'Reset all your data?', message: `Every chat, mastery score and uploaded document of "${state.studentId}" will be deleted. This cannot be undone.`, confirmLabel: 'Reset everything', danger: true }))) return;
     try {
         const res = await authFetch('/api/reset', {
             method: 'POST',
@@ -1063,21 +1546,23 @@ resetDataBtn.addEventListener('click', async () => {
             body: JSON.stringify({ student_id: state.studentId }),
         });
         if (res.ok) {
-            alert('All student data cleared. Starting fresh!');
-            clearChat();
-            state.chatHistory = [];
+            showToast('All your data was cleared. Starting fresh!', 'success');
+            S.setLastSession(store, state.studentId, null);
+            state.sessionId = null;
+            startNewChat({ replaceUrl: true });
             loadSessions();
             loadDocuments();
-            addWelcomeMessage(state.topic);
+        } else {
+            showToast(await errorDetail(res, 'Reset failed'), 'error');
         }
     } catch (err) {
-        alert('Failed to reset data.');
+        showToast('Failed to reset data.', 'error');
     }
 });
 
 clearDocsBtn.addEventListener('click', async () => {
     const stdId = window.studentId || state.studentId || 'default-student';
-    if (!confirm(`Delete ALL uploaded documents for student "${stdId}" from Neo4j? This cannot be undone.`)) return;
+    if (!(await confirmDialog({ title: 'Delete all your documents?', message: `All PDFs uploaded by "${stdId}" will be removed from the knowledge base. This cannot be undone.`, confirmLabel: 'Delete documents', danger: true }))) return;
     clearDocsBtn.disabled = true;
     clearDocsBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Deleting…';
     try {
@@ -1085,12 +1570,12 @@ clearDocsBtn.addEventListener('click', async () => {
         const data = await res.json();
         if (res.ok) {
             loadDocuments();
-            alert(`Done! Removed all PDF documents for "${stdId}" from the knowledge base.`);
+            showToast('All your documents were removed from the knowledge base.', 'success');
         } else {
-            alert(`Error: ${data.detail}`);
+            showToast(`Error: ${data.detail}`, 'error');
         }
     } catch (err) {
-        alert('Network error.');
+        showToast('Network error.', 'error');
     } finally {
         clearDocsBtn.disabled = false;
         clearDocsBtn.innerHTML = '<i class="fa-solid fa-file-circle-xmark mr-1"></i> Clear All Documents';
@@ -1565,14 +2050,14 @@ async function generatePodcast(conceptId, conceptName, btnEl) {
                 </div>
             `;
         } else {
-            alert('Failed to generate podcast: ' + (data.detail || 'Unknown error'));
+            showToast('Failed to generate podcast: ' + (data.detail || 'Unknown error'), 'error');
             btnEl.innerHTML = '<i class="fa-solid fa-headphones"></i> Generate Podcast Lecture (Failed, Try Again)';
             btnEl.disabled = false;
             btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
         }
     } catch (err) {
         console.error(err);
-        alert('Network error while generating podcast.');
+        showToast('Network error while generating podcast.', 'error');
         btnEl.innerHTML = '<i class="fa-solid fa-headphones"></i> Generate Podcast Lecture (Failed, Try Again)';
         btnEl.disabled = false;
         btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
@@ -1580,7 +2065,11 @@ async function generatePodcast(conceptId, conceptName, btnEl) {
 }
 
 async function generatePresentation(conceptId, conceptName, btnEl) {
-    const customPrompt = window.prompt(`Any specific focus for the ${conceptName} presentation? (e.g. 'Use lots of examples', 'Make it for beginners')\n\nLeave blank for the default expert template:`);
+    const customPrompt = await promptDialog({
+        title: `Presentation on ${conceptName}`,
+        message: 'Any specific focus? (e.g. "Use lots of examples", "Make it for beginners"). Leave blank for the default template.',
+        confirmLabel: 'Generate (Ctrl+Enter)',
+    });
     
     // User cancelled prompt
     if (customPrompt === null) return;
@@ -1610,14 +2099,14 @@ async function generatePresentation(conceptId, conceptName, btnEl) {
                 </a>
             `;
         } else {
-            alert('Failed to generate presentation: ' + (data.detail || 'Unknown error'));
+            showToast('Failed to generate presentation: ' + (data.detail || 'Unknown error'), 'error');
             btnEl.innerHTML = '<i class="fa-solid fa-file-powerpoint"></i> Presentation (Failed, Try Again)';
             btnEl.disabled = false;
             btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
         }
     } catch (err) {
         console.error(err);
-        alert('Network error while generating presentation.');
+        showToast('Network error while generating presentation.', 'error');
         btnEl.innerHTML = '<i class="fa-solid fa-file-powerpoint"></i> Presentation (Failed, Try Again)';
         btnEl.disabled = false;
         btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
@@ -1645,11 +2134,11 @@ async function generateNotes(conceptName, btnEl) {
         if (res.ok) {
             showNotesModal(data.concept_name || conceptName, data.notes);
         } else {
-            alert('Failed to generate notes: ' + (data.detail || 'Unknown error'));
+            showToast('Failed to generate notes: ' + (data.detail || 'Unknown error'), 'error');
         }
     } catch (err) {
         console.error(err);
-        alert('Network error while generating notes.');
+        showToast('Network error while generating notes.', 'error');
     } finally {
         btnEl.disabled = false;
         btnEl.innerHTML = origHtml;
@@ -1895,22 +2384,12 @@ teacherLoginForm.addEventListener('submit', async (e) => {
             return;
         }
 
-        // 2. Store token
+        // 2. Remember the sign-in (survives refresh)
         state.authToken = authData.token;
-        sessionStorage.setItem('authToken', authData.token);
+        S.saveAuth(store, { token: authData.token, userId: authData.user_id || teacherId, role: 'teacher' });
+        onboardTeacherPassword.value = '';
 
-        state.teacherId = teacherId;
-        teacherHeaderId.textContent = teacherId;
-        
-        onboardingOverlay.classList.add('fade-out');
-        setTimeout(() => {
-            onboardingOverlay.classList.add('hidden');
-            teacherShell.classList.remove('hidden');
-            teacherShell.classList.add('flex');
-        }, 380);
-
-        await loadMonitoredStudents();
-        showClassOverview();
+        await enterTeacherApp(authData.user_id || teacherId);
     } catch (err) {
         console.error(err);
         teacherAuthError.textContent = 'Failed to load teacher console. Is the backend running?';
@@ -1920,6 +2399,15 @@ teacherLoginForm.addEventListener('submit', async (e) => {
         teacherStartBtnLabel.textContent = _teacherAuthMode === 'register' ? 'Register' : 'Sign In';
     }
 });
+
+async function enterTeacherApp(teacherId) {
+    state.teacherId = teacherId;
+    teacherHeaderId.textContent = teacherId;
+    document.title = 'Teacher console · GraphMASAL';
+    showShell(teacherShell);
+    await loadMonitoredStudents();
+    showClassOverview();
+}
 
 // Load Monitored Students
 async function loadMonitoredStudents() {
@@ -1980,13 +2468,13 @@ addStudentForm.addEventListener('submit', async (e) => {
         await loadMonitoredStudents();
         selectStudent(studentId);
     } catch (err) {
-        alert('Failed to add student.');
+        showToast('Failed to add student.', 'error');
     }
 });
 
 // Remove Monitored Student
 async function removeMonitoredStudent(studentId) {
-    if (!confirm(`Are you sure you want to remove student "${studentId}" from your monitored list?`)) return;
+    if (!(await confirmDialog({ title: 'Remove student?', message: `Stop monitoring "${studentId}"? Their data is not deleted.`, confirmLabel: 'Remove', danger: true }))) return;
     try {
         const res = await authFetch(`/api/teacher/${encodeURIComponent(state.teacherId)}/students/${encodeURIComponent(studentId)}`, {
             method: 'DELETE'
@@ -2000,7 +2488,7 @@ async function removeMonitoredStudent(studentId) {
         }
         await loadMonitoredStudents();
     } catch (err) {
-        alert('Failed to remove student.');
+        showToast('Failed to remove student.', 'error');
     }
 }
 
@@ -2349,23 +2837,16 @@ function renderStudentProgress(data) {
 
 // Teacher Logout Action
 teacherLogoutBtn.addEventListener('click', async () => {
-    // Revoke the token server-side
-    if (state.authToken) {
-        await authFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-    }
-    state.teacherId = '';
-    state.selectedStudentId = '';
-    state.authToken = '';
-    sessionStorage.removeItem('authToken');
-    
-    teacherShell.classList.add('hidden');
-    teacherShell.classList.remove('flex');
-    onboardingOverlay.classList.remove('hidden');
-    onboardingOverlay.classList.remove('fade-out');
-    
+    await signOut();
     onboardTeacherId.value = '';
     onboardTeacherPassword.value = '';
     teacherAuthError.classList.add('hidden');
+});
+
+// Student sign-out (sidebar footer)
+document.getElementById('studentLogoutBtn')?.addEventListener('click', async () => {
+    const ok = await confirmDialog({ title: 'Sign out?', message: 'Your chats stay saved; sign in again to continue.', confirmLabel: 'Sign out' });
+    if (ok) await signOut();
 });
 
 
@@ -2376,3 +2857,8 @@ if (btnViewClassOverview) {
 if (btnBackToClassOverview) {
     btnBackToClassOverview.addEventListener('click', showClassOverview);
 }
+
+// ------------------------------------------------------------------ //
+// Start: restore a saved sign-in (and the chat in the URL), else show the sign-in screen
+// ------------------------------------------------------------------ //
+bootstrap();

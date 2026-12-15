@@ -43,6 +43,11 @@ def login_logic(req: LoginRequest):
     return {"token": token, "user_id": req.user_id.strip(), "role": req.role}
 
 
+def me_logic(current_user: dict) -> dict:
+    """The signed-in user behind a valid token (the token itself is never echoed)."""
+    return {"user_id": current_user["user_id"], "role": current_user["role"]}
+
+
 def logout_logic(authorization: Optional[str]):
     """Revoke the caller's token."""
     token = _extract_token(authorization)

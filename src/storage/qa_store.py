@@ -101,7 +101,7 @@ def create_session(*, student_id: str, topic: str, learning_pace: str = "normal"
 
 
 def get_sessions_summary(student_id: str) -> List[Dict[str, Any]]:
-    """Return a list of all sessions for a student, sorted newest-first."""
+    """Return a list of all sessions for a student, most recently active first."""
     sessions = _sessions_coll()
     turns = _turns_coll()
 
@@ -109,7 +109,7 @@ def get_sessions_summary(student_id: str) -> List[Dict[str, Any]]:
         sessions.find(
             {"student_id": student_id},
             {"_id": 0, "session_id": 1, "topic": 1, "created_at": 1, "updated_at": 1},
-        ).sort("created_at", DESCENDING)
+        ).sort([("updated_at", DESCENDING), ("created_at", DESCENDING)])
     )
 
     # Attach turn count to each session
@@ -119,15 +119,36 @@ def get_sessions_summary(student_id: str) -> List[Dict[str, Any]]:
     return session_docs
 
 
+# turn_meta keys the chat page shows under a reopened answer (route, tier, timings, warnings). The
+# logged CRAG trace and retrieval ids stay server-side.
+CLIENT_TURN_META_KEYS = ("route", "route_meta", "timing", "mastery_write_errors", "pipeline_warnings",
+                         "abstained", "crag")
+
+
+def client_turn_meta(meta: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    if not isinstance(meta, dict):
+        return None
+    out = {k: meta[k] for k in CLIENT_TURN_META_KEYS if k in meta}
+    return out or None
+
+
 def get_session_history(session_id: str) -> List[Dict[str, Any]]:
-    """Return the full message history for a specific session as [{role, content}]."""
+    """Return the full message history for a session as [{role, content, timestamp[, meta]}].
+
+    Assistant messages carry ``meta`` (``client_turn_meta`` of the logged turn) when it was logged.
+    """
     turns = _turns_coll()
     docs = turns.find({"session_id": session_id}).sort("timestamp", ASCENDING)
 
     history = []
     for d in docs:
-        history.append({"role": "user", "content": d.get("user_input", "")})
-        history.append({"role": "assistant", "content": d.get("final_response", "")})
+        ts = d.get("timestamp")
+        history.append({"role": "user", "content": d.get("user_input", ""), "timestamp": ts})
+        assistant = {"role": "assistant", "content": d.get("final_response", ""), "timestamp": ts}
+        meta = client_turn_meta(d.get("turn_meta"))
+        if meta:
+            assistant["meta"] = meta
+        history.append(assistant)
 
     return history
 

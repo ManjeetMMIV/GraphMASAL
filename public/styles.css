@@ -371,3 +371,24 @@ button#startBtn:hover, button#teacherStartBtn:hover {
     border-color: rgba(79, 70, 229, 0.4);
     box-shadow: 0 4px 15px rgba(79, 70, 229, 0.1), inset 4px 0 0 #4f46e5;
 }
+
+/* ---- Chat app polish (composer, toasts, message actions) ---------------------------------- */
+.chat-composer {
+    min-height: 3.25rem;
+    max-height: 200px;
+    overflow-y: hidden;
+    line-height: 1.4;
+}
+.toast {
+    animation: toast-in 160ms ease-out;
+}
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.message-actions {
+    opacity: 0.75;
+}
+.message-appear:hover .message-actions {
+    opacity: 1;
+}
