@@ -14,6 +14,15 @@ class ComputePathRequest(BaseModel):
     source_ids: list
     sink_ids: list
 
+def _concept_display_name(nodes: list, concept_id: str) -> str:
+    """Display name of ``concept_id`` from the roadmap nodes, else the id itself.
+
+    The previous expression gated the lookup on a non-empty mastery map, so a student with no mastery
+    yet saw "Now focusing on: 'N/A'" instead of the first concept of the plan.
+    """
+    return next((n["name"] for n in nodes if n.get("id") == concept_id and n.get("name")), concept_id)
+
+
 def get_roadmap_logic(student_id: str, session_id: str = ""):
     if not session_id:
         return {"paths": []}
@@ -197,7 +206,7 @@ def get_knowledge_graph_logic(student_id: str, session_id: str = ""):
             "upcoming_count": len(upcoming_in_plan),
             "reason": (
                 f"{len(mastered_in_plan)} concept(s) already mastered and skipped. "
-                f"Now focusing on: '{mastery_map and next((n['name'] for n in nodes if n['id'] == current_concept), current_concept) or 'N/A'}'."
+                f"Now focusing on: '{_concept_display_name(nodes, current_concept)}'."
                 if current_concept else
                 "All concepts in the learning plan have been mastered! 🎉"
             )

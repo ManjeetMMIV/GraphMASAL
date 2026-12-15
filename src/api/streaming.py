@@ -156,6 +156,8 @@ class TurnStreamer:
             # out-of-curriculum message; None when the Tutor did not report it.
             "abstained": self.result.get("abstained"),
             "retrieval": self.result.get("retrieval_trace") or None,
+            # Quick Check grader: did it run, its verdict, and whether it recorded evidence.
+            "check_grade": self.result.get("check_grade") or None,
             "timing": {"ttft_ms": self.ttft_ms, "final_message_ms": self.final_message_ms,
                        "total_ms": self.total_ms},
             "streamed_tokens": self.streamed_tokens,

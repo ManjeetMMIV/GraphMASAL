@@ -3,7 +3,7 @@ import urllib.parse
 
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 
-from src.agents import concepts
+from src.agents import check_grader, concepts
 from src.agents.guardrails import (CORRECT_CHECK_TOOL, MAX_TUTOR_CORRECT_CHECKS_PER_TURN, UNTRUSTED_NOTE,
                                    CorrectCheckToolArgs, collect_pipeline_warnings, fence_untrusted,
                                    validated_tool_calls)
@@ -303,7 +303,7 @@ TEACHING RULES — follow these strictly at ALL TIMES:
                                  args_model=CorrectCheckToolArgs)
     final_content = response.content
     mastery_write_errors = []
-    tool_results = _record_correct_checks(calls, student_id, mastery_write_errors)
+    tool_results, recorded_ids = _record_correct_checks(calls, student_id, mastery_write_errors)
 
     # If the LLM only returned a tool call and no text, prompt it once more for the
     # congratulatory message and the next concept. That follow-up is the last LLM call: any tool
@@ -322,6 +322,14 @@ TEACHING RULES — follow these strictly at ALL TIMES:
                                       "error": f"follow-up made {n} tool call(s); not executed (one write round per turn)"})
         if not final_content:
             pipeline_warnings.append({"stage": "tutor_followup", "error": "follow-up returned no text"})
+
+    # ------------------------------------------------------------------ #
+    # Quick Check grader: backstop when the LLM answered a Quick Check without calling the tool
+    # ------------------------------------------------------------------ #
+    check_grade = _grade_pending_check(
+        state=state, chat_history=chat_history, user_input=user_input, is_continuation=is_continuation,
+        recorded_ids=recorded_ids, plan_rows=rows, retrieval_trace=retrieval_trace, student_id=student_id,
+        mastery_write_errors=mastery_write_errors, pipeline_warnings=pipeline_warnings)
 
     # ------------------------------------------------------------------ #
     # CRAG Self-Correction: verify answer is grounded in context
@@ -417,12 +425,57 @@ TEACHING RULES — follow these strictly at ALL TIMES:
         "pipeline_warnings": pipeline_warnings,
         "crag": crag,
         "retrieval_trace": retrieval_trace,
+        "check_grade": check_grade,
         "abstained": False,
     }
 
 
-def _record_correct_checks(calls, student_id: str, mastery_write_errors: list) -> dict:
-    """Record validated correct-check calls; return the tool result text per call id.
+def _grade_pending_check(*, state, chat_history, user_input, is_continuation, recorded_ids, plan_rows,
+                         retrieval_trace, student_id, mastery_write_errors, pipeline_warnings) -> dict:
+    """Run ``check_grader`` when the student answered a pending Quick Check and nothing was recorded.
+
+    The candidate concepts are the active plan and the concepts retrieved this turn. A correct verdict
+    is written through ``_record_correct_checks`` (strict resolution, student-id guard, per-turn cap).
+    """
+    try:
+        policy = check_grader.get_grader_policy()
+    except ValueError as exc:
+        pipeline_warnings.append({"stage": "check_grader", "error": str(exc)})
+        return check_grader.GradeResult(ran=False, skipped="invalid policy").trace()
+    check_text, skip = check_grader.should_grade(
+        policy=policy, chat_history=chat_history, misconception_detected=state.get("misconception_detected", False),
+        is_continuation=is_continuation, recorded_this_turn=recorded_ids)
+    if check_text is None:
+        return check_grader.GradeResult(ran=False, skipped=skip).trace()
+
+    candidates: list = [(r["id"], r.get("name") or r["id"]) for r in (plan_rows or []) if r.get("id")]
+    retrieved_ids = [c for c in (retrieval_trace or {}).get("concept_ids") or [] if isinstance(c, str)]
+    if retrieved_ids:
+        try:
+            names = {c.id: c.name for c in concepts.get_active_catalog()}
+        except Exception as exc:  # noqa: BLE001 - surfaced, the plan candidates are still used
+            names = {}
+            pipeline_warnings.append({"stage": "check_grader", "error": f"catalog: {type(exc).__name__}: {exc}"})
+        known = {cid for cid, _ in candidates}
+        candidates += [(cid, names.get(cid) or cid) for cid in retrieved_ids if cid not in known]
+
+    result = check_grader.grade_quick_check(check_text, user_input, candidates)
+    if result.error:
+        print(f"Tutor: WARNING Quick Check grader failed: {result.error}")
+        pipeline_warnings.append({"stage": "check_grader", "error": result.error})
+    elif result.answered_check and result.correct and result.concept_id:
+        print(f"Tutor: Quick Check graded correct for {result.concept_id!r}; recording evidence.")
+        args = CorrectCheckToolArgs(concept_id=result.concept_id)
+        _, recorded = _record_correct_checks([("check_grader", args)], student_id, mastery_write_errors)
+        result.recorded = bool(recorded)
+    else:
+        print(f"Tutor: Quick Check grader: answered={result.answered_check} correct={result.correct} "
+              f"concept={result.concept_id!r}; nothing recorded.")
+    return result.trace()
+
+
+def _record_correct_checks(calls, student_id: str, mastery_write_errors: list) -> tuple[dict, list]:
+    """Record validated correct-check calls; return (tool result text per call id, recorded concept ids).
 
     Every concept reference must resolve exactly against the active curriculum graph. Unknown
     references and calls beyond the per-turn cap are skipped and surfaced. The evidence always goes
@@ -431,7 +484,7 @@ def _record_correct_checks(calls, student_id: str, mastery_write_errors: list) -
     """
     tool_results: dict = {}
     if not calls:
-        return tool_results
+        return tool_results, []
     print(f"Tutor invoked {len(calls)} tools for mastery update.")
     catalog = concepts.get_active_catalog()
     recorded: list = []
@@ -466,4 +519,4 @@ def _record_correct_checks(calls, student_id: str, mastery_write_errors: list) -
             tool_results[call_id] = f"Not recorded: {exc}"
             continue
         recorded.append(concept_id)
-    return tool_results
+    return tool_results, recorded
