@@ -492,3 +492,29 @@ These caveats come from the Phase 3 benchmark audit (2026-12-14). They limit wha
 - **What:** `reg` is not a defined TikZ style (the picture defines `weak/.style`, among others), so LaTeX stops with "I do not know the key '/tikz/reg'". The committed version had `\node[weak] (reg) at (5.1, 1.8) {...}`.
 - **Origin:** part of an uncommitted rewrite of the paper (abstract, introduction, related work, framework) dated 2026-11-07. It predates Phase 0 and is not Phase 4 work, so it must stay out of the Phase 4 commit.
 - **Fix:** in Phase 6, restore `\node[weak] (reg) at (5.1, 1.8) {Regulariz.\\(L1/L2)};` and decide whether to keep the rest of the rewrite.
+
+## Phase 6 status of P1–P13 (paper revision, branch `phase-6-paper-revision`)
+
+The paper now takes every number from `paper/generated/` (built by `eval/paper_assets.py` from the runs listed in `paper/provenance/claims.json`). `eval/verify_paper_claims.py` checks it.
+
+- **Scaling evidence re-cited.** P4–P9 cite the dirty run `graph_scaling-20261213-160655-196d91f-s42`. The paper cites its clean re-run `graph_scaling-20261214-194658-afc2394-s42` (clean worktree of `afc2394`, `git_dirty` false). The re-run reproduces the earlier one:
+  - all 4500 samples are identical except timing fields;
+  - instances and the paired CSV are identical;
+  - the aggregate CSV differs only in `runtime_ms`.
+
+  The numbers quoted in P4, P5, P7 and P8 therefore hold for the clean run.
+
+| Entry | Status in the revised paper |
+|---|---|
+| P1, P2, P3, P6 | Resolved. §IV-D and Table `tab:pathsim` cite the clean re-run `pathsim_multi-20261214-203345-afc2394-s42` (clean worktree of `afc2394`, `PYTHONHASHSEED=42`). Its 15 samples are identical to `pathsim_multi-20261213-072105-32d5343-s42` except timing fields: v2 0.9644, v1 0.9167, BFS 0.9644; v2 = BFS path in 15/15. The paper calls the scenarios single-target (P1). It attributes the QC drop to the expert's longer teleportation route (P2), and v1's lower score to an exact cost tie in `bio/translation_path` broken by set order (P3). It drops the integrity column (P6). The run also rewrote the mastery edges of the 15 `eval_pathsim_*` students in Aura, with user approval; course data was only read. |
+| P4 | Resolved. §IV-D says the saving over v1 mixes the selection rule with the cost change. |
+| P5 | Resolved. The AND-closure planner appears as a reference, with its cost and closure rate. |
+| P7 | Resolved. The integrity semantics are stated, and closure rates are reported for v2, v1 and BFS. |
+| P8 | Resolved. Table `tab:scaling` reports every V × density cell. The text names the small-graph result and the non-significant v1 cells. |
+| P9 | Resolved. The paper makes no runtime claim against v1, and the runtime figure (fig b) is not included. |
+| P10 | Resolved. §III-A gives the BKT-severity rule and its parameters, pinned to `src/mastery/tracker.py`. The architecture figure label is updated, and 𝒟 no longer has a "rationale" field. |
+| P11 | Resolved by removal. The Diagnoser table is gone; re-measuring the Diagnoser is listed as future work. |
+| P12 | Resolved. §IV-C reports v2's losses: known-concept teaching, turns to target, fast-learner and slipper RMSE. It isolates severity with `bkt_v2_noprop` vs `bkt_plain` under both severity channels and reports the p_flag 0.5 sensitivity honestly. |
+| P13 | Resolved. `\node[weak] (reg) at (5.1, 1.8) {...}` is restored; the undefined colour `indigo` is defined, and `$v1$` → `$v_1$`. |
+
+- **Also removed:** claims with no clean artifact. These are the router 100% table, the RAGAS table (Phase 1 is val-only and dirty), the latency table (no source anywhere), the human-expert study (no artifact), HyDE as a live stage, the γ < 0.65 CRAG fallback, and the reranker weights "tuned on validation" (they are hand-set).
