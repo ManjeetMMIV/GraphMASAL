@@ -1,0 +1,5 @@
+# Paper provenance: the evidence bundle is verified by SHA-256 and the generated files are compared
+# byte for byte, so they must be checked out exactly as committed (no CRLF conversion on Windows).
+paper/evidence/** -text
+paper/generated/** text eol=lf
+paper/provenance/** text eol=lf
