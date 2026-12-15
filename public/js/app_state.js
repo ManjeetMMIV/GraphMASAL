@@ -147,13 +147,52 @@
         return scrollHeight - (scrollTop + clientHeight) <= threshold;
     }
 
+    // ---------------------------------------------------------------- learning progress
+    // A concept counts as mastered at this score (src/mastery/tracker.py MASTERY_THRESHOLD).
+    const MASTERY_THRESHOLD = 0.8;
+
+    function masteryPct(score) {
+        const s = Number(score);
+        return Number.isFinite(s) ? Math.max(0, Math.min(100, Math.round(s * 100))) : 0;
+    }
+
+    // Progress suffix for a plan concept: '' before any evidence, '69%' in progress, '✓' when mastered.
+    function progressBadge(score) {
+        const s = Number(score) || 0;
+        if (s >= MASTERY_THRESHOLD) return '✓';
+        return s > 0 ? `${masteryPct(s)}%` : '';
+    }
+
+    // Roadmap node text: the (shortened) name, then '#step' and the progress badge for plan concepts.
+    function roadmapNodeLabel(name, stepIndex, score) {
+        const n = String(name || '');
+        const label = n.length > 22 ? n.slice(0, 20) + '…' : n;
+        if (!(stepIndex >= 0)) return label;
+        const badge = progressBadge(score);
+        return `${label}\n#${stepIndex + 1}${badge ? ' · ' + badge : ''}`;
+    }
+
+    // One chip under an answer for the Quick Check result in turn_meta.check_grade (null: nothing to show).
+    function checkGradeChip(grade) {
+        if (!grade || !grade.ran || grade.error || grade.answered_check !== true) return null;
+        const name = grade.concept_name || grade.concept_id || '';
+        if (!grade.correct) return name ? `check: not yet · ${name}` : 'check: not yet';
+        if (!name) return 'check: correct';
+        if (grade.mastered) return `check: correct · ${name} mastered ✓`;
+        if (typeof grade.mastery_after === 'number') {
+            return `check: correct · ${name} ${masteryPct(grade.mastery_after)}% (mastered at ${masteryPct(MASTERY_THRESHOLD)}%)`;
+        }
+        return `check: correct · ${name}`;
+    }
+
     const api = {
-        AUTH_KEY, PACE_KEY, DEFAULT_TITLE,
+        AUTH_KEY, PACE_KEY, DEFAULT_TITLE, MASTERY_THRESHOLD,
         loadAuth, saveAuth, clearAuth,
         getLastSession, setLastSession, getDraft, setDraft, getPace, setPace,
         parseRoute, routeFor, pickSessionToOpen,
         deriveTitle, sessionTitle, toChatHistory,
         isSendKey, isNearBottom,
+        masteryPct, progressBadge, roadmapNodeLabel, checkGradeChip,
     };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;

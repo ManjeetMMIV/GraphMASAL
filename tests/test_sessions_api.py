@@ -150,5 +150,5 @@ def test_history_carries_client_turn_meta(monkeypatch):
         ("user", "q1", "t1"), ("assistant", "a1", "t1"), ("user", "q2", "t2"), ("assistant", "a2", "t2")]
     assert h[1]["meta"] == {"route": "diagnose", "route_meta": {"tier": 1},
                             "timing": {"ttft_ms": 3000.0, "total_ms": 9000.0},
-                            "mastery_write_errors": [], "pipeline_warnings": []}
+                            "mastery_write_errors": [], "pipeline_warnings": [], "check_grade": {"ran": True}}
     assert "meta" not in h[0] and "meta" not in h[3]

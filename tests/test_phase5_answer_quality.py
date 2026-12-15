@@ -76,6 +76,34 @@ def test_topic_order_plan_then_heading_then_retrieved():
     assert hy.pick_video_concept("no headings at all", plan_concept="X") is None   # v1 trigger kept
 
 
+@pytest.mark.parametrize("heading,expected", [
+    ("Next Concept: Multimodal RAG", "Multimodal RAG"),       # went into the YouTube search verbatim
+    ("**New Topic — Vector Databases**", "Vector Databases"),
+    ("Current concept: OCR Integration", "OCR Integration"),
+    ("Concept 2: Tesseract", "Tesseract"),
+    ("Next Steps", "Next Steps"),                              # not a prefix: no colon
+])
+def test_clean_heading_strips_next_concept_style_prefixes(heading, expected):
+    assert hy.clean_heading(heading) == expected
+
+
+VIDEO_BLOCK = ("\n\n---\n**\U0001f4fa Suggested Videos** *(click to search on YouTube)*\n"
+               "- [\U0001f3a5 Agentic Chunking — Tutorial](https://www.youtube.com/results?search_query=Agentic+Chunking+tutorial+explained)\n"
+               "- [\U0001f3ac Agentic Chunking — Visual Explanation](https://www.youtube.com/results?search_query=Agentic+Chunking+visual)")
+
+
+def test_strip_video_blocks_removes_every_block_and_keeps_the_lesson():
+    lesson = "### Agentic Chunking\n**What it is:** ...\n**---**\n*Quick Check:* What is its primary focus?"
+    assert hy.strip_video_blocks(lesson + VIDEO_BLOCK + VIDEO_BLOCK) == lesson      # the doubled block seen live
+    assert hy.strip_video_blocks(lesson) == lesson
+    assert hy.strip_video_blocks("") == "" and hy.strip_video_blocks(None) == ""
+    # A block in the middle goes; the text after it stays.
+    assert hy.strip_video_blocks("Intro" + VIDEO_BLOCK + "\n\n*Quick Check:* Why?") == "Intro\n\n*Quick Check:* Why?"
+    # Ordinary links and a horizontal rule are not touched.
+    other = "See [docs](https://example.com).\n\n---\nMore text."
+    assert hy.strip_video_blocks(other) == other
+
+
 def test_abstention_message_lists_subjects_and_has_no_meta_language():
     msg = hy.abstention_message(["Quantum Computing", "Database Systems", "Database Systems", None])
     assert "Database Systems, Quantum Computing" in msg
@@ -782,3 +810,13 @@ def test_domain_excerpts_are_scored_exactly_within_the_domain():
 def test_a_short_score_list_fails_loud():
     with pytest.raises(ValueError, match="returned 3 scores for 4 candidates"):
         run_v2([0.2, 0.1, 0.9])
+
+
+@pytest.mark.parametrize("heading,expected", [
+    ("Next Concept: Multimodal RAG", "Multimodal RAG"),
+    ("**New Topic — Vector Databases**", "Vector Databases**"),   # only the prefix goes; Phase 4 kept markdown
+    ("Example:", "Example:"),                                      # the flag-off generic-title quirk is kept
+    ("Next Concept:", "Next Concept:"),                             # nothing left: unchanged
+])
+def test_flag_off_video_topic_drops_only_a_next_concept_prefix(heading, expected):
+    assert hy.strip_next_concept_prefix(heading) == expected

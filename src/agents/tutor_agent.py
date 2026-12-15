@@ -11,6 +11,7 @@ from src.agents.llm import get_chat_model
 from src.agents.router_v2 import CONTINUATION_SIGNALS
 from src.agents.state import AgentState
 from src.agents.tools import _managed_connection, hybrid_retrieval_tool, record_correct_check_tool
+from src.mastery import MASTERY_THRESHOLD
 from src.mastery.store import UnknownConceptError
 from src.agents import answer_hygiene
 from src.retrieval import tutor_retrieval
@@ -20,6 +21,11 @@ from src.retrieval.crag import get_crag_policy
 # calls carrying it, so CRAG, compression, the Router and the Diagnoser never leak tokens.
 TUTOR_ANSWER_TAG = "tutor_answer"
 ANSWER_CONFIG = {"tags": [TUTOR_ANSWER_TAG]}
+
+# Gated teaching: the model quoted made-up or stale mastery figures live ("75%" for a stored 0.69); the
+# chat page shows the exact figure from the turn metadata instead.
+NO_SCORES_RULE = ("Never state a mastery score, percentage or progress figure, even if one appears in the "
+                  "material above; the app shows the student's progress.")
 
 
 def _make_youtube_links(concept_name: str) -> str:
@@ -41,7 +47,11 @@ def _make_youtube_links(concept_name: str) -> str:
 
 
 def _build_messages_with_history(system_prompt: str, chat_history: list, current_input: str) -> list:
-    """Build a LangChain messages list: system + prior turns + current user message."""
+    """Build a LangChain messages list: system + prior turns + current user message.
+
+    Earlier answers lose their "Suggested Videos" block: the system appends it, and a model that sees
+    it in the history copies it into its own answer (students then saw the block twice).
+    """
     messages = [SystemMessage(content=system_prompt)]
     for turn in chat_history:
         role = turn.get("role", "")
@@ -49,7 +59,7 @@ def _build_messages_with_history(system_prompt: str, chat_history: list, current
         if role == "user":
             messages.append(HumanMessage(content=content))
         elif role == "assistant":
-            messages.append(AIMessage(content=content))
+            messages.append(AIMessage(content=answer_hygiene.strip_video_blocks(content)))
     messages.append(HumanMessage(content=current_input))
     return messages
 
@@ -103,6 +113,21 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
     # (the signal set now lives in router_v2, whose Tier-1 rule uses the same test)
     is_continuation = user_input.strip().lower() in CONTINUATION_SIGNALS
     pipeline_warnings = []
+
+    # Quick Check grading policy. "on": the answer is graded before the Tutor replies and the Tutor stays
+    # on a concept until it is mastered ("gated" teaching). "off" (or an invalid value): the pre-fix flow.
+    try:
+        grader_policy = check_grader.get_grader_policy()
+    except ValueError as exc:
+        pipeline_warnings.append({"stage": "check_grader", "error": str(exc)})
+        grader_policy = None
+    gated = grader_policy == "on"
+    if gated:
+        pace_block = pace_block.replace(
+            "- If they answer the check question correctly, DO NOT pause — immediately begin teaching the NEXT "
+            "concept in the same response.",
+            "- When the CHECK RESULT says the concept is MASTERED, DO NOT pause — immediately begin teaching the "
+            "NEXT concept in the same response; otherwise ask the next Quick Check right away.")
 
     # ------------------------------------------------------------------ #
     # Build retrieval query + concept ID mapping for the LLM
@@ -205,6 +230,18 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
         retrieval_trace = {"policy": "off", "query_source": query_source, **trace}
 
     # ------------------------------------------------------------------ #
+    # Quick Check grading, before the Tutor writes its answer
+    # ------------------------------------------------------------------ #
+    mastery_write_errors = []
+    grade = _grade_pending_check(
+        policy=grader_policy, state=state, chat_history=chat_history, user_input=user_input,
+        is_continuation=is_continuation, plan_rows=rows, retrieval_trace=retrieval_trace, student_id=student_id,
+        mastery_write_errors=mastery_write_errors, pipeline_warnings=pipeline_warnings)
+    # With a verdict the grader has already recorded the evidence; the Tutor gets no tool (no double write).
+    # Without one (policy off, nothing to grade, grader failure) the Tutor keeps its own tool call.
+    bind_tool = not grade.has_verdict
+
+    # ------------------------------------------------------------------ #
     # Build the system prompt
     # ------------------------------------------------------------------ #
     # Phase 4: memories and retrieved documents can contain text a student (or a document author)
@@ -236,12 +273,38 @@ TEACHING RULES — follow these strictly:
    - **Quick check:** ask the student ONE specific question to verify understanding
 3. Do NOT say "feel free to ask" or "let me know if you have questions" — instead always end with your check question.
 4. Keep the response focused and educational, not conversational filler."""
+        if gated:
+            # Stay-on-concept teaching applies after a misconception too (live: "...or move on to the next one?").
+            system_prompt += f"""
+5. Stay on the concept(s) above: do NOT offer to move on to another concept. End with ONE Quick Check on it.
+{NO_SCORES_RULE}"""
 
     else:
-        learning_paths = state.get("learning_paths", [])
+        learning_paths = list(state.get("learning_paths", []))
+        current_concept = learning_paths[0] if learning_paths else None
+        check_block = ""
+        if gated:
+            if grade.mastered:
+                # The Planner listed the plan before this turn's write: drop the concept just mastered.
+                learning_paths = [n for n in learning_paths
+                                  if n != grade.concept_name and concept_id_map.get(n) != grade.concept_id]
+                current_concept = learning_paths[0] if learning_paths else None
+            elif grade.has_verdict and grade.answered_check and grade.concept_name:
+                # Not mastered yet (or answered wrongly): stay on the concept the check was about.
+                current_concept = grade.concept_name
+            check_block = check_grader.check_result_block(grade, next_concept=current_concept)
         plan_section = ""
         concept_id_reference = ""
-        if learning_paths:
+        if learning_paths and gated:
+            plan_section = f"""
+ACTIVE LEARNING PLAN — teach these concepts IN ORDER, one at a time:
+{chr(10).join(f'  {i+1}. {c}' for i, c in enumerate(learning_paths))}
+
+Your CURRENT concept is: **{current_concept}**
+Stay on the CURRENT concept until a CHECK RESULT reports it as MASTERED ({round(MASTERY_THRESHOLD * 100)}%). Never start the next concept on your own.
+If the CURRENT concept was already taught earlier in this conversation, do not re-teach the whole lesson: give a two-sentence recap and ask a NEW Quick Check on it.
+"""
+        elif learning_paths:
             plan_section = f"""
 ACTIVE LEARNING PLAN — teach these concepts IN ORDER, one per response:
 {chr(10).join(f'  {i+1}. {c}' for i, c in enumerate(learning_paths))}
@@ -249,6 +312,8 @@ ACTIVE LEARNING PLAN — teach these concepts IN ORDER, one per response:
 Your CURRENT concept to teach is: **{learning_paths[0]}**
 After teaching it and checking understanding, move to the next concept in the list.
 """
+        if check_block:
+            plan_section += f"\n{check_block}\n"
             # Build concept_id reference table for the LLM
             if concept_id_map:
                 id_lines = []
@@ -264,6 +329,27 @@ CONCEPT ID REFERENCE — when calling `record_correct_check_tool`, you MUST use 
 Do NOT pass display names like "What is Motion?". Pass the concept_id like "what-is-motion".
 """
 
+        if gated:
+            rule_3 = ("3. When a CHECK RESULT block is shown above, it is the system's grading of the student's answer to "
+                      "your previous Quick Check: follow it exactly and never contradict it. The system records mastery; "
+                      "you do not.")
+            if bind_tool:
+                rule_3 += (" If NO CHECK RESULT is shown and the student is answering your previous Quick Check, "
+                           "EVALUATE it: if it is CORRECT, call `record_correct_check_tool` for that concept (EXACT "
+                           "concept_id from the CONCEPT ID REFERENCE table, never a display name), confirm briefly and ask "
+                           "ONE new Quick Check on the same concept; if incorrect, correct them gently without calling "
+                           "the tool.")
+            rule_5 = ("5. Move to a new concept only when a CHECK RESULT says the current concept is MASTERED; until "
+                      "then keep checking the same concept with new questions.")
+        else:
+            rule_3 = ("3. If the student is answering your previous 'Quick Check' question, EVALUATE their answer. If "
+                      "they are CORRECT, you MUST call `record_correct_check_tool` for that concept (it records the "
+                      "evidence; the system computes the new mastery score). Use the EXACT concept_id from the CONCEPT "
+                      "ID REFERENCE table above — never use display names. Then congratulate them and move on to the "
+                      "next concept. If incorrect, correct them gently without calling the tool.")
+            rule_5 = ("5. After the student answers your check question, evaluate their answer, correct any errors, "
+                      "then move on to the NEXT sub-topic.")
+
         system_prompt = f"""You are an expert, proactive AI tutor. The student is: {student_id}.
 {pace_block}
 {UNTRUSTED_NOTE}
@@ -275,7 +361,7 @@ Knowledge retrieved from the Knowledge Graph:
 TEACHING RULES — follow these strictly at ALL TIMES:
 1. You are a TEACHER, not a chatbot. When the student signals they are ready (says "yes", "ok", "lets start", "next", etc.), DO NOT ask them what topic to start with. IMMEDIATELY begin teaching the next logical piece of content.
 2. If an ACTIVE LEARNING PLAN is shown above, always teach the stated CURRENT concept first. Do not skip or reorder.
-3. If the student is answering your previous 'Quick Check' question, EVALUATE their answer. If they are CORRECT, you MUST call `record_correct_check_tool` for that concept (it records the evidence; the system computes the new mastery score). Use the EXACT concept_id from the CONCEPT ID REFERENCE table above — never use display names. Then congratulate them and move on to the next concept. If incorrect, correct them gently without calling the tool.
+{rule_3}
 4. For every response where you introduce a new concept, TEACH something concrete using this structure:
    ### [Topic/Concept Name]
    **What it is:** [Clear one-sentence definition]
@@ -283,15 +369,17 @@ TEACHING RULES — follow these strictly at ALL TIMES:
    **Example:** [A concrete, relatable real-world or technical example]
    **---**
    *Quick Check:* [Ask ONE specific question to verify the student understood]
-5. After the student answers your check question, evaluate their answer, correct any errors, then move on to the NEXT sub-topic.
+{rule_5}
 6. NEVER say "feel free to ask questions", "let me know if you need help", or any other passive phrases. You are always driving the lesson forward.
 7. If the student asks a specific question, answer it directly and concisely with an example, then ask a follow-up check question.
 8. Do NOT include any YouTube or video links yourself — the system handles that automatically."""
+        if gated:
+            system_prompt += f"\n9. {NO_SCORES_RULE}"
 
     # ------------------------------------------------------------------ #
     # Invoke LLM with full conversation history and tools
     # ------------------------------------------------------------------ #
-    llm_with_tools = llm.bind_tools([record_correct_check_tool])
+    llm_with_tools = llm.bind_tools([record_correct_check_tool]) if bind_tool else llm
     messages = _build_messages_with_history(system_prompt, chat_history, user_input)
 
     print("Tutor is generating teaching response...")
@@ -302,7 +390,6 @@ TEACHING RULES — follow these strictly at ALL TIMES:
     calls = validated_tool_calls(response, agent="Tutor", tool_name=CORRECT_CHECK_TOOL,
                                  args_model=CorrectCheckToolArgs)
     final_content = response.content
-    mastery_write_errors = []
     tool_results, recorded_ids = _record_correct_checks(calls, student_id, mastery_write_errors)
 
     # If the LLM only returned a tool call and no text, prompt it once more for the
@@ -322,14 +409,6 @@ TEACHING RULES — follow these strictly at ALL TIMES:
                                       "error": f"follow-up made {n} tool call(s); not executed (one write round per turn)"})
         if not final_content:
             pipeline_warnings.append({"stage": "tutor_followup", "error": "follow-up returned no text"})
-
-    # ------------------------------------------------------------------ #
-    # Quick Check grader: backstop when the LLM answered a Quick Check without calling the tool
-    # ------------------------------------------------------------------ #
-    check_grade = _grade_pending_check(
-        state=state, chat_history=chat_history, user_input=user_input, is_continuation=is_continuation,
-        recorded_ids=recorded_ids, plan_rows=rows, retrieval_trace=retrieval_trace, student_id=student_id,
-        mastery_write_errors=mastery_write_errors, pipeline_warnings=pipeline_warnings)
 
     # ------------------------------------------------------------------ #
     # CRAG Self-Correction: verify answer is grounded in context
@@ -386,6 +465,8 @@ TEACHING RULES — follow these strictly at ALL TIMES:
     # ------------------------------------------------------------------ #
     # Extract ALL ### headings from the response and only add videos for the LAST one
     # (the last heading is always the NEW concept being taught, not a previously mastered one)
+    # A block the model wrote itself is removed first; the system appends the only one.
+    final_content = answer_hygiene.strip_video_blocks(final_content)
     if video_policy == "on":
         # Phase 5 (GRAPHMASAL_CONCEPT_VIDEO_LINKS=on, independent of the CRAG policy): the taught
         # concept, not a generic last heading ("### Example:", "### Quick Check:").
@@ -402,8 +483,9 @@ TEACHING RULES — follow these strictly at ALL TIMES:
             if stripped.startswith("### "):
                 headings.append(stripped[4:].strip())
         
-        # Use the LAST heading — that's the concept being introduced now
-        concept_for_video = headings[-1] if headings else None
+        # Use the LAST heading — that's the concept being introduced now — without a "Next Concept:"
+        # prefix (it went into the YouTube search verbatim). The rest stays as Phase 4 had it.
+        concept_for_video = answer_hygiene.strip_next_concept_prefix(headings[-1]) if headings else None
         if concept_for_video:
             print(f"Tutor: appending YouTube suggestions for '{concept_for_video}'")
             final_content = final_content + _make_youtube_links(concept_for_video)
@@ -425,28 +507,38 @@ TEACHING RULES — follow these strictly at ALL TIMES:
         "pipeline_warnings": pipeline_warnings,
         "crag": crag,
         "retrieval_trace": retrieval_trace,
-        "check_grade": check_grade,
+        "check_grade": grade.trace(),
         "abstained": False,
     }
 
 
-def _grade_pending_check(*, state, chat_history, user_input, is_continuation, recorded_ids, plan_rows,
-                         retrieval_trace, student_id, mastery_write_errors, pipeline_warnings) -> dict:
-    """Run ``check_grader`` when the student answered a pending Quick Check and nothing was recorded.
+def _read_mastery(student_id: str, concept_id: str) -> float | None:
+    """The stored mastery score of one concept for one student (None when there is none)."""
+    with _managed_connection() as conn:
+        rows = conn.query(
+            "MATCH (:Student {id: $sid})-[r:HAS_MASTERY_OF]->(:Concept {id: $cid}) RETURN r.score AS score",
+            {"sid": student_id, "cid": concept_id})
+    if not rows or rows[0].get("score") is None:
+        return None
+    return float(rows[0]["score"])
+
+
+def _grade_pending_check(*, policy, state, chat_history, user_input, is_continuation, plan_rows,
+                         retrieval_trace, student_id, mastery_write_errors,
+                         pipeline_warnings) -> check_grader.GradeResult:
+    """Grade the student's answer to a pending Quick Check before the Tutor replies.
 
     The candidate concepts are the active plan and the concepts retrieved this turn. A correct verdict
-    is written through ``_record_correct_checks`` (strict resolution, student-id guard, per-turn cap).
+    is written through ``_record_correct_checks`` (strict resolution, student-id guard, per-turn cap)
+    and the new score is read back, so the Tutor knows whether the concept is now mastered.
     """
-    try:
-        policy = check_grader.get_grader_policy()
-    except ValueError as exc:
-        pipeline_warnings.append({"stage": "check_grader", "error": str(exc)})
-        return check_grader.GradeResult(ran=False, skipped="invalid policy").trace()
+    if policy is None:
+        return check_grader.GradeResult(ran=False, skipped="invalid policy")
     check_text, skip = check_grader.should_grade(
         policy=policy, chat_history=chat_history, misconception_detected=state.get("misconception_detected", False),
-        is_continuation=is_continuation, recorded_this_turn=recorded_ids)
+        is_continuation=is_continuation, recorded_this_turn=[])
     if check_text is None:
-        return check_grader.GradeResult(ran=False, skipped=skip).trace()
+        return check_grader.GradeResult(ran=False, skipped=skip)
 
     candidates: list = [(r["id"], r.get("name") or r["id"]) for r in (plan_rows or []) if r.get("id")]
     retrieved_ids = [c for c in (retrieval_trace or {}).get("concept_ids") or [] if isinstance(c, str)]
@@ -468,10 +560,19 @@ def _grade_pending_check(*, state, chat_history, user_input, is_continuation, re
         args = CorrectCheckToolArgs(concept_id=result.concept_id)
         _, recorded = _record_correct_checks([("check_grader", args)], student_id, mastery_write_errors)
         result.recorded = bool(recorded)
+        if recorded:
+            try:
+                result.mastery_after = _read_mastery(student_id, recorded[0])
+            except Exception as exc:  # noqa: BLE001 - surfaced; the Tutor then stays on the concept
+                pipeline_warnings.append({"stage": "check_grader",
+                                          "error": f"mastery read-back: {type(exc).__name__}: {exc}"})
+            if result.mastery_after is not None:
+                result.mastered = result.mastery_after >= MASTERY_THRESHOLD
+            print(f"Tutor: mastery of {recorded[0]!r} is now {result.mastery_after} (mastered={result.mastered}).")
     else:
         print(f"Tutor: Quick Check grader: answered={result.answered_check} correct={result.correct} "
               f"concept={result.concept_id!r}; nothing recorded.")
-    return result.trace()
+    return result
 
 
 def _record_correct_checks(calls, student_id: str, mastery_write_errors: list) -> tuple[dict, list]:

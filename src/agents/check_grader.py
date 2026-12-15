@@ -1,25 +1,31 @@
 """
-Quick Check grader: records correct-check evidence even when the Tutor's LLM skips the tool call.
+Quick Check grader: grades a student's answer to the Tutor's Quick Check *before* the Tutor replies.
 
-The Tutor is told to call ``record_correct_check_tool`` when a student answers its previous Quick Check
-correctly, but ``gpt-4o-mini`` under ``tool_choice="auto"`` sometimes only *says* it will record the
-answer ("Now, I'll record your correct understanding") and never emits the call. Mastery then stays
-at the prior and the learning roadmap never advances.
+Two bugs motivated it:
 
-This module is the backstop. On a turn where
+1. ``gpt-4o-mini`` under ``tool_choice="auto"`` sometimes only *says* it will record a correct answer
+   ("Now, I'll record your correct understanding") and never emits ``record_correct_check_tool``, so
+   mastery stayed at the prior and the learning roadmap never advanced.
+2. The Tutor moved on to the next concept after one correct answer, while the roadmap marks a concept
+   mastered only at ``MASTERY_THRESHOLD`` (0.8), which BKT reaches after two correct checks from the
+   prior. The chat and the roadmap drifted apart.
+
+So on a turn where
 
 * the previous assistant message asked a Quick Check,
-* the Diagnoser found no misconception,
-* the message is not a bare continuation signal ("next", "ok", ...), and
-* the Tutor's own tool calls recorded nothing,
+* the Diagnoser found no misconception, and
+* the message is not a bare continuation signal ("next", "ok", ...),
 
 one JSON-mode LLM call grades the student's message against that Quick Check and names the concept it
 was about. The concept must be one of the candidates the Tutor passes in (the active plan and the
 concepts retrieved this turn); anything else is rejected. A ``correct`` verdict is written through the
-same ``record_correct_check_tool`` path as the Tutor's own calls, so the mastery policy, strict concept
-resolution and the student-id guard all still apply.
+same ``record_correct_check_tool`` path as the Tutor's own calls (mastery policy, strict concept
+resolution, student-id guard), the new score is read back, and ``check_result_block`` tells the Tutor
+whether to stay on the concept (below the threshold) or move on (mastered). When the grader has a
+verdict, the Tutor is not given the tool, so nothing is recorded twice; when grading fails, the Tutor
+falls back to its own tool call.
 
-``GRAPHMASAL_CHECK_GRADER=off`` disables it (the pre-fix behaviour).
+``GRAPHMASAL_CHECK_GRADER=off`` disables it (the pre-fix behaviour: the Tutor grades and moves on alone).
 """
 from __future__ import annotations
 
@@ -89,9 +95,18 @@ class GradeResult:
     answered_check: bool | None = None
     correct: bool | None = None
     concept_id: str | None = None
+    concept_name: str | None = None
     recorded: bool = False
+    # The stored mastery score after the write (None when nothing was recorded or the read failed).
+    mastery_after: float | None = None
+    mastered: bool | None = None
     error: str | None = None
     candidates: list[str] = field(default_factory=list)
+
+    @property
+    def has_verdict(self) -> bool:
+        """The grader ran and returned a valid verdict (the Tutor then follows it, without the tool)."""
+        return self.ran and self.error is None and self.answered_check is not None
 
     def trace(self) -> dict[str, Any]:
         out = asdict(self)
@@ -156,7 +171,46 @@ def grade_quick_check(check_text: str, answer: str, candidates: Sequence[tuple[s
     result.answered_check = verdict.answered_check
     result.correct = verdict.correct
     result.concept_id = verdict.concept_id
+    result.concept_name = dict(cands).get(verdict.concept_id) if verdict.concept_id else None
     return result
+
+
+def check_result_block(result: GradeResult, *, next_concept: str | None) -> str:
+    """The Tutor-prompt block that turns a verdict into the next teaching step ('' without a verdict).
+
+    Below the mastery threshold the Tutor stays on the concept and asks a new check; at or above it, it moves
+    to ``next_concept`` (the first unmastered plan concept, or None when there is no plan / nothing left).
+    """
+    if not result.has_verdict:
+        return ""
+    # No scores or percentages reach the prompt: the model misquoted them live ("75%" for a stored 0.69).
+    # The chat page shows the exact figure from the turn metadata instead.
+    head = ("CHECK RESULT (from the grading system: follow it exactly; do not re-grade the answer yourself; "
+            "never state a mastery score or percentage — the app shows the student's progress):\n")
+    name = result.concept_name or result.concept_id
+    if not result.answered_check:
+        return (head + "The student's message is NOT an answer to your Quick Check. Respond to what they wrote "
+                "(rule 7), then come back to the CURRENT concept with a Quick Check.")
+    if not result.correct:
+        about = f"on **{name}** " if name else ""
+        stay = f"on **{name}**" if name else "on the CURRENT concept"
+        return (head + f"The student's answer to your Quick Check {about}is NOT correct. Do not call it correct. "
+                "Gently point out what is missing or wrong, re-explain just that part with a fresh example "
+                f"(no full re-teach), then ask ONE new Quick Check {stay}.")
+    if not name:
+        return (head + "The student's answer to your Quick Check is CORRECT. Confirm it in one sentence, then "
+                "continue with the CURRENT concept.")
+    if result.mastered:
+        nxt = (f"start teaching the next concept: **{next_concept}**." if next_concept else
+               "tell them they have completed the concepts in their plan and offer a short mixed review quiz.")
+        return (head + f"The student's answer to your Quick Check on **{name}** is CORRECT, and **{name}** is now "
+                f"MASTERED. Congratulate them in one sentence, then {nxt}")
+    progress = (f" **{name}** is NOT mastered yet (the system needs more correct answers), so do NOT move on yet."
+                if result.mastery_after is not None else " Stay on this concept for one more check.")
+    return (head + f"The student's answer to your Quick Check on **{name}** is CORRECT.{progress} Confirm in one "
+            f"or two sentences what they got right, then ask ONE new Quick Check on **{name}** that tests a "
+            "different aspect or applies it to a new example. Do not repeat an earlier check question and do "
+            "not introduce a new concept.")
 
 
 def should_grade(*, policy: str, chat_history: Sequence[dict] | None, misconception_detected: bool,

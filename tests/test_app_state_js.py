@@ -116,6 +116,37 @@ const groups = {
         assert.equal(S.isNearBottom({ scrollTop: 920, clientHeight: 400, scrollHeight: 1400 }), true);
         assert.equal(S.isNearBottom({ scrollTop: 500, clientHeight: 400, scrollHeight: 1400 }), false);
     },
+    learningProgress() {
+        assert.equal(S.MASTERY_THRESHOLD, 0.8);
+        assert.equal(S.masteryPct(0.6927), 69);
+        assert.equal(S.masteryPct(undefined), 0);
+        assert.equal(S.masteryPct(1.7), 100);
+        assert.equal(S.progressBadge(0), '');
+        assert.equal(S.progressBadge(0.6927), '69%');
+        assert.equal(S.progressBadge(0.8), '✓');
+        // Plan nodes carry step and progress; off-plan nodes only the name.
+        assert.equal(S.roadmapNodeLabel('Agentic Chunking', 2, 0.6927), 'Agentic Chunking\n#3 · 69%');
+        assert.equal(S.roadmapNodeLabel('Text Splitters', 0, 0), 'Text Splitters\n#1');
+        assert.equal(S.roadmapNodeLabel('Semantic Chunking', 1, 0.92), 'Semantic Chunking\n#2 · ✓');
+        assert.equal(S.roadmapNodeLabel('Embeddings', -1, 0.5), 'Embeddings');
+        assert.equal(S.roadmapNodeLabel('A very long concept name indeed', 0, 0), 'A very long concept …\n#1');
+    },
+    checkChip() {
+        const base = { ran: true, error: null, answered_check: true, correct: true, concept_id: 'agentic-chunking',
+                       concept_name: 'Agentic Chunking', recorded: true };
+        assert.equal(S.checkGradeChip({ ...base, mastery_after: 0.6927, mastered: false }),
+                     'check: correct · Agentic Chunking 69% (mastered at 80%)');
+        assert.equal(S.checkGradeChip({ ...base, mastery_after: 0.92, mastered: true }),
+                     'check: correct · Agentic Chunking mastered ✓');
+        assert.equal(S.checkGradeChip({ ...base, correct: false }), 'check: not yet · Agentic Chunking');
+        assert.equal(S.checkGradeChip({ ...base, concept_id: null, concept_name: null }), 'check: correct');
+        assert.equal(S.checkGradeChip({ ...base, mastery_after: null, mastered: null }), 'check: correct · Agentic Chunking');
+        // Nothing to show: no grading, grader failure, or a message that was not an answer.
+        assert.equal(S.checkGradeChip(null), null);
+        assert.equal(S.checkGradeChip({ ran: false, skipped: 'no pending quick check' }), null);
+        assert.equal(S.checkGradeChip({ ...base, error: 'RuntimeError: down' }), null);
+        assert.equal(S.checkGradeChip({ ...base, answered_check: false }), null);
+    },
 };
 groups[process.argv[3]]();
 process.stdout.write('ok');
@@ -123,7 +154,7 @@ process.stdout.write('ok');
 
 
 @pytest.mark.parametrize("group", ["auth", "lastSessionAndDrafts", "routes", "pickSession", "titlesAndHistory",
-                                   "composerAndScroll"])
+                                   "composerAndScroll", "learningProgress", "checkChip"])
 def test_app_state(tmp_path, group):
     harness = tmp_path / "harness.js"
     harness.write_text(HARNESS, encoding="utf-8")

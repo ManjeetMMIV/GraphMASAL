@@ -145,6 +145,13 @@ def select_plan_logic(req: SelectPlanRequest):
     )
     return {"status": "ok", "plan_id": req.plan_id, "concept_count": len(req.concept_sequence)}
 
+def _progress_note(score) -> str:
+    """`` (69% so far, mastered at 80%)`` for a started concept; empty before the first correct check."""
+    if not score:
+        return ""
+    return f" ({round(score * 100)}% so far, mastered at 80%)"
+
+
 def get_knowledge_graph_logic(student_id: str, session_id: str = ""):
     conn = get_neo4j_connection()
     if not conn:
@@ -199,14 +206,17 @@ def get_knowledge_graph_logic(student_id: str, session_id: str = ""):
             else:
                 upcoming_in_plan.append(cid)
 
+        current_mastery = mastery_map.get(current_concept, 0.0) if current_concept else None
         justification = {
             "mastered_count": len(mastered_in_plan),
             "mastered_concepts": mastered_in_plan,
             "current_concept": current_concept,
+            "current_mastery": current_mastery,
             "upcoming_count": len(upcoming_in_plan),
             "reason": (
                 f"{len(mastered_in_plan)} concept(s) already mastered and skipped. "
-                f"Now focusing on: '{_concept_display_name(nodes, current_concept)}'."
+                f"Now focusing on: '{_concept_display_name(nodes, current_concept)}'"
+                f"{_progress_note(current_mastery)}."
                 if current_concept else
                 "All concepts in the learning plan have been mastered! 🎉"
             )

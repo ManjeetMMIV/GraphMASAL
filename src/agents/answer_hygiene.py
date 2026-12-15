@@ -15,6 +15,10 @@ Three deterministic helpers, no LLM:
   It is behind its own flag, ``GRAPHMASAL_CONCEPT_VIDEO_LINKS`` (``off`` by default = Phase 4's
   last-heading rule), independent of the CRAG policy, so a crag_v1 vs crag_v2 ablation does not
   also change the video topic.
+- ``strip_video_blocks``: removes "Suggested Videos" blocks. The Tutor appends one per lesson; earlier
+  lessons in the chat history carried theirs into the prompt, and the model copied the block into its
+  own answer, so students saw it twice. History and the model's own text are stripped before the
+  system's block is appended.
 - Fixed texts: ``GROUNDING_NOTE`` (appended when an answer goes beyond thin course notes but nothing
   in it is contradicted) and ``abstention_message`` (the out-of-curriculum reply; no LLM call).
 """
@@ -102,7 +106,30 @@ GENERIC_HEADINGS = frozenset({
     "clarification", "correction", "note", "notes", "next steps", "practice", "check your understanding",
     "understanding", "details", "definition", "definitions",
 })
-_PREFIXES = re.compile(r"^(?:concept|topic|lesson|section|subtopic|sub-topic)\s*\d*\s*[:\-–—]\s*", re.I)
+_PREFIXES = re.compile(r"^(?:(?:next|new|current)\s+(?:concept|topic)|concept|topic|lesson|section|subtopic|sub-topic)"
+                       r"\s*\d*\s*[:\-–—]\s*", re.I)
+# Only the "Next Concept:" family, for the flag-off (Phase 4) video topic: everything else in that
+# heading stays verbatim, generic-title quirk included, so flag-off ablations keep their behaviour.
+_NEXT_CONCEPT_PREFIX = re.compile(r"^\s*(?:[*_]{1,3})?(?:next|new|current)\s+(?:concept|topic)\s*[:\-–—]\s*", re.I)
+
+
+def strip_next_concept_prefix(heading: str) -> str:
+    """``"Next Concept: Multimodal RAG"`` -> ``"Multimodal RAG"``; any other heading unchanged."""
+    out = _NEXT_CONCEPT_PREFIX.sub("", heading or "", count=1)
+    return out if out.strip() else heading
+
+# A "Suggested Videos" block: an optional ``---`` rule, the bold title line, then YouTube link bullets.
+VIDEO_BLOCK_RE = re.compile(
+    r"\n*(?:[ \t]*-{3,}[ \t]*\n)?[ \t]*\*\*(?:\U0001f4fa\s*)?Suggested Videos\*\*[^\n]*"
+    r"(?:\n[ \t]*[-*][ \t]+\[[^\n]*\]\(https?://(?:www\.)?youtube\.com/[^\n]*)*", re.I)
+
+
+def strip_video_blocks(text: str | None) -> str:
+    """``text`` without any "Suggested Videos" block (the system appends its own after the answer)."""
+    if not text:
+        return text or ""
+    out = VIDEO_BLOCK_RE.sub("", text)
+    return out.rstrip() if out != text else text
 
 
 def h3_headings(text: str | None) -> list[str]:

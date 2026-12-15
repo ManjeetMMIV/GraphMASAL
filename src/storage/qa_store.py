@@ -119,10 +119,10 @@ def get_sessions_summary(student_id: str) -> List[Dict[str, Any]]:
     return session_docs
 
 
-# turn_meta keys the chat page shows under a reopened answer (route, tier, timings, warnings). The
-# logged CRAG trace and retrieval ids stay server-side.
+# turn_meta keys the chat page shows under a reopened answer (route, tier, timings, warnings, the Quick
+# Check result). The logged CRAG trace and retrieval ids stay server-side.
 CLIENT_TURN_META_KEYS = ("route", "route_meta", "timing", "mastery_write_errors", "pipeline_warnings",
-                         "abstained", "crag")
+                         "abstained", "crag", "check_grade")
 
 
 def client_turn_meta(meta: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:

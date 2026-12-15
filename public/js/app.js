@@ -929,6 +929,7 @@ async function updateQuickPlanDropdown() {
                     <span class="text-[10px] text-slate-400 font-mono w-4">${idx + 1}.</span>
                     <div class="flex-shrink-0 w-4 flex justify-center">${icon}</div>
                     <span class="text-xs truncate ${textColor}" title="${escapeHtml(node.name)}">${escapeHtml(node.name)}</span>
+                    ${!isMastered && node.mastery > 0 ? `<span class="ml-auto flex-shrink-0 text-[10px] font-semibold text-amber-600" title="Mastered at ${S.masteryPct(S.MASTERY_THRESHOLD)}%">${S.progressBadge(node.mastery)}</span>` : ''}
                 </div>
             `;
         });
@@ -1343,6 +1344,8 @@ function appendTurnMeta(messageDiv, meta) {
     if (!messageDiv || !meta) return;
     const rm = meta.route_meta || {};
     const parts = [];
+    const checkChip = S.checkGradeChip(meta.check_grade);
+    if (checkChip) parts.push(checkChip);
     if (meta.route) parts.push(`route: ${meta.route}`);
     if (rm.tier) parts.push(rm.decided_by === 'rule' ? `tier 1 (${rm.rule})` : `tier ${rm.tier}`);
     const t = meta.timing || {};
@@ -1653,8 +1656,6 @@ function showRoadmap() {
                 const nodeState = getNodeState(n);
                 const c = stateColors[nodeState];
                 const idx = activeIndex[n.id] ?? -1;
-                const label = n.name.length > 22 ? n.name.slice(0, 20) + '…' : n.name;
-                const stepLabel = idx >= 0 ? `\n#${idx + 1}` : '';
 
                 const masteryPct = Math.round((n.mastery || 0) * 100);
                 const stateLabel = nodeState === 'mastered' ? '✅ Mastered'
@@ -1666,7 +1667,7 @@ function showRoadmap() {
 
                 return {
                     id: n.id,
-                    label: label + (idx >= 0 ? stepLabel : ''),
+                    label: S.roadmapNodeLabel(n.name, idx, n.mastery),
                     title: plainTitle,
                     color: {
                         background: c.bg,
@@ -1861,6 +1862,7 @@ async function refreshGraphAfterTurn() {
                     : nodeState === 'upcoming' ? '🔵 Upcoming' : '⚪ Related';
                 return {
                     id: n.id,
+                    label: S.roadmapNodeLabel(n.name, activePlan.indexOf(n.id), n.mastery),
                     color: { background: c.bg, border: c.border, highlight: { background: c.bg, border: c.border } },
                     font: { color: c.font, size: nodeState === 'current' ? 15 : 12, bold: nodeState === 'current' },
                     borderWidth: nodeState === 'current' ? 3 : (nodeState !== 'offplan' ? 2 : 1),
@@ -1875,8 +1877,10 @@ async function refreshGraphAfterTurn() {
             if (banner && justification.reason) {
                 const reasonSpan = banner.querySelector('span:nth-child(2)');
                 if (reasonSpan) reasonSpan.textContent = justification.reason;
-                const masteredSpan = banner.querySelector('span[style*="emerald"]');
+                const masteredSpan = banner.querySelector('span[style*="#10b981"]');
                 if (masteredSpan) masteredSpan.textContent = `✅ ${justification.mastered_count ?? 0} mastered`;
+                const upcomingSpan = banner.querySelector('span[style*="#6366f1"]');
+                if (upcomingSpan) upcomingSpan.textContent = `🔵 ${justification.upcoming_count ?? 0} upcoming`;
             }
         }
 
