@@ -34,3 +34,6 @@ public/presentations/
 # Eval infrastructure (see eval/): disk cache and per-run artifacts
 eval/cache/
 eval/artifacts/
+
+# Paper build outputs (scripts/build_paper.py)
+paper/build/
