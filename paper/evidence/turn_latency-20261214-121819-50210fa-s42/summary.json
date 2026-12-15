@@ -1,0 +1,242 @@
+{
+  "run_id": "turn_latency-20261214-121819-50210fa-s42",
+  "name": "turn_latency",
+  "smoke_test": false,
+  "seed": 42,
+  "n_samples": 280,
+  "n_errors": 0,
+  "wall_time_s": 3758.678,
+  "latency_ms": {
+    "mean": 13399.041,
+    "p50": 13385.893,
+    "p95": 20735.6937,
+    "max": 29242.074
+  },
+  "usage": {
+    "llm_calls": 1008,
+    "cache_hits": 0,
+    "input_tokens": 1200945,
+    "output_tokens": 123170,
+    "cached_tokens": 0,
+    "hit_input_tokens": 0,
+    "hit_output_tokens": 0,
+    "total_tokens": 1324115,
+    "cost_usd": 0.23189655,
+    "equivalent_cost_usd": 0.23189655,
+    "unpriced_models": []
+  },
+  "usage_by_model": {
+    "gpt-4o-mini-2024-07-18": {
+      "calls": 1008,
+      "cache_hits": 0,
+      "input_tokens": 1200945,
+      "output_tokens": 123170,
+      "cached_input_tokens": 295296,
+      "cached_tokens": 0,
+      "cost_usd": 0.2318965499999997,
+      "priced": true,
+      "hit_input_tokens": 0,
+      "hit_output_tokens": 0,
+      "equivalent_cost_usd": 0.2318965499999997
+    }
+  },
+  "llm_cache": {
+    "pipeline_v1": {
+      "hits": 0,
+      "misses": 575,
+      "writes": 575
+    },
+    "pipeline_v2": {
+      "hits": 0,
+      "misses": 433,
+      "writes": 433
+    }
+  },
+  "llm_cache_hit_rate": 0.0,
+  "metrics": {
+    "n_items": 140,
+    "arms": {
+      "pipeline_v1": {
+        "n": 140,
+        "n_errors": 0,
+        "n_uncached": 140,
+        "n_cached_excluded": 0,
+        "ttft_ms": {
+          "n": 140,
+          "mean": 15849.232804999883,
+          "p50": 15304.855549999047,
+          "p95": 21608.268424997732
+        },
+        "final_message_ms": {
+          "n": 140,
+          "mean": 15849.232804999883,
+          "p50": 15304.855549999047,
+          "p95": 21608.268424997732
+        },
+        "total_ms": {
+          "n": 140,
+          "mean": 15851.081019999841,
+          "p50": 15306.801099999575,
+          "p95": 21610.984449997886
+        },
+        "node_done_ms_p50": {
+          "Diagnoser": 6674.4125000004715,
+          "Planner": 3138.5568999994575,
+          "Router": 2844.428500000504,
+          "Tutor": 15304.855549999047
+        },
+        "routes": {
+          "diagnose": 65,
+          "retrieve": 75
+        },
+        "tiers": {
+          "None": 140
+        },
+        "llm_calls_mean": 4.107142857142857,
+        "equivalent_cost_usd_total": 0.1325763,
+        "mastery_write_errors": 0,
+        "pipeline_warnings": 0,
+        "pipeline_warning_stages": {},
+        "crag_corrected_rate": {
+          "n": 0,
+          "n_true": 0,
+          "rate": null
+        },
+        "replaces_draft_rate": {
+          "n": 0,
+          "n_true": 0,
+          "rate": null
+        },
+        "swap_kind_counts": {}
+      },
+      "pipeline_v2": {
+        "n": 140,
+        "n_errors": 0,
+        "n_uncached": 140,
+        "n_cached_excluded": 0,
+        "ttft_ms": {
+          "n": 140,
+          "mean": 4122.611038571527,
+          "p50": 3249.6381999990263,
+          "p95": 6664.338514998962
+        },
+        "final_message_ms": {
+          "n": 140,
+          "mean": 10406.45055285726,
+          "p50": 9765.804349999598,
+          "p95": 15340.421400002375
+        },
+        "total_ms": {
+          "n": 140,
+          "mean": 10942.62522928584,
+          "p50": 10056.950800000777,
+          "p95": 16283.202005001476
+        },
+        "node_done_ms_p50": {
+          "Diagnoser": 3193.176599999788,
+          "MemoryRecall": 436.31660000028205,
+          "MemoryWriter": 10054.940849999184,
+          "Planner": 723.7243500003387,
+          "Router": 53.7201000006462,
+          "Tutor": 9765.757650000523
+        },
+        "routes": {
+          "diagnose": 68,
+          "retrieve": 72
+        },
+        "tiers": {
+          "1": 140
+        },
+        "llm_calls_mean": 3.092857142857143,
+        "equivalent_cost_usd_total": 0.09932025,
+        "mastery_write_errors": 0,
+        "pipeline_warnings": 0,
+        "pipeline_warning_stages": {},
+        "crag_corrected_rate": {
+          "n": 140,
+          "n_true": 85,
+          "rate": 0.6071428571428571
+        },
+        "replaces_draft_rate": {
+          "n": 140,
+          "n_true": 123,
+          "rate": 0.8785714285714286
+        },
+        "swap_kind_counts": {
+          "none": 17,
+          "video_suffix": 38,
+          "crag_rewrite": 85,
+          "other": 0
+        }
+      }
+    },
+    "v2_vs_v1": {
+      "direction": "pipeline_v2 - pipeline_v1",
+      "ttft_ms": {
+        "n_pairs": 140,
+        "wilcoxon": {
+          "n": 140,
+          "n_nonzero": 140,
+          "median_diff": -11376.249700000699,
+          "p_value": 1.0114520744886418e-24
+        },
+        "bootstrap": {
+          "B": 10000,
+          "seed": 42,
+          "n": 140,
+          "direction": "B - A",
+          "mean": {
+            "diff": -11726.621766428352,
+            "ci95_lo": -12253.556380624997,
+            "ci95_hi": -11218.928456785574
+          },
+          "p50": {
+            "diff": -12055.21735000002,
+            "ci95_lo": -13107.364966248997,
+            "ci95_hi": -10297.614200000362
+          },
+          "p95": {
+            "diff": -14943.92990999877,
+            "ci95_lo": -16072.512573749227,
+            "ci95_hi": -13617.019520248748
+          }
+        }
+      },
+      "total_ms": {
+        "n_pairs": 140,
+        "wilcoxon": {
+          "n": 140,
+          "n_nonzero": 140,
+          "median_diff": -4611.710599996513,
+          "p_value": 3.411824453722094e-23
+        },
+        "bootstrap": {
+          "B": 10000,
+          "seed": 42,
+          "n": 140,
+          "direction": "B - A",
+          "mean": {
+            "diff": -4908.455790714004,
+            "ci95_lo": -5411.417668981627,
+            "ci95_hi": -4413.5000761243955
+          },
+          "p50": {
+            "diff": -5249.850299998798,
+            "ci95_lo": -6124.801699999807,
+            "ci95_hi": -4509.402897500422
+          },
+          "p95": {
+            "diff": -5327.782444996412,
+            "ci95_lo": -6389.3490450009285,
+            "ci95_hi": -4318.807324998124
+          }
+        }
+      }
+    },
+    "cleanup_leftovers": {
+      "students": 0,
+      "memories": 0
+    }
+  },
+  "notes": null
+}

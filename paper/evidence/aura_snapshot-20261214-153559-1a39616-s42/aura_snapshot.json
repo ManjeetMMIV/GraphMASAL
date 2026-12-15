@@ -1,0 +1,3299 @@
+{
+ "run": {
+  "name": "aura_snapshot",
+  "seed": 42,
+  "smoke_test": false,
+  "max_samples": null,
+  "use_cache": true,
+  "run_id": "aura_snapshot-20261214-153559-1a39616-s42",
+  "chat_model": "gpt-4o-mini",
+  "judge_model": "gpt-4o-mini",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "git_sha": "1a39616d10601c29b4e1e378f7056196fc95a2f2",
+  "git_dirty": false,
+  "created_at": "2026-12-14T15:35:59+00:00",
+  "extra": {
+   "detail_domain": "Computer Networks"
+  }
+ },
+ "argv": [
+  "scripts/aura_snapshot.py",
+  "--seed",
+  "42",
+  "--artifacts-root",
+  "D:/ML Projects/imggencheck/GraphMASAL/eval/artifacts"
+ ],
+ "read_only": true,
+ "server": {
+  "agent": "Neo4j/5.27-aura",
+  "protocol_version": [
+   6,
+   0
+  ]
+ },
+ "snapshot": {
+  "prerequisite_edges": 41,
+  "other_labels": [
+   {
+    "labels": [
+     "Student"
+    ],
+    "n": 15
+   }
+  ],
+  "eval_student_leftovers": 15,
+  "domains": {
+   "Computer Networks": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 376,
+    "links": 64,
+    "concept_sha256": "97581e0eb405d036ab0bcefee0e34c5933bd589b82e511a5cb343ccba48e2d88",
+    "chunk_content_sha256": "cdf65c70ec34d0f6bd2e690b6fd2427ae02deee711bcd393b7b3452642996e92",
+    "chunk_embedding_sha256": "1605836282746d7950631bca3c9d4a8c1d28d48173f7d1c3e23d29580f03fbb3",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.752881,
+    "link_score_max": 0.877406,
+    "link_score_mean": 0.80514584375
+   },
+   "Database Systems": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 30,
+    "links": 64,
+    "concept_sha256": "52cc2192a29801f8714410d2669bf9b385101cdab618f789a6cfede2d808e09e",
+    "chunk_content_sha256": "6dee2eaa8e202b66383b68cfb734c9effdcef7b2e8e1c57daaa23d86ec97a4ba",
+    "chunk_embedding_sha256": "83fdad1afc48209ba6ce31420de3db6e561cc5f29634e4cce2b4e1731f217ca9",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.6313103437423706,
+    "link_score_max": 0.8812683820724487,
+    "link_score_mean": 0.736222505569458
+   },
+   "Deep Learning": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 57,
+    "links": 64,
+    "concept_sha256": "8b9b912393607f227622c7d16b53d64ac7564f6309504d3970d0790fc9c88b58",
+    "chunk_content_sha256": "21aeb0548ca3525d954847bccbd6e3565e9ebce3e7f7efd4f7f98cd5754a5dda",
+    "chunk_embedding_sha256": "4d607ee6eae08216e506980faeee5f4f82f5e3d5106fcf7b2b3b0c70efbaee83",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.6154425144195557,
+    "link_score_max": 0.8730069994926453,
+    "link_score_mean": 0.7251032181084156
+   },
+   "Molecular Genetics": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 95,
+    "links": 64,
+    "concept_sha256": "e9d774bba3f412a030285bf7f62919a1fe5be3226b029b73c84e69117bf64600",
+    "chunk_content_sha256": "bf8ba02120347ad49f188b3c8f42cb2e9b93a43dbbecdd1b7667a4be97b436e0",
+    "chunk_embedding_sha256": "2415a6d982e80c6e6febe96ace41094553020cea8b356f36e9499d655b067130",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.6538761854171753,
+    "link_score_max": 0.9093074202537537,
+    "link_score_mean": 0.8133524795994163
+   },
+   "Quantum Computing": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 300,
+    "links": 64,
+    "concept_sha256": "3cbbcca84865b0c8bac6665b85b15f51ab8aca8f52f8fcd6119f39df1f4f55f2",
+    "chunk_content_sha256": "b7ca5ada6ce16c0a11acbd9f19ee01efd32e86a05fedd7823b936dcbaa454ae4",
+    "chunk_embedding_sha256": "876cef225b8271df0c1862fe98bc5b0a9d75e9bc12c5ab288b654a9617565b40",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.7316738367080688,
+    "link_score_max": 0.8930124640464783,
+    "link_score_mean": 0.8052398143336177
+   }
+  },
+  "totals": {
+   "concepts": 40,
+   "documents": 5,
+   "chunks": 858,
+   "links": 320
+  },
+  "detail": {
+   "domain": "Computer Networks",
+   "documents": [
+    {
+     "domain": "Computer Networks",
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "file_name": "net_systems_approach",
+     "sha256": "b1b7ba1ae2711a617cb13105a191996da22c38d66814187ea3e7ee119354ab11"
+    }
+   ],
+   "chunks": [
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "51e87373f1404fcbcb04b1d3117ed2f6a7b0b3e3eb10cc3a93f6496be18ed98f",
+     "preview": "In most of this book, we have been using addresses to identify hosts. While perfectly suited for processing by routers, "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "e2609e2332ac6ae09eb5ae3024e1a37aaa2b4acdf52a36f87f1d9a92c92824da",
+     "preview": "y of variable length and mnemonic, thereby making them easier for humans to remember. (In contrast, fixed-length numeric"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "bfce85293697f2eeff9122268c31898c2661ff64193e914a49631b1a71021966",
+     "preview": "archical (Unix file names are an obvious example). Second, the naming system maintains a collection of bindings of names"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "31d23ecab841b6287101ec3c2a2c5f6cdc44474e5616cbc66ce3d41a1f59af78",
+     "preview": "rk for discussing the problem of naming hosts. Note that the Internet did not always use DNS. Early in its history, when"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "bb4621cdc22014547bd20544f4bee69b2a2f97c135be6775a30e0ce4fdaa759a",
+     "preview": "t the site. Name resolution was then simply implemented by a procedure that looked up a host\u2019s name in the local copy of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 774,
+     "content_sha256": "92fa51f541996373899436c3ab49107cdc3788360f3dc80fc4cb9a87ac8af4fb",
+     "preview": "dings that implements this name space is partitioned into disjoint pieces and distributed throughout the Internet. These"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s3-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "ccdddc2d336ede19f5627d05da6a8213979eadc685bf793480c1985e237b8c05",
+     "preview": "DNS implements a hierarchical name space for Internet objects. Unlike Unix file names, which are processed from left to "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s3-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "2f893320e4eb8452b45d98fb7e7d5bbf051b1921125f3a407e26b9078a9d8172",
+     "preview": "that these values are IP addresses; we will come back to this issue later in this section. Like the Unix file hierarchy,"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s3-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "338108df41095eede1876d090f8b4ee5d03f6339316f7e1cf9e7757ab59c7ee2",
+     "preview": "actually a substantial amount of discussion that took place when the domain name hierarchy was first being developed as "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s3-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 195,
+     "content_sha256": "bf9dadccce314324c89bac9fa46af7d893f5fa8ef4213f2bcba7c56f55f3dd5f",
+     "preview": "level domains has been expanded, partly to deal with the high demand for .com domains names. The newer top-level domains"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "5f807b758653af1ef217c4bcc3cb6a6ddc10f7d6960f7b78dae823d2d07d1a86",
+     "preview": "The complete domain name hierarchy exists only in the abstract. We now turn our attention to the question of how this hi"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c10",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 728,
+     "content_sha256": "dcf8a1530f3666b826ce90d24d60634935121f0afd9da1911f86d1da3ac922fc",
+     "preview": "It is not used to name individual people or other objects like files or directories; other naming systems are typically "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "0e208d5d91fb86081674e690a1660006c6f8ac0d3ba088460bbf096a92442351",
+     "preview": "tments do not want the responsibility of managing the hierarchy (and so they remain in the university-level zone), while"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "c59eb286fd546a71e0562a6cd017a638d358f7424b7bb11b103b24c54cb9b831",
+     "preview": "etimes the response contains a pointer to another server that the client should query next. Thus, from an implementation"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 787,
+     "content_sha256": "b79a5c7ecb8fbe9937bc2a19c75592dc349a5817e93a51d830ee7c7bbf4ed6ef",
+     "preview": "ing or, more specifically, a 5-tuple that contains the following fields: :: (Name, TTL, Type, Class, Value) The Name and"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 788,
+     "content_sha256": "302fde0d09f8eff7f40f6ca64e42edd6280e5d55250d6d3a45b9237ef6ed4b1b",
+     "preview": "field gives the domain name for a host that is running a mail server that accepts messages for the specified domain. The"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 788,
+     "content_sha256": "63b5f474082798df3bc709ca5876b8dee9d54ef04919257e0c13254b3d99084f",
+     "preview": "main hierarchy given in the figure. To simplify the example, we ignore the TTL and Class fields and we give the relevant"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "1546ff198865a8cf3946109ef40c819ae35c4e00ed81d4917d5a33b28b4c0428",
+     "preview": "com, NS, a.gtld-servers.net) (a.gtld-servers.net, A, 192.5.6.30) ... Moving our way down the hierarchy by one level, the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "c4554bbc68c05836cc4e574babf9516eccb36b44229830c00b6bc76709ef173a",
+     "preview": "guins.cs.princeton.edu, NS, dns1.cs.princeton.edu) (dns1.cs.princeton.edu, A, 128.112.136.10) ... Finally, a third-level"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s4-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "888029211fcc01040dbadfb150bfb739f19e56b84b7cabf6ab2fd8a8ce9d4711",
+     "preview": "d for what machine currently runs the domain\u2019s web server. The mail exchange (MX) records serve the same purpose for the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "53d2999b913c91f76c03ab47eb7ce4b7cc64bc3a6572dfbf1b9a469751aa8717",
+     "preview": "Given a hierarchy of name servers, we now consider the issue of how a client engages these servers to resolve a domain n"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "27888352dd61b9741ae67578c73a11bc38072a439344d4ae3d430182c14bc531",
+     "preview": "e related to this record, in this case, the A record for a3.nstld.com. The client, having not received the answer it was"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "2b61667f90984bb9b9b7b4d5fdf948f48bd5efd8a32b23e20f64503d7e047946",
+     "preview": "n.edu, and the client learns that the corresponding IP address is 128.112.155.166. This example still leaves a couple of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "0536a76f4799dd41fda34e9834b332a518ab25b665b5cddb4edd959825ab5d29",
+     "preview": "w about the root servers. Instead, the client program running on each Internet host is initialized with the address of a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "757e85a85add9b668643499e545af59d8a8d34a86c4716304cd24c8f4b26fc10",
+     "preview": "ed in the figure. One advantage of this model is that all the hosts in the Internet do not have to be kept up-to-date on"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "27908731d0e8ca2321b43dccad67c1f9aee3c12c6af2d1c2a82276be74af11d7",
+     "preview": "load on the root and TLD servers. The second question is how the system works when a user submits a partial name (e.g., "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s5-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 397,
+     "content_sha256": "0794465d49620ad901175417e297a5c1cfc29581c1fab41a78872fda538bdd96",
+     "preview": "tool starts at the top of the DNS hierarchy and works its way down to resolve the query. Here is a subset of the output "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "fc7f6db133c3ec76fb6b90cf29a345d22a60069c9bf9fd80d90a81959f968e05",
+     "preview": "The original version of HTTP (1.0) established a separate TCP connection for each data item retrieved from the server. I"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 792,
+     "content_sha256": "133b2baf2d4f8074e8b4651cf126e9966a36e3c7d3847a67855090b5e4fe36e8",
+     "preview": "ck lines indicate the HTTP requests and responses. (Some of the TCP ACKs are not shown to avoid cluttering the picture.)"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "1c181d38633fb7687d742d6a251d0914f3be9360f0296ebd0a452ff670ac9817",
+     "preview": "ad, thereby reducing the load on the server, the load on the network caused by the additional TCP packets, and the delay"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "3591e36165de5b9788f9ea7b231c8e418ae08a32369b48fcfb981ca536738650",
+     "preview": "r server necessarily knows how long to keep a particular TCP connection open. This is especially critical on the server,"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "83133bd64fca9ecabfe0b6f0f525337b1bfe108e088e011a3b716fc012e8827f",
+     "preview": "ity may be one reason why persistent connections were not used from the outset, but today it is widely accepted that the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 789,
+     "content_sha256": "3389ca6f5685661a0839c3c6b579c05fdeec86d28456db38ea9d1f5832b5f734",
+     "preview": "-and-pieces (e.g., images, scripts, style files) that the browser needs to render the page. Rather than force the client"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s10-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 549,
+     "content_sha256": "e890f3923aaf348df04627068f22b4f18303b8fd37054f507f81b2a3475eb618",
+     "preview": "ond big advance of HTTP/2 is to multiplex several requests on a single TCP connection. This goes beyond what version 1.1"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s11-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "5174f919d049f279cf0d999a13869f73dc5b1793e5b71546ef2836dffd8bca04",
+     "preview": "As the preceding discussion illustrates, the history of HTTP has included a series of incremental changes to make better"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s11-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "a21a44b4ca1cef5da86af4a54b8fbce5dc037eb48d41cc142c0d546ea82aaf24",
+     "preview": "of the improved underlying transport. For example, QUIC explicitly supports stream multiplexing at the transport layer. "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s11-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 530,
+     "content_sha256": "916431b5d419a28949c48d4f23dcd14fc7523d76ca2ccaa0e4a28a2e26d581c9",
+     "preview": "the establishment of a TCP session, QUIC handles these steps as part of session establishment, leading to a considerable"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "bf1747296905d770294190c6c69dd717b9364b0ce1338bba76ab5aaa97f5ef14",
+     "preview": "An important implementation strategy that makes the web more usable is to cache Web pages. Caching has many benefits. Fr"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "98f66d5cd28705529ee06d54e38b44805622acd476fd71a74c9121cb6ecae9df",
+     "preview": "dvantage of pages previously downloaded by other users. Closer to the middle of the Internet, Internet Service Providers"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "e930959fd786a090b1dd454c9d19c1d1902b54cc04108eec32a6929d44d43a7a",
+     "preview": "RL for the requested page. If it has the page in its cache, it returns it. If not, it forwards the request to the server"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "86b43936c08409f3ca58eb914943dc16ffa062f8fd97910e1a6c87c05bd5a35b",
+     "preview": "designed to make the job easier. The trick is that the cache needs to make sure it is not responding with an out-of-date"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s12-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 330,
+     "content_sha256": "1ab72e44977ff02486e0f928e9d6742fab71785a14cb92d02678f489e1f9175a",
+     "preview": "ache directives that must be obeyed by all caching mechanisms along the request/response chain. These directives specify"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "a1362604c2aa904d8cf4daae5be0d7c01466b260d4c7afa0c819d11bd864a91e",
+     "preview": "The World Wide Web has been so successful and has made the Internet accessible to so many people that sometimes it seems"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "7d6dffa6d88fd57121488b8e7972938efd9cbc682043f9850f6597c553ddc0db",
+     "preview": "the Web provided by the World Wide Web consortium traces its roots to a 1945 article describing links between microfiche"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "dca2790c7fa9027df14096b557ff84d37d2394f930cbf335d2d1af79d84b7486",
+     "preview": "ocators (URLs) are so familiar to most of us by now that it\u2019s easy to forget that they haven\u2019t been around forever. They"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "084dc1e7e6a659795e85d20a020504da9b9aa6d51a1db9a77c613111a9734073",
+     "preview": "\u201chypertext\u201d part of HTTP and HTML. A web browser has some way in which you can recognize URLs (often by highlighting or "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "112927319ff90d07d4193cc4843870040cbf8f9dfc1a5c669b96405aee28e1f4",
+     "preview": "rtext system. When you ask your browser to view a page, your browser (the client) fetches the page from the server using"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "e8e3eb1bbda5db9e392f5bf4426efe424cea86a51202342b05f7c125cc1964c5",
+     "preview": "e message). The next set of lines specifies a collection of options and parameters that qualify the request or response."
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s6-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 688,
+     "content_sha256": "a4a92324901a75c211ee2d1c9e1f27d1c5b3d777fd91f72d590167f83f0db796",
+     "preview": "ver would place the requested page when responding to a request, and it is typically empty for request messages. Why was"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s7-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "eee364775aa5425049901f73a98d612cc430d2bab9a39487d39884506e6e3463",
+     "preview": "The first line of an HTTP request message specifies three things: the operation to be performed, the Web page the operat"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s7-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "98f380df890e90a93c24382044fa6c49f706312a72f74e64b517a6655dd1aeaf",
+     "preview": "owser last fetched it. The full set of operations is summarized in the table. As innocent as it sounds, the POST command"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s7-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 151,
+     "content_sha256": "f92355ca72ff2e1efc1c3540570044b92af115579e24158931a8b35028fb2af1",
+     "preview": "client a way to conditionally request a Web page\u2014the server returns the page only if it has been modified since the time"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s8-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "97f97479db86ba4a9335ab091f97087f4879316e70421467614f625a017b03e2",
+     "preview": "Like request messages, response messages begin with a single START_LINE. In this case, the line specifies the version of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s8-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "ed7f4e1cece8949f79f42aef823912d058e19645cb39be7db66cf0ba1402645b",
+     "preview": "ising how various response messages are used in practice. For example, request redirection (specifically code 302) turns"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s8-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 524,
+     "content_sha256": "71ea819cefebeca7b3428fc649ab61a87881b588d42aa16c1bf7f93111085763",
+     "preview": "then the server at the original address might respond with In the common case, the response message will also carry the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s9-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "804ff676012d4c22a5b14f0d7dc98f129b590a611e3f30759c44b2ee78c7c2c8",
+     "preview": "The URLs that HTTP uses as addresses are one type of Uniform Resource Identifier (URI). A URI is a character string that"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-traditional-s9-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 659,
+     "content_sha256": "9e1da8cbf6e4f02bd8dba91e04ea77b83f0e5db9bd36dce7b09006aae2a08612",
+     "preview": "with the scheme in the first part, as in the URIs mailto:santa@northpole.org and file:///C:/foo.html. A resource doesn\u2019t"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "68ed793f4c091aef81ff3d242e7c74d4ad3a8f268b16701876536abd2e054a1c",
+     "preview": "This section describes the predominant example of end-to-end congestion control in use today, which is implemented by TC"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "240be3519d3d0fd430d29562c9ad12133199cd58defac07fce31fe9764080c9c",
+     "preview": "the advertised window would allow, congestion would occur at some router (causing packets to be dropped), and the hosts "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "a6882ffa7d3ae78a454e05c528b39e942058cc29476b881c958cc3d1c372617e",
+     "preview": "the transmission of packets, TCP is said to be self-clocking. Of course, determining the available capacity in the first"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 351,
+     "content_sha256": "0b342b22079f0cc2f3df6346e713ed109b0f3a6d8c859c2325dbadbe41bfc64d",
+     "preview": "ol. Also, while we are going to begin here with the variant of TCP congestion control most often referred to as standard"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "afbce94470175d37a07b3547ae51f176f61a532c0f2878557accc2ca5fd6a13b",
+     "preview": "TCP maintains a new state variable for each connection, called CongestionWindow, which is used by the source to limit ho"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "d0f90241b0636206cc1f95d187d806cafc183a09021aee10062e328f05fb84ee",
+     "preview": "eplaces AdvertisedWindow in the calculation of EffectiveWindow. Thus, a TCP source is allowed to send no faster than the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "6a791f56062ebb0060d54710f12ba74314d34592bf93432fdceda508a0a745ed",
+     "preview": "the congestion window when the level of congestion goes down. Taken together, the mechanism is commonly called additive "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "46d7e2b19739426e4baf1f87843a1740c133270b1c6d59000224c6634af57f59",
+     "preview": "rate at which it is transmitting. Specifically, each time a timeout occurs, the source sets CongestionWindow to half of "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "6fefcdaa717a557714fa5310ab0208109b7dd37697f62d6231c7e3fad56f6c7e",
+     "preview": "CongestionWindow to be reduced to 4, then 2, and finally to 1 packet. CongestionWindow is not allowed to fall below the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 792,
+     "content_sha256": "f356d6d861706668d127a2cb82e25b0939d44d8e51503aa6136b5bdb2097239e",
+     "preview": "packet to CongestionWindow. This linear increase is illustrated in the figure. Note that, in practice, TCP does not wait"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "ee61d6693d2841d72fd965a03ce2c75c14b55171915406168ba8f1ed35451c92",
+     "preview": "fraction is MSS/CongestionWindow. This pattern of continually increasing and decreasing the congestion window continues "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "ef8a4a19e5b6edaa4b9af70f7beb3b4dc0dbdbc1e6399d6623ead36ee2773450",
+     "preview": "been shown that AIMD is a necessary condition for a congestion-control mechanism to be stable. An intuitive explanation "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 378,
+     "content_sha256": "b9bed142a33c45375bc8fcb23976ffc12c664149e6adc69ab26f2d7de7eefd27",
+     "preview": "repeat it here. The two main things to remember about that mechanism are that (1) timeouts are set as a function of both"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "80b347bb76f9cd440bf64b052260b545fb40cae3fe09573bb068f4ddeeec9407",
+     "preview": "The additive increase mechanism just described is the right approach to use when the source is operating close to the av"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c10",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 784,
+     "content_sha256": "bc9f9ecaf4b15f023e4a3ff4df47ef67028c19d3250e535ad56e9d552c7974a1",
+     "preview": "rt then causes CongestionWindow to be reset to one packet and to start ramping up from there. There is not enough detail"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c11",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "2dbf7ede6a229ab938095ab79305529f0d062687dce018a03c6572b8e11030ff",
+     "preview": "ne packet, as the sender enters slow start. 3. Slow start causes CongestionWindow to grow exponentially until it reaches"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c12",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "e995a5826697c6e66851455e9a0f98eef8ce78ee965d7163fd2815ebc727455d",
+     "preview": "have a dramatic impact on the throughput achieved for this connection. On the other hand, if the source is aggressive at"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c13",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "72f5b803c331b883b8863527d04a3d23b9c03ffa5f2b035d20e09605c9920524",
+     "preview": "be dropped by the network; actually, this is the worst-case outcome, since some of the packets will be buffered in some "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c14",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "ba33fd43ae635dcad1ef8be1f8cedc85e23b0e3325c4edacb3687199492e1695",
+     "preview": "The basic idea is that a TCP sender can ask for an initial sending rate greater than slow start would allow by putting a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c15",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 721,
+     "content_sha256": "89b6f0e10048543c38c6f70d99d204f697ea82098e82359d71803aa45fc55f34",
+     "preview": "to begin transmission; in the latter case, it falls back to standard slow start. If TCP is allowed to start off sending "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "b9ba161382a6a3fb1c9a1fd1d5e025a03d99c4d769623708f5a84ee68a8fa76c",
+     "preview": "ding two ACKs, TCP increments CongestionWindow by 2\u2014one for each ACK\u2014and next sends four packets. The end result is that"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "a201432e1b2742cfe073da56cb1ea687d2bcb16235e609e722c0363c6bc53e79",
+     "preview": "is established and the source first starts to send packets\u2014that is, when it currently has no packets in transit. If the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "b1190801ff644cd982c872233627145c57701c5333f6e5530e6d8567ffee0f84",
+     "preview": "ire advertised window\u2019s worth of data all at once. There are actually two different situations in which slow start runs."
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "f2a5070c31223524da4633b230d9036e082dbb78a73256256fb5fe961ee82203",
+     "preview": "bit more subtle; it occurs when the connection goes dead while waiting for a timeout to occur. Recall how TCP\u2019s sliding "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "489d33569220f9c92ba1aecf6ebb52fa6bdc5739672881aff4a174d8b5141220",
+     "preview": "of data rather than dumping a whole window\u2019s worth of data on the network all at once. Although the source is using slow"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 792,
+     "content_sha256": "56d24ae3eacc0e9c5367f3431cf093e0971d47be7e113ddec0333fc120f6535c",
+     "preview": "member the target congestion window resulting from multiplicative decrease as well as the actual congestion window being"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "36a3be518d7189e928f24440d5d3b8426f9f4157ec1aef8d843f128548ec6d95",
+     "preview": ": where state represents the state of a particular TCP connection and TCP_MAXWIN defines an upper bound on how large the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "2045f5debb21c6e038c96f603b33eb24a25827ff62278445313ae2b68c80c777",
+     "preview": "phase continues until several packets are lost at about 0.4 seconds into the connection, at which time CongestionWindow "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "44ae1d9f1ec9930e6e7ffb7a5bcfb476869fd5c5e4de24f7c5cb8a461c57c106",
+     "preview": "The mechanisms described so far were part of the original proposal to add congestion control to TCP. It was soon discove"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "245cdcb5deb100ec82bed41a3fbb047c3cfdb30ccaab2cd1a207a03d68b26b75",
+     "preview": "rives at the receiving side, the receiver responds with an acknowledgment, even if this sequence number has already been"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "5cd536a6f2200559a2900a6ea471146c1056bd99c0a1d88c303ea9d9faffbc7a",
+     "preview": ", the sender waits until it sees some number of duplicate ACKs and then retransmits the missing packet. In practice, TCP"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "253151c10e97a48a28676a97ddbfb370e4f26b21df352a5828f88a0d728c347c",
+     "preview": "packet 2\u2014the one sent because the receiver had gotten packet 6\u2014it retransmits packet 3. Note that when the retransmitted"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "23eebf0b91c6f269741d3cf2d0726932c198f0d100e1d206ef63afd433f2fde3",
+     "preview": "n a typical TCP connection, resulting in roughly a 20% improvement in the throughput over what could otherwise have been"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "f421d3583a343c18eee40ee5cfd6d88ad40e980f530a7a1563af1ac3605eb13f",
+     "preview": "e. When the fast retransmit mechanism signals congestion, rather than drop the congestion window all the way back to one"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 176,
+     "content_sha256": "b2b4c9198c6a0ccd5362aff94f9b4b41ab58360e3506153d233a4cc6261a67b4",
+     "preview": "g of a connection and whenever a coarse-grained timeout occurs. At all other times, the congestion window is following a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "4446db84a7752eacd938bdf663344de0bc21d8890a47e08d4015919c5541007a",
+     "preview": "A variant of the standard TCP algorithm just described, called CUBIC, is the default congestion control algorithm distri"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "fdf01af2d510a40cd234c74ed6dd27e2df6240873a1ea511fa362ade527b933b",
+     "preview": "regular intervals, based on the amount of time that has elapsed since the last congestion event (e.g., the arrival of a "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "44a9f0ff0b8f0e3d75ea966ad2dcc3d907159305719a59f1b2e74c1c465fd297",
+     "preview": "xtra piece of information: the maximum congestion window size achieved just before the last congestion event as a target"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s5-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 170,
+     "content_sha256": "c0c0c01438a123079eaf97f2c6368700e28929289860e206ccbf47d52e2586ce",
+     "preview": "es. Looking back at the figure, CUBIC is often described as shifting between a concave function to being convex (whereas"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "4f9054cc44443ced44ff3df3e819f3bcc8109259bc9e5061b0763375ed52d563",
+     "preview": "As we saw in the previous section, frames are sometimes corrupted while in transit, with an error code like CRC used to "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "74c2c12d4318cbb61d777b5c97d9a86e36b547de3f246b1d6ffeb5cce0d354ad",
+     "preview": "may be provided at the link level, but many modern link technologies omit this function. Furthermore, reliable delivery "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 792,
+     "content_sha256": "5de2b8f23725c19cb82015ba3104eb185ff1774435d4f3023b588ed08c96fa95",
+     "preview": "e that a protocol sends back to its peer saying that it has received an earlier frame. By control frame we mean a header"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 220,
+     "content_sha256": "7893a38dac2dee5b248479e50c58c7d2564b09a9968419c95bc6d215500a7be2",
+     "preview": "s called automatic repeat request (abbreviated ARQ). This section describes three different ARQ algorithms using generic"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "1cb4874c7d7cb236b3929e143d068a641dcb6db70aabcaeb17805c9f8207f49b",
+     "preview": "The simplest ARQ scheme is the stop-and-wait algorithm. The idea of stop-and-wait is straightforward: After transmitting"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "8f529d3fc3f25346f03e3d85c7f5c3aa4e7bc791da14b22f6346c577f27aff00",
+     "preview": "uation in which the original frame and the ACK, respectively, are lost; and (d) shows the situation in which the timeout"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "1e919c376dbf33f70df4a096651f15b6ee067d623a5f7d3fcab6af7e19259db9",
+     "preview": "stem crashes, a message gets lost, or something that you expected to happen quickly turns out to take a long time. These"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "2fc35ae79157637a0bf75f766140462772f3b95150ffc02cfed66fc400b13556",
+     "preview": "received and acknowledged the first frame. This has the potential to cause duplicate copies of a frame to be delivered. "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 581,
+     "content_sha256": "8cd28a305a10a7bd6af5ba7b558163d3f9009f7b56d66c51cf2adb407548c6ca",
+     "preview": "that it allows the sender to have only one outstanding frame on the link at a time, and this may be far below the link\u2019s"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s3-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 371,
+     "content_sha256": "103a0b25d162169cb16a45a62d4057d7add4b76e54a06c3d34c924e64ee9fb9d",
+     "preview": "Consider again the scenario in which the link has a delay \u00d7 bandwidth product of 8 KB and frames are 1 KB in size. We wo"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "c3fce2976dca47fa77cdf0cfce63a98c7808f033762a3513e74e4e9e5dcf42c9",
+     "preview": "The sliding window algorithm works as follows. First, the sender assigns a sequence number, denoted SeqNum, to each fram"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "1921aa5a61af8df0d90dd65466fe4de67e214da43655f5ab524be045e8536abb",
+     "preview": "n the figure. When an acknowledgment arrives, the sender moves LAR to the right, thereby allowing the sender to transmit"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "9a7189cd84e7b7cd6fc124f71c044841103b30f15136bb1562dc2bb7e412727c",
+     "preview": "and LFR denotes the sequence number of the last frame received. The receiver also maintains the following invariant: :: "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "744f446be23398b7a633b07b00ebdf6784fb09942bf4c954f25b97180bb73f3c",
+     "preview": "oAck have been received. The receiver acknowledges the receipt of SeqNumToAck, even if higher numbered packets have been"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "579de6bea34f289b34dce55b9d5a1bb8a78d0d1baf92d31889f0540ee004db3e",
+     "preview": "Should frame 6 then arrive\u2014perhaps it is late because it was lost the first time and had to be retransmitted, or perhaps"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "af3b1efe05cf0e0f9e87fc604c66a9c954e2f366801ad1e5612cc01ca07fcf99",
+     "preview": "ledged. This means that when packet losses occur, this scheme is no longer keeping the pipe full. The longer it takes to"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "9c93bbba83682aead5b034425760666c1324c54d03520bd8a7c06a050c3c955b",
+     "preview": "lue that a frame was lost. Both approaches help to improve performance by allowing early detection of packet losses. Yet"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s4-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 463,
+     "content_sha256": "6cce67de5cf29084fa6a02dfb07f2cc4d0c681f8ad2f717ba69cbf041946331d",
+     "preview": "a given time; SWS is easy to compute for a given delay \u00d7 bandwidth product. On the other hand, the receiver can set RWS "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "e4304f759d9f51936a7f4b072a1fd697544770b8d5bf35068c29a382b0c6d3fc",
+     "preview": "We now return to the one simplification we introduced into the algorithm\u2014our assumption that sequence numbers can grow i"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "dbc07feebc399d52a744afabeb7216df76ee1a139c254fcf22c799937bf05d62",
+     "preview": "e, stop-and-wait allowed one outstanding frame at a time and had two distinct sequence numbers. Suppose we have one more"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 789,
+     "content_sha256": "9274338df6f43f5432f074a3c3c0af26bc7d42070030aa747ae4b69e52a6920c",
+     "preview": "successfully received, but the ACKs are lost. The receiver is now expecting frames 7, 0..5, but the sender times out and"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s5-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "d008468fa58b925f9df8130c8f1d7f2bec32c77bfa88bcf51c9d1fb13f1daa5e",
+     "preview": "s between sequence numbers 0 and 1. The only difference is that it continually slides between the two halves rather than"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "a26288848f806f24296cb540485bb27fa5f964afd88abea602ff7270943caf8f",
+     "preview": "The following routines illustrate how we might implement the sending and receiving sides of the sliding window algorithm"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c10",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "ffa886faa971b64b2fa271ea4ee54fd281ad78d2bfbf3faa6279c7183bee9207",
+     "preview": "the frame. Routine load_swp_hdr is the counterpart to store_swp_hdr discussed earlier; it translates a byte string into "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c11",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 136,
+     "content_sha256": "fb7b6686a9e7bc991e5d37801943d72ebbe5b894fc0d3cf09802f60db09af93f",
+     "preview": "swpInWindow is a simple subroutine that checks to see if a given sequence number falls between some minimum and maximum "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "211b0e3b66e85e6a3f72fe403eb472fdcf77fbbdb09ef2eb6dd2480f534f5573",
+     "preview": "he frame is an ACK or carries data. Next, the state of the sliding window algorithm has the following structure. For the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "5330b9417311d7ed9e41a6e7352e000871d291ff6a9a48289ab8fac3ae5d5bbc",
+     "preview": "g process blocked (suspended) should decrementing the semaphore cause its value to become less than 0. A process that is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "7eb6d7554c39cc9aef8bd251d21550277bd46c07f1d27389323f8968482e2b66",
+     "preview": "ned by constants SWS and RWS, respectively. The sending side of SWP is implemented by procedure sendSWP. This routine is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "3c948d35fe2d600cf143345834361bd6015e7516b2bd18a10a5a3f82efe42c06",
+     "preview": "SWP header (state->hdr) into a byte string that can be safely attached to the front of the message (hbuf). This routine "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "b9028416505db32c038c9a7fdd0ada2911da47ec4de31aac886504df2ec9a1d7",
+     "preview": "is not shown). Each time the sender transmits a frame, the semWait operation decrements this count and blocks the sender"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "d4c5bb4516b1f96bdb83b12de8a37deda0b59350e4e39f5e687581368f593807",
+     "preview": "SWP\u2019s send operation is called sendSWP, and its first argument is a state variable (SwpState). What gives? The answer is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "395f487a67e5b6f391bcd3a7dd4e8aa2c493f4e1d292053ac40dd6c6a63fce8f",
+     "preview": "col. This makes it easier to change the protocol graph configuration at some time in the future. Now we move on to SWP\u2019s"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s6-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "2d2cfcc3780c34c354907648639b625fba558cbfde1abb3d54eadd761b3211ca",
+     "preview": "gybacking ACKs on data frames. When the incoming frame is an ACK, deliverSWP simply finds the slot in the transmit queue"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "3fc59893ac9890cd078e52167388981f7bb9e12e8b702c9f96220aea65e6a0ea",
+     "preview": "The sliding window protocol is perhaps the best known algorithm in computer networking. What is easily confused about th"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "9ff3a452ec16a0fafe7bac716b085e1b088ca41e7817ce4dd506e9df0b424c0c",
+     "preview": "makes sure that it does not pass a frame up to the next-higher-level protocol until it has already passed up all frames "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 787,
+     "content_sha256": "931ff329f66257709280a18b4f6715cfe6be28b4ec2da27ccc41da1cee10474d",
+     "preview": "d by a protocol higher in the stack. The third role that the sliding window algorithm sometimes plays is to support flow"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 171,
+     "content_sha256": "6a59621f5a4a5cddd48032cdf21f363162f976816a231431ca0fd9538717092f",
+     "preview": "it has. As in the case of ordered delivery, we need to make sure that flow control is necessary at the link level before"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s8-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "eef42c6a472c632326602d91b870b439c1e1156de1da29851d1276803c772017",
+     "preview": "The data link protocol used in the original ARPANET provides an interesting alternative to the sliding window protocol, "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s8-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "dba6e882a475c9eb861352c158a445fd0f5abe600ee86b7e9ebc95bbc5f89a66",
+     "preview": "the frames sent on any of the logical channels, yet because a different frame can be outstanding on each of the several "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s8-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 288,
+     "content_sha256": "1fa7fd535851573b8dd098a57a5c0a4d5e42adb2ea406c5242c57bb335fe2abd",
+     "preview": "satellite link. In the ground-link case, the header for each frame included a 3-bit channel number and a 1-bit sequence "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "8de03a9effc85f251ba6f1612af8ce47ff319a577a240b87516367e8db4abe72",
+     "preview": "In contrast to a simple demultiplexing protocol like UDP, a more sophisticated transport protocol is one that offers a r"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "52896290a8aa7467d8a864f918d772e3aa57fe752f00a86e3ffaf97bdfa51c5d",
+     "preview": "ven in the problem statement at the start of this chapter, TCP guarantees the reliable, in-order delivery of a stream of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 790,
+     "content_sha256": "ba41141f2c278cb2df7b9b908c6fdcaef8dfa33da493efdbf3f64d3d20284de4",
+     "preview": "on-control mechanism. The idea of this mechanism is to throttle how fast TCP sends data, not for the sake of keeping the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 168,
+     "content_sha256": "379484543fe452d96b98c058c8140936977e65640554ad46a29eba61475793a6",
+     "preview": "y causing switches or links to become overloaded. Thus, flow control is an end-to-end issue, while congestion control is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s10-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "aabb532d6d20528a91505a25fa075b89b4ae04c3e76beefbf22698de346f6f52",
+     "preview": "This subsection and the next consider the size of the SequenceNum and AdvertisedWindow fields and the implications of th"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s10-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "5e65e7012e49d9572779107c9276fd012b460b53cd3225072a879c1594f0b770",
+     "preview": "ence number S could be sent at one time, and then at a later time a second byte with the same sequence number S might be"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s10-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 628,
+     "content_sha256": "d2e152f7bf1c6db58802fecf691483b0ba0b8cc40ea4365180eacdb5312e4924",
+     "preview": "full.) the table shows how long it takes for the sequence number to wrap around on networks with various bandwidths. As "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s11-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "46042d3b7b1130bcf3a723ab3ba6e4bd697f8bad4acc838f791b726d74d9db6a",
+     "preview": "The relevance of the 16-bit AdvertisedWindow field is that it must be big enough to allow the sender to keep the pipe fu"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s11-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 522,
+     "content_sha256": "f5dcc36a73476da1ee711df9f03eca5553a928a49bb14f34d0c73405b0d9cb2a",
+     "preview": "l number for a cross-country connection in the United States), the table gives the delay \u00d7 bandwidth product for several"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s12-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "bcb97b7c45545cec0303c97599e13fa74658f451bbd9fc3f0e74fbdf6c5809d2",
+     "preview": "We next consider a surprisingly subtle issue: how TCP decides to transmit a segment. As described earlier, TCP supports "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s12-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 756,
+     "content_sha256": "215e9322fdd3b1c9f5b5afa690e09267c547e908346757a5cc555da783268240",
+     "preview": "the sending process. MSS is usually set to the size of the largest segment TCP can send without causing the local IP to "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "91bb3468612029e8ebbc534f33d5b0211ffd9fd419907ceddaa0fe03e851ec03",
+     "preview": "Of course, we can\u2019t just ignore flow control, which plays an obvious role in throttling the sender. If the sender has MS"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "210796e9f7de62a0795bd3b5b44fa1d5c84fef07ffd93972f3a5bd6857a19180",
+     "preview": "t. After all, there is no telling how long it will be before the window opens further. It turns out that the strategy of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "1fe03594d4e7c65ada85a23234bc78e0acb9f5e85d1215477a28ba5cdea3b68b",
+     "preview": "hing is good (the figure (a)). But, what if the receiver has to reduce the window, so that at some time the sender can\u2019t"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 790,
+     "content_sha256": "028a3a6f022ef63cf2c73713ba64c64be48f72ff95bb62f42cbae744aa17c98d",
+     "preview": ". Note that the silly window syndrome is only a problem when either the sender transmits a small segment or the receiver"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 547,
+     "content_sha256": "bc57b5820d53ad15da4a1d295a11b6713868bdadfb789cf324baa324698888cc",
+     "preview": "ntainer being introduced into the stream, we also need mechanisms to coalesce them. The receiver can do this by delaying"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s14-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "14158fd68df17e05f9a317472ec2fee029191c78e81b8b840301bb9f4bbe5f5c",
+     "preview": "Returning to the TCP sender, if there is data to send but the window is open less than MSS, then we may want to wait som"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s14-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "710feecd0f7d9ae967c09e5dd3ef388d98150627ab5e598b279cc9f60ce3e530",
+     "preview": "ventually receive an ACK. This ACK can be treated like a timer firing, triggering the transmission of more data. Nagle\u2019s"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s14-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 582,
+     "content_sha256": "5d9242122cf1b8ca2937884a1e5ea46fd3ee0a8cb2c588f7e153a17ac1cb9361",
+     "preview": "e transmitting the next segment. Thus, an interactive application like Telnet that continually writes one byte at a time"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s15-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 651,
+     "content_sha256": "221738a8ac534a3714776f87d5f5a5cefcbb52df4ec61d6a44e4f91243ceadee",
+     "preview": "Because TCP guarantees the reliable delivery of data, it retransmits each segment if an ACK is not received in a certain"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s16-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "e3fd136b52e423b3b738b5a1feed8fa48df42726c7675a4b2fa687de53152418",
+     "preview": "We begin with a simple algorithm for computing a timeout value between a pair of hosts. This is the algorithm that was o"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s16-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 549,
+     "content_sha256": "9f01785c3cde0aac6548f2b8e313331cca22efd38d59e1c7d043c8cb03775342",
+     "preview": "is new sample. That is, :: EstimatedRTT = alpha x EstimatedRTT + (1 - alpha) x SampleRTT The parameter alpha is selected"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s17-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 790,
+     "content_sha256": "839f98ac91c3948a205b191c499581609ddeb856a9cf5924bba363ef72874752",
+     "preview": "After several years of use on the Internet, a rather obvious flaw was discovered in this simple algorithm. The problem w"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s17-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "becd89609f2e1c70d261ca46253260fb7284c1b1c1a7580844d919a096b53fe8",
+     "preview": "sion but it was really for the second, then the SampleRTT is too large (a); if you assume that the ACK is for the second"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s17-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 513,
+     "content_sha256": "ad7bfdbec1f7e806e678dae36c27b94e50832d8e91ec3e5f5c159a043d50b66c",
+     "preview": "it on the last EstimatedRTT. That is, Karn and Partridge proposed that TCP use exponential backoff, similar to what the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s18-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "ec82b47ca755e07449ad8e62a6115f9dd5fb4f8f73c4ab2ff499ea79e98ac5a0",
+     "preview": "The Karn/Partridge algorithm was introduced at a time when the Internet was suffering from high levels of network conges"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s18-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "32ebdc7cf9ab132a227d29fe134b10e482ebf883428313ca1d8dfb012ca4dccd",
+     "preview": "e out too soon, you may unnecessarily retransmit a segment, which only adds to the load on the network. The other reason"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s18-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 790,
+     "content_sha256": "c1653546cea094f8c85db4079dc26affb7e6eae1eda266c248fb3fe9200f273c",
+     "preview": "2 to compute the timeout. On the other hand, a large variance in the samples suggests that the timeout value should not "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s18-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 245,
+     "content_sha256": "591fe126e932e1785053a8a9df00b676466efa33decc939ba569716a2eb82068",
+     "preview": "x EstimatedRTT + phi x Deviation where based on experience, mu is typically set to 1 and phi is set to 4. Thus, when the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "30e264b3440fe58a0553bf36c76895963efddb2bd8756ccca80a167915de611e",
+     "preview": "At the heart of TCP is the sliding window algorithm. Even though this is the same basic algorithm as is often used at th"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c10",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "a293f60c26b5eec3b4f155e2e66dc0b74c808d07c4587b077eb93f4086ee4e79",
+     "preview": "between the source host and the destination host, then the end-to-end service also guarantees reliable/ordered delivery."
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c11",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 396,
+     "content_sha256": "2cab76162abaab2c2818ea683dab5ef010dcece58c0cbe7a74965967cef488a7",
+     "preview": "known to introduce errors into messages while transferring them from an input buffer to an output buffer. They have also"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "2c568ba05ddbc0bb44ec94d6e5f0537fdc3050988c36e67d7ae8453ece191db6",
+     "preview": "is means that TCP needs an explicit connection establishment phase during which the two sides of the connection agree to"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "550fecbccff5ae88fc5833d76a72b4652de30afd22aaafb725edbcde48f13b14",
+     "preview": "CP connections are likely to have widely different round-trip times. For example, a TCP connection between a host in San"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "a2c2a6ab14d76a3f886a25b60da160634f3fa107e684c52e383be24cce842501",
+     "preview": "tes. What this means to the sliding window algorithm is that the timeout mechanism that triggers retransmissions must be"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "280fc6dff44df7b6ca36487d6915ae3fd155718ace92ba2272bed0dd981bd03f",
+     "preview": "issue is how far out of order packets can get or, said another way, how late a packet can arrive at the destination. In "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "92b3be5e7cc4005a8db021af0f81185f8daf24671d7e0d146a59af1ad3abdfe3",
+     "preview": "hat TCP makes of how long a packet might live in the Internet. The implication is significant\u2014TCP has to be prepared for"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "da9f23ac9493ff81d2633abf7496da1ad523276fbda7797d890a447a77c10025",
+     "preview": "hand, almost any kind of computer can be connected to the Internet, making the amount of resources dedicated to any one "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "9b0ec5c915ef64d94e3f99dcbc888258a8924a60f4ed35e8638f0764ab998ea3",
+     "preview": "congest the link. Said another way, the load on the link is visible in the form of a queue of packets at the sender. In "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s2-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "f556e8b823496a549bc15256a40ee70bd4aaffc2614723b373648d4daba740a8",
+     "preview": "xt chapter. We conclude this discussion of end-to-end issues by comparing TCP\u2019s approach to providing a reliable/ordered"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "1229096f06e0e3353c312a7bc6f1f54864755e98e63affd97589feee638e17f5",
+     "preview": "TCP is a byte-oriented protocol, which means that the sender writes bytes into a TCP connection and the receiver reads b"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "bb45e33f63e5019afce72b3cc8124cbf48eae4a8a469d2044dafc9c81455eaf0",
+     "preview": "ure, which, for simplicity, shows data flowing in only one direction. Remember that, in general, a single TCP connection"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "ccbeea1ae4cdf3d222e1d2cf2468304cddc6bbe09f11f49befcd0006f764e283",
+     "preview": "ly identify each TCP connection. That is, TCP\u2019s demux key is given by the 4-tuple Note that because TCP connections come"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "f3ffb9639c30057bf1b9b20458bfa4cbebbbe3ff34f193e6d24e002f68ad871e",
+     "preview": "nce number for the first byte of data carried in that segment, and the Acknowledgement and AdvertisedWindow fields carry"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "3fd2f3efc78abd2fe88f2cf96911b5ce8822047982771a174720b224514fe0a0",
+     "preview": ", and ACK. The SYN and FIN flags are used when establishing and terminating a TCP connection, respectively. Their use is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "0e287b90b8d5078c3829a2715488061f623e78c30e00cb9bafbdac6baf57bdbb",
+     "preview": "CP that it should notify the receiving process of this fact. We discuss these last two features more in a later section."
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 236,
+     "content_sha256": "53ab2da005a29a3663e98886754b0a5794489d8eddfd772884f6f336c8ebc26f",
+     "preview": "ter the mandatory fields), a HdrLen field is included that gives the length of the header in 32-bit words. This field is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 789,
+     "content_sha256": "da1b6e56b5c3a9ba4c2a1a1a51dd49f0327c24a954ab6104f198abb91d60f066",
+     "preview": "A TCP connection begins with a client (caller) doing an active open to a server (callee). Assuming that the server had e"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 656,
+     "content_sha256": "fbbdd7f4034babf81f0bd456fb05bc3269aed3f693687fc8077083097eb99573",
+     "preview": "while connection setup is an asymmetric activity (one side does a passive open and the other side does an active open), "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 791,
+     "content_sha256": "0a3fd4c12c35d6c99064f48e98bff5dc287e7a910126b3ca792bf07de041b161",
+     "preview": "The algorithm used by TCP to establish and terminate a connection is called a three-way handshake. We first describe the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "ffc50c7a933f21f26c577fbd257c360c488bb8589b5376bad4c8ffcd354a0feb",
+     "preview": "ends a segment to the server (the passive participant) stating the initial sequence number it plans to use (Flags = SYN,"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "bd19500386dc6b0417af4db39fa1a25875739f709b082a796b523c5157a3bb11",
+     "preview": "actually identifies the \u201cnext sequence number expected,\u201d thereby implicitly acknowledging all earlier sequence numbers. "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 254,
+     "content_sha256": "eaa93e36415a6f1cc403d5e9df6c2b06dba2319b0002b6e71003a8e1b72a8e89",
+     "preview": "otect against two incarnations of the same connection reusing the same sequence numbers too soon\u2014that is, while there is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "8232ec244145edd1b6b548f0af72350de71c9a6d355fb93f758ce5a397c4e591",
+     "preview": "TCP is complex enough that its specification includes a state-transition diagram. A copy of this diagram is given in the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c10",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 541,
+     "content_sha256": "ef516dbb9a459971cabfd1d8be7b6f1199d21c661d08ec3303578a5972fcf845",
+     "preview": "not know that the ACK was successfully delivered. As a consequence, the other side might retransmit its FIN segment, and"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "d119616765c97d754dd3b673eb4823a2d62b3d779c11e5f79ed03c3034b4b9bc",
+     "preview": "to state according to the arcs. Each arc is labeled with a tag of the form event/action. Thus, if a connection is in the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "d659e66d5d5638c53a0cb47163d63981fb8512346a1cd7da6a2ff427cfc8a79b",
+     "preview": "of both its peer-to-peer interface and its service interface. The syntax of these two interfaces is given by the segment"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "48b45b7d41bab55707d24277115ec18623bab5b2894258b24628b193ed1a4449",
+     "preview": "server and to move to the SYN_SENT state. When the SYN segment arrives at the server, it moves to the SYN_RCVD state and"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "009d2484b277b01c8e4f879a6fecea13ecc29ebd4bf0fb22f1b714fcce4bc657",
+     "preview": "because the client side is already in the ESTABLISHED state, so the local application process can start sending data to "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "77334d806778cbc7dfeef6dd180761eab9e183db539c3ccbb8f2ef068464d7c2",
+     "preview": "e local process invokes a send operation on TCP. That is, it is possible for a passive participant to identify both ends"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "1015e846b54eaf15ba7c201f6649eff452cc87341a790273430715d4f3ce1f2b",
+     "preview": "ent if the expected response does not happen. These retransmissions are not depicted in the state-transition diagram. If"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "ac112dda3aa8f39d40e12762d338c3f2d86079868f582c16249bb6b176e89700",
+     "preview": "ossibility that the two sides invoke the close operator at the same time, as well as the possibility that first one side"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "419f12e7b2ec51ea534ce4ec4149da7ea0280160b12f60696637b3bdb3ac9923",
+     "preview": "rightarrow CLOSED. There is actually a fourth, although rare, sequence of transitions that leads to the CLOSED state; it"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s7-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "e21bc955af9a1e41f2cf1b3a72899713f0b77f9ee24d2daa3ddee7a3b06410a8",
+     "preview": "We are now ready to discuss TCP\u2019s variant of the sliding window algorithm, which serves several purposes: (1) it guarant"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s7-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 401,
+     "content_sha256": "723175d2eeaebb725e45c8bf126356f1220d7b83d81eb8fe21025a6cafa73190",
+     "preview": "CP header. The sender is then limited to having no more than a value of AdvertisedWindow bytes of unacknowledged data at"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s8-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "d9c5dbbcc8ac505c27b1ceb2194d6e838575a2c7377c12fc24e082426503c56c",
+     "preview": "To see how the sending and receiving sides of TCP interact with each other to implement reliable and ordered delivery, c"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s8-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "5ecaf2140347baa95ef846dc5d2af170d44e447cedfffc7dab41fbcb5708bcd5",
+     "preview": "ng discussion simpler to follow, we initially ignore the fact that both the buffers and the sequence numbers are of some"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s8-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "35b2aa81301ca60aa3562b64caf2c3781405963f464968b636fc055d59301ff9",
+     "preview": "application process has not yet written. Also note that none of the bytes to the left of LastByteAcked need to be saved "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s8-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 639,
+     "content_sha256": "4b6d8c370b3d3b71e3257bcc41408a43f7fc3f18a0d6ce90d92632afd5612dea",
+     "preview": "l preceding bytes have also been received. NextByteExpected points to the byte immediately after the latest byte to meet"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "587b0739c713a3a8284ed3a1ac36a7d0254370500b2721105e73d323c00bf8e4",
+     "preview": "Most of the above discussion is similar to that found in the standard sliding window algorithm; the only real difference"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "5f5b2b8047259316433d09d79f1d31f0176a7995101eb736a87c945638a9c842",
+     "preview": "e of some finite size, denoted MaxSendBuffer and MaxRcvBuffer, although we don\u2019t worry about the details of how they are"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "69328b96e25816361fed5d3297ef3745434dad13d1d22635a48a11f9b717ccf9",
+     "preview": "therefore advertises a window size of :: AdvertisedWindow = MaxRcvBuffer - ((NextByteExpected - 1) - LastByteRead) which"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "4014ff16abe136a27da00cf427a1bdb1447d451b4cacff004c0d93eea86b412e",
+     "preview": "., AdvertisedWindow = MaxRcvBuffer). If, however, the receiving process falls behind, perhaps because it performs a very"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "844cf917036a64c888a256b9f8b3c821ca0adc223ed478ae09f2e05209c13f6c",
+     "preview": "e greater than 0 before the source can send more data. It is possible, therefore, that a segment arrives acknowledging x"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "4f2166ade812c6bae38556c984144c4cd559ae7489db5ce1081fb1c0623c4d88",
+     "preview": "stByteWritten - LastByteAcked) + y > MaxSendBuffer then TCP blocks the sending process and does not allow it to generate"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "69b4ecfcdbe1757052db75e9d0c117fdd23f5cb080e469b597d14292cb6f98a9",
+     "preview": "receive-side TCP is able to open its window back up, which allows the send-side TCP to transmit data out of its buffer. "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "2d5b5b9e82ed21f05887a00acbc60fa40873742bf8dbe68c43cb59afff0c6513",
+     "preview": "ast time they were sent. The problem is this. Once the receive side has advertised a window size of 0, the sender is not"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s9-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 465,
+     "content_sha256": "a04ebdf51f129406e6fcc3a76787782dd4595f2556fa832364dc997fc199fae8",
+     "preview": "egments triggers a response that contains the current advertised window. Eventually, one of these 1-byte probes triggers"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "784464886734e05edfbde36da0d54ad333a3c68f4a777c31732e9377f2c8a172",
+     "preview": "The simplest possible transport protocol is one that extends the host-to-host delivery service of the underlying network"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "e5ce0e4be9c1626fb5ab27bac7b865af7579da59d389abbaf75eaf4cd3f13020",
+     "preview": "o identify the target process. Although it is possible for processes to directly identify each other with an OS-assigned"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "ed4d26accf86ae818ff9ce29a268cdd218cd21c9b671511a6c8b5f200523a790",
+     "preview": "tifier (port) for both the sender (source) and the receiver (destination) of the message. For example, the UDP header is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "56cb024c851c4a0e265deb9d3374ff9c12ccd69ff3b2e72909aebb2c7b8dcfbe",
+     "preview": "a message. Typically, a client process initiates a message exchange with a server process. Once a client has contacted a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "2afc8e4677bdfcd55e28aeef1979c2f16e984836acb76cfdf6ac70be842d7df8",
+     "preview": "messages at well-known port 53 on each host, the mail service listens for messages at port 25, and the Unix talk program"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "f7fdb2a4aecdfd0c2c5d51984e90edba18e77422b2a1f121aed4866fdb66501e",
+     "preview": "s messages. A client would send a message to the port mapper\u2019s well-known port asking for the port it should use to talk"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "1c864c607c242ae4f00d1f0d336bf12d29cfd98f7125e4886903dfee4483774e",
+     "preview": "n a message arrives, the protocol (e.g., UDP) appends the message to the end of the queue. Should the queue be full, the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "6f1a97a1662c69ef611af143fe7ae3477f47dda76c622f920020bb67b3cc8b42",
+     "preview": "al in IPv4 but is mandatory in IPv6.) The basic UDP checksum algorithm is the same one used for IP\u2014that is, it adds up a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 277,
+     "content_sha256": "ec7c5bfca8edf3f6890496c4971df137abbdc7bb5f9b60cc0ff860b31cb23442",
+     "preview": "he pseudoheader is to verify that this message has been delivered between the correct two endpoints. For example, if the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s1-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "95bf7dacdd2aa09df34641d51cee7232824a8958976ff779690bba999541eef4",
+     "preview": "The previous section established a pretty substantial set of requirements for network design\u2014a computer network must pro"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s1-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 405,
+     "content_sha256": "b898eed257a6c23da8b6b341c940e111fe406d1b23c7e17ac3cd75a82b929284",
+     "preview": "developed general blueprints\u2014usually called network architectures\u2014that guide the design and implementation of networks. "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "98225af0c8f32a4d6adecf81148ea1db606b018b8a4edcd45ee1e6ca16a502ec",
+     "preview": "Abstraction\u2014the hiding of implementation details behind a well-defined interface\u2014is the fundamental tool used by system "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c10",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "850cf38eb0ef606ddc40ea0463ec766d3e6f022cfa921b776255646ef8bc4e0a",
+     "preview": "y service. In this example, suppose that the file access program on host 1 wants to send a message to its peer on host 2"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c11",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 790,
+     "content_sha256": "9fa3e8e3341fbf66b46cfd783eaeb1dbd1b2de5ff9a316175936c021972d360b",
+     "preview": "sed in two different ways. Sometimes it refers to the abstract interfaces\u2014that is, the operations defined by the service"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c12",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "6afe77ab0f472e5916d14d0a3ef3ea54354abb74168b86f4be987f4f84f729b4",
+     "preview": "ays by different programmers, as long as each adheres to the specification. The challenge is ensuring that two different"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c13",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 469,
+     "content_sha256": "1387500f5cb4c197a3d8783b804ca68353feb572c4f4930babd6915bd7ff187b",
+     "preview": "the set of rules governing the form and content of a protocol graph a network architecture. Although beyond the scope of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "f1dd46a5b662ff815d982e7ea9a31458223c221b497f23cc68522131fda52c98",
+     "preview": "hat we were doing when we introduced the idea of a channel in the previous section: we were providing an abstraction for"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "bd93385fa70218761300338e019a1e1109d0636020568f3d73bf107e2029315d",
+     "preview": "e network as having two layers of abstraction sandwiched between the application program and the underlying hardware, as"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "d920de57dcbc76cca6553719535b63d1b299f842f7bc56ab3547bfebab1ec2c1",
+     "preview": "ble components. Rather than implementing a monolithic piece of software that does everything you will ever want, you can"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "a21d16cb67e14506f14b653ea069650e9ecfc52616ef5bcfa30b78c3a5495a90",
+     "preview": "actions. To see this, consider the two types of channels discussed in the previous section. One provides a request/reply"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "0892484ebc1be8401020eb56a06e98f0145ca80fe5828c92697e67c0ad6d2752",
+     "preview": "o exchange messages. For example, we could imagine a network that supports a request/reply protocol and a message stream"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "8b52bbc211fab7b9d944bc0188901901dac161666fcb9e46b169297ed115d023",
+     "preview": "page of hypertext from a remote server. An application such as a web browser would invoke such an operation whenever the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "a3525143f49ba9109fac2db906cf1eb658bc2c4b8de22066ab5a2b65c1bf58eb",
+     "preview": "d is formatted, what arguments can be used with the command, and how a web server should respond when it receives such a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "f8053b4235f4118a297d9f5389f5254db20c798902a00f561f281c2cd9ab48d8",
+     "preview": "the message to its peer. In addition, there may be more than one protocol at any given level, each providing a different"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "48dcb19b45436a5d161d200196a0f8057b580acd4000eff686b0d9385f32b3ce",
+     "preview": "Consider what happens in the figure when one of the application programs sends a message to its peer by passing the mess"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "01803070e853e0985ea095b9be88b1b50d4e07670a539c61f636ebcf92d1e899",
+     "preview": "is used among peers to communicate with each other. As the name suggests, headers are usually attached to the front of a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "c5648a14de925b5829855c9632d640e4f493031f610212f5a867a1de35516e79",
+     "preview": "ulates RRP\u2019s message by attaching a header of its own. If we now assume that HHP sends the message to its peer over some"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "1bc23a9930aa4b1e4ea84ad480fa84c8ef5f55e2eb434fda81ad856aba3a84ab",
+     "preview": "y the same message as the application passed down to RRP on host 1; the application does not see any of the headers that"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s3-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 264,
+     "content_sha256": "e05f09ce0b86c8e4d1d55c204f5ae7c7ed64e6166efe95bb0978dc7d0a87f2dd",
+     "preview": "ransformation to the data it is given, such as to compress or encrypt it. In this case, the protocol is transforming the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "7514dbc625001f796d0c92b6a43a4670f37f6352f85bd321e4635f2d96bf45f2",
+     "preview": "Recall that a fundamental idea of packet switching is to multiplex multiple flows of data over a single physical link. T"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "3a3e4aee10f8a32c9c4b0d336865d20699500725466af5f86f622c81ebab9a88",
+     "preview": "\u2019s demultiplexing key, or demux key for short. At the source host, RRP includes the appropriate demux key in its header."
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s4-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 459,
+     "content_sha256": "86d588ef6f75a1d357fd6cae370168bf02d164f1efcde9b41cfda40b21222e4f",
+     "preview": "(meaning they can support only 256 high-level protocols), and others use 16- or 32-bit fields. Also, some protocols have"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "bd10e27c89b66ff2220d273017437a482036b40925e9913e38b051b1bdf07650",
+     "preview": "The ISO was one of the first organizations to formally define a common way to connect computers. Their architecture, cal"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 790,
+     "content_sha256": "ef49f96d759f1d95a849dbad2b0824c1af7accd75699f2b24d3e7b441f0d8303",
+     "preview": "ng at the bottom and working up, the physical layer handles the transmission of raw bits over a communications link. The"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "717cbaad8300a7d20620866449b3c6e62f82cc047bc799d06dfcdf147408864b",
+     "preview": "nted on all network nodes, including switches within the network and hosts connected to the exterior of the network. The"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 607,
+     "content_sha256": "845a51b4b9425a5f1660e8af487f8a1d1fc0c53877e9ab9df75f9a0efaa709c8",
+     "preview": "and is what enables web browsers to request pages from web servers. Below that, the presentation layer is concerned with"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "01c28de41c915c4b1b204dde5cb1e709e58ec3ee5b88e87ca9bccbfa018de5db",
+     "preview": "The Internet architecture, which is also sometimes called the TCP/IP architecture after its two main protocols, is depic"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "5ffb7a4d0b0d5228d08ec1ae36e08c64b87e7099903b48388a5a691fdb5f62b2",
+     "preview": "can, with some imagination, be applied to the Internet, a simpler stack is often used instead. At the lowest level is a "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "ba45cc8051ab2823446dad16b8f130791cc1c4ec5ffced2fa303809290cbdf86",
+     "preview": "t supports the interconnection of multiple networking technologies into a single, logical internetwork. The layer on top"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "79ac3abd41719a3d6da419e917c1348fd7b8be70250e94cec14537db25206a4f",
+     "preview": "ation protocols, such as HTTP, FTP, Telnet (remote login), and the Simple Mail Transfer Protocol (SMTP), that enable the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "87e9e2cc2150594d3d39d02d746a00e292a3fbc922360a8cf69e7dece391516c",
+     "preview": "erm sometimes applies to both an application and the application layer protocol that it uses (e.g., FTP is often used as"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "8ff0482c9b37f6c2a0f8ccc895a3ef6ca15a549fccd44a88652c06273aca825e",
+     "preview": "st, as best illustrated by the figure, the Internet architecture does not imply strict layering. The application is free"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 791,
+     "content_sha256": "2f22c862f0496b33495ba2a7680690995333d603b0f16942e3faa5d7c8fdc427",
+     "preview": "exchanging packets among a wide collection of networks. Above IP there can be arbitrarily many transport protocols, each"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 603,
+     "content_sha256": "25a6d250858164a9ab6c5050ce582dae9776eae8fd26be53dd1ba1330e8b50b8",
+     "preview": "there must be both a protocol specification and at least one (and preferably two) representative implementations of the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s1-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 593,
+     "content_sha256": "47bdef8dd9459cd3e029e9400a1e789245bba9f0ee166963424e3969ef0736a2",
+     "preview": "Up to this point, we have focused primarily on the functional aspects of networks. Like any computer system, however, co"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "54f339c3e80cffd68548a9a06ff03b6ccb335a5450d35abac7baf1b38a2c7981",
+     "preview": "Network performance is measured in two fundamental ways: bandwidth (also called throughput) and latency (also called del"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c10",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "9cd190f32aea9c3b0345b9ad69f592fe11908851376253b198c792a0a4201011",
+     "preview": "nce the former implies that the time to transmit a byte (Transmit) is 8 \u03bcs and the latter implies Transmit = 0.08 \u03bcs. In"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c11",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "6c0d79ec3c5308f89e5f345d28822f922adfaa9ba074255383a6dd92503c99e9",
+     "preview": "0.001-second response time and a 20.1-second response time is negligible. the figure gives you a sense of how latency or"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c12",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "52e44009177913d4fde30345232cb431adb00afc20fd3a1de6b187d3d0243ce4",
+     "preview": "1-ms RTT network but a negligible difference on a 100-ms RTT network. And for a 1-MB object (say, a digital image), the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c13",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 682,
+     "content_sha256": "3e576c787cae56f48641b34c12a891af368ac428441bcafb9457fd7c63add2fa",
+     "preview": "the round-trip time. As an aside, computers are becoming so fast that when we connect them to networks, it is sometimes "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "05816226ed3923f147df67f6addb44ee5ee28bf51404e6617cd9a0c58a59bccd",
+     "preview": "y a measure of the width of a frequency band. For example, legacy voice-grade telephone lines supported a frequency band"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "edf726059ce05b8d44d0afc1517096ecd54be69eabca213a1a4cebda15e5b040",
+     "preview": "ever, between the maximum data rate that is available on the link and the number of bits per second that we can actually"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "0e7caf48449abac6416030ed549c47bcb647edbe6034cf265dea32d8e37cc14b",
+     "preview": "ly. For some applications, this might be \u201cwhatever I can get\u201d; for others, it might be some fixed number (preferably not"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "179cde27984f915d6ec44dd3ff16069021f995c7451bc5f65993718bcf12ca8c",
+     "preview": "th as how many bits fit in that distance, then you can think of each bit as a pulse of some width. For example, each bit"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "71b6547f533fc1aa6edd77c5d0b5c0921c5bc70b787d89c20a14d69a781f3e97",
+     "preview": "end of a network to the other. (As with bandwidth, we could be focused on the latency of a single link or an end-to-end "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "58342c98c48d0be99b5c75e8dfedf9aa62754dd62cf9cd55cdf61ecc522ac798",
+     "preview": "ght propagation delay. This delay occurs because nothing, including a bit on a wire, can travel faster than the speed of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "5712ed0d5b07f6dbb75fe34e2be00b9e41a20acf042e148bc947093eb5d24672",
+     "preview": "t switches generally need to store packets for some time before forwarding them on an outbound link. So, we could define"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s2-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "1cae2aa1941a3405eaa9f3a364073ac5ecc930b91262a5530a340c0e3d5fd832",
+     "preview": "o the propagation delay only. Bandwidth and latency combine to define the performance characteristics of a given link or"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s3-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "311108d91de8db5d851e09dd369f52442eb8f513e1068feb95c192f466090a93",
+     "preview": "It is also useful to talk about the product of these two metrics, often called the delay \u00d7 bandwidth product. Intuitivel"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s3-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "7fb2994e101dbccc98c3be15b680849d64d2bffb206fc504227c8b3ee4c1fbaa",
+     "preview": ", a transcontinental channel with a one-way latency of 50 ms and a bandwidth of 45 Mbps is able to hold or approximately"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s3-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "adbb15a45866cde3886254d9f7911cc7ee9873e08bbde39c52000c05dc1636d8",
+     "preview": "nd up one RTT \u00d7 bandwidth worth of data before hearing from the receiver that all is well. The bits in the pipe are said"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s3-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 341,
+     "content_sha256": "f4b40c3fa9c18ba8268b0ef12d958c4defb3ff667fb62b05ad8c811f5ada8e74",
+     "preview": "simply refer to as the delay \u00d7 bandwidth product, without explicitly saying that \u201cdelay\u201d is the RTT (i.e., multiply the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 791,
+     "content_sha256": "5fcf486bff8d1b4af5eb065307f63a0bde3f32ee9cf59f2e100ec2e3dd697fe6",
+     "preview": "The seeming continual increase in bandwidth causes network designers to start thinking about what happens in the limit o"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "7103c27533a38d354de25df92ba7116f9b611d9a79801bf793f74812d240cd4e",
+     "preview": "same 100 ms as it is for a 1-Mbps link. To appreciate the significance of ever-increasing bandwidth in the face of fixed"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 788,
+     "content_sha256": "03538c64d37b306636e7e80743f753c47a5879824d8fafa522911cf56319a62e",
+     "preview": "s to be transmitted across a 1-Mbps network, while it looks like a single packet on a 1-Gbps network. To help drive this"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "67ef5023ef489dfe915ddb697c34699228e0d4df618bb3329a748691078abb4e",
+     "preview": "cy, rather than throughput, starts to dominate our thinking about network design. Perhaps the best way to understand the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s4-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 713,
+     "content_sha256": "83a00472b46e307bbffccab1c2c8ccffb3a8a7a23fa7b83c7d40093fe269d046",
+     "preview": "on where a user wants to fetch a 1-MB file across a 1-Gbps link with a round-trip time of 100 ms. This includes both the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "2e6e5165029628e182b458c68b14ebcf4c24ff2d5474d791286b5402dcb01111",
+     "preview": "The discussion in this section has taken a network-centric view of performance; that is, we have talked in terms of what"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "92e68a448f709387a78b04b6004c6a00dca366923bcb10aac2d1c06fca761321",
+     "preview": "hat is one quarter the size of a standard TV screen; that is, it has a resolution of 352 by 240 pixels. If each pixel is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "4a71482f3c1c25d3dd8e35dc91edfa7ccf9112cef41248fb503b7d206f5f9c44",
+     "preview": "acent frames in a video stream is often small, it is possible to compress the video by transmitting only the differences"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "6b691fe9bf48396c91a68d666bb0495d579f6cfc7ad9df182fbd2340f5bf8689",
+     "preview": "ideo application can be compressed down to the point that it needs only 2 Mbps, on average. If it transmits 1 megabit in"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "655ac31f63d348db392a481c020c1b20c45489dd2163d1c0b1f8fbe64e772b5d",
+     "preview": "maintained for some period of time. Alternatively, it could be described as the number of bytes that can be sent at the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "44b0b25aa1767c83e335c6ba7443c33f8f07b6762c6d006d8f0fb34e624c1ec9",
+     "preview": "elay, it sometimes doesn\u2019t matter so much whether the one-way latency of the network is 100 ms or 500 ms as how much the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "1fee3cd9f7b21dddbc5e79aef545cb4c5a9829203ba3f2c1d2966e644afbf092",
+     "preview": "nced by the sequence of packets must have also been variable, and the network is said to have introduced jitter into the"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-performance-s5-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 771,
+     "content_sha256": "2d3df3961763689ef98fad20d8397f1d3680e4f5c6e0eb7da26e9c3a4658ba03",
+     "preview": "f a frame arrives early, then it can simply be saved by the receiver until it is time to display it. Unfortunately, if a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s1-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 691,
+     "content_sha256": "48d4a77a440c8a73aec44d5a0f3870ee601cb772be286eec7d3b9eaf749bcaec",
+     "preview": "We introduce the concepts of cryptography-based security step by step. The first step is the cryptographic algorithms\u2014ci"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 789,
+     "content_sha256": "e35c1bd2c314b1e4e7fd840575a970a7debdcdec93897a46694ef1a322fbe178",
+     "preview": "Encryption transforms a message in such a way that it becomes unintelligible to any party that does not have the secret "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "520903bbdc80a0782a7299f116b2f75e7cad63b34781ad851aa2b6a38aa93d9d",
+     "preview": "onding decryption function is called a cipher. Cryptographers have been led to the principle, first stated in 1883, that"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "c6a1574a0e4f424d0cb08a7f47166b0086e3a62d2717dfb40ad1925313f0609a",
+     "preview": "lot of work to develop a new cipher. Also, one of the best ways to know that a cipher is secure is to use it for a long "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "1fafe5bf6fd34a0edaa1a58cdf8b4a1e11160430338e5dd426d3d46ecf394b9b",
+     "preview": "and the amount she can read if she succeeds. The basic requirement for an encryption algorithm is that it turn plaintext"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "854116f26a5cf4e58a8da54cfd3cf31302bf85fa777121eb29f7d8a86ea01055",
+     "preview": "many other letters and common letter combinations can also be predicted. This information can greatly simplify the task "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 792,
+     "content_sha256": "c50e24065db884af5c16956da3857025227ed787e9f9b4037528a2c81b3ed4ed",
+     "preview": "ent the attacker from deducing the key even when the individual knows both the plaintext and the ciphertext. This leaves"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "8751b7880fe167fd6ade0e29b4676468c176919b1366be1bd26abe9fa88d9423",
+     "preview": "tionally impractical by choosing a sufficiently large key space and by making the operation of checking a key reasonably"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "ac956a1582570133435eb23b068b8bcc297857b1893361f472fb1493cf6a4edf",
+     "preview": "re block ciphers; they are defined to take as input a plaintext block of a certain fixed size, typically 64 to 128 bits."
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s2-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 731,
+     "content_sha256": "6caa6fd92dbfdf238747922a934c95458d234437345df858d11bd7ffd8358d37",
+     "preview": "ommon mode of operation is cipher block chaining (CBC), in which each plaintext block is XORed with the previous block\u2019s"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "8a51b7ac95ece709890d1f0023451d74695d2b43af2dd0bc936a00fe20e4ee9a",
+     "preview": "In a secret-key cipher, both participants in a communication share the same key.\\ [#]_ In other words, if a message is e"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "a6ed37c4748edab2fd10b599f80cfe2e77da88087a6f8a7b6054fc1e51e14af2",
+     "preview": "the parties involved in a secure communication since that is the term we have been using throughout the book to identify"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "9d012963dfb26d4401021092f14da726c73cab37843300e5f12df9f0a56a0eaf",
+     "preview": "ave 64 bits in total; the last bit of every byte is a parity bit). As noted above, you would, on average, have to search"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "cec2b3d061e0bead69b7c3337ea12d4ea937e427deb5324f65827698da3b53bd",
+     "preview": "for legacy systems. NIST also standardized the cipher Triple DES (3DES), which leverages the cryptanalysis resistance of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "0fd3a65bcbbc76fb33441d798bf6e7fc6bd4b34b2a49034bc0e172a6574582a8",
+     "preview": "te with legacy DES systems. If a legacy DES system uses a single key, then a 3DES system can perform the same encryption"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s3-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 606,
+     "content_sha256": "b77915679d1df1044e84ce789cafb4dfa98c33d37900c2863cf7dd7f519dc757",
+     "preview": "yption Standard (AES) standard issued by NIST. The cipher underlying AES (with a few minor modifications) was originally"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "bab2d2f16d0b2a93e6eaf8b4c8e77c6e119f7a010f4480f2bda06c248635822a",
+     "preview": "An alternative to secret-key ciphers is public-key ciphers. Instead of a single key shared by two participants, a public"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 789,
+     "content_sha256": "e5d3b354f8179eeb49cd02a453d2da768e62c537aad154985a05ab69d4e9cbb4",
+     "preview": "key and send an encrypted message to the owner of the keys, and only the owner has the private key necessary to decrypt "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 791,
+     "content_sha256": "30609ae7c7f6bcbf7d0091f651d742ea25e26a467fe2888e5f170ce85730ece2",
+     "preview": "participant holds the same (symmetric) key that either one can use to encrypt or decrypt messages in either direction. A"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "2e136b0338ca595405979ae4f87f57f32e5c2a8a6a13bffad777c8595180ea73",
+     "preview": "ed, for two-way confidentiality between two participants, each participant needs its own pair of keys, and each encrypts"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "8b51fe31e5c64d7a8109c26aeb49245ec17042ad21939ee6c79e3378589f3aa2",
+     "preview": "ncryption. Exactly how this operation is used to provide authentication is the topic of a later section. As we will see,"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "01b389b7f1827023a8254d2428e01e981481e5df170d5e75d10f5b4c8ef1f5b0",
+     "preview": "n public-key cipher is RSA, named after its inventors: Rivest, Shamir, and Adleman. RSA relies on the high computational"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 748,
+     "content_sha256": "82b30169bc4117973aaf2f6524dd9266911b264be59ef77bcb177dae981beee3",
+     "preview": "arching the key space. Another public-key cipher is ElGamal. Like RSA, it relies on a mathematical problem, the discrete"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "f0c9696f4952675d971239fbb51e2ab674564616891dc76840ce4b0a1407c6ed",
+     "preview": "Encryption alone does not provide data integrity. For example, just randomly modifying a ciphertext message could turn i"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c10",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "5d85c0614473e30a7f6f2a2d6e368c8ab35e3e1564580cb4faa88e4f7e6f4ed4",
+     "preview": "Any public-key cipher can be used for digital signatures. Digital Signature Standard (DSS) is a digital signature format"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c11",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "7b7f6235dd68ecd22d54e7ecee640db577709f05d06c5140c9c5d71a1cc17498",
+     "preview": "e calculated message authentication code to the plaintext message. The receiver recomputes the authentication code using"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c12",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 792,
+     "content_sha256": "736ad5fef8dbef7aa51a4090e42cc8dfe3b9910b3b61c82b1902ca6c9328ac3b",
+     "preview": "e hash function, K is the key, and opad (output pad) and ipad (input pad) are well-known strings that are XORed (\u2295) with"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c13",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "a6c9a9c8e2720a8eb1d74790a73a4af2632781ce3691ee165c74d08b19e4a4a1",
+     "preview": "ain by XORing the key with a string and using that as the first block fed to the hash). The two passes of the keyed-hash"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c14",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "74e9ab60dd6c1838276afee119b107f18348f39bffcfdbd08baa3a38bd02286d",
+     "preview": "the authenticator in the encryption, and it increases security. In recent years, the idea of using a single algorithm to"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c15",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 317,
+     "content_sha256": "9d698f31c89dee6dfbeee12a26dea92415d7e6cdaf70d983c252c1fd51b364c6",
+     "preview": "xt and authentication codes using a combination of ciphers and hash functions. Although authenticators may seem to solve"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "4531806285744b01234a70d95f3042924cb6efffadbef02d3b887c7dcb1f0a1a",
+     "preview": "of a message. We will see how authenticators can be used in protocols. For now, we focus on the algorithms that produce "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "20947b0e9222c8261b59439c64b166f81ed0a36ec2d7510183cc2eaac26990f5",
+     "preview": "alleged sender of the message; for example, the secret could be a key, and the proof could be some value encrypted using"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "3cf8b4575c16350f4a635c5b6e5bf30a90c869530e45f37462b8c6855305855d",
+     "preview": "ge, as with cipher algorithms. A cryptographic hash function (also known as a cryptographic checksum) is a function that"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "835b7d1f6314690879f074a49ca170c8cc74cfa989eb5aba6fd78ad96ff90265",
+     "preview": "f possible message digests, there will be different input messages that produce the same message digest, like collisions"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "5fcc6ed30fc8f95a0a70dde01e57bb016a25dbf0464cd931f25722864789eb06",
+     "preview": "ectly. An adversary could, however, obtain the plaintext original message and its encrypted digest by eavesdropping. The"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "22895eed9763ec2287ca5b0951b383bb2830669a6786c93193ab18828bcdc8ac",
+     "preview": "randomly distributed. For example, if digests are 128 bits long and randomly distributed, then you would need to try 2\\ "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c8",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "725baf74bf42a6ae3fc7a314ef02c9f35f783fcd8728d446202390385014b02c",
+     "preview": "t is the basis of the \u201cbirthday attack\u201d\u2014see the exercises for more details. There have been several common cryptographic"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s5-c9",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "dd0206ae931f52a69ab3ca1fef7f05a89ba32b8dfb396881be3a5f312a5a4439",
+     "preview": "and the receiver\u2014or anyone else\u2014could decrypt the digest using the sender\u2019s public key. A digest encrypted with a public"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s1-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "d6cc6e9a148dc662c2f4aefe3cd6a44ae10cbe0c4f3361d53b9d7b2f488b2dc3",
+     "preview": "To use ciphers and authenticators, the communicating participants need to know what keys to use. In the case of a secret"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s1-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "5adb2be1475c6918d07daae7f914207a8fa91b8b1cb5a71650afa72ea4f321c5",
+     "preview": "y to use by means of a protocol\u2014a session key establishment protocol. A session key establishment protocol needs its own"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s1-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 572,
+     "content_sha256": "c546758400dcb7894fdd90cc32fbdabe1cf4a13596b1093999277bc81c45a842",
+     "preview": "e for encrypting entire messages for confidentiality. This section explains how predistributed keys are distributed, and"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "814532ca5b0b719adfacda7a704260dba68e90bf7ce8ca778ec59d07ba0da2eb",
+     "preview": "The algorithms to generate a matched pair of public and private keys are publicly known, and software that does it is wi"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "a89380fe9d04e84c33b4126fb575c97e0e3bc932c5f88386f04962ff10e01743",
+     "preview": "what key belongs to whom\u2014is called a Public Key Infrastructure (PKI). A PKI starts with the ability to verify identities"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "6314108277ba46661ab0d9181323c21dd54fe6816b761f89f60b8af83dd94f4d",
+     "preview": "r could configure Bob with Alice\u2019s public key. Establishing keys out of band doesn\u2019t sound like it would scale well, but"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 793,
+     "content_sha256": "584252c2d99818788e8ae93c507c362e051ba2f344ce6798a8844bf1e9c46f21",
+     "preview": "append a cryptographic hash of it that has been encrypted using his private key.) Since you trust Bob to tell the truth,"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "b43acc66897c85c41aa02884e086664083ab24878044131d02f95adfb0144fab",
+     "preview": "copy of the certificate, perhaps directly from Alice\u2014as long as they trust Bob and know his public key. You can see how "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 791,
+     "content_sha256": "f487babbbb5439581910513cbb73620f4fffc79702a9e6803b55d96acefc8d81",
+     "preview": "ertified - The public key of the entity being certified - The identity of the signer - The digital signature - A digital"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s2-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 233,
+     "content_sha256": "1933e3acc9055df0b111b9dd8e719c2f592168ae7d7c11f3d32c10fbd8f46fa6",
+     "preview": "ed name space for the identities being certified; for example, certificates are often issued for email addresses and DNS"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "dd7e0f8d68c51c0fbf222d27311c9ae9aa7e0afa6de5e0fc91d9815360423df8",
+     "preview": "In this model of trust, trust is binary; you either trust someone completely or not at all. Together with certificates, "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "ab90935f0884bbd484a3bdd01af39ca2a51b3f9b746a2a54967d2b9e32881a9f",
+     "preview": "icate authority (CA) is an entity claimed (by someone) to be trustworthy for verifying identities and issuing public key"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "5ed6f54ea3fbf367b26e3018423e3482b5df4fbe4d0fd4f860e82155a1712f75",
+     "preview": "d know that it will be sufficient to build a chain of trust for that participant. There are some significant issues with"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "31d3ce710c02155feedc91d27f9ccc98f9e6c7e2737906dd64b0650a512ccf7c",
+     "preview": "r CA might be willing to sell certificates to anyone who asks, without verifying their identity. This problem gets worse"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 379,
+     "content_sha256": "81cb6abdaa281ee59ea9d459e931292b2d7fe54dfeb0430d5232ad16cc7d0876",
+     "preview": "trusted. These certificates are accepted by Secure Socket Layer (SSL)/Transport Layer Security (TLS), the protocol most "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "a5eae707a2764cbfdfd715c1aa2e58e6ae768311735abd916a3dfffdc9f92921",
+     "preview": "An alternative model of trust is the web of trust exemplified by Pretty Good Privacy (PGP), which is further discussed i"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "0b5013391636ccaa996d7dd8515e77a8d2d8054936374875fa9d86b0727e493d",
+     "preview": "several certificates attesting to the same key binding before he is willing to trust it. For example, suppose you have a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s4-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "5a826e6447ebabcc258a4cc16cba5401491c6fc19b4ac7f1d11d237c1c482319",
+     "preview": "ierarchical structure of CAs. To quote Phil Zimmerman, the developer of PGP, \u201cPGP is for people who prefer to pack their"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s4-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 210,
+     "content_sha256": "fcaba332e02100b33348f695941cfedc1baf1a91427b53fb77a042712790f68d",
+     "preview": "n use to distribute their public keys. - Collect certificates from other individuals whom he trusts enough to sign keys."
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 791,
+     "content_sha256": "9432e3bde215ee27531f92b7522ce028f7b6c6ae169a10e1f3037a30baa53be5",
+     "preview": "One issue that arises with certificates is how to revoke, or undo, a certificate. Why is this important? Suppose that yo"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "717ec97d1cfceb314c070b07da99f0c96516a01e55613fa87b49f7f49314665b",
+     "preview": "u. The basic solution to the problem is simple enough. Each CA can issue a certificate revocation list (CRL), which is a"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 311,
+     "content_sha256": "3423bd983cc65e5a432803c8adfb91e7a7a7e7ddd56ec0908ce73015c46ab535",
+     "preview": "py of the revoked certificate might be used. For this reason, it is common to attach an expiration date to a certificate"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s6-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 791,
+     "content_sha256": "389630fe4baca40a41eb0f0dd6a510691540dbb9ff0d65a950bd2231d071afc7",
+     "preview": "If Alice wants to use a secret-key cipher to communicate with Bob, she can\u2019t just pick a key and send it to him because,"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s6-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "3080423590a3e1d0e5832f06a425311a7c9912081c9b11c0c80345236a0fc9bc",
+     "preview": "summary, there are a lot more keys to distribute, and you can\u2019t use certificates that everyone can read. The most common"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s6-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 230,
+     "content_sha256": "1c2f98485279c8e07cf2584898203af9469ce3fb44bd139046b8c7494bd35cce",
+     "preview": "e directly using their session key. Kerberos is a widely used system based on this approach. We describe Kerberos (which"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "8dd83b226954c64fd19bce6d138d3f4431f106b971612ed15de5a54089e062e4",
+     "preview": "Another approach to establishing a shared secret key is to use the Diffie-Hellman key exchange protocol, which works wit"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "5f611d04618966f05af28bc7bc246b46929a74d8c2cfc9eceb061fdcfdcaab16",
+     "preview": "Psec) architecture. The Diffie-Hellman protocol has two parameters, p and g, both of which are public and may be used by"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 792,
+     "content_sha256": "b9a831b252ceb2d3403951d52b4939058827de72fedb413c91c57bbac215ad6f",
+     "preview": "g since: Suppose Alice and Bob want to agree on a shared secret key. Alice and Bob, and everyone else, already know the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "50ab3efb229ba1035ee76a0dfb28fd864722950098d3947d4b4c864f710402bd",
+     "preview": "p, g, and the two public values g^a \\bmod p and g^b \\bmod p. If only the eavesdropper could determine a or b, she could "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 799,
+     "content_sha256": "b5463f19aa1ed5ad7416d96e4123428424a71bc00ddfa09b8825a032679b5136",
+     "preview": "r (2^a \\bmod 5). Both Alice and Bob now agree that the secret key is 1. There is the problem of Diffie-Hellman\u2019s lack of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "e1348e84cbf69f3c04e3e5ac251540936d0203e76592411f6b68676d7c6787f8",
+     "preview": "f Diffie-Hellman sometimes called fixed Diffie-Hellman supports authentication of one or both participants. It relies on"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s7-c7",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 380,
+     "content_sha256": "e20d5a46cd97f2a270adbb8e7f8dc8903046441aef22353ceac0b8f893c86e9f",
+     "preview": "eters, they can authenticate each other. If just one has a certificate, then just that one can be authenticated. This is"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "7530c68e3b9cc87561360e6f9247895d86b917354ff0353b97a5614aa8dd92be",
+     "preview": "To understand the design goals and requirements for the Transport Layer Security (TLS) standard and the Secure Socket La"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 794,
+     "content_sha256": "543c72d3dd18819836b1246faf06338a014d7911e2e6baaaf529d21ad791c194",
+     "preview": "ubsequently used to make unauthorized purchases. You might also worry about the details of a transaction being modified,"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "2ac82130e63f3ffbb0fba45f0857dd6d4301c56e01677525f127a490a10531e6",
+     "preview": "Web transactions (i.e., those using HTTP) and instead built a general-purpose protocol that sits between an application "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "9e1b6bd76155c17e3b1b5e7689910c0b81fe76ddd67e1a06f209be2eab9e4e4d",
+     "preview": "(reliability, flow control, congestion control, etc.) are also provided to the application. This arrangement of protocol"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 358,
+     "content_sha256": "5b9330c79ca1d4304d600d96334daec7aa013afc4ac32cb29726999728c17e84",
+     "preview": "L/TLS are available, it is more common for an implementation to be bundled with applications that need it, primarily web"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "0a09c7db7e6b45d9a12df0da1e603f8e62752f58c8323bea36d8581e770482a4",
+     "preview": "A pair of TLS participants negotiate at runtime which cryptography to use. The participants negotiate a choice of: - Dat"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "2df8a3ba0ac9b5ff51034683985f5672817a26d8c8836d67101570f4eb7f9cfd",
+     "preview": "on the data. In TLS, the confidentiality cipher uses two keys, one for each direction, and similarly two initialization "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 786,
+     "content_sha256": "0a95b73aa88e50572439a63d369d92d22fda3152072c7db3a730c49c7d255ff9",
+     "preview": "by TLS\u2019s record protocol.) The handshake protocol is at heart a session key establishment protocol, with a master secret"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "2399b2de085b8c2d2f771cc16b2b5bef9740891f002022083717debd62329316",
+     "preview": "tocol. the figure shows the handshake protocol at a high level. The client initially sends a list of the combinations of"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 798,
+     "content_sha256": "bc39d978a7249f8659a655ab8cb989c4bba359e57640a8a08bbb6ff49e562c50",
+     "preview": "f Diffie-Hellman parameters. If the server requires authentication of the client, it sends a separate message indicating"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 310,
+     "content_sha256": "e04b1629c92bd5ee6ee4a3921f6fbfaad9b519b98e3712f6bda086673b8c957f",
+     "preview": "to which the server responds with a similar message. This enables them to detect any discrepancies between the handshake"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c1",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 796,
+     "content_sha256": "2ec3c18e5593a1d7616ab867abdf59df21e66032683ac1ebbcf2367db8f1f04a",
+     "preview": "Within a session established by the handshake protocol, TLS\u2019s record protocol adds confidentiality and integrity to the "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c2",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 789,
+     "content_sha256": "5aba41fba717d6e8ae465b8cb6dde76e42e57754b685233501d668c6cec9f7f4",
+     "preview": "ng them even harder to break. Furthermore, each record protocol message is assigned a sequence number, which is included"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c3",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "5c72ee80b7811b107fa9d0e978f9b335cfb46a8e4be1836bcc0139ae3cbc4f1e",
+     "preview": "mplicit sequence number in order. Another interesting feature of the TLS protocol is the ability to resume a session. To"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c4",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 795,
+     "content_sha256": "1cd3d0a9ada078ee754385794012f3840540d677eed9be6d1075846d0e6fff1f",
+     "preview": "start the TLS handshake protocol, taking at least another two round-trip times (and consuming some amount of processing "
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c5",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 797,
+     "content_sha256": "4b9f3b34278c75daf025ac1aa1d57db8df8138bb29af0fe3cf63cb3247fcd75a",
+     "preview": "was originally created, then the server can reply to the client with an indication of success, and data transmission can"
+    },
+    {
+     "id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c6",
+     "document_id": "doc-net-pd-sa-v2-b1b7ba1ae2",
+     "chars": 572,
+     "content_sha256": "f2d2fc0949d6a4d32a5a88ad2cb1be6b74b22ee7d2b439e403038672726a26f1",
+     "preview": "use optimizing HTTP mitigated the value of session resumption in TLS (plus the realization that reusing the same session"
+    }
+   ],
+   "links": [
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c1",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.852769
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c4",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.877406
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s1-c4",
+     "concept_id": "net-tcp-connection",
+     "score": 0.803638
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c1",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.85069
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c1",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.820892
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c5",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.848213
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c5",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.787191
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c8",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.858375
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s2-c8",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.805067
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c7",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.858983
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c7",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.78762
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s3-c8",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.859262
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c1",
+     "concept_id": "net-tcp-connection",
+     "score": 0.804285
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c2",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.767614
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-congestion-tcpcc-s4-c3",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.76167
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c2",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.773578
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s1-c3",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.777408
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s2-c2",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.762853
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-direct-reliable-s7-c3",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.797984
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c1",
+     "concept_id": "net-udp-transport",
+     "score": 0.808138
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c2",
+     "concept_id": "net-udp-transport",
+     "score": 0.752881
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c3",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.861318
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s1-c3",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.787559
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s13-c2",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.803571
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s15-c1",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.776348
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s15-c1",
+     "concept_id": "net-tcp-connection",
+     "score": 0.808582
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s17-c1",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.772947
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s17-c2",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.768064
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c4",
+     "concept_id": "net-tcp-connection",
+     "score": 0.808846
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s3-c5",
+     "concept_id": "net-tcp-connection",
+     "score": 0.835198
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s5-c1",
+     "concept_id": "net-tcp-connection",
+     "score": 0.827181
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c2",
+     "concept_id": "net-tcp-connection",
+     "score": 0.801264
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s6-c4",
+     "concept_id": "net-tcp-connection",
+     "score": 0.822562
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-tcp-s7-c1",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.843321
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c1",
+     "concept_id": "net-udp-transport",
+     "score": 0.754613
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c2",
+     "concept_id": "net-udp-transport",
+     "score": 0.755809
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c3",
+     "concept_id": "net-udp-transport",
+     "score": 0.756784
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c7",
+     "concept_id": "net-udp-transport",
+     "score": 0.7658
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-e2e-udp-s1-c8",
+     "concept_id": "net-udp-transport",
+     "score": 0.756109
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s1-c2",
+     "concept_id": "net-layering",
+     "score": 0.82301
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c13",
+     "concept_id": "net-layering",
+     "score": 0.812729
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c5",
+     "concept_id": "net-layering",
+     "score": 0.814436
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c6",
+     "concept_id": "net-application-protocols",
+     "score": 0.829604
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s2-c7",
+     "concept_id": "net-application-protocols",
+     "score": 0.794269
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c3",
+     "concept_id": "net-application-protocols",
+     "score": 0.830717
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s5-c4",
+     "concept_id": "net-application-protocols",
+     "score": 0.796989
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c1",
+     "concept_id": "net-layering",
+     "score": 0.818111
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c2",
+     "concept_id": "net-layering",
+     "score": 0.859073
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c3",
+     "concept_id": "net-udp-transport",
+     "score": 0.792307
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c4",
+     "concept_id": "net-application-protocols",
+     "score": 0.839333
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c5",
+     "concept_id": "net-application-protocols",
+     "score": 0.803547
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c5",
+     "concept_id": "net-layering",
+     "score": 0.833381
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c6",
+     "concept_id": "net-layering",
+     "score": 0.844246
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c7",
+     "concept_id": "net-application-protocols",
+     "score": 0.807881
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-foundation-architecture-s6-c7",
+     "concept_id": "net-layering",
+     "score": 0.84262
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c5",
+     "concept_id": "net-network-security",
+     "score": 0.788792
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-crypto-s4-c7",
+     "concept_id": "net-network-security",
+     "score": 0.763208
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-key-distro-s3-c5",
+     "concept_id": "net-network-security",
+     "score": 0.771621
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c3",
+     "concept_id": "net-application-protocols",
+     "score": 0.793478
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s4-c5",
+     "concept_id": "net-network-security",
+     "score": 0.836694
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c1",
+     "concept_id": "net-network-security",
+     "score": 0.766135
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c2",
+     "concept_id": "net-network-security",
+     "score": 0.789731
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s5-c3",
+     "concept_id": "net-network-security",
+     "score": 0.782865
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "doc-net-pd-sa-v2-b1b7ba1ae2-security-systems-s6-c1",
+     "concept_id": "net-network-security",
+     "score": 0.772164
+    }
+   ],
+   "links_per_concept": {
+    "net-application-protocols": 8,
+    "net-layering": 8,
+    "net-network-security": 8,
+    "net-reliable-transfer": 8,
+    "net-tcp-congestion": 8,
+    "net-tcp-connection": 8,
+    "net-tcp-flow-control": 8,
+    "net-udp-transport": 8
+   }
+  },
+  "vector_indexes": [
+   {
+    "name": "concept_embedding",
+    "labelsOrTypes": [
+     "Concept"
+    ],
+    "properties": [
+     "embedding"
+    ],
+    "state": "ONLINE",
+    "options": "{'indexConfig': {'vector.dimensions': 384, 'vector.default_search_expansion_factor': 3.0, 'vector.hnsw.m': 16, 'vector.quantization.type': 'BINARY', 'vector.similarity_function': 'COSINE', 'vector.hnsw.ef_construction': 100}}"
+   },
+   {
+    "name": "pdf_chunk_embedding",
+    "labelsOrTypes": [
+     "PDFChunk"
+    ],
+    "properties": [
+     "embedding"
+    ],
+    "state": "ONLINE",
+    "options": "{'indexConfig': {'vector.dimensions': 384, 'vector.default_search_expansion_factor': 3.0, 'vector.hnsw.m': 16, 'vector.quantization.type': 'BINARY', 'vector.similarity_function': 'COSINE', 'vector.hnsw.ef_construction': 100}}"
+   }
+  ],
+  "cosine_probe": {
+   "function": {
+    "same": 1.0,
+    "orthogonal": 0.5,
+    "opposite": 0.0,
+    "cos_0_6": 0.800000011920929
+   },
+   "index": {
+    "anchor_chunk": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c1",
+    "k": 5,
+    "pairs": [
+     {
+      "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c1",
+      "index_score": 1.0,
+      "client_cos": 1.0,
+      "client_one_plus_cos_over_2": 1.0
+     },
+     {
+      "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c2",
+      "index_score": 0.897991418838501,
+      "client_cos": 0.7959827739896987,
+      "client_one_plus_cos_over_2": 0.8979913869948494
+     },
+     {
+      "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c3",
+      "index_score": 0.8495501279830933,
+      "client_cos": 0.6991003305689578,
+      "client_one_plus_cos_over_2": 0.8495501652844789
+     },
+     {
+      "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c5",
+      "index_score": 0.8112773895263672,
+      "client_cos": 0.6225547226003119,
+      "client_one_plus_cos_over_2": 0.8112773613001559
+     },
+     {
+      "id": "doc-net-pd-sa-v2-b1b7ba1ae2-applications-infrastructure-s2-c6",
+      "index_score": 0.8041041493415833,
+      "client_cos": 0.6082083110730654,
+      "client_one_plus_cos_over_2": 0.8041041555365327
+     }
+    ],
+    "max_abs_err_vs_raw_cos": 0.19589583826851786,
+    "max_abs_err_vs_one_plus_cos_over_2": 3.7301385646948404e-08
+   }
+  }
+ }
+}

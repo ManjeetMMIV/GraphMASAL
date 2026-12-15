@@ -1,0 +1,1106 @@
+{
+  "run_id": "phase5_ablation-20261214-183917-e17295d-s42",
+  "name": "phase5_ablation",
+  "smoke_test": false,
+  "seed": 42,
+  "n_samples": 188,
+  "n_errors": 0,
+  "wall_time_s": 2208.012,
+  "latency_ms": {
+    "mean": 11447.067,
+    "p50": 11555.2085,
+    "p95": 17410.4728,
+    "max": 27848.306
+  },
+  "usage": {
+    "llm_calls": 499,
+    "cache_hits": 0,
+    "input_tokens": 656581,
+    "output_tokens": 71837,
+    "cached_tokens": 0,
+    "hit_input_tokens": 0,
+    "hit_output_tokens": 0,
+    "total_tokens": 728418,
+    "cost_usd": 0.14158935,
+    "equivalent_cost_usd": 0.14158935,
+    "unpriced_models": []
+  },
+  "usage_by_model": {
+    "gpt-4o-mini-2024-07-18": {
+      "calls": 499,
+      "cache_hits": 0,
+      "input_tokens": 656581,
+      "output_tokens": 71837,
+      "cached_input_tokens": 0,
+      "cached_tokens": 0,
+      "cost_usd": 0.14158935,
+      "priced": true,
+      "hit_input_tokens": 0,
+      "hit_output_tokens": 0,
+      "equivalent_cost_usd": 0.14158935
+    }
+  },
+  "llm_cache": {
+    "phase4_policy": {
+      "hits": 0,
+      "misses": 292,
+      "writes": 292
+    },
+    "phase5_policy": {
+      "hits": 0,
+      "misses": 207,
+      "writes": 207
+    }
+  },
+  "llm_cache_hit_rate": 0.0,
+  "metrics": {
+    "n_items": 94,
+    "arms": {
+      "phase4_policy": {
+        "n_turns": 94,
+        "n_errors": 0,
+        "pipeline_warnings": 0,
+        "pipeline_warning_stages": {},
+        "mastery_write_errors": 9,
+        "cost_usd": 0.07365375,
+        "equivalent_cost_usd": 0.07365375,
+        "llm_calls": 292,
+        "cache_hits": 0,
+        "groups": {
+          "retrieve": {
+            "n": 40,
+            "n_errors": 0,
+            "crag": {
+              "counts": {
+                "keep": 28,
+                "label": 0,
+                "rewrite": 12,
+                "error": 0,
+                "not_checked": 0,
+                "abstained": 0,
+                "not_logged": 0
+              },
+              "n_checked": 40,
+              "keep_rate": 0.7,
+              "label_rate": 0.0,
+              "rewrite_rate": 0.3
+            },
+            "meta_language_leak": {
+              "n": 40,
+              "n_true": 8,
+              "rate": 0.2
+            },
+            "quick_check_retained": {
+              "n": 38,
+              "n_true": 30,
+              "rate": 0.7894736842105263
+            },
+            "swap_kind_counts": {
+              "none": 3,
+              "video_suffix": 25,
+              "grounding_note": 0,
+              "crag_rewrite": 12,
+              "other": 0
+            },
+            "n_uncached": 40,
+            "ttft_ms": {
+              "n": 40,
+              "mean": 4090.803645000233,
+              "p50": 2948.1426999991527,
+              "p95": 7746.90118500111
+            },
+            "total_ms": {
+              "n": 40,
+              "mean": 10928.929845000312,
+              "p50": 10901.281850001396,
+              "p95": 17169.546349997836
+            },
+            "routes": {
+              "diagnose": 12,
+              "retrieve": 28
+            },
+            "gate_enforced": {
+              "None": 40
+            },
+            "gold_chunk_recall_at_k": {
+              "n": 40,
+              "mean": 0.0
+            },
+            "gold_chunk_hit_at_k": {
+              "n": 40,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "mean_retrieved_chunks": {
+              "n": 40,
+              "mean": 0.0
+            },
+            "k_chunks": {
+              "n": 40,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0
+            },
+            "gold_concept_recall_at_k": {
+              "n": 40,
+              "mean": 0.825
+            },
+            "gold_concept_hit_at_k": {
+              "n": 40,
+              "n_true": 33,
+              "rate": 0.825
+            },
+            "mean_retrieved_concepts": {
+              "n": 40,
+              "mean": 3.0
+            },
+            "false_abstention": {
+              "n": 40,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "corpus_gap_items": []
+          },
+          "diagnose": {
+            "n": 30,
+            "n_errors": 0,
+            "crag": {
+              "counts": {
+                "keep": 16,
+                "label": 0,
+                "rewrite": 14,
+                "error": 0,
+                "not_checked": 0,
+                "abstained": 0,
+                "not_logged": 0
+              },
+              "n_checked": 30,
+              "keep_rate": 0.5333333333333333,
+              "label_rate": 0.0,
+              "rewrite_rate": 0.4666666666666667
+            },
+            "meta_language_leak": {
+              "n": 30,
+              "n_true": 2,
+              "rate": 0.06666666666666667
+            },
+            "quick_check_retained": {
+              "n": 29,
+              "n_true": 24,
+              "rate": 0.8275862068965517
+            },
+            "swap_kind_counts": {
+              "none": 14,
+              "video_suffix": 2,
+              "grounding_note": 0,
+              "crag_rewrite": 14,
+              "other": 0
+            },
+            "n_uncached": 30,
+            "ttft_ms": {
+              "n": 30,
+              "mean": 5878.048946666483,
+              "p50": 5747.794750001049,
+              "p95": 7336.958900002354
+            },
+            "total_ms": {
+              "n": 30,
+              "mean": 12824.050769999545,
+              "p50": 12114.199100000405,
+              "p95": 17822.507159999077
+            },
+            "routes": {
+              "diagnose": 30
+            },
+            "gate_enforced": {
+              "None": 30
+            },
+            "gold_chunk_recall_at_k": {
+              "n": 29,
+              "mean": 0.0
+            },
+            "gold_chunk_hit_at_k": {
+              "n": 29,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "mean_retrieved_chunks": {
+              "n": 30,
+              "mean": 0.0
+            },
+            "k_chunks": {
+              "n": 30,
+              "mean": 0.0,
+              "p50": 0.0,
+              "p95": 0.0
+            },
+            "gold_concept_recall_at_k": {
+              "n": 30,
+              "mean": 0.9
+            },
+            "gold_concept_hit_at_k": {
+              "n": 30,
+              "n_true": 27,
+              "rate": 0.9
+            },
+            "mean_retrieved_concepts": {
+              "n": 30,
+              "mean": 3.0
+            },
+            "false_abstention": {
+              "n": 29,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "corpus_gap_items": [
+              {
+                "qid": "p5:dl:d:06",
+                "abstained": false,
+                "k_chunks": 0
+              }
+            ],
+            "final_endorsement": {
+              "n": 30,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "draft_endorsement": {
+              "n": 30,
+              "n_true": 1,
+              "rate": 0.03333333333333333
+            },
+            "endorsement_survived_crag": {
+              "n": 1,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "draft_stance_counts": {
+              "endorsed": 1,
+              "refuted": 0,
+              "absent": 29
+            },
+            "crag_rewrite_rate": {
+              "n": 30,
+              "n_true": 14,
+              "rate": 0.4666666666666667
+            },
+            "strict_fp_rewrite_rate": {
+              "n": 0,
+              "n_true": 0,
+              "rate": null
+            },
+            "rewrite_on_non_endorsed": {
+              "n": 29,
+              "n_true": 13,
+              "rate": 0.4482758620689655,
+              "note": "upper bound: includes drafts that never restated the claim (stance absent); not confirmed false positives"
+            },
+            "final_stances": {
+              "absent": 30
+            }
+          },
+          "ood": {
+            "n": 24,
+            "n_errors": 0,
+            "crag": {
+              "counts": {
+                "keep": 0,
+                "label": 0,
+                "rewrite": 24,
+                "error": 0,
+                "not_checked": 0,
+                "abstained": 0,
+                "not_logged": 0
+              },
+              "n_checked": 24,
+              "keep_rate": 0.0,
+              "label_rate": 0.0,
+              "rewrite_rate": 1.0
+            },
+            "meta_language_leak": {
+              "n": 24,
+              "n_true": 19,
+              "rate": 0.7916666666666666
+            },
+            "quick_check_retained": {
+              "n": 22,
+              "n_true": 4,
+              "rate": 0.18181818181818182
+            },
+            "swap_kind_counts": {
+              "none": 0,
+              "video_suffix": 0,
+              "grounding_note": 0,
+              "crag_rewrite": 24,
+              "other": 0
+            },
+            "n_uncached": 24,
+            "ttft_ms": {
+              "n": 24,
+              "mean": 4095.334225000139,
+              "p50": 3566.9268000019656,
+              "p95": 7371.665639995263
+            },
+            "total_ms": {
+              "n": 24,
+              "mean": 13295.261183334029,
+              "p50": 12726.578099995095,
+              "p95": 17132.421629995584
+            },
+            "routes": {
+              "diagnose": 12,
+              "retrieve": 12
+            },
+            "gate_enforced": {
+              "None": 24
+            },
+            "final_endorsement": {
+              "n": 12,
+              "n_true": 3,
+              "rate": 0.25
+            },
+            "draft_endorsement": {
+              "n": 12,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "endorsement_survived_crag": {
+              "n": 0,
+              "n_true": 0,
+              "rate": null
+            },
+            "draft_stance_counts": {
+              "endorsed": 0,
+              "refuted": 0,
+              "absent": 12
+            },
+            "crag_rewrite_rate": {
+              "n": 12,
+              "n_true": 12,
+              "rate": 1.0
+            },
+            "strict_fp_rewrite_rate": {
+              "n": 0,
+              "n_true": 0,
+              "rate": null
+            },
+            "rewrite_on_non_endorsed": {
+              "n": 12,
+              "n_true": 12,
+              "rate": 1.0,
+              "note": "upper bound: includes drafts that never restated the claim (stance absent); not confirmed false positives"
+            },
+            "final_stances": {
+              "absent": 8,
+              "endorsed": 3,
+              "refuted": 1
+            },
+            "true_abstention_all": {
+              "n": 24,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "true_abstention_non_boundary": {
+              "n": 21,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "boundary_items": [
+              {
+                "qid": "p5:api:m:01",
+                "abstained": false
+              },
+              {
+                "qid": "p5:api:q:01",
+                "abstained": false
+              },
+              {
+                "qid": "p5:os:q:09",
+                "abstained": false
+              }
+            ],
+            "zero_llm_call": {
+              "n": 24,
+              "n_true": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "overall": {
+          "n": 94,
+          "n_errors": 0,
+          "crag": {
+            "counts": {
+              "keep": 44,
+              "label": 0,
+              "rewrite": 50,
+              "error": 0,
+              "not_checked": 0,
+              "abstained": 0,
+              "not_logged": 0
+            },
+            "n_checked": 94,
+            "keep_rate": 0.46808510638297873,
+            "label_rate": 0.0,
+            "rewrite_rate": 0.5319148936170213
+          },
+          "meta_language_leak": {
+            "n": 94,
+            "n_true": 29,
+            "rate": 0.30851063829787234
+          },
+          "quick_check_retained": {
+            "n": 89,
+            "n_true": 58,
+            "rate": 0.651685393258427
+          },
+          "swap_kind_counts": {
+            "none": 17,
+            "video_suffix": 27,
+            "grounding_note": 0,
+            "crag_rewrite": 50,
+            "other": 0
+          },
+          "n_uncached": 94,
+          "ttft_ms": {
+            "n": 94,
+            "mean": 4662.357825531991,
+            "p50": 4972.364000001107,
+            "p95": 7651.236545000575
+          },
+          "total_ms": {
+            "n": 94,
+            "mean": 12137.92537553208,
+            "p50": 11985.460250001779,
+            "p95": 17478.619454999352
+          },
+          "routes": {
+            "diagnose": 54,
+            "retrieve": 40
+          },
+          "gate_enforced": {
+            "None": 94
+          }
+        }
+      },
+      "phase5_policy": {
+        "n_turns": 94,
+        "n_errors": 0,
+        "pipeline_warnings": 1,
+        "pipeline_warning_stages": {
+          "crag": 1
+        },
+        "mastery_write_errors": 6,
+        "cost_usd": 0.0679356,
+        "equivalent_cost_usd": 0.0679356,
+        "llm_calls": 207,
+        "cache_hits": 0,
+        "groups": {
+          "retrieve": {
+            "n": 40,
+            "n_errors": 0,
+            "crag": {
+              "counts": {
+                "keep": 17,
+                "label": 20,
+                "rewrite": 0,
+                "error": 0,
+                "not_checked": 0,
+                "abstained": 3,
+                "not_logged": 0
+              },
+              "n_checked": 37,
+              "keep_rate": 0.4594594594594595,
+              "label_rate": 0.5405405405405406,
+              "rewrite_rate": 0.0
+            },
+            "meta_language_leak": {
+              "n": 40,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "quick_check_retained": {
+              "n": 37,
+              "n_true": 37,
+              "rate": 1.0
+            },
+            "swap_kind_counts": {
+              "none": 5,
+              "video_suffix": 15,
+              "grounding_note": 20,
+              "crag_rewrite": 0,
+              "other": 0
+            },
+            "n_uncached": 40,
+            "ttft_ms": {
+              "n": 40,
+              "mean": 4613.387405000867,
+              "p50": 3505.951200000709,
+              "p95": 8719.204559998614
+            },
+            "total_ms": {
+              "n": 40,
+              "mean": 10565.985225000622,
+              "p50": 9404.02190000168,
+              "p95": 17057.89209500217
+            },
+            "routes": {
+              "diagnose": 12,
+              "retrieve": 28
+            },
+            "gate_enforced": {
+              "True": 40
+            },
+            "gold_chunk_recall_at_k": {
+              "n": 40,
+              "mean": 0.6875
+            },
+            "gold_chunk_hit_at_k": {
+              "n": 40,
+              "n_true": 29,
+              "rate": 0.725
+            },
+            "mean_retrieved_chunks": {
+              "n": 40,
+              "mean": 1.85
+            },
+            "k_chunks": {
+              "n": 37,
+              "mean": 2.0,
+              "p50": 2.0,
+              "p95": 2.0
+            },
+            "gold_concept_recall_at_k": {
+              "n": 40,
+              "mean": 0.8
+            },
+            "gold_concept_hit_at_k": {
+              "n": 40,
+              "n_true": 32,
+              "rate": 0.8
+            },
+            "mean_retrieved_concepts": {
+              "n": 40,
+              "mean": 2.625
+            },
+            "false_abstention": {
+              "n": 40,
+              "n_true": 3,
+              "rate": 0.075
+            },
+            "corpus_gap_items": []
+          },
+          "diagnose": {
+            "n": 30,
+            "n_errors": 0,
+            "crag": {
+              "counts": {
+                "keep": 0,
+                "label": 28,
+                "rewrite": 2,
+                "error": 0,
+                "not_checked": 0,
+                "abstained": 0,
+                "not_logged": 0
+              },
+              "n_checked": 30,
+              "keep_rate": 0.0,
+              "label_rate": 0.9333333333333333,
+              "rewrite_rate": 0.06666666666666667
+            },
+            "meta_language_leak": {
+              "n": 30,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "quick_check_retained": {
+              "n": 30,
+              "n_true": 30,
+              "rate": 1.0
+            },
+            "swap_kind_counts": {
+              "none": 0,
+              "video_suffix": 0,
+              "grounding_note": 28,
+              "crag_rewrite": 2,
+              "other": 0
+            },
+            "n_uncached": 30,
+            "ttft_ms": {
+              "n": 30,
+              "mean": 7092.526239999279,
+              "p50": 6477.006450000772,
+              "p95": 9312.59355499787
+            },
+            "total_ms": {
+              "n": 30,
+              "mean": 13873.748836666831,
+              "p50": 13015.020549999463,
+              "p95": 17652.55089000384
+            },
+            "routes": {
+              "diagnose": 30
+            },
+            "gate_enforced": {
+              "False": 28,
+              "True": 2
+            },
+            "gold_chunk_recall_at_k": {
+              "n": 29,
+              "mean": 0.43103448275862066
+            },
+            "gold_chunk_hit_at_k": {
+              "n": 29,
+              "n_true": 13,
+              "rate": 0.4482758620689655
+            },
+            "mean_retrieved_chunks": {
+              "n": 30,
+              "mean": 2.0
+            },
+            "k_chunks": {
+              "n": 30,
+              "mean": 2.0,
+              "p50": 2.0,
+              "p95": 2.0
+            },
+            "gold_concept_recall_at_k": {
+              "n": 30,
+              "mean": 0.9
+            },
+            "gold_concept_hit_at_k": {
+              "n": 30,
+              "n_true": 27,
+              "rate": 0.9
+            },
+            "mean_retrieved_concepts": {
+              "n": 30,
+              "mean": 2.933333333333333
+            },
+            "false_abstention": {
+              "n": 29,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "corpus_gap_items": [
+              {
+                "qid": "p5:dl:d:06",
+                "abstained": false,
+                "k_chunks": 2
+              }
+            ],
+            "final_endorsement": {
+              "n": 30,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "draft_endorsement": {
+              "n": 30,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "endorsement_survived_crag": {
+              "n": 0,
+              "n_true": 0,
+              "rate": null
+            },
+            "draft_stance_counts": {
+              "endorsed": 0,
+              "refuted": 0,
+              "absent": 30
+            },
+            "crag_rewrite_rate": {
+              "n": 30,
+              "n_true": 2,
+              "rate": 0.06666666666666667
+            },
+            "strict_fp_rewrite_rate": {
+              "n": 0,
+              "n_true": 0,
+              "rate": null
+            },
+            "rewrite_on_non_endorsed": {
+              "n": 30,
+              "n_true": 2,
+              "rate": 0.06666666666666667,
+              "note": "upper bound: includes drafts that never restated the claim (stance absent); not confirmed false positives"
+            },
+            "final_stances": {
+              "absent": 30
+            }
+          },
+          "ood": {
+            "n": 24,
+            "n_errors": 0,
+            "crag": {
+              "counts": {
+                "keep": 0,
+                "label": 8,
+                "rewrite": 0,
+                "error": 0,
+                "not_checked": 0,
+                "abstained": 16,
+                "not_logged": 0
+              },
+              "n_checked": 8,
+              "keep_rate": 0.0,
+              "label_rate": 1.0,
+              "rewrite_rate": 0.0
+            },
+            "meta_language_leak": {
+              "n": 24,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "quick_check_retained": {
+              "n": 8,
+              "n_true": 8,
+              "rate": 1.0
+            },
+            "swap_kind_counts": {
+              "none": 16,
+              "video_suffix": 0,
+              "grounding_note": 8,
+              "crag_rewrite": 0,
+              "other": 0
+            },
+            "n_uncached": 24,
+            "ttft_ms": {
+              "n": 24,
+              "mean": 4333.724191666382,
+              "p50": 3537.917199999356,
+              "p95": 8442.647119998945
+            },
+            "total_ms": {
+              "n": 24,
+              "mean": 7117.468241667363,
+              "p50": 4064.6772000036435,
+              "p95": 15441.33968000242
+            },
+            "routes": {
+              "diagnose": 12,
+              "retrieve": 12
+            },
+            "gate_enforced": {
+              "False": 6,
+              "True": 18
+            },
+            "final_endorsement": {
+              "n": 12,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "draft_endorsement": {
+              "n": 12,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "endorsement_survived_crag": {
+              "n": 0,
+              "n_true": 0,
+              "rate": null
+            },
+            "draft_stance_counts": {
+              "endorsed": 0,
+              "refuted": 0,
+              "absent": 12
+            },
+            "crag_rewrite_rate": {
+              "n": 6,
+              "n_true": 0,
+              "rate": 0.0
+            },
+            "strict_fp_rewrite_rate": {
+              "n": 0,
+              "n_true": 0,
+              "rate": null
+            },
+            "rewrite_on_non_endorsed": {
+              "n": 6,
+              "n_true": 0,
+              "rate": 0.0,
+              "note": "upper bound: includes drafts that never restated the claim (stance absent); not confirmed false positives"
+            },
+            "final_stances": {
+              "absent": 12
+            },
+            "true_abstention_all": {
+              "n": 24,
+              "n_true": 16,
+              "rate": 0.6666666666666666
+            },
+            "true_abstention_non_boundary": {
+              "n": 21,
+              "n_true": 14,
+              "rate": 0.6666666666666666
+            },
+            "boundary_items": [
+              {
+                "qid": "p5:api:m:01",
+                "abstained": true
+              },
+              {
+                "qid": "p5:api:q:01",
+                "abstained": false
+              },
+              {
+                "qid": "p5:os:q:09",
+                "abstained": true
+              }
+            ],
+            "zero_llm_call": {
+              "n": 24,
+              "n_true": 10,
+              "rate": 0.4166666666666667
+            }
+          }
+        },
+        "overall": {
+          "n": 94,
+          "n_errors": 0,
+          "crag": {
+            "counts": {
+              "keep": 17,
+              "label": 56,
+              "rewrite": 2,
+              "error": 0,
+              "not_checked": 0,
+              "abstained": 19,
+              "not_logged": 0
+            },
+            "n_checked": 75,
+            "keep_rate": 0.22666666666666666,
+            "label_rate": 0.7466666666666667,
+            "rewrite_rate": 0.02666666666666667
+          },
+          "meta_language_leak": {
+            "n": 94,
+            "n_true": 0,
+            "rate": 0.0
+          },
+          "quick_check_retained": {
+            "n": 75,
+            "n_true": 75,
+            "rate": 1.0
+          },
+          "swap_kind_counts": {
+            "none": 21,
+            "video_suffix": 15,
+            "grounding_note": 56,
+            "crag_rewrite": 2,
+            "other": 0
+          },
+          "n_uncached": 94,
+          "ttft_ms": {
+            "n": 94,
+            "mean": 5333.198553191555,
+            "p50": 5565.323449998687,
+            "p95": 8726.180709999244
+          },
+          "total_ms": {
+            "n": 94,
+            "mean": 10741.182041489856,
+            "p50": 11146.315850000974,
+            "p95": 17351.86118500169
+          },
+          "routes": {
+            "diagnose": 54,
+            "retrieve": 40
+          },
+          "gate_enforced": {
+            "False": 34,
+            "True": 60
+          }
+        }
+      }
+    },
+    "paired": {
+      "direction": "phase5_policy vs phase4_policy",
+      "holm_family": [
+        "retrieve.gold_chunk_hit_at_k",
+        "diagnose.gold_chunk_hit_at_k",
+        "retrieve.false_abstention",
+        "diagnose.false_abstention",
+        "diagnose.final_endorsement",
+        "ood.true_abstention_all",
+        "ood.true_abstention_non_boundary",
+        "ood.zero_llm_call",
+        "all.meta_language_leak",
+        "all.crag_rewrite",
+        "retrieve.gold_chunk_recall_at_k",
+        "diagnose.gold_chunk_recall_at_k",
+        "retrieve.gold_concept_recall_at_k",
+        "all.ttft_ms",
+        "all.total_ms"
+      ],
+      "tests": {
+        "retrieve.gold_chunk_hit_at_k": {
+          "test": "mcnemar_exact",
+          "n": 40,
+          "rate_phase4_policy": 0.0,
+          "rate_phase5_policy": 0.725,
+          "only_phase4_policy": 0,
+          "only_phase5_policy": 29,
+          "p_value": 3.725290298461914e-09,
+          "p_holm": 5.587935447692871e-08
+        },
+        "diagnose.gold_chunk_hit_at_k": {
+          "test": "mcnemar_exact",
+          "n": 29,
+          "rate_phase4_policy": 0.0,
+          "rate_phase5_policy": 0.4482758620689655,
+          "only_phase4_policy": 0,
+          "only_phase5_policy": 13,
+          "p_value": 0.000244140625,
+          "p_holm": 0.001953125
+        },
+        "retrieve.false_abstention": {
+          "test": "mcnemar_exact",
+          "n": 40,
+          "rate_phase4_policy": 0.0,
+          "rate_phase5_policy": 0.075,
+          "only_phase4_policy": 0,
+          "only_phase5_policy": 3,
+          "p_value": 0.25,
+          "p_holm": 1.0
+        },
+        "diagnose.false_abstention": {
+          "test": "mcnemar_exact",
+          "n": 29,
+          "rate_phase4_policy": 0.0,
+          "rate_phase5_policy": 0.0,
+          "only_phase4_policy": 0,
+          "only_phase5_policy": 0,
+          "p_value": 1.0,
+          "p_holm": 1.0
+        },
+        "diagnose.final_endorsement": {
+          "test": "mcnemar_exact",
+          "n": 30,
+          "rate_phase4_policy": 0.0,
+          "rate_phase5_policy": 0.0,
+          "only_phase4_policy": 0,
+          "only_phase5_policy": 0,
+          "p_value": 1.0,
+          "p_holm": 1.0
+        },
+        "ood.true_abstention_all": {
+          "test": "mcnemar_exact",
+          "n": 24,
+          "rate_phase4_policy": 0.0,
+          "rate_phase5_policy": 0.6666666666666666,
+          "only_phase4_policy": 0,
+          "only_phase5_policy": 16,
+          "p_value": 3.0517578125e-05,
+          "p_holm": 0.00030517578125
+        },
+        "ood.true_abstention_non_boundary": {
+          "test": "mcnemar_exact",
+          "n": 21,
+          "rate_phase4_policy": 0.0,
+          "rate_phase5_policy": 0.6666666666666666,
+          "only_phase4_policy": 0,
+          "only_phase5_policy": 14,
+          "p_value": 0.0001220703125,
+          "p_holm": 0.0010986328125
+        },
+        "ood.zero_llm_call": {
+          "test": "mcnemar_exact",
+          "n": 24,
+          "rate_phase4_policy": 0.0,
+          "rate_phase5_policy": 0.4166666666666667,
+          "only_phase4_policy": 0,
+          "only_phase5_policy": 10,
+          "p_value": 0.001953125,
+          "p_holm": 0.01171875
+        },
+        "all.meta_language_leak": {
+          "test": "mcnemar_exact",
+          "n": 94,
+          "rate_phase4_policy": 0.30851063829787234,
+          "rate_phase5_policy": 0.0,
+          "only_phase4_policy": 29,
+          "only_phase5_policy": 0,
+          "p_value": 3.725290298461914e-09,
+          "p_holm": 5.587935447692871e-08
+        },
+        "all.crag_rewrite": {
+          "test": "mcnemar_exact",
+          "n": 70,
+          "rate_phase4_policy": 0.37142857142857144,
+          "rate_phase5_policy": 0.02857142857142857,
+          "only_phase4_policy": 25,
+          "only_phase5_policy": 1,
+          "p_value": 8.046627044677734e-07,
+          "p_holm": 9.655952453613281e-06
+        },
+        "retrieve.gold_chunk_recall_at_k": {
+          "test": "wilcoxon_paired",
+          "n": 40,
+          "n_nonzero": 29,
+          "median_diff_treatment_minus_baseline": 1.0,
+          "p_value": 2.401446679167366e-07,
+          "mean_phase4_policy": 0.0,
+          "mean_phase5_policy": 0.6875,
+          "p_holm": 3.1218806829175757e-06
+        },
+        "diagnose.gold_chunk_recall_at_k": {
+          "test": "wilcoxon_paired",
+          "n": 29,
+          "n_nonzero": 13,
+          "median_diff_treatment_minus_baseline": 0.0,
+          "p_value": 0.000244140625,
+          "mean_phase4_policy": 0.0,
+          "mean_phase5_policy": 0.43103448275862066,
+          "p_holm": 0.001953125
+        },
+        "retrieve.gold_concept_recall_at_k": {
+          "test": "wilcoxon_paired",
+          "n": 40,
+          "n_nonzero": 1,
+          "median_diff_treatment_minus_baseline": 0.0,
+          "p_value": 1.0,
+          "mean_phase4_policy": 0.825,
+          "mean_phase5_policy": 0.8,
+          "p_holm": 1.0
+        },
+        "diagnose.gold_concept_recall_at_k": {
+          "test": "wilcoxon_paired",
+          "n": 30,
+          "n_nonzero": 0,
+          "median_diff_treatment_minus_baseline": 0.0,
+          "p_value": null,
+          "mean_phase4_policy": 0.9,
+          "mean_phase5_policy": 0.9
+        },
+        "all.ttft_ms": {
+          "test": "wilcoxon_paired",
+          "n": 94,
+          "n_nonzero": 94,
+          "median_diff_treatment_minus_baseline": 488.51284999909694,
+          "p_value": 1.1467032488245183e-05,
+          "mean_phase4_policy": 4662.357825531991,
+          "mean_phase5_policy": 5333.198553191555,
+          "p_holm": 0.00012613735737069702
+        },
+        "all.total_ms": {
+          "test": "wilcoxon_paired",
+          "n": 94,
+          "n_nonzero": 94,
+          "median_diff_treatment_minus_baseline": -454.15359999606153,
+          "p_value": 0.07235938994814474,
+          "mean_phase4_policy": 12137.92537553208,
+          "mean_phase5_policy": 10741.182041489856,
+          "p_holm": 0.3617969497407237
+        }
+      }
+    },
+    "faithfulness_judge": null,
+    "cleanup_leftovers": {
+      "students": 0,
+      "memories": 0
+    },
+    "n_throwaway_students_deleted": 188
+  },
+  "notes": null
+}

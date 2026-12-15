@@ -1,0 +1,70 @@
+{
+  "run": {
+    "name": "router_tier1_train",
+    "seed": 42,
+    "smoke_test": false,
+    "max_samples": null,
+    "use_cache": true,
+    "run_id": "router_tier1_train-20261214-111954-adfb585-s42",
+    "chat_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "git_sha": "adfb5857f96465476f5bc31ca89297b3cc4a7293",
+    "git_dirty": false,
+    "created_at": "2026-12-14T11:19:54+00:00",
+    "extra": {
+      "split": "train",
+      "split_file": "C:\\Users\\Manjeet Singh\\AppData\\Local\\Temp\\claude\\s\\178930674034\\scratchpad\\gm-clean\\eval\\splits\\router_split_s42.json",
+      "split_sha256": "37cf8611f18d1a2f87ede707bb445375270b29daa292b1172387e828f0458b5f"
+    }
+  },
+  "argv": [
+    "C:\\Users\\Manjeet Singh\\AppData\\Local\\Temp\\claude\\s\\178930674034\\scratchpad\\gm-clean\\eval\\train_router_tier1.py",
+    "--seed",
+    "42",
+    "--artifacts-root",
+    "D:/ML Projects/imggencheck/GraphMASAL/eval/artifacts",
+    "--cache-root",
+    "D:/ML Projects/imggencheck/GraphMASAL/eval/cache",
+    "--output",
+    "D:/ML Projects/imggencheck/GraphMASAL/src/agents/router_assets/router_tier1_v2.json",
+    "--force"
+  ],
+  "python": "3.12.12 (main, Dec 17 2025, 21:10:14) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "langchain-core": "1.2.19",
+    "langchain-openai": "1.1.11",
+    "langgraph": "1.0.10",
+    "openai": "2.28.0",
+    "ragas": "0.4.3",
+    "neo4j": "6.1.0",
+    "sentence-transformers": "5.2.3",
+    "torch": "2.10.0",
+    "networkx": "3.6.1",
+    "rank-bm25": "0.2.2"
+  },
+  "pricing": {
+    "source": "https://developers.openai.com/api/docs/pricing (Standard tier)",
+    "as_of": "2026-12-12"
+  },
+  "dataset": null,
+  "split": {
+    "file": "C:\\Users\\Manjeet Singh\\AppData\\Local\\Temp\\claude\\s\\178930674034\\scratchpad\\gm-clean\\eval\\splits\\router_split_s42.json",
+    "sha256": "37cf8611f18d1a2f87ede707bb445375270b29daa292b1172387e828f0458b5f",
+    "seed": 42
+  },
+  "n_train": 100,
+  "c_grid": [
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0
+  ],
+  "cv_folds": 5,
+  "packages_extra": {
+    "scikit-learn": "1.8.0",
+    "sentence-transformers": "5.2.3"
+  }
+}

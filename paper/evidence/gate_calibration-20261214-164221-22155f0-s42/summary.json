@@ -1,0 +1,303 @@
+{
+  "run_id": "gate_calibration-20261214-164221-22155f0-s42",
+  "name": "gate_calibration",
+  "smoke_test": false,
+  "seed": 42,
+  "n_samples": 242,
+  "n_errors": 0,
+  "wall_time_s": 1286.073,
+  "latency_ms": {
+    "mean": 5313.28,
+    "p50": 4927.546,
+    "p95": 7590.992199999999,
+    "max": 15342.467
+  },
+  "usage": {
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "hit_input_tokens": 0,
+    "hit_output_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0,
+    "equivalent_cost_usd": 0.0,
+    "unpriced_models": []
+  },
+  "usage_by_model": {},
+  "llm_cache": null,
+  "llm_cache_hit_rate": null,
+  "metrics": {
+    "tuning": {
+      "tau_gate": 0.01386583158643899,
+      "youden_j": 0.8637941006362059,
+      "n_candidates": 165,
+      "n_tied_candidates": 1
+    },
+    "rule": "max Youden J = P(pass | in_retrieve) - P(pass | ood), pass = gate_score >= tau; candidates = midpoints between consecutive distinct scores; ties -> lowest tau",
+    "split_hash": "5e26435953b79f2a522d765b62461ff73ad9c33fb8d3f4bad9cfd6caed53487b",
+    "n_by_slice": {
+      "in_retrieve": 91,
+      "in_diagnose": 75,
+      "ood": 76
+    },
+    "by_slice": {
+      "in_retrieve": {
+        "n": 91,
+        "abstain": 10,
+        "abstention_rate": 0.10989010989010989,
+        "abstention_ci95": [
+          0.0608,
+          0.1906
+        ],
+        "error_kind": "false_abstention",
+        "score_median": 0.9243345416250281,
+        "score_min": 2.7244710195471197e-05,
+        "by_domain": {
+          "bio": {
+            "n": 18,
+            "abstain": 0,
+            "abstention_rate": 0.0,
+            "abstention_ci95": [
+              0.0,
+              0.1759
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.9835147923681364,
+            "score_min": 0.016896479758075705
+          },
+          "db": {
+            "n": 18,
+            "abstain": 2,
+            "abstention_rate": 0.1111111111111111,
+            "abstention_ci95": [
+              0.031,
+              0.328
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.8391313011368646,
+            "score_min": 2.8195007681408288e-05
+          },
+          "dl": {
+            "n": 19,
+            "abstain": 5,
+            "abstention_rate": 0.2631578947368421,
+            "abstention_ci95": [
+              0.1181,
+              0.4879
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.4849444184538949,
+            "score_min": 3.802839990903502e-05
+          },
+          "net": {
+            "n": 18,
+            "abstain": 2,
+            "abstention_rate": 0.1111111111111111,
+            "abstention_ci95": [
+              0.031,
+              0.328
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.9375590090977932,
+            "score_min": 2.7244710195471197e-05
+          },
+          "qc": {
+            "n": 18,
+            "abstain": 1,
+            "abstention_rate": 0.05555555555555555,
+            "abstention_ci95": [
+              0.0099,
+              0.2576
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.9555659899513409,
+            "score_min": 0.0034378113577071636
+          }
+        },
+        "top_concept_domain_match": 0.989010989010989
+      },
+      "in_diagnose": {
+        "n": 75,
+        "abstain": 6,
+        "abstention_rate": 0.08,
+        "abstention_ci95": [
+          0.0372,
+          0.1637
+        ],
+        "error_kind": "false_abstention",
+        "score_median": 0.7013106221813481,
+        "score_min": 3.6976442286940734e-05,
+        "by_domain": {
+          "bio": {
+            "n": 15,
+            "abstain": 0,
+            "abstention_rate": 0.0,
+            "abstention_ci95": [
+              0.0,
+              0.2039
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.9617938228540464,
+            "score_min": 0.04830730072393064
+          },
+          "db": {
+            "n": 15,
+            "abstain": 1,
+            "abstention_rate": 0.06666666666666667,
+            "abstention_ci95": [
+              0.0119,
+              0.2982
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.7013106221813481,
+            "score_min": 0.011707659890731014
+          },
+          "dl": {
+            "n": 15,
+            "abstain": 3,
+            "abstention_rate": 0.2,
+            "abstention_ci95": [
+              0.0705,
+              0.4519
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.32203209787376424,
+            "score_min": 3.7334666955872257e-05
+          },
+          "net": {
+            "n": 15,
+            "abstain": 2,
+            "abstention_rate": 0.13333333333333333,
+            "abstention_ci95": [
+              0.0374,
+              0.3788
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.6974130595006173,
+            "score_min": 3.6976442286940734e-05
+          },
+          "qc": {
+            "n": 15,
+            "abstain": 0,
+            "abstention_rate": 0.0,
+            "abstention_ci95": [
+              0.0,
+              0.2039
+            ],
+            "error_kind": "false_abstention",
+            "score_median": 0.8728999777969921,
+            "score_min": 0.6376094646469072
+          }
+        },
+        "top_concept_domain_match": 0.96
+      },
+      "ood": {
+        "n": 76,
+        "abstain": 74,
+        "abstention_rate": 0.9736842105263158,
+        "abstention_ci95": [
+          0.909,
+          0.9928
+        ],
+        "error_kind": "false_pass (1 - recall)",
+        "score_median": 6.142448766745544e-05,
+        "score_min": 1.2396425691615924e-05,
+        "by_domain": {
+          "api": {
+            "n": 38,
+            "abstain": 38,
+            "abstention_rate": 1.0,
+            "abstention_ci95": [
+              0.9082,
+              1.0
+            ],
+            "error_kind": "false_pass (1 - recall)",
+            "score_median": 3.986011702618312e-05,
+            "score_min": 1.2396425691615924e-05
+          },
+          "os": {
+            "n": 38,
+            "abstain": 36,
+            "abstention_rate": 0.9473684210526315,
+            "abstention_ci95": [
+              0.8271,
+              0.9854
+            ],
+            "error_kind": "false_pass (1 - recall)",
+            "score_median": 8.687461338735523e-05,
+            "score_min": 1.3973362122225692e-05
+          }
+        },
+        "routed_to_domain": {
+          "Computer Networks": 18,
+          "Database Systems": 47,
+          "Deep Learning": 7,
+          "Molecular Genetics": 4
+        }
+      }
+    },
+    "n_neo4j_read_queries": 3146,
+    "excluded_test_text_duplicates": [
+      "router:db:6",
+      "router:net:8",
+      "ragas:bio:0",
+      "ragas:qc:6"
+    ],
+    "n_missing_gate_score": 0,
+    "n_with_warnings": 0,
+    "sweep": [
+      {
+        "tau": 0.05,
+        "in_retrieve_abstention": 0.13186813186813184,
+        "in_diagnose_abstention": 0.16000000000000003,
+        "ood_abstention": 0.9736842105263158
+      },
+      {
+        "tau": 0.1,
+        "in_retrieve_abstention": 0.1648351648351648,
+        "in_diagnose_abstention": 0.18666666666666665,
+        "ood_abstention": 0.9736842105263158
+      },
+      {
+        "tau": 0.2,
+        "in_retrieve_abstention": 0.18681318681318682,
+        "in_diagnose_abstention": 0.2533333333333333,
+        "ood_abstention": 0.9736842105263158
+      },
+      {
+        "tau": 0.3,
+        "in_retrieve_abstention": 0.21978021978021978,
+        "in_diagnose_abstention": 0.2533333333333333,
+        "ood_abstention": 0.9736842105263158
+      },
+      {
+        "tau": 0.3524,
+        "in_retrieve_abstention": 0.2417582417582418,
+        "in_diagnose_abstention": 0.30666666666666664,
+        "ood_abstention": 0.9736842105263158
+      },
+      {
+        "tau": 0.4,
+        "in_retrieve_abstention": 0.2417582417582418,
+        "in_diagnose_abstention": 0.30666666666666664,
+        "ood_abstention": 0.9736842105263158
+      },
+      {
+        "tau": 0.5,
+        "in_retrieve_abstention": 0.3076923076923077,
+        "in_diagnose_abstention": 0.3466666666666667,
+        "ood_abstention": 1.0
+      },
+      {
+        "tau": 0.01386583158643899,
+        "in_retrieve_abstention": 0.10989010989010994,
+        "in_diagnose_abstention": 0.07999999999999996,
+        "ood_abstention": 0.9736842105263158
+      }
+    ],
+    "in_sample_note": "rates are on the dev items tau was tuned on (optimistic for in_retrieve/ood)"
+  },
+  "notes": null
+}

@@ -1,0 +1,273 @@
+{
+  "run": {
+    "name": "pathsim_multi",
+    "seed": 42,
+    "smoke_test": false,
+    "max_samples": null,
+    "use_cache": true,
+    "run_id": "pathsim_multi-20261214-203345-afc2394-s42",
+    "chat_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "git_sha": "afc2394a62deda97ed885a42823b0e0eb6005751",
+    "git_dirty": false,
+    "created_at": "2026-12-14T20:33:45+00:00",
+    "extra": {
+      "domains": [
+        "dl",
+        "db",
+        "bio",
+        "net",
+        "qc"
+      ],
+      "arms": [
+        "msms_cpo",
+        "msms_cpo_v1",
+        "bfs_baseline"
+      ]
+    }
+  },
+  "argv": [
+    "C:\\Users\\Manjeet Singh\\AppData\\Local\\Temp\\claude\\s\\132399010046\\scratchpad\\p6wt\\tests\\eval_pathsim_multi.py",
+    "--all",
+    "--seed",
+    "42",
+    "--artifacts-root",
+    "D:/ML Projects/imggencheck/GraphMASAL/eval/artifacts"
+  ],
+  "python": "3.12.12 (main, Dec 17 2025, 21:10:14) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "langchain-core": "1.2.19",
+    "langchain-openai": "1.1.11",
+    "langgraph": "1.0.10",
+    "openai": "2.28.0",
+    "ragas": "0.4.3",
+    "neo4j": "6.1.0",
+    "sentence-transformers": "5.2.3",
+    "torch": "2.10.0",
+    "networkx": "3.6.1",
+    "rank-bm25": "0.2.2"
+  },
+  "pricing": {
+    "source": "https://developers.openai.com/api/docs/pricing (Standard tier)",
+    "as_of": "2026-12-12"
+  },
+  "dataset": null,
+  "arms": {
+    "msms_cpo": "src.pathing.msms.MSMSOptimizer(G, sources, sinks, mastery).greedy_set_cover() (v2)",
+    "msms_cpo_v1": "baseline_v1.api.plan_msms(G, sources, sinks, mastery) (frozen v1)",
+    "bfs_baseline": "baseline_v1.api.plan_bfs(G, sources, sinks)"
+  },
+  "scenarios": {
+    "dl": {
+      "optimization_path": {
+        "description": "Student knows Supervised Setup -> wants to master Gradient Descent",
+        "known": {
+          "dl-supervised-setup": 0.95
+        },
+        "target_sink": "dl-gradient-descent",
+        "expert_path": [
+          "dl-supervised-setup",
+          "dl-cost-functions",
+          "dl-gradient-descent"
+        ]
+      },
+      "backprop_path": {
+        "description": "Student knows Activation Functions -> wants to master Backpropagation",
+        "known": {
+          "dl-activation-functions": 0.95,
+          "dl-supervised-setup": 0.95
+        },
+        "target_sink": "dl-backpropagation",
+        "expert_path": [
+          "dl-activation-functions",
+          "dl-multilayer-perceptrons",
+          "dl-backpropagation"
+        ]
+      },
+      "regularization_path": {
+        "description": "Student knows Backprop -> wants to master Regularization",
+        "known": {
+          "dl-backpropagation": 0.95,
+          "dl-supervised-setup": 0.95
+        },
+        "target_sink": "dl-regularization",
+        "expert_path": [
+          "dl-backpropagation",
+          "dl-regularization"
+        ]
+      }
+    },
+    "db": {
+      "slotted_page_path": {
+        "description": "Student knows Relational Model -> wants to learn Page Layout",
+        "known": {
+          "db-relational-model": 0.95
+        },
+        "target_sink": "db-page-layout",
+        "expert_path": [
+          "db-relational-model",
+          "db-storage-hierarchy",
+          "db-page-layout"
+        ]
+      },
+      "b_plus_tree_path": {
+        "description": "Student knows Page Layout -> wants to learn B+ Trees",
+        "known": {
+          "db-relational-model": 0.95,
+          "db-page-layout": 0.95
+        },
+        "target_sink": "db-b-plus-trees",
+        "expert_path": [
+          "db-page-layout",
+          "db-b-plus-trees"
+        ]
+      },
+      "buffer_replacement_path": {
+        "description": "Student knows Storage Hierarchy -> wants to learn Buffer Replacement",
+        "known": {
+          "db-storage-hierarchy": 0.95
+        },
+        "target_sink": "db-replacement-policies",
+        "expert_path": [
+          "db-storage-hierarchy",
+          "db-buffer-pool",
+          "db-replacement-policies"
+        ]
+      }
+    },
+    "bio": {
+      "splicing_path": {
+        "description": "Student knows Central Dogma -> wants to learn Splicing",
+        "known": {
+          "bio-central-dogma": 0.95
+        },
+        "target_sink": "bio-splicing",
+        "expert_path": [
+          "bio-central-dogma",
+          "bio-eukaryotic-transcription",
+          "bio-rna-processing",
+          "bio-splicing"
+        ]
+      },
+      "translation_path": {
+        "description": "Student knows Splicing & tRNA -> wants to learn Ribosomal Translation",
+        "known": {
+          "bio-splicing": 0.95,
+          "bio-trna-activation": 0.9
+        },
+        "target_sink": "bio-translation",
+        "expert_path": [
+          "bio-splicing",
+          "bio-translation"
+        ]
+      },
+      "mutations_path": {
+        "description": "Student knows Translation -> wants to learn Mutations",
+        "known": {
+          "bio-translation": 0.95
+        },
+        "target_sink": "bio-mutations",
+        "expert_path": [
+          "bio-translation",
+          "bio-mutations"
+        ]
+      }
+    },
+    "net": {
+      "rdt_path": {
+        "description": "Student knows Layering -> wants to learn Reliable Data Transfer",
+        "known": {
+          "net-layering": 0.95
+        },
+        "target_sink": "net-reliable-transfer",
+        "expert_path": [
+          "net-layering",
+          "net-udp-transport",
+          "net-reliable-transfer"
+        ]
+      },
+      "flow_control_path": {
+        "description": "Student knows Reliable Transfer -> wants to learn TCP Flow Control",
+        "known": {
+          "net-reliable-transfer": 0.95
+        },
+        "target_sink": "net-tcp-flow-control",
+        "expert_path": [
+          "net-reliable-transfer",
+          "net-tcp-connection",
+          "net-tcp-flow-control"
+        ]
+      },
+      "congestion_path": {
+        "description": "Student knows Flow Control -> wants to learn TCP Congestion Control",
+        "known": {
+          "net-tcp-flow-control": 0.95
+        },
+        "target_sink": "net-tcp-congestion",
+        "expert_path": [
+          "net-tcp-flow-control",
+          "net-tcp-congestion"
+        ]
+      }
+    },
+    "qc": {
+      "gates_path": {
+        "description": "Student knows Qubits -> wants to learn Single-Qubit Gates",
+        "known": {
+          "qc-qubits-superposition": 0.95
+        },
+        "target_sink": "qc-single-qubit-gates",
+        "expert_path": [
+          "qc-qubits-superposition",
+          "qc-single-qubit-gates"
+        ]
+      },
+      "entanglement_path": {
+        "description": "Student knows Single-Qubit Gates -> wants to learn Bell States",
+        "known": {
+          "qc-single-qubit-gates": 0.95
+        },
+        "target_sink": "qc-entanglement-bell",
+        "expert_path": [
+          "qc-single-qubit-gates",
+          "qc-multi-qubit-systems",
+          "qc-entanglement-bell"
+        ]
+      },
+      "teleportation_path": {
+        "description": "Student knows Entanglement -> wants to learn Quantum Teleportation",
+        "known": {
+          "qc-entanglement-bell": 0.95
+        },
+        "target_sink": "qc-quantum-teleportation",
+        "expert_path": [
+          "qc-entanglement-bell",
+          "qc-controlled-gates",
+          "qc-quantum-teleportation"
+        ]
+      }
+    }
+  },
+  "scenarios_sha256": "0e656a022e9a248887c7eddcbc8afa8535d675e36581e4acaf50d19bfd2c6123",
+  "full_catalogue_sha256": "0e656a022e9a248887c7eddcbc8afa8535d675e36581e4acaf50d19bfd2c6123",
+  "graph": {
+    "n_nodes": 40,
+    "n_edges": 41,
+    "is_dag": true,
+    "sha256": "2b87b0e7012eb5c9f09a74217733681db1dca58284b62d0f64be052758c1af77"
+  },
+  "pythonhashseed": "42",
+  "cost_lambdas": [
+    0.5,
+    0.3,
+    0.2
+  ],
+  "state_thresholds": {
+    "known": 0.8,
+    "unknown": 0.5
+  },
+  "scoring": "first emitted path vs expert path: src.evaluation.pathsim.compute_pathsim (node 0.4, edge 0.3, sequence 0.3); legacy path_efficiency and prerequisite_integrity",
+  "inputs": "graph, mastery and sources built once per scenario with src.pathing.graph_adapter, src.pathing.state and src.graph.student (byte-identical to baseline_v1 except imports), shared by all arms; graph canonicalized to sorted node/edge order; sources sorted"
+}

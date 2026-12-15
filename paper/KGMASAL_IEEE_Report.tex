@@ -4,6 +4,14 @@
 % =========================================================================
 % PACKAGES
 % =========================================================================
+% Fonts: under pdfLaTeX (Overleaf) IEEEtran uses Times itself. Tectonic runs XeTeX, where that
+% request falls back to Latin Modern, so only on XeTeX load the Times clone TeX Gyre Termes.
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmicx}
@@ -13,9 +21,10 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
-\usepackage{multirow}
+\usepackage{array}
+\usepackage{xspace}
 \usepackage{tikz}
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc, shadows}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
 \usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
@@ -25,12 +34,21 @@
     pdfborder={0 0 0}
 }
 
-\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+% indigo is not an xcolor base colour
+\definecolor{indigo}{RGB}{75,0,130}
 
-% Custom mathematical operators
 \DeclareMathOperator*{\argmax}{arg\,max}
 \DeclareMathOperator*{\argmin}{arg\,min}
+
+% Every result number in this paper is a macro generated from a clean, locked
+% evaluation run by eval/paper_assets.py (see paper/generated/provenance.json).
+% Do not type result numbers by hand: eval/verify_paper_claims.py fails on them.
+\input{generated/numbers.tex}
+% Table bodies are read with the primitive (expandable) input, so \bottomrule may follow them;
+% LaTeX's \input inside a tabular ends with a non-expandable token ("Misplaced \noalign").
+\makeatletter
+\newcommand{\inputrows}[1]{\@@input #1 }
+\makeatother
 
 % =========================================================================
 % DOCUMENT METADATA
@@ -52,11 +70,11 @@
 % ABSTRACT
 % =========================================================================
 \begin{abstract}
-LLM-based tutoring tools lose track of what a student actually knows between sessions. They also have no sense of prerequisite order: a student who asks about backpropagation might get a correct explanation of gradient computation even though they still confuse activation functions with loss surfaces. The vector similarity behind standard retrieval-augmented generation (RAG) cannot distinguish ``topically close'' from ``ready to learn.'' We built \textbf{KgMASAL}, a tutoring system where four LangGraph agents ($\mathcal{A}_{\text{router}}$, $\mathcal{A}_{\text{diag}}$, $\mathcal{A}_{\text{plan}}$, $\mathcal{A}_{\text{tutor}}$) share a live Neo4j prerequisite graph that stores per-student mastery scores on every concept edge. Retrieval runs through a five-stage corrective hybrid pipeline (CH-RAG): HyDE query expansion, topological graph neighborhood lookup, calibrated reranking by curriculum position, length-protected compression, and a self-correction gate. When diagnosis reveals gaps in multiple concepts, the MSMS-CPO planner finds paths from mastered concepts to weak ones by solving a weighted set cover over Dijkstra shortest paths, with a $(1 + \ln |\mathcal{W}|)$ approximation bound. We tested KgMASAL on five university STEM courses (Deep Learning, Database Systems, Molecular Genetics, Computer Networks, Quantum Computing). The router classified 250 queries at 100\% accuracy ($\kappa = 1.000$). Misconception detection reached 94.67\% accuracy; of the errors it caught, 84.72\% were traced to the correct graph node. Path plans held 100\% prerequisite integrity across 15 multi-sink scenarios (average PathSim 0.9644). RAGAS faithfulness peaked at 0.9221 on Database Systems. A teacher dashboard fed by the same graph and session logs lets instructors see where an entire class is getting stuck.
+LLM tutors lose track of what a student knows and ignore prerequisite order. KgMASAL couples four LangGraph agents (router, diagnoser, planner, tutor) with a Neo4j prerequisite graph that stores per-student mastery. This paper reports a remediation of an earlier prototype in which every number comes from a clean evaluation run, and every held-out result from a one-shot test lock. A Bayesian Knowledge Tracing update with severity-weighted misconception evidence replaces a reset to zero; in a simulation with \MasteryStudents students it cuts false-reset re-teaching for three of four learner archetypes but spends more turns re-certifying concepts the student already knows. MSMS-CPO, a greedy set-cover planner over Dijkstra paths, saves \ScaleBFSSave{}\% cognitive cost over breadth-first search on \ScalingInstances synthetic graphs, but does not beat its predecessor on the smallest graphs. A two-tier router is \RouterSpeedup faster than the LLM router but loses \RouterAccDiff of accuracy on held-out messages (\RouterAccHybrid vs.\ \RouterAccVone). Streaming a draft cuts the median time to first text from \TTFTVone to \TTFTVtwo. On \PfiveN held-out turns, a cross-encoder relevance gate and a contradiction-only answer verifier remove verifier meta-language from answers (\PfiveMetaVfour to \PfiveMetaVfive), cut rewrites from \PfiveRewriteVfour to \PfiveRewriteVfive of \PfiveInDomainN in-domain turns, and abstain on \PfiveOODAbst of \PfiveOODN out-of-curriculum questions, at the cost of \PfiveFalseAbst false abstentions and \PfiveTTFTDelta more time to first text. All students in these experiments are simulated or scripted; no human study is reported.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Intelligent Tutoring Systems, Dynamic Knowledge Graphs, Multi-Agent LLM Orchestration, Corrective RAG, Multi-Sink Path Optimization, Cognitive Load Theory, PathSim.
+Intelligent Tutoring Systems, Knowledge Graphs, Bayesian Knowledge Tracing, Multi-Agent LLM Orchestration, Corrective RAG, Multi-Sink Path Planning, Reproducible Evaluation.
 \end{IEEEkeywords}
 
 % =========================================================================
@@ -65,19 +83,19 @@ Intelligent Tutoring Systems, Dynamic Knowledge Graphs, Multi-Agent LLM Orchestr
 \section{Introduction}
 \label{sec:intro}
 
-One-on-one tutoring works. Decades of education research confirm that personalized instruction outperforms lecture-based teaching by wide margins~\cite{vanlehn2006behavior, alkhatlan2018intelligent}. Large language models (LLMs)~\cite{guo2024large} paired with retrieval-augmented generation (RAG)~\cite{lewis2020retrieval} now produce impressively fluent explanations for student questions. But fluent and pedagogically correct are different things.
+One-on-one tutoring works. Decades of education research confirm that personalized instruction outperforms lecture-based teaching by wide margins~\cite{vanlehn2006behavior, alkhatlan2018intelligent}. Large language models (LLMs)~\cite{guo2024large} paired with retrieval-augmented generation (RAG)~\cite{lewis2020retrieval} now produce fluent explanations for student questions. But fluent and pedagogically correct are different things.
 
 Consider a concrete scenario. A student studying deep learning types: ``I don't get how backpropagation computes gradients through a network.'' A standard RAG pipeline embeds this query, finds textbook chunks about computational graph differentiation with high cosine similarity, and returns them. The text is accurate. The problem is that this particular student still confuses sigmoid outputs with cross-entropy loss terms. They need to fix that confusion first; handing them chain-rule derivations will not help and may reinforce the wrong mental model. The vector database has no way to know this because it stores text chunks, not prerequisite relationships.
 
 This scenario exposes four weaknesses we kept running into when building LLM tutors for university courses:
 \begin{enumerate}
-    \item \textit{Flat retrieval.} Dense vector indexes rank chunks by word overlap, ignoring the directed acyclic graph (DAG) of prerequisites. A chunk about regularization can score highly for a student who has not yet learned what a loss function is.
-    \item \textit{Prompt overload.} Packing diagnosis, retrieval, path planning, and Socratic dialogue into one system prompt causes the model to drop tasks or mix up roles. Multi-agent decomposition fixes this in software engineering~\cite{park2023generative, qian2024chatdev}; the same principle applies here.
-    \item \textit{Multi-gap planning.} Students rarely have a single isolated gap. They arrive with scattered weaknesses across the prerequisite graph. Routing them from known concepts ($\mathcal{S}$) to all weak targets ($\mathcal{W}$) under cognitive load limits is NP-hard; a single shortest-path call cannot handle it.
+    \item \textit{Flat retrieval.} Dense vector indexes rank chunks by similarity to the query and ignore the directed acyclic graph (DAG) of prerequisites. A chunk about regularization can score highly for a student who has not yet learned what a loss function is.
+    \item \textit{Prompt overload.} Packing diagnosis, retrieval, path planning, and Socratic dialogue into one system prompt causes the model to drop tasks or mix up roles. Multi-agent decomposition helps in software engineering~\cite{park2023generative, qian2024chatdev}; the same principle applies here.
+    \item \textit{Multi-gap planning.} Students rarely have a single isolated gap. Routing them from known concepts ($\mathcal{S}$) to all weak targets ($\mathcal{W}$) at low total cost is a covering problem; a single shortest-path call does not share intermediate concepts between targets.
     \item \textit{No long-term memory.} Session-based chat windows discard mastery records, error history, and prerequisite progress when the window closes. The next session starts from zero.
 \end{enumerate}
 
-KgMASAL (\textbf{K}nowledge \textbf{g}raph-\textbf{A}ugmented \textbf{M}ulti-\textbf{A}gent \textbf{S}ystem for \textbf{A}daptive \textbf{L}earning) is our response. It wires four LangGraph agents to a shared Neo4j prerequisite graph where every student-to-concept edge carries a live mastery score. A five-stage corrective hybrid retrieval engine (CH-RAG) supplements vector search with graph neighborhood expansion, structure-aware reranking, and a self-correction gate. The multi-source multi-sink path optimizer (MSMS-CPO) handles the planning problem with Dijkstra shortest paths fed into greedy set cover, giving a $(1 + \ln |\mathcal{W}|)$ approximation bound.
+KgMASAL (\textbf{K}nowledge \textbf{g}raph-\textbf{A}ugmented \textbf{M}ulti-\textbf{A}gent \textbf{S}ystem for \textbf{A}daptive \textbf{L}earning) is our response. It wires four LangGraph agents to a shared Neo4j prerequisite graph whose student-to-concept edges carry a mastery estimate (Fig.~\ref{fig:architecture}). An earlier prototype of the system (kept in the code base as a frozen \texttt{baseline\_v1}) reported near-perfect scores on small hand-built test sets. Auditing it, we found results that did not survive re-measurement, a mastery update that erased a concept after a single slip, and a retrieval verifier that mostly degraded correct answers. This paper describes the remediated system (v2) and evaluates every change against the frozen v1 on held-out data, including the changes that lost.
 
 \begin{figure*}[!t]
 \centering
@@ -92,114 +110,80 @@ KgMASAL (\textbf{K}nowledge \textbf{g}raph-\textbf{A}ugmented \textbf{M}ulti-\te
     teachernode/.style={rectangle, rounded corners=4pt, draw=indigo!80!black, fill=indigo!8, very thick, minimum width=6.8cm, minimum height=0.85cm, align=center, font=\scriptsize\bfseries}
 ]
 
-% =========================================================================
-% BACKGROUND CONTAINERS (Spacious, Zero Overlap, Generous Vertical Padding)
-% =========================================================================
-% Phase 1 Container: x in [0.0, 4.8], y in [0.85, 5.75]
+% Background containers
 \filldraw[rounded corners=7pt, draw=blue!45, fill=blue!2, dashed, thick] (0.0, 0.85) rectangle (4.8, 5.75);
-\node[font=\footnotesize\bfseries, text=blue!85!black] at (2.4, 5.45) {Phase 1: Ingestion \& Dispatch};
+\node[font=\footnotesize\bfseries, text=blue!85!black] at (2.4, 5.45) {Ingestion \& Dispatch};
 
-% Phase 2 Container: x in [5.4, 11.2], y in [0.85, 5.75]
 \filldraw[rounded corners=7pt, draw=teal!45, fill=teal!2, dashed, thick] (5.4, 0.85) rectangle (11.2, 5.75);
-\node[font=\footnotesize\bfseries, text=teal!85!black] at (8.3, 5.45) {Phase 2: Diagnosis \& Retrieval};
+\node[font=\footnotesize\bfseries, text=teal!85!black] at (8.3, 5.45) {Diagnosis \& Retrieval};
 
-% Phase 3 Container: x in [11.8, 18.0], y in [0.85, 5.75]
 \filldraw[rounded corners=7pt, draw=purple!45, fill=purple!2, dashed, thick] (11.8, 0.85) rectangle (18.0, 5.75);
-\node[font=\footnotesize\bfseries, text=purple!85!black] at (14.9, 5.45) {Phase 3: Planning \& Synthesis};
+\node[font=\footnotesize\bfseries, text=purple!85!black] at (14.9, 5.45) {Planning \& Synthesis};
 
-% Educator Observability Container: x in [0.0, 18.0], y in [-2.10, -0.20]
 \filldraw[rounded corners=7pt, draw=indigo!45, fill=indigo!2, dashed, thick] (0.0, -2.10) rectangle (18.0, -0.20);
-\node[font=\footnotesize\bfseries, text=indigo!85!black] at (9.0, -0.50) {Educator Observability \& Closed-Loop Cohort Analytics};
+\node[font=\footnotesize\bfseries, text=indigo!85!black] at (9.0, -0.50) {Educator Dashboard};
 
-% =========================================================================
-% NODES
-% =========================================================================
-% Layer 1 Nodes (y = 4.80)
+% Nodes
 \node[inputnode] (query) at (1.1, 4.80) {Student\\Query $q$};
-\node[agentnode] (router) at (3.4, 4.80) {Cognitive Strategy\\Dispatcher ($\mathcal{A}_{\text{router}}$)};
+\node[agentnode] (router) at (3.4, 4.80) {Two-Tier Router\\($\mathcal{A}_{\text{router}}$)};
 \node[agentnode] (diag) at (8.3, 4.80) {Diagnostic Agent\\($\mathcal{A}_{\text{diag}}$)};
 \node[agentnode] (planner) at (13.2, 4.80) {Curricular Planner\\($\mathcal{A}_{\text{plan}}$)};
-\node[agentnode] (tutor) at (16.6, 4.80) {Socratic Synthesizer\\($\mathcal{A}_{\text{tutor}}$)};
+\node[agentnode] (tutor) at (16.6, 4.80) {Socratic Tutor\\($\mathcal{A}_{\text{tutor}}$)};
 
-% Layer 2 Node (y = 3.25)
-\node[retrnode] (chrse) at (8.3, 3.25) {CH-RAG Engine\\(5-Stage Hybrid)};
+\node[retrnode] (chrse) at (8.3, 3.25) {Retrieval \& Grounding\\(gate + verifier)};
 
-% Layer 3 Nodes (y = 1.70)
 \node[storenode] (mongo) at (2.4, 1.70) {MongoDB Store\\(Turns \& State)};
-\node[storenode] (neo4j) at (8.3, 1.70) {Neo4j Dynamic KG\\(Concepts \& Mastery)};
-\node[outputnode] (response) at (14.9, 2.30) {Adaptive Pedagogical\\Response \& Curricular Plan};
+\node[storenode] (neo4j) at (8.3, 1.70) {Neo4j Graph\\(Concepts \& Mastery)};
+\node[outputnode] (response) at (14.9, 2.30) {Streamed Draft, then\\Verified Final Answer};
 
-% Layer 4 Educator Observability Nodes (y = -1.35)
 \node[inputnode, draw=indigo!75!black, fill=indigo!6] (prof) at (1.5, -1.35) {Class Teacher\\/ Instructor};
-\node[teachernode] (teacher) at (8.0, -1.35) {Teacher Analytics \& Cohort Dashboard\\Cohort Mastery Profiling $\cdot$ Concept Bottlenecks $\cdot$ Doubt Logs};
-\node[agentnode, minimum width=3.4cm, draw=indigo!75!black, fill=indigo!6] (intervention) at (15.2, -1.35) {Pedagogical Remediation\\\& Curriculum Guidance};
+\node[teachernode] (teacher) at (8.0, -1.35) {Teacher Analytics \& Cohort Dashboard\\Cohort Mastery $\cdot$ Concept Bottlenecks $\cdot$ Doubt Logs};
+\node[agentnode, minimum width=3.4cm, draw=indigo!75!black, fill=indigo!6] (intervention) at (15.2, -1.35) {Instructor\\Follow-up};
 
-% =========================================================================
-% FORWARD EXECUTION FLOWS
-% =========================================================================
+% Forward flows
 \draw[->, very thick, draw=black!85] (query) -- (router);
 \draw[->, very thick, draw=blue!85!black] (router) -- node[above=2pt, font=\scriptsize\bfseries, text=blue!90!black] {diagnose} (diag);
-\draw[->, very thick, draw=black!85] (diag) -- node[above=2pt, font=\scriptsize\bfseries, text=black!90] {Misconceptions $\mathcal{D}$} (planner);
-\draw[->, very thick, draw=black!85] (planner) -- node[above=2pt, font=\scriptsize\bfseries, text=black!90] {Plan $\Pi^*$} (tutor);
-
-% Router Retrieval Branch
+\draw[->, very thick, draw=black!85] (diag) -- node[above=2pt, font=\scriptsize\bfseries, text=black!90] {$\mathcal{D}$} (planner);
+\draw[->, very thick, draw=black!85] (planner) -- node[above=2pt, font=\scriptsize\bfseries, text=black!90] {$\Pi^*$} (tutor);
 \draw[->, very thick, draw=teal!85!black] ([xshift=0.3cm]router.south) |- node[pos=0.75, above=1pt, font=\scriptsize\bfseries, text=teal!90!black] {retrieve} (chrse.west);
+\draw[->, very thick, draw=teal!85!black] (chrse.east) -| node[pos=0.25, above=1pt, font=\scriptsize\bfseries, text=teal!90!black] {Concept cards \& excerpts} ([xshift=-0.3cm]tutor.south);
+\draw[->, very thick, draw=purple!85!black] ([xshift=0.4cm]tutor.south) |- (response.east);
 
-% CH-RAG Context Delivery to Planner
-\draw[->, very thick, draw=teal!85!black] (chrse.east) -| node[pos=0.25, above=1pt, font=\scriptsize\bfseries, text=teal!90!black] {Context Chunks} ([xshift=-0.4cm]planner.south);
-
-% Tutor to Response Output
-\draw[->, very thick, draw=purple!85!black] (tutor.south) |- (response.east);
-
-% =========================================================================
-% DATABASE & GRAPH GROUNDING LINKS (Dashed)
-% =========================================================================
+% Grounding links
 \draw[<->, thick, dashed, draw=blue!70!black] (router.south) -- (mongo.north);
 \draw[<->, thick, dashed, draw=teal!70!black] (diag.south) -- (chrse.north);
 \draw[<->, thick, dashed, draw=teal!70!black] (chrse.south) -- (neo4j.north);
 \draw[<->, thick, dashed, draw=orange!85!black] ([xshift=-0.6cm]planner.south) |- ([yshift=0.15cm]neo4j.east);
 
-% =========================================================================
-% PERSONALIZATION & LOGGING FEEDBACK LOOPS (Dash-Dotted, Open Highway)
-% =========================================================================
-% 1. Cognitive State Update to Neo4j
-\draw[->, thick, dashdotted, draw=purple!85!black] 
-    (response.west) -- (11.5, 2.30) 
-    -- (11.5, 1.55) 
-    -- node[above=1pt, font=\tiny\bfseries, text=purple!95!black] {Update $\mu_u(v) \leftarrow 0.0$} ([yshift=-0.15cm]neo4j.east);
-
-% 2. Interaction Logging to MongoDB (Routed along dedicated clearance at y = 0.35)
-\draw[->, thick, dashdotted, draw=blue!75!black] 
-    (response.south) -- (14.9, 0.35) 
-    -- node[above=2pt, font=\scriptsize\bfseries, text=blue!95!black] {Log Interaction History \& Masteries} (2.4, 0.35) 
+% Mastery update and logging
+\draw[->, thick, dashdotted, draw=purple!85!black]
+    (response.west) -- (11.5, 2.30)
+    -- (11.5, 1.55)
+    -- node[pos=0.5, below=1pt, font=\tiny\bfseries, text=purple!95!black, align=center] {BKT-severity\\update of $\mu_u(v)$} ([yshift=-0.15cm]neo4j.east);
+\draw[->, thick, dashdotted, draw=blue!75!black]
+    (response.south) -- (14.9, 0.35)
+    -- node[above=2pt, font=\scriptsize\bfseries, text=blue!95!black] {Log Interaction History} (2.4, 0.35)
     -- (mongo.south);
 
-% =========================================================================
-% EDUCATOR OBSERVABILITY & COHORT FLOWS
-% =========================================================================
-% Database Streams to Teacher Dashboard
+% Dashboard flows
 \draw[->, thick, draw=blue!75!black] ([xshift=-0.5cm]mongo.south) -- (1.9, 0.05) |- node[pos=0.65, above, font=\tiny\bfseries, text=blue!90!black] {Cohort Doubts \& Sessions} ([xshift=-2.2cm]teacher.north);
 \draw[->, thick, draw=orange!90!black] (neo4j.south) -- node[right=2pt, font=\tiny\bfseries, text=orange!95!black] {Mastery Aggregation} ([xshift=0.3cm]teacher.north);
-
-% Teacher Console to Instructor & Intervention
-\draw[->, very thick, draw=indigo!85!black] (teacher) -- node[above=1pt, font=\tiny\bfseries, text=indigo!95!black] {Cohort Observability} (prof);
-\draw[->, very thick, draw=indigo!85!black] (teacher) -- node[above=1pt, font=\tiny\bfseries, text=indigo!95!black] {Intervention Triggers} (intervention);
-\draw[->, thick, dashed, draw=indigo!85!black] (intervention.north) -- (15.2, 0.05) -| node[pos=0.25, above, font=\tiny\bfseries, text=indigo!95!black] {Curricular Guidance} ([xshift=0.3cm]response.south);
+\draw[->, very thick, draw=indigo!85!black] (teacher) -- node[above=1pt, font=\tiny\bfseries, text=indigo!95!black] {Cohort View} (prof);
+\draw[->, very thick, draw=indigo!85!black] (teacher) -- node[above=1pt, font=\tiny\bfseries, text=indigo!95!black] {Bottleneck Alerts} (intervention);
 
 \end{tikzpicture}%
 }
-\caption{End-to-End System Architecture of KgMASAL. The execution pipeline integrates client ingestion, stateful multi-agent LangGraph orchestration, dynamic Neo4j knowledge graph grounding, and Corrective Hybrid Retrieval with long-term MongoDB session persistence, closed-loop with an Educator Observability Console for class-wide mastery aggregation and bottleneck identification.}
+\caption{KgMASAL architecture. A two-tier router sends each student turn to diagnosis or retrieval. The Diagnoser updates mastery in Neo4j with the BKT-severity rule (\S\ref{subsec:kg}); the planner turns diagnosed gaps into a study path (\S\ref{subsec:msms}); the Tutor streams a draft, and an answer verifier decides the final message (\S\ref{subsec:chrag}). Turns are logged to MongoDB; a teacher dashboard aggregates both stores.}
 \label{fig:architecture}
 \end{figure*}
 
 \subsection{Research Contributions}
 The main contributions are:
 \begin{itemize}
-    \item A four-agent tutoring architecture in LangGraph ($\mathcal{A}_{\text{router}}$, $\mathcal{A}_{\text{diag}}$, $\mathcal{A}_{\text{plan}}$, $\mathcal{A}_{\text{tutor}}$) backed by a Neo4j prerequisite graph that carries per-student mastery scores on its edges.
-    \item CH-RAG, a five-stage retrieval pipeline: HyDE query expansion, graph neighborhood collection, structure-weighted reranking, length-guarded compression, and a confidence-gated self-correction loop.
-    \item MSMS-CPO, a path planner that handles multi-gap remediation. It penalizes concept novelty, difficulty, and topological fanout, and selects paths via greedy set cover with a $(1 + \ln |\mathcal{W}|)$ approximation guarantee.
-    \item A four-layer evaluation across five STEM curricula (Deep Learning, Database Systems, Molecular Genetics, Computer Networks, Quantum Computing), covering intent routing accuracy, misconception attribution, PathSim trajectory alignment, and RAGAS retrieval quality.
-    \item A deployable system with a FastAPI backend, a browser-based student interface, and a teacher analytics console that shows class-wide mastery distributions and recurring misconception clusters.
+    \item A four-agent tutoring architecture in LangGraph backed by a Neo4j prerequisite graph whose student-to-concept edges carry a Bayesian Knowledge Tracing (BKT)~\cite{corbett1994knowledge} mastery estimate with severity-weighted misconception evidence (\S\ref{subsec:kg}).
+    \item A grounding pipeline for the Tutor: graph-aware concept retrieval, a cross-encoder relevance gate that abstains on out-of-curriculum questions without an LLM call, and a post-generation verifier that rewrites an answer only when quoted course text contradicts it (\S\ref{subsec:chrag}).
+    \item MSMS-CPO, a multi-source multi-sink path planner using greedy set cover over Dijkstra paths, with an approximation bound stated against the best cover from its candidate paths (\S\ref{subsec:msms}).
+    \item A paired evaluation of each change against the frozen prototype: a simulation with \MasteryStudents students, \ScalingInstances synthetic prerequisite graphs, and held-out tests of routing, turn latency and grounding. Each held-out test was run once under a test lock. Every number in this paper is generated from a run recorded with a clean commit (\S\ref{subsec:method}).
 \end{itemize}
 
 % =========================================================================
@@ -209,16 +193,16 @@ The main contributions are:
 \label{sec:related}
 
 \subsection{Intelligent Tutoring Systems and Knowledge Tracing}
-ITS research has long separated domain knowledge from student modeling and instructional strategy~\cite{vanlehn2006behavior, sottilare2013design}. Knowledge Tracing (KT) formalizes the student-modeling piece: given a log of exercise attempts, estimate which concepts the student has learned~\cite{abdelrahman2023knowledge}. Piech et al.~\cite{piech2015deep} showed that recurrent networks can capture sequential learning dynamics from answer logs, and later models added explicit difficulty and ability parameters~\cite{minn2022interpretable}. These models predict the probability of a correct answer on the next item. They do not produce explanations, ask follow-up questions, or generate study plans.
+ITS research has long separated domain knowledge from student modeling and instructional strategy~\cite{vanlehn2006behavior, sottilare2013design}. Knowledge Tracing (KT) formalizes the student-modeling piece: given a log of exercise attempts, estimate which concepts the student has learned~\cite{abdelrahman2023knowledge}. BKT~\cite{corbett1994knowledge} models each skill as a hidden binary state with learn, slip and guess probabilities. Piech et al.~\cite{piech2015deep} showed that recurrent networks can capture sequential learning dynamics from answer logs, and later models added explicit difficulty and ability parameters~\cite{minn2022interpretable}. These models predict the probability of a correct answer on the next item. They do not produce explanations, ask follow-up questions, or generate study plans.
 
 \subsection{Knowledge Graphs in Adaptive Education}
-Educational knowledge graphs encode course topics as nodes with prerequisite, compositional, or associative edges~\cite{wang2021survey}. CourseKG~\cite{coursekg2024} automated prerequisite extraction from syllabi. KG-PLPPM~\cite{kgplppm2024} planned learning paths by searching prerequisite-constrained subgraphs. LKPS~\cite{lkps2025} paired an LLM with a static KG to verify generated paths. A common limitation across these systems: the graph is read-only. No system we found writes back to the graph during a tutoring conversation, so the student's changing mastery state is never recorded on the graph edges themselves.
+Educational knowledge graphs encode course topics as nodes with prerequisite, compositional, or associative edges~\cite{wang2021survey}. CourseKG~\cite{coursekg2024} automated prerequisite extraction from syllabi. KG-PLPPM~\cite{kgplppm2024} planned learning paths by searching prerequisite-constrained subgraphs. LKPS~\cite{lkps2025} paired an LLM with a static KG to verify generated paths. In these systems the graph is read-only during a tutoring conversation, so the student's changing mastery state is not recorded on the graph itself.
 
 \subsection{Retrieval-Augmented Generation and GraphRAG}
-RAG grounds LLM outputs in retrieved documents to reduce fabrication~\cite{lewis2020retrieval}. Standard vector search misses multi-hop dependencies between concepts; GraphRAG architectures~\cite{han2024graphrag} address this by retrieving subgraph neighborhoods alongside text embeddings, as in GRAG~\cite{hu2024grag}. The trouble in education is that an advanced concept can share many keywords with a beginner question. High cosine similarity does not mean the student is ready for that material. Corrective RAG (CRAG)~\cite{yan2024corrective} adds a post-retrieval confidence check, and HyDE~\cite{gao2023precise} rewrites vague queries into hypothetical answers before embedding. We combine both ideas inside a single educational retrieval stack.
+RAG grounds LLM outputs in retrieved documents to reduce fabrication~\cite{lewis2020retrieval}. Standard vector search misses multi-hop dependencies between concepts; GraphRAG architectures~\cite{han2024graphrag} address this by retrieving subgraph neighborhoods alongside text embeddings, as in GRAG~\cite{hu2024grag}. In education, an advanced concept can share many keywords with a beginner question, and high cosine similarity does not mean the student is ready for that material. Corrective RAG (CRAG)~\cite{yan2024corrective} adds a confidence check on retrieved evidence, HyDE~\cite{gao2023precise} rewrites vague queries into hypothetical answers before embedding, and cross-encoders~\cite{nogueira2019passage} score a query and a passage jointly. Sentence embeddings~\cite{reimers2019sentence} make dense retrieval cheap enough to run per turn.
 
 \subsection{Multi-Agent Systems and Communicative Workflows}
-Decomposing complex LLM tasks into separate communicating agents works well in software engineering~\cite{qian2024chatdev} and social simulation~\cite{park2023generative, guo2024large}. LangGraph provides the infrastructure: stateful cyclic execution graphs with checkpointing. Educational multi-agent work exists, but prior systems do not connect agent state machines to a live graph database or feed diagnosed errors into a combinatorial path optimizer.
+Decomposing complex LLM tasks into separate communicating agents works well in software engineering~\cite{qian2024chatdev} and social simulation~\cite{park2023generative, guo2024large}. LangGraph provides the infrastructure: stateful cyclic execution graphs with checkpointing. Prior educational multi-agent systems do not connect agent state machines to a live graph database or feed diagnosed errors into a combinatorial path optimizer.
 
 % =========================================================================
 % SECTION III: THE PROPOSED KgMASAL FRAMEWORK
@@ -226,23 +210,24 @@ Decomposing complex LLM tasks into separate communicating agents works well in s
 \section{The Proposed KgMASAL Framework}
 \label{sec:framework}
 
-KgMASAL has four parts: a dual-layer Neo4j knowledge graph, a four-agent LangGraph pipeline, a corrective hybrid retrieval engine, and a multi-sink path optimizer. We describe each below.
+KgMASAL has four parts: a Neo4j knowledge graph with per-student mastery, a four-agent LangGraph pipeline, a retrieval and grounding pipeline, and a multi-sink path optimizer. We describe each below. Where v2 changed the prototype, we say so; every change sits behind a configuration flag, so both versions remain runnable.
 
-\subsection{Dynamic Dual-Layer Knowledge Graph}
+\subsection{Knowledge Graph and Mastery Tracking}
+\label{subsec:kg}
 The graph lives in Neo4j. Formally:
 \begin{equation}
 \begin{aligned}
 \mathcal{G} = ( & \mathcal{V}_{\text{concept}}, \mathcal{E}_{\text{prereq}}, \mathcal{V}_{\text{student}}, \\
-                & \mathcal{E}_{\text{mastery}}, \mathcal{V}_{\text{chunk}}, \mathcal{E}_{\text{contains}} )
+                & \mathcal{E}_{\text{mastery}}, \mathcal{V}_{\text{chunk}}, \mathcal{E}_{\text{covers}} )
 \end{aligned}
 \end{equation}
 where:
 \begin{itemize}
-    \item Each $v_i \in \mathcal{V}_{\text{concept}}$ carries a canonical name, a text description, a difficulty score $\delta(v_i) \in [0, 1]$, and a 384-dimensional embedding $\mathbf{e}(v_i) \in \mathbb{R}^d$.
+    \item Each $v_i \in \mathcal{V}_{\text{concept}}$ carries a canonical name, a text description and a 384-dimensional \texttt{all-MiniLM-L6-v2} embedding~\cite{reimers2019sentence}.
     \item A directed edge $(v_i, v_j) \in \mathcal{E}_{\text{prereq}}$ means $v_i$ must be learned before $v_j$.
     \item Student nodes $u \in \mathcal{V}_{\text{student}}$ are created at signup.
-    \item Mastery edges $(u, v_i) \in \mathcal{E}_{\text{mastery}}$ store a proficiency float $\mu_u(v_i) \in [0.0, 1.0]$ that the diagnostic agent writes to after each conversational turn.
-    \item Textbook chunk nodes $c_k \in \mathcal{V}_{\text{chunk}}$ hold the raw text used for retrieval and source citation.
+    \item Mastery edges $(u, v_i) \in \mathcal{E}_{\text{mastery}}$ store an estimate $\mu_u(v_i) \in [0, 1]$ that the probability that student $u$ has mastered $v_i$.
+    \item Textbook chunk nodes $c_k \in \mathcal{V}_{\text{chunk}}$ hold course text and its embedding; $\mathcal{E}_{\text{covers}}$ links chunks to the concepts they cover.
 \end{itemize}
 
 \begin{figure}[!t]
@@ -256,21 +241,17 @@ where:
     unlearned/.style={circle, draw=gray!70!black, fill=gray!15, thick, minimum size=1.05cm, align=center, font=\tiny\bfseries}
 ]
 
-% Row 1: Foundations & Loss (y = 4.8)
 \node[mastered] (setup) at (1.2, 4.8) {Supervised\\Setup};
 \node[mastered] (cost)  at (3.8, 4.8) {Cost\\Functions};
 \node[partial]  (gd)    at (6.4, 4.8) {Gradient\\Descent};
 
-% Row 2: Architecture & Representations (y = 3.3)
 \node[partial]   (act)  at (1.2, 3.3) {Activation\\Functions};
 \node[unlearned] (mlp)  at (3.8, 3.3) {Multilayer\\Perceptrons};
 \node[unlearned] (vect) at (6.4, 3.3) {Batch\\Vector.};
 
-% Row 3: Optimization & Generalization Frontier (y = 1.8)
 \node[weak] (backprop) at (2.5, 1.8) {Backprop\\\& Autodiff};
-\node[reg]      at (5.1, 1.8) [weak] (reg) {Regulariz.\\(L1/L2)};
+\node[weak] (reg) at (5.1, 1.8) {Regulariz.\\(L1/L2)};
 
-% Directed Prerequisite Edges
 \draw[->, very thick] (setup) -- (cost);
 \draw[->, very thick] (cost) -- (gd);
 \draw[->, very thick] (setup) -- (act);
@@ -281,140 +262,130 @@ where:
 \draw[->, very thick] (backprop) -- (reg);
 \draw[->, thick, dashed] (act) -- (backprop);
 
-% Legend Box: Positioned safely at y = 0.4
 \node[draw=black!30, fill=gray!4, rounded corners=3pt, inner sep=4pt, font=\scriptsize, align=center] at (3.8, 0.4) {
-    \textbf{Cognitive State ($\mu_u$):} \quad
+    \textbf{Mastery estimate ($\mu_u$):} \quad
     \textcolor{green!70!black}{$\blacksquare$} Mastered ($\ge 0.8$) \quad
     \textcolor{yellow!70!black}{$\blacksquare$} Partial ($0.5 \le \mu < 0.8$) \\[2pt]
-    \textcolor{red!75!black}{$\blacksquare$} Weak/Misconception ($< 0.5$) \quad
-    \textcolor{gray!70!black}{$\blacksquare$} Unlearned ($0.0$)
+    \textcolor{red!75!black}{$\blacksquare$} Weak ($< 0.5$) \quad
+    \textcolor{gray!70!black}{$\blacksquare$} No evidence yet (prior $p_{\text{init}}$)
 };
 
 \end{tikzpicture}%
 }
-\caption{Dynamic Knowledge Graph Topology for Deep Learning Foundations. Directed edges indicate strict prerequisite dependencies. Node colorings represent real-time cognitive state proficiencies ($\mu_u(v)$) dynamically updated upon student interactions (e.g., active misconception detected on Backpropagation).}
+\caption{Illustrative prerequisite graph for deep-learning foundations (not a measured student). Directed edges are prerequisite dependencies; node colours show one student's mastery estimates $\mu_u(v)$ after a misconception was diagnosed on backpropagation.}
 \label{fig:kg_structure}
 \end{figure}
 
-The graph changes in two ways. First, during document ingestion: textbooks are sliced into overlapping windows (900 characters, 150-character stride), and an extraction prompt resolves concept names and prerequisite links. Second, during tutoring itself: when $\mathcal{A}_{\text{diag}}$ finds a misconception on concept $v$, it writes $\mu_u(v) \leftarrow 0.0$ directly to the Neo4j edge, as illustrated in Fig.~\ref{fig:kg_structure}. That node then becomes a remediation target in the next planning step.
+The graph changes in two ways. During ingestion, course documents are cut into overlapping character windows, embedded, and linked to the concepts they cover. During tutoring, the Diagnoser and the Tutor update mastery edges (Fig.~\ref{fig:kg_structure}).
+
+\textit{Mastery update.} The prototype wrote $\mu_u(v) \leftarrow 0$ when a misconception was detected and $\mu_u(v) \leftarrow 1$ after a correct check, so one careless slip erased a concept and one lucky guess certified it. v2 runs BKT~\cite{corbett1994knowledge}. From the prior $p$ (the stored estimate, or $p_{\text{init}}$ for a concept with no evidence), a correct check and a misconception of severity $\sigma$ give the posteriors
+\begin{align}
+p^{+} &= \frac{p(1-s)}{p(1-s) + (1-p)\,g}, \label{eq:bkt_correct}\\
+\operatorname{odds}(p^{-}) &= \operatorname{odds}(p)\left(\frac{s}{1-g}\right)^{w(\sigma)}, \label{eq:bkt_miscon}
+\end{align}
+followed by the learning step $p' = p^{\pm} + (1-p^{\pm})\,T$ and clamping to $[p_{\min}, p_{\max}]$. Eq.~\eqref{eq:bkt_miscon} is a tempered likelihood: with $w = 1$ it is the standard BKT update for an incorrect answer, a minor slip moves the estimate less and a severe misconception moves it as much as $w$ incorrect answers. A misconception also passes weakened evidence (weight $w\gamma^k$, no learning step) to dependents at depth $k$ that already have an estimate, with each drop capped. The parameters were fixed before any simulation and never tuned: $p_{\text{init}} = 0.3$, $T = 0.1$, $s = 0.1$, $g = 0.2$, $w \in \{0.5, 1, 2\}$ for minor, moderate and severe, $\gamma = 0.3$ up to depth two with a drop cap of $0.15$, and $[p_{\min}, p_{\max}] = [0.01, 0.99]$. A concept counts as mastered at $\mu \ge 0.8$. The Diagnoser and Tutor refuse to write mastery for a concept identifier that is not in the graph, and report the refusal instead of creating a node.
 
 \subsection{Collaborative Multi-Agent Orchestration}
-The agents run inside a cyclic LangGraph state machine. Splitting the work across four agents keeps each prompt focused on a single job:
+The agents run inside a cyclic LangGraph state machine. Splitting the work across four agents keeps each prompt focused on a single job.
 
-\subsubsection{Cognitive Strategy Dispatcher ($\mathcal{A}_{\text{router}}$)}
-Every student message $q$ hits the dispatcher first. Using few-shot Chain-of-Thought examples, it classifies intent:
-\begin{equation}
-\text{Route}(q) = \argmax_{r \in \{\text{diagnose}, \text{retrieve}\}} P(r \mid q, \mathcal{E}_{\text{few-shot}})
-\end{equation}
-An attempted answer or a factual claim goes to $\mathcal{A}_{\text{diag}}$. An open question goes straight to retrieval.
+\subsubsection{Two-Tier Router ($\mathcal{A}_{\text{router}}$)}
+Every student message $q$ first goes to the router, which chooses between \textit{diagnose} (the message states a claim or attempts an answer) and \textit{retrieve} (an open question). The prototype asked an LLM with a few-shot prompt on every turn. v2 decides most messages locally. Tier~1 applies two rules (a continuation signal such as ``next'' retrieves, and so does the prototype's definition shortcut), then a logistic regression over the normalized MiniLM embedding of $q$ plus six binary lexical features (question mark, leading question word or imperative, first person, diagnosis cue, retrieval cue, declarative form). Tier~1 decides when its confidence $\max(\hat{p}, 1-\hat{p})$ is at least $\tau$; otherwise Tier~2 runs the prototype's LLM prompt unchanged. Short follow-ups that depend on chat history always go to Tier~2, because Tier~1 was trained on single messages. The classifier is trained on the training split only, and $\tau$ is calibrated on the validation split (\S\ref{subsec:exp_router}).
 
 \subsubsection{Diagnostic Attribution Agent ($\mathcal{A}_{\text{diag}}$)}
-This agent looks for errors. It runs Cypher queries against Neo4j to resolve colloquial terms (``gradient stuff'') to canonical concept IDs through stored alias lists. Once it identifies the faulty concept, it writes the mastery update and returns:
+This agent looks for errors. It runs Cypher queries against Neo4j to resolve colloquial terms (``gradient stuff'') to canonical concept identifiers through stored alias lists. Once it identifies the faulty concept and rates the severity of the error, it writes the mastery update of \S\ref{subsec:kg} and returns
 \begin{equation}
-\mathcal{D} = \langle \text{is\_misconception}, v_{\text{target}}, \text{rationale}, \text{severity} \rangle
+\mathcal{D} = \langle \text{is\_misconception}, v_{\text{target}}, \text{severity} \rangle.
 \end{equation}
 
 \subsubsection{Curricular Path Optimizer ($\mathcal{A}_{\text{plan}}$)}
-Given $\mathcal{D}$, the planner pulls the student's full mastery vector from Neo4j, sorts concepts into mastered ($\mathcal{S}$) and weak ($\mathcal{W}$), and calls MSMS-CPO (Section~\ref{subsec:msms}).
+Given $\mathcal{D}$, the planner pulls the student's mastery estimates from Neo4j, sorts concepts into mastered ($\mathcal{S}$) and weak ($\mathcal{W}$), and calls MSMS-CPO (\S\ref{subsec:msms}).
 
-\subsubsection{Socratic Instructional Synthesizer ($\mathcal{A}_{\text{tutor}}$)}
-The synthesizer receives retrieved chunks, the planned path $\Pi_{\text{opt}}$, and the student profile. If $\mathcal{A}_{\text{diag}}$ found a misconception, the tutor asks Socratic questions to nudge the student toward self-correction. For factual queries it gives a direct explanation, citing the textbook passage the answer came from.
+\subsubsection{Socratic Tutor ($\mathcal{A}_{\text{tutor}}$)}
+The Tutor receives the retrieved context, the planned path and the student profile. If $\mathcal{A}_{\text{diag}}$ found a misconception, it asks Socratic questions that lead the student toward self-correction; for factual queries it explains directly and ends with a short Quick Check question. In v2 the Tutor streams its draft to the browser as server-sent events and then sends a final message that replaces the draft if the answer verifier (\S\ref{subsec:chrag}) rewrote it.
 
 % =========================================================================
 % SECTION III-C: RETRIEVAL PIPELINE
 % =========================================================================
-\subsection{Corrective Hybrid Retrieval Engine (CH-RAG)}
+\subsection{Retrieval and Grounding Pipeline}
 \label{subsec:chrag}
 
-Plain vector search picks passages that share vocabulary with the query. For a course with strict prerequisites, that is not enough: a passage about regularization may rank highly for a student who has not yet learned what a gradient is. CH-RAG adds four corrective stages on top of vector lookup, shown in Fig.~\ref{fig:retrieval_pipeline}.
+Plain vector search picks passages that share vocabulary with the query. For a course with strict prerequisites, that is not enough. The retrieval path of the Tutor has four stages (Fig.~\ref{fig:retrieval_pipeline}, Algorithm~\ref{alg:chrag}). Stages one and two are shared by both versions; stages three and four are the v2 relevance gate and answer verifier.
 
 \begin{figure*}[!t]
 \centering
 \resizebox{0.98\textwidth}{!}{%
 \begin{tikzpicture}[
     >=Stealth,
-    node distance=1.1cm and 0.8cm,
-    stepnode/.style={rectangle, rounded corners=4pt, draw=teal!80!black, fill=teal!10, very thick, minimum width=2.4cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
-    splitnode/.style={rectangle, rounded corners=4pt, draw=blue!80!black, fill=blue!10, thick, minimum width=2.2cm, minimum height=0.85cm, align=center, font=\scriptsize},
-    decnode/.style={diamond, aspect=1.8, draw=orange!80!black, fill=orange!15, very thick, minimum width=2.2cm, align=center, font=\scriptsize\bfseries},
-    outnode/.style={rectangle, rounded corners=4pt, draw=purple!80!black, fill=purple!15, very thick, minimum width=2.3cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries}
+    node distance=0.55cm and 0.55cm,
+    stepnode/.style={rectangle, rounded corners=4pt, draw=teal!80!black, fill=teal!10, very thick, minimum width=2.3cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries},
+    decnode/.style={diamond, aspect=1.9, draw=orange!80!black, fill=orange!15, very thick, inner sep=1pt, align=center, font=\scriptsize\bfseries},
+    outnode/.style={rectangle, rounded corners=4pt, draw=purple!80!black, fill=purple!15, very thick, minimum width=2.2cm, minimum height=0.95cm, align=center, font=\scriptsize\bfseries}
 ]
+\node[stepnode] (vec) {Stage 1: Concept\\vector search};
+\node[stepnode, right=of vec] (rerank) {Stage 2: Structure-\\aware rerank};
+\node[stepnode, right=of rerank] (excerpt) {Domain-coherent\\excerpts (verbatim)};
+\node[decnode, right=of excerpt] (gate) {Stage 3: gate\\$\max \text{CE} \ge \tau_{\text{gate}}$?};
+\node[stepnode, right=of gate] (draft) {Tutor draft\\(streamed)};
+\node[decnode, right=of draft] (crag) {Stage 4: claim\\contradicted?};
+\node[outnode, right=1.9cm of crag] (final) {Final\\message};
+\node[outnode, below=0.7cm of gate] (abstain) {Fixed abstention\\(no LLM call)};
+\node[stepnode, below=0.7cm of crag] (rewrite) {Evidence-quoted\\rewrite};
 
-\node[stepnode] (hyde) {Stage 1: HyDE\\Query Transform};
-\node[splitnode, right=0.8cm of hyde, yshift=0.75cm] (vec) {Dense Vector\\Search ($\mathbb{R}^{384}$)};
-\node[splitnode, right=0.8cm of hyde, yshift=-0.75cm] (kgexp) {Topological KG\\Expansion};
-\node[stepnode, right=0.8cm of vec, yshift=-0.75cm] (rerank) {Stage 3: Calibrated\\Structure Reranker};
-\node[stepnode, right=0.8cm of rerank] (compress) {Stage 4: Context\\Compressor ($\tau \ge 250$)};
-\node[decnode, right=0.8cm of compress] (crag) {Stage 5: CRAG\\$\gamma \ge \theta_{\text{conf}}$?};
-\node[outnode, right=1.0cm of crag] (context) {Authoritative\\Context Chunks};
-\node[stepnode, below=0.8cm of crag] (fallback) {Autonomous Query\\Rewrite \& Fallback};
-
-\draw[->, thick] (hyde) |- (vec);
-\draw[->, thick] (hyde) |- (kgexp);
-\draw[->, thick] (vec) -| (rerank);
-\draw[->, thick] (kgexp) -| (rerank);
-\draw[->, thick] (rerank) -- (compress);
-\draw[->, thick] (compress) -- (crag);
-\draw[->, thick] (crag) -- node[above, font=\scriptsize\bfseries] {Yes (Pass)} (context);
-\draw[->, thick] (crag) -- node[right, font=\scriptsize\bfseries] {No (Low Conf.)} (fallback);
-\draw[->, thick] (fallback) -| (context);
-
+\draw[->, thick] (vec) -- (rerank);
+\draw[->, thick] (rerank) -- (excerpt);
+\draw[->, thick] (excerpt) -- (gate);
+\draw[->, thick] (gate) -- node[above, font=\scriptsize] {yes} (draft);
+\draw[->, thick] (gate) -- node[right, font=\scriptsize] {no} (abstain);
+\draw[->, thick] (draft) -- (crag);
+\draw[->, thick] (crag) -- node[above, font=\scriptsize] {no: keep draft} (final);
+\draw[->, thick] (crag) -- node[right, font=\scriptsize] {yes} (rewrite);
+\draw[->, thick] (rewrite) -| (final);
 \end{tikzpicture}%
 }
-\caption{The Five-Stage Corrective Hybrid Retrieval (CH-RAG) Pipeline. The architecture combines query transformation (HyDE), dual-channel vector-graph retrieval, structure-aware calibrated reranking, protected compression, and self-correcting validation.}
+\caption{Retrieval and grounding path of the Tutor in v2. Stages 1--2 retrieve and rank concepts; the gate (Stage~3) scores the query against the kept concept cards and course excerpts with a cross-encoder and abstains below $\tau_{\text{gate}}$; the verifier (Stage~4) rewrites the streamed draft only when quoted course text contradicts one of its claims.}
 \label{fig:retrieval_pipeline}
 \end{figure*}
 
-\subsubsection{HyDE Query Transformation}
-Students phrase things casually: ``why does loss go crazy with big lr?'' Textbooks do not write that way. To bridge this vocabulary mismatch, an LLM first produces a hypothetical textbook-style paragraph $q_{\text{hyp}} = \mathcal{M}_{\text{LLM}}(q)$. We embed $q_{\text{hyp}}$ with \texttt{all-MiniLM-L6-v2}. This extra generation step takes roughly 400 ms but sharpens initial vector retrieval substantially.
+\subsubsection{Concept Vector Search}
+The query is embedded with MiniLM and matched against the concept embeddings in the Neo4j vector index; the top five concepts are returned together with the student's mastery of each. HyDE query expansion~\cite{gao2023precise} exists in the code base but is disabled on this path; its evaluation is future work (\S\ref{sec:conclusion}).
 
-\subsubsection{Topological Graph Expansion}
-Vector search returns an initial set of candidate concept nodes $V_{\text{cand}}$. Real curricula have prerequisite dependencies that keyword search misses. We run a 1-hop Cypher traversal in Neo4j to pull in immediate prerequisites $\mathcal{N}^{-}(v)$ and immediate dependents $\mathcal{N}^{+}(v)$ for every candidate:
-\begin{equation}
-\mathcal{N}_{\text{topo}}(V_{\text{cand}}) = V_{\text{cand}} \cup \bigcup_{v \in V_{\text{cand}}} \left( \mathcal{N}^{-}(v) \cup \mathcal{N}^{+}(v) \right)
-\end{equation}
-This expands the candidate pool so foundational definitions accompany advanced topics into the reranker.
-
-\subsubsection{Calibrated Structure-Aware Reranking}
-We rescore candidates by combining semantic similarity, the student's learning frontier, and graph centrality:
+\subsubsection{Structure-Aware Reranking}
+Candidates are rescored by combining similarity, the student's learning frontier and the concept's position in the graph:
 \begin{equation}
 \label{eq:rerank}
-R(v \mid q, u) = w_{\text{sem}} \cdot \text{Sim}_{\text{vec}}(q, v) + w_{\text{front}} \cdot \mathbb{I}_{\text{front}}(v, u) + w_{\text{topo}} \cdot \text{Centr}(v)
+\begin{split}
+R(v \mid q, u) = {} & w_{\text{sem}}\, \widetilde{\text{Sim}}(q, v) \\
+                    & + w_{\text{front}}\, F(v, u) + w_{\text{topo}}\, \text{Unl}(v),
+\end{split}
 \end{equation}
-Here $\text{Sim}_{\text{vec}}(q, v) = \cos(\mathbf{e}(q), \mathbf{e}(v))$. The indicator $\mathbb{I}_{\text{front}}(v, u)$ flags whether concept $v$ sits right at the student's learning edge: all its prerequisites are mastered, but $v$ itself is not. Degree centrality $\text{Centr}(v)$ breaks ties in favor of foundational hub concepts. Tuning on our validation splits gave $w_{\text{sem}} = 0.75$, $w_{\text{front}} = 0.15$, and $w_{\text{topo}} = 0.10$.
+where $\widetilde{\text{Sim}}$ is the cosine similarity divided by the largest one among the candidates, the frontier score $F(v,u) = 0.6\,\bar{\mu}_{\text{pre}}(v) + 0.4\,(1-\mu_u(v))$ favours concepts whose prerequisites the student has mastered but which they have not, and $\text{Unl}(v) = \min(\deg_{\text{out}}(v), 5)/5$ favours concepts that unlock others. The weights $w_{\text{sem}} = 0.75$, $w_{\text{front}} = 0.15$ and $w_{\text{topo}} = 0.10$ are set by hand and inherited from the prototype; they were not tuned. A final score adds a small bonus (weight $0.15$, against $0.85$ for the reranked score) for concepts with richer prerequisite and dependent neighbourhoods up to two hops, and the top three concepts are kept.
 
-\subsubsection{Protected Contextual Compression}
-Passing full 900-character chunks wastes context window space and introduces distractions. A distillation prompt extracts only the sentences answering the query. But overly aggressive compression breaks code blocks and cuts off math formulas. We enforce a hard floor:
-\begin{equation}
-\text{len}(c_{\text{compressed}}) \ge \tau_{\text{chunk}} \quad (\tau_{\text{chunk}} = 250 \text{ characters})
-\end{equation}
-Any compressed chunk shorter than 250 characters retains its original source text.
+\subsubsection{Relevance Gate}
+With the gate off (the prototype's path), the Tutor receives the three concept cards, each description compressed by an LLM that extracts the relevant sentences (descriptions shorter than 250 characters are passed unchanged). As an audit found, no course excerpt reaches the Tutor on that path (\S\ref{subsec:exp_phase5}). The v2 gate keeps only concepts from the top concept's domain, ranks every chunk of that domain by embedding similarity to the query, re-scores the best four with a cross-encoder~\cite{nogueira2019passage}, and passes the best two as verbatim excerpts of up to 800 characters (no LLM compression). The gate takes the best cross-encoder score of the query against the kept concept cards and excerpts. If the best score is below $\tau_{\text{gate}} = \TauGate$, the turn is treated as outside the curriculum: the Tutor sends a fixed abstention message and makes no LLM call. $\tau_{\text{gate}}$ maximises Youden's $J$~\cite{youden1950index} on development data only ($J = \GateYoudenJ$ over \GateDevN items with test-set duplicates removed).
 
-\subsubsection{CRAG Self-Correction Loop}
-Before sending context to the dialogue generator, an evaluator scores factual relevance $\gamma(C \mid q) \in [0, 1]$. If $\gamma(C \mid q) < 0.65$, retrieval has likely surfaced irrelevant or noisy material. The system then rewrites the search query, widens graph expansion to 2 hops, and falls back to broader reference chapter summaries.
+\subsubsection{Answer Verifier}
+After the draft is generated, a verifier checks it against the context. The prototype's verifier (CRAG v1) rewrote the draft whenever it judged a claim ``unsupported''. With thin context, this mostly turned correct drafts into hedges that talked about the verifier itself (\S\ref{subsec:exp_latency}). CRAG v2 receives the student's message as a separate, labelled input and must return strict JSON in which every flagged claim quotes a span of the draft; a \textit{contradicted} claim must also quote at least four words of the context, within its first 3000 characters. The code checks both quotes, so a paraphrase, an invented span, or a quote of the student's own message is dropped. Only a contradicted claim triggers a rewrite. A claim the context merely does not cover keeps the draft and adds a fixed note. A rewrite that loses the Quick Check, mentions the verifier, or shrinks to less than half the draft is rejected, and the draft is kept.
 
 \begin{algorithm}[!t]
-\caption{Corrective Hybrid Retrieval (CH-RAG)}
+\caption{Tutor retrieval and grounding (v2)}
 \label{alg:chrag}
 \begin{algorithmic}[1]
-\Require Query $q$, Neo4j graph $\mathcal{G}$, student profile $u$, retrieval limit $K$
-\Ensure Cleaned context passages $C_{\text{final}}$
-\State $q_{\text{hyp}} \gets \text{GenerateHyDE}(q)$ \Comment{Stage 1: query transformation}
-\State $\mathbf{e}_q \gets \text{Embed}(q_{\text{hyp}})$
-\State $V_{\text{vec}} \gets \text{TopK\_VectorSearch}(\mathbf{e}_q, \mathcal{G}, K_{\text{cand}})$
-\State $V_{\text{cand}} \gets V_{\text{vec}} \cup \text{ExpandNeighborhood}(V_{\text{vec}}, \mathcal{G})$ \Comment{Stage 2: 1-hop graph traversal}
-\For{each concept $v \in V_{\text{cand}}$}
-    \State $R(v) \gets \text{CalibratedRerank}(v, q, u)$ via Eq.~\eqref{eq:rerank} \Comment{Stage 3}
-\EndFor
-\State $V_{\text{ranked}} \gets \text{SortDescending}(V_{\text{cand}}, R)$
-\State $C_{\text{raw}} \gets \text{FetchChunks}(V_{\text{ranked}}[1:K])$
-\State $C_{\text{comp}} \gets \text{CompressWithFloor}(C_{\text{raw}}, \tau_{\text{chunk}}=250)$ \Comment{Stage 4: length guard}
-\State $\gamma \gets \text{EvaluateConfidence}(C_{\text{comp}}, q)$ \Comment{Stage 5: relevance check}
-\If{$\gamma \ge \theta_{\text{conf}}$}
-    \State \Return $C_{\text{comp}}$
-\Else
-    \State \Return $\text{ExecuteFallbackQueryRewrite}(q, \mathcal{G})$
+\Require Query $q$, graph $\mathcal{G}$, student $u$, threshold $\tau_{\text{gate}}$
+\Ensure Final answer $a$ or the fixed abstention
+\State $V \gets \text{TopK\_VectorSearch}(\text{Embed}(q), \mathcal{G})$ \Comment{Stage 1}
+\State $V \gets \text{TopK}(V, R(\cdot \mid q, u))$ via Eq.~\eqref{eq:rerank} \Comment{Stage 2}
+\State $V \gets \{v \in V : \text{domain}(v) = \text{domain}(V[1])\}$
+\State $C \gets$ best-matching chunks of that domain, verbatim
+\If{$\max_{x \in V \cup C} \text{CE}(q, x) < \tau_{\text{gate}}$} \Comment{Stage 3}
+    \State \Return fixed abstention \Comment{no LLM call}
 \EndIf
+\State $a_0 \gets \text{TutorDraft}(q, V, C)$; stream $a_0$
+\State $K \gets \text{ContradictedClaims}(a_0, q, C)$ \Comment{Stage 4, quotes checked}
+\If{$K = \emptyset$}
+    \State \Return $a_0$ (plus a note if a claim is uncovered)
+\EndIf
+\State $a_1 \gets \text{Rewrite}(a_0, K)$
+\State \Return $a_1$ if it passes the rewrite checks, else $a_0$
 \end{algorithmic}
 \end{algorithm}
 
@@ -424,128 +395,99 @@ Before sending context to the dialogue generator, an evaluator scores factual re
 \subsection{Multi-Source Multi-Sink Cognitive Path Planning}
 \label{subsec:msms}
 
-A student preparing for an exam rarely needs help with just one concept. In practice, diagnostic checks uncover several gaps at once. Remediating these efficiently means finding paths through the prerequisite graph from concepts the student has already mastered ($\mathcal{S}$) to all target deficit concepts ($\mathcal{W}$), sharing intermediate milestones whenever possible.
+A student preparing for an exam rarely needs help with just one concept. Diagnostic checks often uncover several gaps at once. Remediating them efficiently means finding paths through the prerequisite graph from concepts the student has already mastered ($\mathcal{S}$) to all target concepts ($\mathcal{W}$), sharing intermediate concepts whenever possible (Fig.~\ref{fig:msms_space}).
 
 \begin{figure}[!t]
 \centering
 \resizebox{0.92\columnwidth}{!}{%
 \begin{tikzpicture}[
     >=Stealth,
-    node distance=1.2cm and 1.0cm,
     sourcenode/.style={circle, draw=green!70!black, fill=green!20, very thick, minimum size=0.85cm, align=center, font=\scriptsize\bfseries},
     sinknode/.style={circle, draw=red!80!black, fill=red!20, very thick, minimum size=0.85cm, align=center, font=\scriptsize\bfseries},
     interm/.style={circle, draw=blue!70!black, fill=blue!10, thick, minimum size=0.85cm, align=center, font=\scriptsize\bfseries}
 ]
-
-% Source Nodes
 \node[sourcenode] (s1) at (0.8, 2.2) {$s_1$};
 \node[sourcenode] (s2) at (0.8, 0.6) {$s_2$};
-
-% Intermediate Nodes
-\node[interm] (v1) at (2.6, 2.2) {$v1$};
+\node[interm] (v1) at (2.6, 2.2) {$v_1$};
 \node[interm] (v2) at (2.6, 0.6) {$v_2$};
 \node[interm] (v3) at (4.4, 1.4) {$v_3$};
-
-% Sink Nodes
 \node[sinknode] (w1) at (6.2, 2.2) {$w_1$};
 \node[sinknode] (w2) at (6.2, 0.6) {$w_2$};
-
-% Paths & Weights
-\draw[->, very thick, draw=blue!80!black] (s1) -- node[above, font=\tiny\bfseries] {$c=1.2$} (v1);
-\draw[->, thick, draw=black!60] (s2) -- node[below, font=\tiny] {$c=2.1$} (v2);
-\draw[->, very thick, draw=blue!80!black] (v1) -- node[above, font=\tiny\bfseries] {$c=0.8$} (v3);
-\draw[->, thick, draw=black!60] (v2) -- node[below, font=\tiny] {$c=1.5$} (v3);
-\draw[->, very thick, draw=blue!80!black] (v3) -- node[above, font=\tiny\bfseries] {$c=1.1$} (w1);
-\draw[->, very thick, draw=blue!80!black] (v3) -- node[below, font=\tiny\bfseries] {$c=1.4$} (w2);
-
-% Set Enclosures
+\draw[->, very thick, draw=blue!80!black] (s1) -- (v1);
+\draw[->, thick, draw=black!60] (s2) -- (v2);
+\draw[->, very thick, draw=blue!80!black] (v1) -- (v3);
+\draw[->, thick, draw=black!60] (v2) -- (v3);
+\draw[->, very thick, draw=blue!80!black] (v3) -- (w1);
+\draw[->, very thick, draw=blue!80!black] (v3) -- (w2);
 \node[draw=green!60!black, dashed, rounded corners=4pt, fit=(s1)(s2), label={[yshift=-0.1cm]above:{\scriptsize\bfseries Mastered $\mathcal{S}$}}] {};
-\node[draw=red!60!black, dashed, rounded corners=4pt, fit=(w1)(w2), label={[yshift=-0.1cm]above:{\scriptsize\bfseries Weak Sinks $\mathcal{W}$}}] {};
-
+\node[draw=red!60!black, dashed, rounded corners=4pt, fit=(w1)(w2), label={[yshift=-0.1cm]above:{\scriptsize\bfseries Weak sinks $\mathcal{W}$}}] {};
 \end{tikzpicture}%
 }
-\caption{Multi-Source Multi-Sink Cognitive Path Planning Space. The planner identifies paths from mastered sources ($\mathcal{S}$) to weak sinks ($\mathcal{W}$), exploiting shared intermediate concepts ($v_3$) to minimize total cognitive load.}
+\caption{Multi-source multi-sink planning (schematic). Paths run from mastered sources $\mathcal{S}$ to weak sinks $\mathcal{W}$; sharing the intermediate concept $v_3$ (bold path) covers both sinks while studying fewer concepts.}
 \label{fig:msms_space}
 \end{figure}
 
 \subsubsection{Cognitive Cost Formulation}
-Let $\mathcal{S}$ contain concepts where student $u$ has demonstrated proficiency ($\mu_u(s) \ge 0.8$), and let $\mathcal{W}$ hold the concepts needing work ($\mu_u(w) < 0.5$). Each node $v$ along a candidate path adds to the student's cognitive burden:
+A mastered concept costs nothing, $c(v) = 0$ for $v \in \mathcal{S}$, because it is not studied again. Every other concept $v$ the student must study adds to their burden:
 \begin{equation}
 \label{eq:cost}
-c(v) = \lambda_1 (1 - \mu_u(v)) + \lambda_2 \cdot \delta(v) + \lambda_3 \cdot \phi(v)
+c(v) = \lambda_1 (1 - \mu_u(v)) + \lambda_2\, \delta(v) + \lambda_3\, \phi(v), \quad v \notin \mathcal{S}.
 \end{equation}
-The first term $1 - \mu_u(v)$ measures concept novelty. The second term $\delta(v) \in [0, 1]$ reflects intrinsic difficulty. The third term $\phi(v) = \text{deg}_{\text{out}}(v) / \max_x \text{deg}_{\text{out}}(x)$ penalizes nodes with high fanout, discouraging paths that branch into too many divergent prerequisite sub-trees simultaneously~\cite{sweller2011measuring}. We set $\lambda_1 = 0.5, \lambda_2 = 0.3, \lambda_3 = 0.2$.
+The first term measures novelty. The second, $\delta(v) \in [0, 1]$, is difficulty; concept nodes carry no difficulty field, so it is approximated by the share of graph nodes that are ancestors of $v$. The third, $\phi(v) = \deg_{\text{out}}(v) / \max_x \deg_{\text{out}}(x)$, penalizes high fan-out, discouraging paths that branch into many prerequisite sub-trees at once~\cite{sweller2011measuring}. We set $\lambda_1 = 0.5$, $\lambda_2 = 0.3$, $\lambda_3 = 0.2$ a priori.
 
 \subsubsection{Optimization Objective}
-The planner selects a set of directed paths $\mathcal{P} = \{P_1, \dots, P_m\}$ that reaches every dependent weak concept while minimizing the total cost of all unique concepts introduced:
+The planner selects directed paths $\mathcal{P} = \{P_1, \dots, P_m\}$, each starting in $\mathcal{S}$, that together reach every dependent weak concept, at minimum total cost of the concepts they contain:
 \begin{equation}
 \begin{aligned}
 & \min_{\mathcal{P}} \sum_{v \in \bigcup_{P \in \mathcal{P}} V(P)} c(v) \\
-& \text{s.t.} \quad \forall w \in \mathcal{W}_{\text{dep}}, \, \exists P \in \mathcal{P} : P = (s \rightsquigarrow w), \, s \in \mathcal{S}
+& \text{s.t.} \quad \forall w \in \mathcal{W}_{\text{dep}}, \, \exists P \in \mathcal{P} : P = (s \rightsquigarrow w), \, s \in \mathcal{S}.
 \end{aligned}
 \end{equation}
 
 \subsubsection{Partitioning and Approximation Algorithm}
-We first split weak targets into two groups: independent sinks $\mathcal{W}_{\text{ind}}$ (concepts whose prerequisites are already met or that have no incoming weak prerequisites) and dependent sinks $\mathcal{W}_{\text{dep}} = \mathcal{W} \setminus \mathcal{W}_{\text{ind}}$. Independent concepts can be studied standalone. For dependent concepts, we run Dijkstra search from each source $s \in \mathcal{S}$ to each sink $w \in \mathcal{W}_{\text{dep}}$ on the weighted graph~\cite{dijkstra1959note}. We then pick paths using greedy set cover: at each iteration, select the path that maximizes the ratio of newly covered sinks to incremental concept cost~\cite{chvatal1979greedy, slavik1997tight}.
+We first split the weak targets. A target is \textit{independent} ($\mathcal{W}_{\text{ind}}$) if it has no prerequisites or all its direct prerequisites are mastered; it can be studied on its own. The rest are \textit{dependent}, $\mathcal{W}_{\text{dep}} = \mathcal{W} \setminus \mathcal{W}_{\text{ind}}$. For each source $s \in \mathcal{S}$ and dependent target $w$, Dijkstra's algorithm~\cite{dijkstra1959note} finds the cheapest path under node costs $c$. Selecting among these candidate paths is weighted set cover, an NP-hard problem~\cite{karp1972reducibility}, so we select greedily: each iteration takes the path with the least marginal cost (concepts not yet in the plan) per newly covered target~\cite{chvatal1979greedy, slavik1997tight} (Algorithm~\ref{alg:msms}). The prototype instead took the path covering the most targets, broke ties by full path cost, and rewarded rather than penalized fan-out.
 
-\begin{algorithm}[!t]  
+\begin{algorithm}[!t]
 \caption{Multi-Source Multi-Sink Path Optimization (MSMS-CPO)}
 \label{alg:msms}
 \begin{algorithmic}[1]
-\Require Curriculum DAG $\mathcal{G} = (\mathcal{V}, \mathcal{E})$, mastered source set $\mathcal{S}$, deficit sinks $\mathcal{W}$, cognitive weights $c(v)$
-\Ensure Remediated curriculum plan $\Pi_{\text{opt}} = (\mathcal{P}^*, \mathcal{W}_{\text{ind}})$
-\State $\mathcal{W}_{\text{ind}} \gets \{w \in \mathcal{W} \mid \nexists w' \in \mathcal{W} \text{ with } (w', w) \in \mathcal{E}\}$ \Comment{Independent sinks}
-\State $\mathcal{W}_{\text{dep}} \gets \mathcal{W} \setminus \mathcal{W}_{\text{ind}}$ \Comment{Prerequisite-dependent sinks}
-\State $\mathcal{C} \gets \emptyset$ \Comment{Shortest path candidates}
-\For{each mastered concept $s \in \mathcal{S}$}
-    \For{each target deficit $w \in \mathcal{W}_{\text{dep}}$}
-        \State $P_{s \to w} \gets \text{Dijkstra}(\mathcal{G}, s, w, c)$
-        \If{$P_{s \to w}$ exists}
-            \State $\mathcal{C} \gets \mathcal{C} \cup \{P_{s \to w}\}$
-        \EndIf
-    \EndFor
+\Require Curriculum DAG $\mathcal{G} = (\mathcal{V}, \mathcal{E})$, mastered set $\mathcal{S}$, weak targets $\mathcal{W}$, node costs $c$ (Eq.~\ref{eq:cost})
+\Ensure Plan $\Pi = (\mathcal{P}^*, \mathcal{W}_{\text{ind}})$
+\State $\mathcal{W}_{\text{ind}} \gets \{w \in \mathcal{W} \mid \forall (x, w) \in \mathcal{E}: x \in \mathcal{S}\}$ \Comment{includes $w$ without prerequisites}
+\State $\mathcal{W}_{\text{dep}} \gets \mathcal{W} \setminus \mathcal{W}_{\text{ind}}$
+\State $\mathcal{C} \gets \emptyset$ \Comment{candidate paths}
+\For{each $s \in \mathcal{S}$ and $w \in \mathcal{W}_{\text{dep}}$}
+    \State $P_{s \to w} \gets \text{Dijkstra}(\mathcal{G}, s, w, c)$
+    \If{$P_{s \to w}$ exists}
+        \State $\mathcal{C} \gets \mathcal{C} \cup \{P_{s \to w}\}$
+    \EndIf
 \EndFor
-\State Initialize uncovered set $\mathcal{U} \gets \mathcal{W}_{\text{dep}}$ and selected paths $\mathcal{P}^* \gets \emptyset$
-\While{$\mathcal{U} \neq \emptyset$ and $\mathcal{C} \neq \emptyset$}
-    \State Pick path minimizing marginal cognitive burden per uncovered target:
-    \State $P \gets \argmin_{Q \in \mathcal{C}} \frac{\sum_{v \in V(Q) \setminus \bigcup_{R \in \mathcal{P}^*} V(R)} c(v)}{|V(Q) \cap \mathcal{U}|}$
-    \State $\mathcal{P}^* \gets \mathcal{P}^* \cup \{P\}$
-    \State $\mathcal{U} \gets \mathcal{U} \setminus V(P)$
-    \State $\mathcal{C} \gets \mathcal{C} \setminus \{P\}$
+\State $\mathcal{U} \gets \mathcal{W}_{\text{dep}}$; $\mathcal{P}^* \gets \emptyset$
+\While{$\mathcal{U} \neq \emptyset$ and some $Q \in \mathcal{C}$ has $V(Q) \cap \mathcal{U} \neq \emptyset$}
+    \State $P \gets \argmin_{Q \in \mathcal{C},\, V(Q) \cap \mathcal{U} \neq \emptyset} \frac{\sum_{v \in V(Q) \setminus \bigcup_{R \in \mathcal{P}^*} V(R)} c(v)}{|V(Q) \cap \mathcal{U}|}$
+    \State $\mathcal{P}^* \gets \mathcal{P}^* \cup \{P\}$; $\mathcal{U} \gets \mathcal{U} \setminus V(P)$
 \EndWhile
-\State \Return $\Pi_{\text{opt}} = (\mathcal{P}^*, \mathcal{W}_{\text{ind}})$
+\State \Return $\Pi = (\mathcal{P}^*, \mathcal{W}_{\text{ind}})$
 \end{algorithmic}
 \end{algorithm}
 
-\textbf{Theorem 1.} \textit{Let $\text{OPT}$ denote the minimum total node cost of any set of directed paths in $\mathcal{G}$ connecting $\mathcal{S}$ to all target concepts in $\mathcal{W}_{\text{dep}}$. The greedy selection sequence in Algorithm~\ref{alg:msms} produces a plan $\mathcal{P}^*$ satisfying:}
+\textbf{Theorem 1.} \textit{Let $\mathcal{C}$ be the candidate paths of Algorithm~\ref{alg:msms}, assume every dependent target lies on some candidate, and let $\text{OPT}_{\mathcal{C}} = \min \{\sum_{P \in \mathcal{Q}} c(P) : \mathcal{Q} \subseteq \mathcal{C} \text{ covers } \mathcal{W}_{\text{dep}}\}$, where $c(P)$ is the full cost of path $P$. Then the plan $\mathcal{P}^*$ satisfies}
 \begin{equation}
-\sum_{v \in \bigcup_{P \in \mathcal{P}^*} V(P)} c(v) \;\le\; \left(1 + \ln |\mathcal{W}_{\text{dep}}|\right) \cdot \text{OPT}.
+\begin{split}
+\sum_{v \in \bigcup_{P \in \mathcal{P}^*} V(P)} c(v) &\le \mathcal{H}(|\mathcal{W}_{\text{dep}}|) \cdot \text{OPT}_{\mathcal{C}} \\
+&\le \left(1 + \ln |\mathcal{W}_{\text{dep}}|\right) \cdot \text{OPT}_{\mathcal{C}}.
+\end{split}
 \end{equation}
 
 \begin{IEEEproof}
-The multi-sink covering problem maps to weighted set cover where elements correspond to target sinks in $\mathcal{W}_{\text{dep}}$, and each candidate path $P \in \mathcal{C}$ covers elements $V(P) \cap \mathcal{W}_{\text{dep}}$ at an incremental cost equal to the sum of $c(v)$ for vertices not yet visited. Chv{\'a}tal's harmonic bound $\mathcal{H}(k) \le 1 + \ln k$ applies directly to each greedy iteration~\cite{chvatal1979greedy, slavik1997tight}, proving the logarithmic approximation guarantee.
+Charge the marginal cost of each greedy step equally to the targets it newly covers; the plan's cost is the sum of these charges. When $|\mathcal{U}| = r$ targets remain, the paths of an optimal cover $\mathcal{Q}$ cover all of them, so some $Q \in \mathcal{Q}$ has $c(Q)/|V(Q) \cap \mathcal{U}| \le \text{OPT}_{\mathcal{C}}/r$. The marginal cost of $Q$ is at most $c(Q)$, so the greedy choice charges each newly covered target at most $\text{OPT}_{\mathcal{C}}/r$. Summing over targets in the order they are covered gives at most $\sum_{r=1}^{|\mathcal{W}_{\text{dep}}|} \text{OPT}_{\mathcal{C}}/r = \mathcal{H}(|\mathcal{W}_{\text{dep}}|)\,\text{OPT}_{\mathcal{C}}$, as in Chv{\'a}tal's analysis~\cite{chvatal1979greedy}.
 \end{IEEEproof}
 
-\subsection{PathSim Scientific Evaluation Metric}
-\label{subsec:pathsim}
-Evaluating generated study plans against human curriculum designs requires checking three things: did the plan visit the right concepts, did it follow prerequisite order, and did it match the sequencing choices made by domain experts? PathSim compares a candidate plan $\Pi_A$ to an expert roadmap $\Pi_B$:
-\begin{equation}
-\text{PathSim}(\Pi_A, \Pi_B) = w_p \cdot \text{Sim}_p(\mathcal{P}_A, \mathcal{P}_B) + w_i \cdot \text{Jaccard}(\mathcal{I}_A, \mathcal{I}_B)
-\end{equation}
-with weights $w_p = 0.8$ and $w_i = 0.2$. The path similarity term $\text{Sim}_p$ averages bidirectional best matches across path pairs:
-\begin{equation}
-\begin{aligned}
-\text{Sim}(P_i, P_j) = {} & \beta_1 J_V(P_i, P_j) + \beta_2 J_E(P_i, P_j) \\
-& + \beta_3 \left(1 - \frac{\text{Lev}(P_i, P_j)}{\max(|P_i|, |P_j|)}\right)
-\end{aligned}
-\end{equation}
-where $J_V$ is vertex Jaccard overlap, $J_E$ is directed edge overlap, $\text{Lev}$ is Levenshtein edit distance between concept sequence strings, and $\beta = [0.4, 0.3, 0.3]$. This formulation penalizes out-of-order prerequisites even when node sets match.
+The bound compares against the best cover \textit{from the candidate set} with path costs summed; it says nothing about covers that use other paths, or about the true objective, in which shared concepts are paid once. We therefore also measure the gap to an exact optimum computed by an integer program (\S\ref{subsec:exp_planning}).
 
-\subsection{Closed-Loop Educator Observability and Cohort Analytics}
+\subsection{Educator Dashboard}
 \label{subsec:teacher_observability}
-Autonomous tutoring dialogs happen between one student and the model. In an institutional course, instructors also need to know what the class is struggling with. KgMASAL feeds session data into a dedicated teacher analytics dashboard directly from the database layer (Fig.~\ref{fig:architecture}).
-
-Every dialogue turn produces a log entry in MongoDB containing the query, the detected intent, and any identified misconceptions. Validated mastery updates write directly to student-concept edges in Neo4j. The dashboard processes these streams without periodic polling. It displays class-wide mastery profiles across every curriculum topic, flags learners who fall behind on foundational prerequisites ($\mu_u(v) < 0.5$), and overlays error counts directly onto the prerequisite graph to expose bottleneck nodes. In addition, student doubts and misconceptions are grouped by topic so instructors can spot confusing points in lecture material and plan targeted reviews.
+Tutoring dialogs happen between one student and the model. In an institutional course, instructors also need to know what the class is struggling with. Every turn produces a MongoDB log entry with the query, the route taken and any diagnosed misconception, and mastery updates are stored on the student-concept edges in Neo4j. A teacher dashboard reads both stores (Fig.~\ref{fig:architecture}). It shows class-wide mastery per concept, flags learners who are weak on foundational prerequisites, overlays error counts on the prerequisite graph to expose bottleneck concepts, and groups student doubts by topic. We have not evaluated the dashboard with instructors.
 
 % =========================================================================
 % SECTION IV: EXPERIMENTAL EVALUATION
@@ -553,176 +495,239 @@ Every dialogue turn produces a log entry in MongoDB containing the query, the de
 \section{Experimental Evaluation}
 \label{sec:experiments}
 
-\subsection{Experimental Testbed: Multi-Domain Scientific Curricula}
-\label{subsec:archetypes}
-We built test environments across five STEM subjects, choosing standard university textbooks for source material:
-\begin{enumerate}
-    \item \textbf{Deep Learning Foundations (DL):} Stanford CS229 lecture notes~\cite{goodfellow2016deep}, covering 8 concepts from basic supervised setups through loss surfaces, gradient descent, backpropagation, and regularization.
-    \item \textbf{Database Systems \& Storage (DB):} CMU 15-445 course materials~\cite{hellerstein2007architecture}, spanning 8 concepts including slotted-page storage, buffer pool managers, replacement policies, and B+ tree indexing.
-    \item \textbf{Molecular Genetics \& Protein Synthesis (BIO):} OpenStax College Biology~\cite{clark2018biology}, covering the 8 steps of transcription, pre-mRNA processing, translation, and mutation phenotypes.
-    \item \textbf{Computer Networks \& Protocol Architecture (NET):} Kurose \& Ross~\cite{kurose2017computer}, modeling the 5-layer stack across 8 concepts from sockets and UDP up to TCP congestion control and TLS 1.3.
-    \item \textbf{Quantum Computing \& Quantum Logic (QC):} Nielsen \& Chuang~\cite{nielsen2010quantum}, tracing 8 concepts from superposition and Born rule measurements to Bell states and teleportation.
-\end{enumerate}
-In total, the five graphs contain 40 domain concepts, 53 prerequisite edges, and 593 text chunks embedded with 384-dimensional MiniLM vectors. All tests ran with OpenAI GPT-4o-mini as the LLM backbone, Neo4j Aura for graph operations, and MongoDB for session records.
+\subsection{Methodology and Provenance}
+\label{subsec:method}
+Each experiment compares v2 with the frozen prototype (v1) on the same inputs, as paired arms; v1's code is kept unchanged as a separate package so that it can be run side by side. All runs use seed 42. Thresholds and classifier weights are fitted on training or validation data only. Each held-out test split was evaluated once: before the run, a lock file naming the split's hash is written, and the evaluation scripts refuse to run on a locked split again. Every number in this paper is a macro generated by a script from the summary files of a run whose recorded commit had no uncommitted changes (Table~\ref{tab:runs}). The cited summary and configuration files ship with the paper, and a checker rebuilds every macro, table cell and figure from them and fails on any difference or on any hand-typed number in the text.
 
-\subsection{Layer 1 Evaluation: Cognitive Strategy Dispatcher}
-We created 50 test prompts for each domain (25 diagnostic turns containing conceptual errors and 25 factual questions), giving 250 test cases overall. Table~\ref{tab:router} lists the routing classification results.
+Paired binary outcomes use the exact McNemar test~\cite{mcnemar1947note}, paired continuous outcomes the Wilcoxon signed-rank test~\cite{wilcoxon1945individual}, and differences in accuracy a paired bootstrap 95\% confidence interval. Within each pre-registered family of tests, $p$-values are Holm-adjusted~\cite{holm1979simple}; the family is named wherever a $p$-value is reported. LLM calls use \texttt{gpt-4o-mini}; costs use the provider's standard-tier list prices.
 
-\begin{table}[!htbp]
+\begin{table*}[!t]
 \centering
-\caption{Cognitive Strategy Dispatcher Performance Across Scientific Domains}
-\label{tab:router}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccccc}
+\caption{Evaluation runs behind every number in this paper. Run identifiers encode the bench, date, time, commit and seed; ``lock'' marks a one-shot held-out test.}
+\label{tab:runs}
+\scriptsize
+\begin{tabular}{@{}llc@{}}
 \toprule
-\textbf{Curriculum Domain} & \textbf{Accuracy} & \textbf{Macro F1} & \textbf{Weighted F1} & \textbf{Cohen's $\kappa$} & \textbf{Avg. Latency} \\
+\textbf{Used for} & \textbf{Run identifier} & \textbf{Test lock} \\
 \midrule
-Deep Learning (DL) & 100.00\% & 1.0000 & 1.0000 & 1.0000 & 2,204.8 ms \\
-Database Systems (DB) & 100.00\% & 1.0000 & 1.0000 & 1.0000 & 2,045.1 ms \\
-Molecular Genetics (BIO) & 100.00\% & 1.0000 & 1.0000 & 1.0000 & 2,045.9 ms \\
-Computer Networks (NET) & 100.00\% & 1.0000 & 1.0000 & 1.0000 & 2,382.5 ms \\
-Quantum Computing (QC) & 100.00\% & 1.0000 & 1.0000 & 1.0000 & 2,157.8 ms \\
-\midrule
-\textbf{Overall Macro Average} & \textbf{100.00\%} & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{2,167.2 ms} \\
+\inputrows{generated/tab_runs.tex}
 \bottomrule
-\end{tabular}%
-}
-\end{table}
-
-Across 250 test prompts, the router hit 100\% accuracy with $\kappa = 1.000$. It never sent a factual question into the diagnostic pipeline or an attempted answer into bare retrieval. Latency averaged 2.16 seconds, mostly spent on the few-shot LLM call.
-
-\subsection{Layer 2 Evaluation: Diagnostic Attribution Agent}
-We tested the Diagnostic Agent ($\mathcal{A}_{\text{diag}}$) on 30 prompts per domain (15 containing errors and 15 correct control statements). We measured binary error detection and \textit{Concept Attribution Accuracy}, defined as the percentage of identified misconceptions matched to the right canonical concept in the graph.
-
-\begin{table}[!htbp]
-\centering
-\caption{Diagnostic Agent Attribution Performance}
-\label{tab:diagnoser}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccccc}
-\toprule
-\textbf{Curriculum Domain} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1 Score} & \textbf{Concept Attribution} \\
-\midrule
-Deep Learning (DL) & 93.33\% & 1.0000 & 0.8667 & 0.9286 & 76.92\% \\
-Database Systems (DB) & 93.33\% & 0.8824 & 1.0000 & 0.9375 & \textbf{100.00\%} \\
-Molecular Genetics (BIO) & 93.33\% & 0.8824 & 1.0000 & 0.9375 & 86.67\% \\
-Computer Networks (NET) & \textbf{100.00\%} & 1.0000 & 1.0000 & \textbf{1.0000} & 86.67\% \\
-Quantum Computing (QC) & 93.33\% & 0.8824 & 1.0000 & 0.9375 & 73.33\% \\
-\midrule
-\textbf{Overall Macro Average} & \textbf{94.67\%} & \textbf{0.9294} & \textbf{0.9733} & \textbf{0.9482} & \textbf{84.72\%} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-Diagnostic accuracy reached 94.67\% (macro F1 0.9482) across the 150 test queries. Database Systems was the cleanest: 100\% concept attribution, with the agent correctly separating slotted-page layout issues from buffer pool pinning mistakes. In Deep Learning and Quantum Computing, attribution was lower (76.92\% and 73.33\%) because students frequently combined two separate misunderstandings in one sentence, such as confusing phase flips with bit flips during measurement.
-
-\subsection{Layer 3 Evaluation: Curricular Path Planning}
-We compared MSMS-CPO against Breadth-First Search (BFS) across 15 multi-hop scenarios (3 per domain). We measured PathSim relative to expert roadmaps, Prerequisite Integrity (percentage of path transitions matching prerequisite rules), and Sink Coverage (percentage of target concepts reached).
-
-\begin{table}[!htbp]
-\centering
-\caption{Multi-Domain Curricular Path Planning Evaluation}
-\label{tab:planner}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccccc}
-\toprule
-\textbf{Curriculum Domain} & \textbf{Scenarios} & \textbf{MSMS PathSim} & \textbf{BFS PathSim} & \textbf{Integrity} & \textbf{Sink Coverage} \\
-\midrule
-Deep Learning (DL) & 3 & \textbf{1.0000} & 1.0000 & 100.0\% & 100.0\% \\
-Database Systems (DB) & 3 & \textbf{1.0000} & 1.0000 & 100.0\% & 100.0\% \\
-Molecular Genetics (BIO) & 3 & \textbf{1.0000} & 1.0000 & 100.0\% & 100.0\% \\
-Computer Networks (NET) & 3 & \textbf{1.0000} & 1.0000 & 100.0\% & 100.0\% \\
-Quantum Computing (QC) & 3 & \textbf{0.8222} & 0.8222 & 100.0\% & 100.0\% \\
-\midrule
-\textbf{Multi-Domain Average} & \textbf{15} & \textbf{0.9644} & \textbf{0.9644} & \textbf{100.0\%} & \textbf{100.0\%} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-The planner never violated prerequisite constraints: integrity stayed at 100\% across all 15 scenarios. In four of the five subjects, PathSim matched the human expert syllabus completely (1.000). In Quantum Computing, PathSim dropped to 0.8222. Inspecting the generated path showed why: the expert syllabus walked students through tensor products before introducing Bell states, whereas Dijkstra found a shorter valid path going directly from single-qubit gates to Bell states via CNOT. Both sequences satisfied all formal prerequisites in the graph.
-
-\subsection{Layer 4 Evaluation: RAGAS Retrieval \& Generation Ablation}
-We evaluated our hybrid retrieval pipeline (CH-RAG) against standard vector search using the RAGAS framework~\cite{es2024ragas} on 10 QA pairs per domain (50 pairs total). Table~\ref{tab:ragas} provides the results.
-
-\begin{table*}[!htbp]
-\centering
-\caption{Multi-Domain RAGAS Retrieval and Generation Quality Ablation}
-\label{tab:ragas}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccccc}
-\toprule
-\textbf{Domain} & \multicolumn{2}{c}{\textbf{Faithfulness}} & \multicolumn{2}{c}{\textbf{Answer Relevancy}} & \multicolumn{2}{c}{\textbf{Context Precision}} & \multicolumn{2}{c}{\textbf{Context Recall}} & \multicolumn{2}{c}{\textbf{Answer Correctness}} \\
-\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
-& Vector & \textbf{Hybrid} & Vector & \textbf{Hybrid} & Vector & \textbf{Hybrid} & Vector & \textbf{Hybrid} & Vector & \textbf{Hybrid} \\
-\midrule
-Deep Learning (DL) & 0.9532 & 0.6264 & 0.9307 & \textbf{0.9476} & 0.3000 & 0.2000 & 0.4667 & \textbf{0.5333} & 0.5042 & 0.4823 \\
-Database Systems (DB) & 0.8167 & \textbf{0.9221} & 0.8559 & \textbf{0.8624} & 0.8000 & 0.7000 & 0.4333 & \textbf{0.4833} & 0.4614 & \textbf{0.5756} \\
-Molecular Genetics (BIO) & 0.8755 & \textbf{0.9105} & 0.8721 & \textbf{0.8789} & 0.5500 & \textbf{0.6833} & 0.4167 & 0.4000 & 0.6288 & 0.5907 \\
-Computer Networks (NET) & 0.8747 & 0.8100 & 0.8953 & 0.7086 & 0.6500 & 0.6333 & 0.2833 & 0.2667 & 0.6095 & 0.5694 \\
-Quantum Computing (QC) & 0.8404 & 0.7887 & 0.8436 & 0.7827 & 0.6000 & 0.6000 & 0.5083 & 0.5083 & 0.5012 & 0.4509 \\
-\midrule
-\textbf{Macro Average} & 0.8721 & \textbf{0.8115} & 0.8795 & \textbf{0.8360} & 0.5800 & \textbf{0.5633} & 0.4217 & \textbf{0.4383} & 0.5410 & \textbf{0.5338} \\
-\bottomrule
-\end{tabular}%
-}
-\vspace{1ex}
+\end{tabular}
 \end{table*}
 
-The RAGAS comparisons show clear tradeoffs:
-First, CH-RAG helped most in subjects with heavy technical jargon. Faithfulness improved by 10.5 percentage points in Database Systems (0.9221 vs.\ 0.8167) and 3.5 points in Molecular Genetics (0.9105 vs.\ 0.8755). Graph expansion pulled in textbook definitions of terms like buffer frames and spliceosome subunits that vector search missed.
-Second, Context Precision in Biology jumped from 0.5500 to 0.6833 because prerequisite traversals prioritized the specific enzymes needed for translation.
-Third, the pipeline is slower. CH-RAG added roughly 3.9 seconds of latency compared to vector lookup (4,289 ms vs.\ 389 ms), primarily from the HyDE generation call and graph traversal queries.
+\subsection{Testbed: Five Course Graphs}
+\label{subsec:testbed}
+The testbed has \NDomains course graphs with \ConceptsPerDomain concepts each: deep learning (Stanford CS229 lecture notes on deep learning~\cite{ma_cs229notes}), database systems (notes from Carnegie Mellon's database systems course~\cite{cmu15445notes}), molecular genetics (the ``Genes and Proteins'' chapter of OpenStax \textit{Biology}~\cite{clark2018biology}), computer networks (Peterson and Davie, \textit{Computer Networks: A Systems Approach}~\cite{peterson_sa_online}) and quantum computing (an early part of Nielsen and Chuang~\cite{nielsen2010quantum}). In total the graph has \NConcepts concepts, \NPrereqEdges prerequisite edges and \NChunks text chunks with \NChunkLinks chunk-to-concept links.
 
-\subsection{Latency and Computational Overhead Profile}
-Table~\ref{tab:latency} breaks down latency per component across all five curricula. The full turn averages 7.62 seconds. The synthesizer takes most of this time (6.84 seconds on average), while routing and diagnosis add roughly two seconds each.
+The original networks corpus was the eighth-edition table of contents of Kurose and Ross~\cite{kurose2021computer}: it named every concept but explained none. We replaced it with sections of the openly licensed (CC~BY) Peterson--Davie book, chosen a priori by concept, raising the graph from \NChunksPre to \NChunks chunks. On \NetDevQuestions development questions, the share whose best cross-encoder score against the corpus reaches a fixed yardstick of \TauAbstain (an abstention threshold from an earlier development-only retrieval experiment, not the gate threshold) rose from \NetCovTOCPct to \NetCovAprioriPct (Table~\ref{tab:coverage}). One further file, added after looking at these questions, raised it to \NetCovPDPct; we label that row development-informed.
 
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
-\caption{End-to-End Latency Profile per Component Across Five Domains}
-\label{tab:latency}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccc}
+\caption{Networks corpus coverage on development questions: chunks, questions whose best cross-encoder (CE) score reaches $\TauAbstain$, and the median and p90 of the best score per question.}
+\label{tab:coverage}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}ccccc@{}}
 \toprule
-\textbf{Pipeline Component} & \textbf{Avg (ms)} & \textbf{$p50$ (ms)} & \textbf{$p95$ (ms)} \\
+\textbf{Corpus} & \textbf{Chunks} & \textbf{Covered} & \textbf{Share} & \textbf{CE med.} & \textbf{CE p90} \\
 \midrule
-Router Agent ($\mathcal{A}_{\text{router}}$) & 2,167.2 & 2,062.1 & 3,120.4 \\
-Diagnostic Agent ($\mathcal{A}_{\text{diag}}$) & 2,892.4 & 2,750.0 & 4,115.8 \\
-CH-RAG Retrieval Engine & 4,289.1 & 4,195.0 & 5,210.6 \\
-Instructional Synthesis ($\mathcal{A}_{\text{tutor}}$) & 6,842.1 & 6,100.5 & 8,777.5 \\
+\inputrows{generated/tab_coverage.tex}
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table}
 
-\subsection{Human Expert Validation}
-To verify that PathSim numbers track human teaching judgment, two STEM instructors reviewed 50 randomly chosen diagnosis-and-planning outputs on a 5-point Likert scale. Pearson correlation was $r = 0.69$ ($p < 0.001$) on diagnosis quality and $r = 0.72$ ($p < 0.001$) on plan quality. These correlations suggest that minimizing cost $c(v)$ produces paths that instructors consider sensible.
+\subsection{Mastery Tracking in Simulation}
+\label{subsec:exp_mastery}
+We simulated \MasteryStudents students, \MasteryPerArchetype per archetype, for \MasteryTurns turns each on a four-concept prerequisite chain whose last concept is the target. The archetypes are a fast learner, a careless slipper (knows concepts but slips), a lucky guesser (answers correctly without knowing) and a persistent misconception. On each turn the tutor teaches the first concept whose estimate is below the mastery level, the student's true state evolves by archetype, and the Diagnoser's flag (with a severity) is generated from the true state. Both arms see the same random numbers per turn. Table~\ref{tab:mastery} compares v2 (BKT-severity) with the v1 reset on four pre-registered primary metrics (Holm family of \MasteryHolmSize: four metrics by four archetypes).
+
+\begin{table*}[!t]
+\centering
+\caption{Mastery tracking, v1 hard reset vs.\ v2 BKT-severity, \MasteryPerArchetype simulated students per archetype. Means per student (lower is better). W/T/L counts students on whom v2 is better, tied or worse; $p_{\text{Holm}}$: Wilcoxon signed-rank, Holm family of \MasteryHolmSize.}
+\label{tab:mastery}
+\footnotesize
+\begin{tabular}{@{}llrrcr@{}}
+\toprule
+\textbf{Metric} & \textbf{Archetype} & \textbf{v1 reset} & \textbf{v2 BKT} & \textbf{W/T/L (v2)} & \textbf{$p_{\text{Holm}}$} \\
+\midrule
+\inputrows{generated/tab_mastery.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+v2 removes most re-teaching caused by a false reset. The difference is significant for three of four archetypes; for the lucky guesser it is not. It is also more accurate for lucky guessers and persistent misconceptions (lower RMSE), because one correct answer no longer certifies a concept. The price is caution. Starting from a prior below the mastery level, v2 needs repeated correct checks to certify a concept, so it spends more teaching turns on concepts the student already knows for every archetype, takes longer to reach the target for fast learners, careless slippers and persistent misconceptions, and is less accurate for fast learners and careless slippers. Fig.~\ref{fig:mastery} shows one careless slipper, the mean over all careless slippers and the RMSE per archetype. With Diagnoser flags raised on only half of the true errors (flag rate \MasteryPflagSens), the re-teaching and known-concept results keep their direction and significance for every archetype; some turns-to-target and RMSE differences change significance (fast-learner RMSE, lucky-guesser and persistent-misconception turns to target).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/mastery_sim/fig_mastery_sim.pdf}
+\caption{Simulated mastery tracking. (a) One careless slipper, chosen by a rule fixed before the run: true vs.\ estimated mastery per turn under each arm. (b) Mean estimate over all careless slippers with a 95\% confidence band. (c) RMSE per archetype and arm. All students are simulated.}
+\label{fig:mastery}
+\end{figure*}
+
+Table~\ref{tab:severity} isolates severity weighting: BKT with severity weights against plain BKT, both without propagation, under an informative severity channel and under an uninformative one (severity independent of the true error). The informative channel lowers re-teaching and RMSE for some archetypes; under the uninformative channel the gain disappears, so the benefit depends on the Diagnoser's severity ratings carrying information. Propagation to dependent concepts never helped significantly; for careless slippers it significantly increased re-teaching (same comparison design, its own Holm family of \MasteryHolmSize).
+
+\begin{table}[!t]
+\centering
+\caption{Severity weighting alone: mean difference (BKT-severity minus plain BKT, both without propagation; negative is better) and $p_{\text{Holm}}$ (Wilcoxon), informative vs.\ uninformative severity channel. Re-teach: false-reset re-teaching turns.}
+\label{tab:severity}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Informative}} & \multicolumn{2}{c}{\textbf{Uninformative}} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+\textbf{Metric} & \textbf{Archetype} & \textbf{$\Delta$} & \textbf{$p_{\text{Holm}}$} & \textbf{$\Delta$} & \textbf{$p_{\text{Holm}}$} \\
+\midrule
+\inputrows{generated/tab_severity.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Path Planning at Scale}
+\label{subsec:exp_planning}
+\textit{Course graphs.} Each course graph has three expert study paths, \PathSimN in all; each scenario fixes the student's mastered concepts and one target concept. PathSim scores the first path a planner emits against the expert path as a weighted mix of node overlap ($0.4$), directed-edge overlap ($0.3$) and normalized edit-distance similarity of the concept sequence ($0.3$). All three planners ran on the same live graph (\PathSimGraphNodes concepts, \PathSimGraphEdges prerequisite edges) and the same inputs (Table~\ref{tab:pathsim}). v2 and BFS score \PathSimVtwo, v1 \PathSimVone. These scores do not separate v2 from BFS: every scenario has a single target, so the set cover is never exercised, and v2 emitted the same path as BFS in \PathSimSameVtwoBFS of \PathSimN scenarios. v1's lower score comes from one molecular-genetics scenario (domain mean \PathSimBioVone) in which two paths have exactly equal cost; v2 and BFS break the tie by concept identifier and happen to match the expert, while v1 breaks it by Python set order. The quantum-computing mean of \PathSimQC is the same for all three planners: in one scenario the expert path takes a longer route than any planner.
+
+\begin{table}[!t]
+\centering
+\caption{PathSim of the first emitted path against the expert path on the course graphs (single-target scenarios; higher is better).}
+\label{tab:pathsim}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Domain} & \textbf{$n$} & \textbf{v2} & \textbf{v1} & \textbf{BFS} \\
+\midrule
+\inputrows{generated/tab_pathsim.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Synthetic graphs.} The course graphs are too small and their scenarios too simple to separate planners. We therefore generated \ScalingInstances synthetic prerequisite DAGs: five graph sizes, sparse and dense, with random mastered sets and weak targets. Every planner's output (\ScalingRows plans in all) was checked for path-order integrity: each studied concept is reached along a prerequisite path from mastered knowledge, in order, and every target is covered. All plans passed. For the smaller graphs an integer program computed the exact optimum of the objective in \S\ref{subsec:msms}, and it was proven optimal on all \ScalingOracleOptimal instances where it ran. Every arm is scored with the same cost of Eq.~\eqref{eq:cost}.
+
+\begin{table*}[!t]
+\centering
+\caption{MSMS-CPO v2 cost saving (\%, mean over instances) against multi-source BFS and against v1, per graph size $|V|$ and density. W/T/L counts instances where v2 is cheaper, tied or more expensive; $p_{\text{Holm}}$: Wilcoxon signed-rank, Holm family of \ScaleVDensityFamily (all size-by-density comparisons). Gap: v2's mean gap to the exact optimum (\%), computed only for the smaller graphs.}
+\label{tab:scaling}
+\footnotesize
+\begin{tabular}{@{}llrcrrcrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{vs.\ BFS}} & \multicolumn{3}{c}{\textbf{vs.\ v1}} & \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8}
+\textbf{$|V|$} & \textbf{Density} & \textbf{Saving} & \textbf{W/T/L} & \textbf{$p_{\text{Holm}}$} & \textbf{Saving} & \textbf{W/T/L} & \textbf{$p_{\text{Holm}}$} & \textbf{Gap} \\
+\midrule
+\inputrows{generated/tab_scaling.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Over all instances, v2 saves \ScaleBFSSave{}\% (95\% CI \ScaleBFSSaveLo{} to \ScaleBFSSaveHi{}\%) of the cost of multi-source BFS and \ScaleVoneSave{}\% (CI \ScaleVoneSaveLo{} to \ScaleVoneSaveHi{}\%) of v1's cost, winning, tying and losing against v1 on \ScaleVoneWins, \ScaleVoneTies and \ScaleVoneLosses instances (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}). The gains are not uniform. On the smallest graphs v2 does not beat BFS significantly and is no better than v1, whose gap to the optimum is also smaller there; against v1 the saving is not significant in several larger cells either. Three caveats apply. First, v2 differs from v1 in both the greedy rule and the cost (v1 optimizes its own cost with a fan-out reward), so the saving over v1 cannot be credited to the selection rule alone. Second, path-order integrity requires one prerequisite path per concept, not all prerequisites: the share of studied concepts whose prerequisites are all mastered or studied earlier is \ScaleClosureVtwo for v2, \ScaleClosureVone for v1 and \ScaleClosureBFS for BFS. A planner that studies every prerequisite of every target reaches \ScaleClosureTopo, at a mean cost of \ScaleCostTopo against \ScaleCostVtwo for v2; it solves a stricter problem and is a reference, not a baseline. Third, we make no runtime claim against v1, because in this benchmark v1 computes its difficulty estimate inside its timed region and v2 receives it precomputed.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/graph_scaling/fig_a_cost_vs_V.pdf}\\[4pt]
+\includegraphics[width=0.85\textwidth]{figures/graph_scaling/fig_c_savings_vs_sinks.pdf}
+\caption{Synthetic planning benchmark. Top: total cognitive cost vs.\ graph size (mean with 95\% CI) for every planner and the exact optimum where it was computed. Bottom: cost saving over multi-source BFS vs.\ number of weak targets $|\mathcal{W}|$. The AND-closure planner studies all prerequisites and is a reference.}
+\label{fig:scaling}
+\end{figure*}
+
+\subsection{Routing}
+\label{subsec:exp_router}
+The router data are single student messages from seven domains (the five course domains plus operating systems and web APIs) labelled \textit{diagnose} or \textit{retrieve}, split by domain and label into training (\TierOneTrainN), validation and test (\RouterTestN) sets. Items that appear in v1's few-shot prompt are forced into training. Tier~1 ($C = \TierOneC$) reaches \TierOneOOFAcc out-of-fold accuracy on the training set. The calibration rule, fixed before calibration, takes the smallest $\tau$ at which Tier~1's validation accuracy on the items it decides matches the LLM's. On the \RouterCalibN validation items that reach the classifier, both scored \RouterValTierOneAcc, so the rule selected the floor of its grid, $\tau = \RouterTau$. Since Tier~1's confidence is never below one half, the calibrated hybrid defers no single message to the LLM: on validation and test its confidence-based fallback rate was \RouterFallbackHybridPct.
+
+\begin{table}[!t]
+\centering
+\caption{Routing on the held-out test split (\RouterTestN messages): accuracy, macro-F1, Cohen's $\kappa$, median uncached routing latency, LLM calls and LLM cost for the whole split.}
+\label{tab:router}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Arm} & \textbf{Acc.} & \textbf{F1} & \textbf{$\kappa$} & \textbf{p50 lat.} & \textbf{Calls} & \textbf{Cost} \\
+\midrule
+\inputrows{generated/tab_router.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the test split (Table~\ref{tab:router}) the hybrid is less accurate than v1: \RouterAccHybrid vs.\ \RouterAccVone, a difference of \RouterAccDiff (95\% CI \RouterAccDiffLo to \RouterAccDiffHi). The two arms disagree on \RouterOnlyVone messages, all in v1's favour (McNemar $p_{\text{Holm}} = \RouterMcNemarP$, family of two: hybrid and Tier~1 only vs.\ v1). Restricted to the \RouterStemN messages from the five course domains, whose lexical cue lists were written before their data, the difference is \RouterStemDiff (CI \RouterStemDiffLo to \RouterStemDiffHi). In exchange, the median routing latency falls from \RouterLatVone to \RouterLatHybrid (\RouterSpeedup) with no LLM call. This is routing cost only: the full turn still recalls memory and calls the Tutor (\S\ref{subsec:exp_latency}). Tier~1 also transfers poorly to an unseen domain: trained without operating-systems data, its accuracy on that domain is \LODOOS (web APIs \LODOAPI, quantum computing \LODOQC), and at $\tau = \RouterTau$ there is no fallback to catch such errors.
+
+\subsection{End-to-End Turn Latency and Cost}
+\label{subsec:exp_latency}
+We replayed the \TurnN test messages through the full v1 and v2 pipelines (v2: hybrid router and streamed draft; verifier CRAG v1 in both arms, before the Phase~5 changes and on the graph before the networks corpus was replaced), alternating arm order per item.
+
+\begin{table}[!t]
+\centering
+\caption{End-to-end turn latency over \TurnN test messages, median (p50) and p95. v2 streams a draft and then sends the verified final message.}
+\label{tab:latency}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{p50}} & \multicolumn{2}{c}{\textbf{p95}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Measure} & \textbf{v1} & \textbf{v2} & \textbf{v1} & \textbf{v2} \\
+\midrule
+\inputrows{generated/tab_turn_latency.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Streaming moves the first visible text from \TTFTVone to \TTFTVtwo at the median (Wilcoxon $p = \TTFTWilcoxonP$), and the total turn falls from \TotalVone to \TotalVtwo ($p = \TotalWilcoxonP$); these are the only two tests in this family, pre-specified and unadjusted (Table~\ref{tab:latency}). The verified final message arrives at \FinalVtwo. Mean LLM calls per turn fall from \TurnCallsVone to \TurnCallsVtwo and the LLM cost of the split from \TurnCostVone to \TurnCostVtwo (\TurnCostChange).
+
+Streaming exposes a draft that the final message may replace. The final message replaced the draft on \SwapCRAG of \TurnN turns (\SwapCRAGPct) because the CRAG v1 verifier rewrote it, and on \SwapVideo turns only to append video links. A rule-based audit of the \AuditRewrites rewrites found verifier meta-language (``the context does not mention\ldots'') in \AuditMetaLang final answers, a lost Quick Check in \AuditQCLost, and verdicts that quoted the student's own message as evidence in \AuditQuotesStudent; \AuditUnseeded concerned domains outside the graph. These findings motivated the gate and CRAG v2.
+
+\subsection{Grounding and Abstention Ablation}
+\label{subsec:exp_phase5}
+The final experiment compares the Tutor's grounding configuration before the remediation (gate off, CRAG v1) with v2 (gate and CRAG v2) on \PfiveN held-out turns written for this purpose: \PfiveRetrN in-domain questions with gold chunks, \PfiveDiagN in-domain misconceptions, and \PfiveOODN out-of-curriculum questions and misconceptions about operating systems and web APIs, which the graph does not cover. Both arms use the hybrid router and the replaced networks corpus, and both run every item, in alternating order. The test family has \PfiveHolmSize pre-specified tests, Holm-adjusted (Table~\ref{tab:phase5}).
+
+\begin{table}[!t]
+\centering
+\caption{Grounding ablation on \PfiveN held-out turns: before (gate off, CRAG v1) vs.\ v2 (gate, CRAG v2). Counts of turns unless stated; $p_{\text{Holm}}$ over a family of \PfiveHolmSize tests (McNemar exact for counts, Wilcoxon for times and recall).}
+\label{tab:phase5}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}rrrr@{}}
+\toprule
+\textbf{Outcome} & \textbf{$n$} & \textbf{Before} & \textbf{v2} & \textbf{$p_{\text{Holm}}$} \\
+\midrule
+\inputrows{generated/tab_phase5.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+v2 removed verifier meta-language from final answers (\PfiveMetaVfour to \PfiveMetaVfive of \PfiveN, $p_{\text{Holm}} = \PfiveMetaP$) and cut rewrites on in-domain turns from \PfiveRewriteVfour to \PfiveRewriteVfive of \PfiveInDomainN (\PfiveRewriteRatio fewer, $p_{\text{Holm}} = \PfiveRewriteP$). On out-of-curriculum turns it abstained on \PfiveOODAbst of \PfiveOODN (\PfiveOODAbstPct, $p_{\text{Holm}} = \PfiveOODP$; \PfiveOODNBAbst of \PfiveOODNBN excluding items near the curriculum boundary), \PfiveZeroLLM of them with no LLM call at all. Before the change, the verifier's rewrite endorsed the student's out-of-curriculum misconception on \PfiveEndorseVfour of \PfiveEndorseN misconception turns where the draft had not (drafts endorsing: \PfiveEndorseDraftVfour); v2 endorsed none.
+
+The gold-chunk hit rate on in-domain questions rose from \PfiveRetrHitVfourPct to \PfiveRetrHitPct ($p_{\text{Holm}} = \PfiveRetrHitP$), but this is not a ranking result: the audit showed that with the gate off no excerpt reaches the Tutor at all, so the earlier configuration scores zero by construction. Retrieval of the right concepts is unchanged (gold-concept recall \PfiveConceptRecallVfour vs.\ \PfiveConceptRecallVfive). On diagnose turns the Tutor searches by the diagnosed concept rather than the student's message, and the gate is not enforced there, so the diagnose hit rate (\PfiveDiagHit of \PfiveDiagN) measures that query design.
+
+The costs: the gate abstained on \PfiveFalseAbst in-domain questions it should have answered (not significant, $p_{\text{Holm}} = \PfiveFalseAbstP$), and the cross-encoder adds \PfiveTTFTDelta to the median time to first text ($p_{\text{Holm}} = \PfiveTTFTP$), while the total turn time changes by \PfiveTotalDelta ($p_{\text{Holm}} = \PfiveTotalP$). Of the \PfiveMissN out-of-curriculum items v2 answered instead of abstaining, \PfiveMissDiag were routed to diagnose and mapped to an in-graph concept, so the gate never ran. The test run cost \PfiveCost in LLM calls.
 
 % =========================================================================
-% SECTION V: DISCUSSION & PEDAGOGICAL IMPLICATIONS
+% SECTION V: DISCUSSION
 % =========================================================================
-\section{Discussion and Pedagogical Implications}
+\section{Discussion}
 \label{sec:discussion}
 
-\subsection{Cognitive Load Management and Constructivist Scaffolding}
-KgMASAL limits student cognitive load directly through its planning objective~\cite{sweller2011measuring}. By penalizing out-degree fanout $\phi(v)$ and novelty $1 - \mu_u(v)$ in Eq.~\eqref{eq:cost}, the planner avoids broad branches into unrelated sub-topics. Rooting paths in mastered concepts $\mathcal{S}$ follows constructivist principles~\cite{van2017ten}: students learn new material by attaching it to concepts they already understand.
+\subsection{What the Remediation Bought, and What It Cost}
+Each change traded one property for another. The BKT-severity update stops one slip from erasing a concept and one guess from certifying it, but it re-certifies known concepts slowly. The two-tier router removes an LLM call per turn at a measurable loss of accuracy. Streaming shows text sooner but exposes drafts that may be replaced. The relevance gate abstains on most off-curriculum questions without an LLM call but adds latency and occasionally refuses a fair question. We report these trade-offs instead of a single headline number, because the right choice depends on the course.
 
-\subsection{Neuro-Symbolic Verifiability and Safety}
-Deploying LLMs in classrooms carries risks of fabricated explanations or bad sequencing advice. KgMASAL relies on graph-based validation as a guardrail: the LLM writes the conversational text, but prerequisite requirements, concept attributions, and learning paths must pass verification against the Neo4j graph. Invalid prerequisite orders get caught and corrected before the student sees the response.
+\subsection{Cognitive Load and Constructivist Scaffolding}
+KgMASAL's planning objective is designed to limit study load~\cite{sweller2011measuring}. By penalizing fan-out $\phi(v)$ and novelty $1 - \mu_u(v)$ in Eq.~\eqref{eq:cost}, the planner avoids broad branches into unrelated sub-topics, and rooting paths in mastered concepts $\mathcal{S}$ follows constructivist principles~\cite{van2017ten}: students learn new material by attaching it to concepts they already understand. We have measured plan cost, not learning; whether lower-cost plans help students is untested.
 
-\subsection{Curricular Suitability Envelope}
+\subsection{Verifiability}
+The LLM writes the conversational text, but the graph constrains the rest: plans are paths in the prerequisite graph, mastery writes are refused for concepts the graph does not contain, and CRAG v2 accepts a correction only with a verbatim quote of course text. These checks do not verify the Tutor's explanations themselves; an answer the verifier does not flag is not thereby correct.
+
+\subsection{Limitations}
+\label{subsec:limitations}
+All students in our experiments are simulated (mastery) or scripted test messages (routing, latency, grounding); there is no human study and no measure of learning. Each experiment ran once with one seed and one LLM (\texttt{gpt-4o-mini}). The router data are single messages, so multi-turn routing is unvalidated, and two of Tier~1's lexical cue lists were written alongside the operating-systems and web-API messages, which is why we also report the five course domains alone. A few router texts appear verbatim in the dataset used for development of the gate; the gate calibration excludes them. The operating-systems and web-API domains are not in the graph. The latency experiment predates the Phase~5 grounding changes and the networks corpus replacement. Diagnose turns are not gated, which caused most of the remaining out-of-curriculum misses. Some application routes still trust a client-supplied student identifier and chat history, and a student can raise their own mastery through the Tutor within bounds; these are known security gaps, not evaluated here. The diagnoser's accuracy with its current prompt has not been re-measured, and the course-graph comparison with expert study plans uses single-target scenarios only.
+
+\subsection{Curricular Suitability}
 \label{subsec:suitability_envelope}
-Not every course needs graph-guided tutoring. We observed four characteristics that determine where KgMASAL helps most:
+Not every course needs graph-guided tutoring. Four characteristics suggest where KgMASAL can help:
 \begin{enumerate}
-    \item \textit{Clear prerequisite dependencies.} The material must have distinct dependencies that form a directed acyclic graph ($\mathcal{E}_{\text{prereq}}$). In mathematics, physics, and systems engineering, learning concept $C$ requires knowing $A$ and $B$ first. Studying topics out of order here causes confusion, making graph planning essential.
-    \item \textit{Attributable misconceptions.} Concepts need clear boundaries so student mistakes trace back to specific misunderstandings (like confusing thread concurrency with process address space isolation).
-    \item \textit{Multi-concept remediation needs.} Students in technical courses often fall behind on several related topics simultaneously. MSMS-CPO handles this by finding shared intermediate prerequisites and avoiding duplicate remedial steps.
-    \item \textit{Authoritative reference text.} The subject should rely on authoritative textbooks or technical specifications where facts matter and errors carry penalties.
+    \item \textit{Clear prerequisite dependencies.} The material forms a DAG ($\mathcal{E}_{\text{prereq}}$): in mathematics, physics or systems engineering, learning concept $C$ requires $A$ and $B$ first.
+    \item \textit{Attributable misconceptions.} Concepts have clear boundaries, so a mistake traces back to a specific misunderstanding.
+    \item \textit{Multi-concept remediation needs.} Students fall behind on several related topics at once, and shared prerequisites can be studied once.
+    \item \textit{Authoritative reference text.} The subject relies on textbooks or specifications that can ground and correct answers.
 \end{enumerate}
-
-\textit{High suitability:} Engineering, chemistry, pharmacology, formal logic, and networking certification programs fit this profile well.
-\textit{Lower suitability:} Open-ended or interpretive fields (such as creative writing or literary analysis) rarely follow strict prerequisite DAGs, and progress cannot be tracked as binary concept mastery. Standard conversational models work fine there without graph planning overhead.
+Open-ended or interpretive fields (such as creative writing or literary analysis) rarely follow strict prerequisite DAGs, and progress there is not well described by per-concept mastery.
 
 % =========================================================================
 % SECTION VI: CONCLUSION & FUTURE WORK
@@ -730,108 +735,16 @@ Not every course needs graph-guided tutoring. We observed four characteristics t
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-We presented KgMASAL, an adaptive tutoring system linking a dynamic Neo4j property graph with four LangGraph agents, a five-stage hybrid retrieval engine, and a multi-sink path planner. Across five university curricula, the system achieved 100\% routing accuracy, 84.72\% concept attribution, and 0.9644 PathSim alignment with zero prerequisite violations.
+We presented KgMASAL, a tutoring system linking a Neo4j prerequisite graph with per-student mastery to four LangGraph agents, and evaluated its remediation against the frozen prototype. BKT with severity weighting cut false-reset re-teaching in simulation at the cost of slower certification. MSMS-CPO saved \ScaleBFSSave{}\% over multi-source BFS on synthetic graphs but not on the smallest ones. The two-tier router routed \RouterSpeedup faster at \RouterAccDiff accuracy. Streaming cut the median time to first text to \TTFTVtwo. The relevance gate and contradiction-only verifier removed verifier meta-language and abstained on \PfiveOODAbstPct of out-of-curriculum questions.
 
-For future work, we are adding diagram parsing to the ingestion pipeline, exploring reinforcement learning from student problem-solving feedback to tune the cost weights $\lambda_i$, and planning a semester-long classroom deployment to evaluate long-term retention.
+Future work: gate the diagnose turns on the student's message; evaluate HyDE query expansion and adaptive retrieval on a locked test split; re-measure the Diagnoser with its current prompt; compare planners against expert multi-target study plans; and run a classroom study with instructors and students to measure learning, which no experiment here does.
 
 % =========================================================================
 % REFERENCES
 % =========================================================================
-\begin{thebibliography}{31}
-
-\bibitem{vanlehn2006behavior}
-K.~VanLehn, ``The behavior of tutoring systems,'' \emph{International Journal of Artificial Intelligence in Education}, vol.~16, no.~3, pp. 227--265, 2006.
-
-\bibitem{alkhatlan2018intelligent}
-A.~Alkhatlan and J.~K. Kalita, ``Intelligent tutoring systems: {A} comprehensive historical survey with recent developments,'' \emph{IEEE Access}, vol.~7, pp. 14\,212--14\,232, 2019.
-
-\bibitem{sottilare2013design}
-R.~Sottilare, A.~Graesser, X.~Hu, and H.~Holden, \emph{Design Recommendations for Intelligent Tutoring Systems: Volume 1 - Learner Modeling}. Orlando, FL: U.S. Army Research Laboratory, 2013.
-
-\bibitem{piech2015deep}
-C.~Piech, J.~Bassen, J.~Huang, S.~Ganguli, M.~Sahami, L.~J. Guibas, and J.~Sohl-Dickstein, ``Deep knowledge tracing,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~28, 2015, pp. 505--513.
-
-\bibitem{abdelrahman2023knowledge}
-G.~Abdelrahman, Q.~Wang, and B.~Nunes, ``Knowledge tracing: {A} survey,'' \emph{ACM Computing Surveys}, vol.~55, no.~11, pp. 1--37, 2023.
-
-\bibitem{minn2022interpretable}
-S.~Minn, M.~Desmarais, and F.~Zhu, ``Interpretable knowledge tracing with student ability and concept difficulty,'' \emph{IEEE Transactions on Learning Technologies}, vol.~15, no.~4, pp. 441--454, 2022.
-
-\bibitem{wang2021survey}
-S.~Wang, C.~Zou, W.~Wang, and P.~Wang, ``A survey on knowledge graphs for education,'' \emph{Tsinghua Science and Technology}, vol.~26, no.~5, pp. 710--724, 2021.
-
-\bibitem{coursekg2024}
-Y.~Zhang, L.~Chen, H.~Liu, and B.~Dong, ``{CourseKG}: Educational knowledge graph construction for personalized learning path recommendation,'' \emph{Computers and Education: Artificial Intelligence}, vol.~6, p. 100214, 2024.
-
-\bibitem{kgplppm2024}
-Z.~Liu, J.~Liu, and X.~Xu, ``{KG-PLPPM}: Knowledge graph-based personalized learning path planning model accounting for concept mastery and prerequisite constraints,'' \emph{Expert Systems with Applications}, vol. 245, p. 123089, 2024.
-
-\bibitem{lkps2025}
-X.~Ren, H.~Xie, and Q.~Li, ``{LKPS}: An {LLM}-empowered knowledge graph personalized learning system with verifiable path reasoning,'' \emph{Knowledge-Based Systems}, vol. 302, p. 112354, 2025.
-
-\bibitem{lewis2020retrieval}
-P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~K{\"u}ttler, M.~Lewis, W.-t. Yih, T.~Rockt{\"a}schel, S.~Riedel, and D.~Kiela, ``Retrieval-augmented generation for knowledge-intensive {NLP} tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~33, 2020, pp. 9459--9474.
-
-\bibitem{hu2024grag}
-Y.~Hu, Z.~Chu, Y.~Shen, and J.~Cheng, ``{GRAG}: Graph retrieval-augmented generation for complex relational reasoning,'' \emph{IEEE Transactions on Knowledge and Data Engineering}, vol.~36, no.~9, pp. 5412--5426, 2024.
-
-\bibitem{han2024graphrag}
-X.~Han, X.~Gao, P.~Jiao, and W.~Zhang, ``A survey on graph retrieval-augmented generation: Concepts, architectures, and frontiers,'' \emph{ACM Computing Surveys}, 2024, doi:10.1145/3698721.
-
-\bibitem{yan2024corrective}
-S.-Q. Yan, J.-C. Gu, Y.~Zhu, and Z.-H. Ling, ``Corrective retrieval augmented generation,'' \emph{arXiv preprint arXiv:2401.15884}, 2024.
-
-\bibitem{gao2023precise}
-L.~Gao, X.~Ma, J.~Lin, and J.~Callan, ``Precise zero-shot dense retrieval without relevance labels,'' in \emph{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (ACL)}, 2023, pp. 1762--1777.
-
-\bibitem{guo2024large}
-T.~Guo, X.~Chen, Y.~Wang, R.~Chang, S.~Pei, N.~V. Chawla, O.~Wiest, and X.~Zhang, ``Large language model based multi-agents: {A} survey of progress and challenges,'' in \emph{Proceedings of the 33rd International Joint Conference on Artificial Intelligence (IJCAI)}, 2024, pp. 8034--8043.
-
-\bibitem{park2023generative}
-J.~S. Park, J.~C. O'Brien, C.~J. Cai, M.~R. Morris, P.~Liang, and M.~S. Bernstein, ``Generative agents: Interactive simulacra of human behavior,'' in \emph{Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (UIST)}, 2023, pp. 1--22.
-
-\bibitem{qian2024chatdev}
-C.~Qian, W.~Liu, H.~Wang, C.~Yang, D.~Chen, Y.~Dang, J.~Li, C.~Yang, W.~Chen, S.-Y. Su, C.~Gao, Z.~Liu, and M.~Sun, ``{ChatDev}: Communicative agents for software development,'' in \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL)}, 2024, pp. 15\,183--15\,201.
-
-\bibitem{sweller2011measuring}
-J.~Sweller, P.~Ayres, and S.~Kalyuga, \emph{Cognitive Load Theory}. New York, NY: Springer Science \& Business Media, 2011.
-
-\bibitem{van2017ten}
-J.~J.~G. van Merri{\"e}nboer and P.~A. Kirschner, \emph{Ten Steps to Complex Learning: {A} Systematic Approach to Four-Component Instructional Design}, 3rd~ed. New York, NY: Routledge, 2017.
-
-\bibitem{chvatal1979greedy}
-V.~Chvatal, ``A greedy heuristic for the set-covering problem,'' \emph{Mathematics of Operations Research}, vol.~4, no.~3, pp. 233--235, 1979.
-
-\bibitem{slavik1997tight}
-P.~Slav{\'\i}k, ``A tight analysis of the greedy algorithm for set cover,'' \emph{Journal of Algorithms}, vol.~25, no.~2, pp. 237--254, 1997.
-
-\bibitem{dijkstra1959note}
-E.~W. Dijkstra, ``A note on two problems in connexion with graphs,'' \emph{Numerische Mathematik}, vol.~1, no.~1, pp. 269--271, 1959.
-
-\bibitem{es2024ragas}
-S.~Es, J.~James, L.~Espinosa-Anke, and S.~Schockaert, ``{RAGAS}: Automated evaluation of retrieval augmented generation,'' in \emph{Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (EACL)}, 2024, pp. 150--158.
-
-\bibitem{zheng2023judging}
-L.~Zheng, W.-L. Chiang, H.~Zhang, S.~Zhuang, M.~Chen, S.~Shen, Z.~Shen, X.~Yao, Z.~Li, E.~P. Xing, J.~E. Gonzalez, and I.~Stoica, ``Judging {LLM}-as-a-judge with {MT-Bench} and chatbot arena,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~36, 2023, pp. 46\,595--46\,623.
-
-\bibitem{wei2022chain}
-J.~Wei, X.~Wang, D.~Schuurmans, M.~Bosma, B.~Ichter, F.~Xia, E.~Chi, Q.~Le, and D.~Zhou, ``Chain-of-thought prompting elicits reasoning in large language models,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~35, 2022, pp. 24\,824--24\,837.
-
-\bibitem{goodfellow2016deep}
-I.~Goodfellow, Y.~Bengio, and A.~Courville, \emph{Deep Learning}. Cambridge, MA: MIT Press, 2016.
-
-\bibitem{hellerstein2007architecture}
-J.~M. Hellerstein, M.~Stonebraker, and J.~Hamilton, ``Architecture of a database system,'' \emph{Foundations and Trends in Databases}, vol.~1, no.~2, pp. 141--259, 2007.
-
-\bibitem{clark2018biology}
-M.~A. Clark, M.~Douglas, and J.~Choi, \emph{Biology 2e}. Houston, TX: OpenStax, 2018.
-
-\bibitem{kurose2017computer}
-J.~F. Kurose and K.~W. Ross, \emph{Computer Networking: A Top-Down Approach}, 7th~ed. Boston, MA: Pearson, 2017.
-
-\bibitem{nielsen2010quantum}
-M.~A. Nielsen and I.~L. Chuang, \emph{Quantum Computation and Quantum Information}, 10th~ed. Cambridge, UK: Cambridge University Press, 2010.
-
-\end{thebibliography}
+% balance the columns of the last page (IEEEtran)
+\IEEEtriggeratref{20}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
 
 \end{document}

@@ -1,0 +1,143 @@
+{
+  "run": {
+    "name": "graph_scaling",
+    "seed": 42,
+    "smoke_test": false,
+    "max_samples": null,
+    "use_cache": true,
+    "run_id": "graph_scaling-20261214-194658-afc2394-s42",
+    "chat_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "git_sha": "afc2394a62deda97ed885a42823b0e0eb6005751",
+    "git_dirty": false,
+    "created_at": "2026-12-14T19:46:58+00:00",
+    "extra": {
+      "n_instances": 900,
+      "planners": [
+        "msms_cpo",
+        "msms_cpo_v1",
+        "bfs_baseline",
+        "indep_dijkstra",
+        "topo_greedy"
+      ],
+      "sizes": [
+        20,
+        50,
+        100,
+        250,
+        500
+      ],
+      "densities": [
+        "dense",
+        "sparse"
+      ],
+      "sinks": [
+        3,
+        6,
+        10
+      ],
+      "trials": 30
+    }
+  },
+  "argv": [
+    "C:\\Users\\Manjeet Singh\\AppData\\Local\\Temp\\claude\\s\\132399010046\\scratchpad\\p6wt\\eval\\bench_graph_scaling.py",
+    "--seed",
+    "42",
+    "--artifacts-root",
+    "D:/ML Projects/imggencheck/GraphMASAL/eval/artifacts"
+  ],
+  "python": "3.12.12 (main, Dec 17 2025, 21:10:14) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "langchain-core": "1.2.19",
+    "langchain-openai": "1.1.11",
+    "langgraph": "1.0.10",
+    "openai": "2.28.0",
+    "ragas": "0.4.3",
+    "neo4j": "6.1.0",
+    "sentence-transformers": "5.2.3",
+    "torch": "2.10.0",
+    "networkx": "3.6.1",
+    "rank-bm25": "0.2.2"
+  },
+  "pricing": {
+    "source": "https://developers.openai.com/api/docs/pricing (Standard tier)",
+    "as_of": "2026-12-12"
+  },
+  "dataset": null,
+  "generator": {
+    "version": "1",
+    "density_params": {
+      "sparse": {
+        "k_min": 1,
+        "poisson_lambda": 0.5,
+        "k_max": 3
+      },
+      "dense": {
+        "k_min": 2,
+        "poisson_lambda": 1.5,
+        "k_max": 6
+      }
+    },
+    "layers": "max(4, round(sqrt(V)))",
+    "layer_backoff_geometric_p": 0.6,
+    "difficulty": {
+      "base": 0.15,
+      "depth_slope": 0.55,
+      "noise_sd": 0.15,
+      "clip": [
+        0.02,
+        1.0
+      ]
+    },
+    "mastered_fraction_range": [
+      0.2,
+      0.5
+    ],
+    "mastered_pool_depth": 0.6,
+    "mastery": {
+      "source": [
+        0.8,
+        1.0
+      ],
+      "target": [
+        0.0,
+        0.5
+      ],
+      "other": "0.8 * Beta(2.0, 3.0)"
+    },
+    "target_min_hops_preferred": 2,
+    "max_attempts": 20
+  },
+  "planners": [
+    "msms_cpo",
+    "msms_cpo_v1",
+    "bfs_baseline",
+    "indep_dijkstra",
+    "topo_greedy"
+  ],
+  "cost_function": {
+    "formula": "c(v) = l1*(1 - mu) + l2*delta + l3*outdeg/max_outdeg; 0 for mastered",
+    "lambdas": [
+      0.5,
+      0.3,
+      0.2
+    ],
+    "source": "src.pathing.msms.cognitive_cost_table"
+  },
+  "exact_oracle": {
+    "max_v": 100,
+    "time_limit_s": 60.0,
+    "solver": "scipy.optimize.milp (HiGHS), mip_rel_gap=0",
+    "fail_loud": "any status but 'optimal' (incl. time limit) or an oracle exception stops the run"
+  },
+  "library_versions": {
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "highs": "1.12.0"
+  },
+  "integrity": "path-order semantics asserted (I1 order, I2 grounding, I3 coverage, I4 paths); closure_rate reported, not asserted",
+  "python_hash_seed": "42",
+  "tie_tolerance": 1e-09
+}

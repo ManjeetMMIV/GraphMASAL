@@ -1,0 +1,744 @@
+{
+ "run": {
+  "name": "aura_snapshot",
+  "seed": 42,
+  "smoke_test": false,
+  "max_samples": null,
+  "use_cache": true,
+  "run_id": "aura_snapshot-20261214-153428-1a39616-s42",
+  "chat_model": "gpt-4o-mini",
+  "judge_model": "gpt-4o-mini",
+  "embedding_model": "all-MiniLM-L6-v2",
+  "git_sha": "1a39616d10601c29b4e1e378f7056196fc95a2f2",
+  "git_dirty": false,
+  "created_at": "2026-12-14T15:34:28+00:00",
+  "extra": {
+   "detail_domain": "Computer Networks"
+  }
+ },
+ "argv": [
+  "scripts/aura_snapshot.py",
+  "--seed",
+  "42",
+  "--artifacts-root",
+  "D:/ML Projects/imggencheck/GraphMASAL/eval/artifacts"
+ ],
+ "read_only": true,
+ "server": {
+  "agent": "Neo4j/5.27-aura",
+  "protocol_version": [
+   6,
+   0
+  ]
+ },
+ "snapshot": {
+  "prerequisite_edges": 41,
+  "other_labels": [
+   {
+    "labels": [
+     "Student"
+    ],
+    "n": 15
+   }
+  ],
+  "eval_student_leftovers": 15,
+  "domains": {
+   "Computer Networks": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 14,
+    "links": 61,
+    "concept_sha256": "97581e0eb405d036ab0bcefee0e34c5933bd589b82e511a5cb343ccba48e2d88",
+    "chunk_content_sha256": "73d421cea6554b4747629fb8ed1876c2aaaff4059eedccd0a10306d66cb2f86c",
+    "chunk_embedding_sha256": "bed9e58a1d07648c2225499468f91cb90b70e5f74905035d29c555dab4b84353",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.6333094239234924,
+    "link_score_max": 0.8373298645019531,
+    "link_score_mean": 0.7214073626721491
+   },
+   "Database Systems": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 30,
+    "links": 64,
+    "concept_sha256": "52cc2192a29801f8714410d2669bf9b385101cdab618f789a6cfede2d808e09e",
+    "chunk_content_sha256": "6dee2eaa8e202b66383b68cfb734c9effdcef7b2e8e1c57daaa23d86ec97a4ba",
+    "chunk_embedding_sha256": "83fdad1afc48209ba6ce31420de3db6e561cc5f29634e4cce2b4e1731f217ca9",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.6313103437423706,
+    "link_score_max": 0.8812683820724487,
+    "link_score_mean": 0.736222505569458
+   },
+   "Deep Learning": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 57,
+    "links": 64,
+    "concept_sha256": "8b9b912393607f227622c7d16b53d64ac7564f6309504d3970d0790fc9c88b58",
+    "chunk_content_sha256": "21aeb0548ca3525d954847bccbd6e3565e9ebce3e7f7efd4f7f98cd5754a5dda",
+    "chunk_embedding_sha256": "4d607ee6eae08216e506980faeee5f4f82f5e3d5106fcf7b2b3b0c70efbaee83",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.6154425144195557,
+    "link_score_max": 0.8730069994926453,
+    "link_score_mean": 0.7251032181084156
+   },
+   "Molecular Genetics": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 95,
+    "links": 64,
+    "concept_sha256": "e9d774bba3f412a030285bf7f62919a1fe5be3226b029b73c84e69117bf64600",
+    "chunk_content_sha256": "bf8ba02120347ad49f188b3c8f42cb2e9b93a43dbbecdd1b7667a4be97b436e0",
+    "chunk_embedding_sha256": "2415a6d982e80c6e6febe96ace41094553020cea8b356f36e9499d655b067130",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.6538761854171753,
+    "link_score_max": 0.9093074202537537,
+    "link_score_mean": 0.8133524795994163
+   },
+   "Quantum Computing": {
+    "concepts": 8,
+    "documents": 1,
+    "chunks": 300,
+    "links": 64,
+    "concept_sha256": "3cbbcca84865b0c8bac6665b85b15f51ab8aca8f52f8fcd6119f39df1f4f55f2",
+    "chunk_content_sha256": "b7ca5ada6ce16c0a11acbd9f19ee01efd32e86a05fedd7823b936dcbaa454ae4",
+    "chunk_embedding_sha256": "876cef225b8271df0c1862fe98bc5b0a9d75e9bc12c5ab288b654a9617565b40",
+    "chunks_without_embedding": 0,
+    "chunks_without_document_edge": 0,
+    "link_score_min": 0.7316738367080688,
+    "link_score_max": 0.8930124640464783,
+    "link_score_mean": 0.8052398143336177
+   }
+  },
+  "totals": {
+   "concepts": 40,
+   "documents": 5,
+   "chunks": 496,
+   "links": 317
+  },
+  "detail": {
+   "domain": "Computer Networks",
+   "documents": [
+    {
+     "domain": "Computer Networks",
+     "id": "pdf-net-f23a8744ab",
+     "file_name": "Kurose_Ross_TOC_8E.pdf",
+     "sha256": "f23a8744ab59a6054d9f14adc7cc6d50739d68b67e31eb943d2c2cdd4791ccc1"
+    }
+   ],
+   "chunks": [
+    {
+     "id": "pdf-net-f23a8744ab-p1-c1",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 796,
+     "content_sha256": "247fb2b3a51b74b7fe3adbb22c2144e3c2b9833e69aabad42cd52d626724f74c",
+     "preview": "Computer Networking: A Top-Down Approach, 8th edition Table of Contents Chapter 1 Computer Networks and the Internet 1.1"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p1-c2",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 738,
+     "content_sha256": "56250e616b301b2226ff376e877335949371a1155c0f0d5f8bf4dbbb0bdc98ec",
+     "preview": "5.2 Encapsulation 1.6 Networks Under Attack 1.7 History of Computer Networking and the Internet 1.7.1 The Development of"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p2-c1",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 794,
+     "content_sha256": "d5d68d5d18c5468eb38c10e18cc28d2dbaf65d78ba1c3e47ed73ea82ca9ab540",
+     "preview": "2.2.2 Non-Persistent and Persistent Connections 2.2.3 HTTP Message Format 2.2.4 User-Server Interaction: Cookies 2.2.5 W"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p2-c2",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 794,
+     "content_sha256": "e0a92cc99f74e72c684e023c94f35f71e07103546f900b41c40192960634ee37",
+     "preview": "ications 2.7.1 Socket Programming with UDP 2.7.2 Socket Programming with TCP 2.8 Summary Homework Problems and Questions"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p2-c3",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 157,
+     "content_sha256": "9b9415b95d0bfe3b7f140ff201c0f9440449e2ae84b268cb4e1aa40eb64ebe7d",
+     "preview": "ection-Oriented Transport: TCP 3.5.1 The TCP Connection 3.5.2 TCP Segment Structure 3.5.3 Round-Trip Time Estimation and"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p3-c1",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 796,
+     "content_sha256": "50ff27f1de1f4eff3c6ac5aecd952f988a7550fcf47c2b73e6f678b662284523",
+     "preview": "3.5.5 Flow Control 3.5.6 TCP Connection Management 3.6 Principles of Congestion Control 3.6.1 The Causes and the Costs o"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p3-c2",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 703,
+     "content_sha256": "3a20ad2891b3bdca7bb4ffa01be6be80c4762f5c4d52ce62ae0bfc0167b4379e",
+     "preview": "Router? 4.2.1 Input Port Processing and Destination-Based Forwarding 4.2.2 Switching 4.2.3 Output Port Processing 4.2.4 "
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p4-c1",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 789,
+     "content_sha256": "918983383bca1ea7063691cb07804458b3018388ec175394abd86c9c5ea7c5ff",
+     "preview": "5.3 Intra-AS Routing in the Internet: OSPF 5.4 Routing Among the ISPs: BGP 5.4.1 The Role of BGP 5.4.2 Advertising BGP R"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p4-c2",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 796,
+     "content_sha256": "874619c38c1e8708f1524d368782bdf4213e958a1fcd1c1057c29b2546ba4726",
+     "preview": "Management Information Base (MIB) 5.7.3 NETCONF and YANG 5.8 Summary Homework Problems and Questions Socket Programming "
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p4-c3",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 188,
+     "content_sha256": "0f04921e011a0829ce4e424201d0fc5019a4c69aa8b2c0427af12b08a2d099de",
+     "preview": "ocal Area Networks 6.4.1 Link-Layer Addressing and ARP 6.4.2 Ethernet 6.4.3 Link-Layer Switches 6.4.4 Virtual Local Area"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p5-c1",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 795,
+     "content_sha256": "cf3d8a12d1b8eef9fa7b5ac1405d50921fe71076985a8d237233519e3b2a0b47",
+     "preview": "6.5.1 Multiprotocol Label Switching (MPLS) 6.6 Data Center Networking 6.6.1 Data Center Architectures 6.6.2 Trends in Da"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p5-c2",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 757,
+     "content_sha256": "ecb34c256731825a0661b889a05748470fb8e6d3f32f5ce513db919714fd6b74",
+     "preview": "11 MAC Protocol 7.3.3 The IEEE 802.11 Frame 7.3.4 Mobility in the Same IP Subnet 7.3.5 Advanced Features in 802.11 7.3.6"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p6-c1",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 796,
+     "content_sha256": "7ebabcc8f3e11cb053c5cc5b9b0d46154dbe89fc3fe9e5e2511b9940fe11e789",
+     "preview": "8.2.1 Symmetric Key Cryptography 8.2.2 Public Key Encryption 8.3 Message Integrity and Digital Signatures 8.3.1 Cryptogr"
+    },
+    {
+     "id": "pdf-net-f23a8744ab-p6-c2",
+     "document_id": "pdf-net-f23a8744ab",
+     "chars": 336,
+     "content_sha256": "dadaf91a74a61a3df0ea5863860d971b0b1c79725e18b93db4bc0f5bf7453dc6",
+     "preview": "llular Networks 8.8.1 Authentication and Key Agreement in 802.11 Wireless LANs 8.8.2 Authentication and Key Agreement in"
+    }
+   ],
+   "links": [
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c1",
+     "concept_id": "net-application-protocols",
+     "score": 0.7702049016952515
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c1",
+     "concept_id": "net-layering",
+     "score": 0.8366127610206604
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c1",
+     "concept_id": "net-network-security",
+     "score": 0.687339186668396
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c1",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.7513041496276855
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c1",
+     "concept_id": "net-tcp-connection",
+     "score": 0.7084130644798279
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c1",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.6334848403930664
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c1",
+     "concept_id": "net-udp-transport",
+     "score": 0.7341199517250061
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c2",
+     "concept_id": "net-application-protocols",
+     "score": 0.8110994100570679
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c2",
+     "concept_id": "net-layering",
+     "score": 0.8373298645019531
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c2",
+     "concept_id": "net-network-security",
+     "score": 0.7049397826194763
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c2",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.6462912559509277
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c2",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.732056200504303
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c2",
+     "concept_id": "net-tcp-connection",
+     "score": 0.7331315279006958
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c2",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.6506333351135254
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p1-c2",
+     "concept_id": "net-udp-transport",
+     "score": 0.7207589745521545
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c1",
+     "concept_id": "net-application-protocols",
+     "score": 0.7997086644172668
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c1",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.6831271648406982
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c1",
+     "concept_id": "net-tcp-connection",
+     "score": 0.7174177765846252
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c1",
+     "concept_id": "net-udp-transport",
+     "score": 0.6973758339881897
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c2",
+     "concept_id": "net-application-protocols",
+     "score": 0.7534768581390381
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c2",
+     "concept_id": "net-layering",
+     "score": 0.7529865503311157
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c2",
+     "concept_id": "net-network-security",
+     "score": 0.6587058901786804
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c2",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.7219794988632202
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c2",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.7124922275543213
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c2",
+     "concept_id": "net-tcp-connection",
+     "score": 0.7484068870544434
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c2",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.6471571922302246
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c2",
+     "concept_id": "net-udp-transport",
+     "score": 0.8332818150520325
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c3",
+     "concept_id": "net-network-security",
+     "score": 0.6640922427177429
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c3",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.7660235166549683
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c3",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.750738799571991
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c3",
+     "concept_id": "net-tcp-connection",
+     "score": 0.7730839252471924
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c3",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.6808623671531677
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p2-c3",
+     "concept_id": "net-udp-transport",
+     "score": 0.7784268856048584
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c1",
+     "concept_id": "net-layering",
+     "score": 0.7386065721511841
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c1",
+     "concept_id": "net-network-security",
+     "score": 0.6508004665374756
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c1",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.687891960144043
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c1",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.8056975603103638
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c1",
+     "concept_id": "net-tcp-connection",
+     "score": 0.751501202583313
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c1",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.686164915561676
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c1",
+     "concept_id": "net-udp-transport",
+     "score": 0.7365993857383728
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c2",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.6808856129646301
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c2",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.6333094239234924
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p3-c2",
+     "concept_id": "net-udp-transport",
+     "score": 0.6958632469177246
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c1",
+     "concept_id": "net-application-protocols",
+     "score": 0.6887580156326294
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c1",
+     "concept_id": "net-layering",
+     "score": 0.7527920007705688
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c1",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.6397895812988281
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c2",
+     "concept_id": "net-application-protocols",
+     "score": 0.7222654819488525
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c2",
+     "concept_id": "net-layering",
+     "score": 0.7906447649002075
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c2",
+     "concept_id": "net-reliable-transfer",
+     "score": 0.646481990814209
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c2",
+     "concept_id": "net-tcp-congestion",
+     "score": 0.6860341429710388
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c2",
+     "concept_id": "net-tcp-connection",
+     "score": 0.7152789831161499
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c2",
+     "concept_id": "net-tcp-flow-control",
+     "score": 0.6398308873176575
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p4-c2",
+     "concept_id": "net-udp-transport",
+     "score": 0.7456086277961731
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p5-c1",
+     "concept_id": "net-application-protocols",
+     "score": 0.7172621488571167
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p5-c1",
+     "concept_id": "net-layering",
+     "score": 0.730528712272644
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p5-c2",
+     "concept_id": "net-network-security",
+     "score": 0.6863045692443848
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p6-c1",
+     "concept_id": "net-application-protocols",
+     "score": 0.7102512121200562
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p6-c1",
+     "concept_id": "net-layering",
+     "score": 0.7353941202163696
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p6-c1",
+     "concept_id": "net-network-security",
+     "score": 0.7981297969818115
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p6-c1",
+     "concept_id": "net-tcp-connection",
+     "score": 0.7143328189849854
+    },
+    {
+     "chunk_domain": "Computer Networks",
+     "concept_domain": "Computer Networks",
+     "chunk_id": "pdf-net-f23a8744ab-p6-c2",
+     "concept_id": "net-network-security",
+     "score": 0.721777617931366
+    }
+   ],
+   "links_per_concept": {
+    "net-application-protocols": 8,
+    "net-layering": 8,
+    "net-network-security": 8,
+    "net-reliable-transfer": 5,
+    "net-tcp-congestion": 8,
+    "net-tcp-connection": 8,
+    "net-tcp-flow-control": 8,
+    "net-udp-transport": 8
+   }
+  },
+  "vector_indexes": [
+   {
+    "name": "concept_embedding",
+    "labelsOrTypes": [
+     "Concept"
+    ],
+    "properties": [
+     "embedding"
+    ],
+    "state": "ONLINE",
+    "options": "{'indexConfig': {'vector.dimensions': 384, 'vector.default_search_expansion_factor': 3.0, 'vector.hnsw.m': 16, 'vector.quantization.type': 'BINARY', 'vector.similarity_function': 'COSINE', 'vector.hnsw.ef_construction': 100}}"
+   },
+   {
+    "name": "pdf_chunk_embedding",
+    "labelsOrTypes": [
+     "PDFChunk"
+    ],
+    "properties": [
+     "embedding"
+    ],
+    "state": "ONLINE",
+    "options": "{'indexConfig': {'vector.dimensions': 384, 'vector.default_search_expansion_factor': 3.0, 'vector.hnsw.m': 16, 'vector.quantization.type': 'BINARY', 'vector.similarity_function': 'COSINE', 'vector.hnsw.ef_construction': 100}}"
+   }
+  ],
+  "cosine_probe": {
+   "function": {
+    "same": 1.0,
+    "orthogonal": 0.5,
+    "opposite": 0.0,
+    "cos_0_6": 0.800000011920929
+   },
+   "index": {
+    "anchor_chunk": "pdf-net-f23a8744ab-p1-c1",
+    "k": 5,
+    "pairs": [
+     {
+      "id": "pdf-net-f23a8744ab-p1-c1",
+      "index_score": 1.0,
+      "client_cos": 1.0,
+      "client_one_plus_cos_over_2": 1.0
+     },
+     {
+      "id": "pdf-net-f23a8744ab-p1-c2",
+      "index_score": 0.8720971345901489,
+      "client_cos": 0.744194191111605,
+      "client_one_plus_cos_over_2": 0.8720970955558025
+     },
+     {
+      "id": "pdf-net-f23a8744ab-p3-c1",
+      "index_score": 0.8201833963394165,
+      "client_cos": 0.6403667888939317,
+      "client_one_plus_cos_over_2": 0.8201833944469659
+     },
+     {
+      "id": "pdf-net-f23a8744ab-p2-c2",
+      "index_score": 0.8175024390220642,
+      "client_cos": 0.6350048868961314,
+      "client_one_plus_cos_over_2": 0.8175024434480658
+     },
+     {
+      "id": "pdf-net-f23a8744ab-p4-c2",
+      "index_score": 0.8119000196456909,
+      "client_cos": 0.6238000706177366,
+      "client_one_plus_cos_over_2": 0.8119000353088683
+     }
+    ],
+    "max_abs_err_vs_raw_cos": 0.18809994902795435,
+    "max_abs_err_vs_one_plus_cos_over_2": 3.9034346421829014e-08
+   }
+  }
+ }
+}

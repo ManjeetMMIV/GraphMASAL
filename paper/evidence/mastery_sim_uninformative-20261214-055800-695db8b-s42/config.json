@@ -1,0 +1,316 @@
+{
+  "run": {
+    "name": "mastery_sim_uninformative",
+    "seed": 42,
+    "smoke_test": false,
+    "max_samples": null,
+    "use_cache": true,
+    "run_id": "mastery_sim_uninformative-20261214-055800-695db8b-s42",
+    "chat_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "git_sha": "695db8bd82a9f09a03b72fac05d4219d70992c4f",
+    "git_dirty": false,
+    "created_at": "2026-12-14T05:58:00+00:00",
+    "extra": {
+      "sim_version": "1",
+      "n_students": 500,
+      "turns": 20,
+      "arms": [
+        "hard_reset_v1",
+        "bkt_severity_v2",
+        "bkt_v2_noprop",
+        "bkt_plain"
+      ],
+      "severity_channel": "uninformative",
+      "p_flag": 1.0,
+      "p_review": 0.2
+    }
+  },
+  "argv": [
+    "C:\\Users\\Manjeet Singh\\AppData\\Local\\Temp\\claude\\s\\250146932255\\scratchpad\\phase3-sweep-wt\\eval\\bench_mastery_sim.py",
+    "--seed",
+    "42",
+    "--severity-channel",
+    "uninformative",
+    "--artifacts-root",
+    "D:/ML Projects/imggencheck/GraphMASAL/eval/artifacts"
+  ],
+  "python": "3.12.12 (main, Dec 17 2025, 21:10:14) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "langchain-core": "1.2.19",
+    "langchain-openai": "1.1.11",
+    "langgraph": "1.0.10",
+    "openai": "2.28.0",
+    "ragas": "0.4.3",
+    "neo4j": "6.1.0",
+    "sentence-transformers": "5.2.3",
+    "torch": "2.10.0",
+    "networkx": "3.6.1",
+    "rank-bm25": "0.2.2"
+  },
+  "pricing": {
+    "source": "https://developers.openai.com/api/docs/pricing (Standard tier)",
+    "as_of": "2026-12-12"
+  },
+  "dataset": null,
+  "simulator": {
+    "sim_version": "1",
+    "concepts": [
+      "c0",
+      "c1",
+      "c2",
+      "c3"
+    ],
+    "target": "c3",
+    "prerequisites": [
+      [
+        "c0",
+        "c1"
+      ],
+      [
+        "c1",
+        "c2"
+      ],
+      [
+        "c2",
+        "c3"
+      ]
+    ],
+    "mastered_threshold": 0.8,
+    "turns": 20,
+    "p_review": 0.2,
+    "p_flag": 1.0,
+    "severity_channel": {
+      "name": "uninformative",
+      "order": [
+        "minor",
+        "moderate",
+        "severe"
+      ],
+      "p_severity_given_cause": {
+        "slip": [
+          0.25,
+          0.5,
+          0.25
+        ],
+        "unlearned": [
+          0.25,
+          0.5,
+          0.25
+        ],
+        "persistent": [
+          0.25,
+          0.5,
+          0.25
+        ]
+      }
+    },
+    "archetypes": {
+      "fast_learner": {
+        "name": "fast_learner",
+        "initial": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "slip": 0.05,
+        "guess": 0.1,
+        "p_learn": [
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ],
+        "persistent_concept": null,
+        "description": "knows nothing yet, learns quickly from teaching"
+      },
+      "careless_slipper": {
+        "name": "careless_slipper",
+        "initial": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "slip": 0.2,
+        "guess": 0.1,
+        "p_learn": [
+          0.4,
+          0.4,
+          0.4,
+          0.4
+        ],
+        "persistent_concept": null,
+        "description": "high true mastery (knows c0-c2), 20% slip rate"
+      },
+      "lucky_guesser": {
+        "name": "lucky_guesser",
+        "initial": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "slip": 0.05,
+        "guess": 0.25,
+        "p_learn": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "persistent_concept": null,
+        "description": "low true mastery, 25% guess rate"
+      },
+      "persistent_misconception": {
+        "name": "persistent_misconception",
+        "initial": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "slip": 0.05,
+        "guess": 0.1,
+        "p_learn": [
+          0.4,
+          0.08,
+          0.4,
+          0.4
+        ],
+        "persistent_concept": "c1",
+        "description": "knows c0; holds a persistent misconception on c1 (slow to learn, severe-leaning flags)"
+      }
+    },
+    "uniform_columns": [
+      "review",
+      "pick",
+      "learn",
+      "response",
+      "flag",
+      "severity"
+    ],
+    "seeding": "student seed = first 8 bytes of SHA-256('mastery_sim|sim<v>|<base_seed>|<archetype>|<index>'); uniforms = numpy default_rng(seed).random((turns, 6)), shared by every arm",
+    "roster": "round-robin over archetypes in the order above (student k -> archetype k mod 4, index k // 4)",
+    "tutor_rule": "TEACH the first concept in plan order with score < threshold (missing = 0.0); REVIEW a uniformly drawn certified concept with probability p_review, or always once all are certified",
+    "observation_rule": "correct -> correct-check evidence; wrong and flagged (p_flag) -> misconception with severity ~ P(severity | cause); wrong and unflagged -> not recorded (both arms)"
+  },
+  "arms": {
+    "hard_reset_v1": {
+      "description": "v1: misconception -> 0.0, correct Quick Check -> 1.0 (parity with baseline_v1 is asserted in tests/test_mastery_store.py)",
+      "policy": "hard_reset_v1",
+      "params": null
+    },
+    "bkt_severity_v2": {
+      "description": "BKT + severity-weighted misconception evidence + bounded propagation (src default)",
+      "policy": "bkt_severity_v2",
+      "params": {
+        "p_init": 0.3,
+        "p_transit": 0.1,
+        "p_slip": 0.1,
+        "p_guess": 0.2,
+        "weight_minor": 0.5,
+        "weight_moderate": 1.0,
+        "weight_severe": 2.0,
+        "propagation_decay": 0.3,
+        "propagation_max_depth": 2,
+        "propagation_max_drop": 0.15,
+        "p_min": 0.01,
+        "p_max": 0.99
+      }
+    },
+    "bkt_v2_noprop": {
+      "description": "ablation: bkt_severity_v2 without propagation to dependents",
+      "policy": "bkt_severity_v2",
+      "params": {
+        "p_init": 0.3,
+        "p_transit": 0.1,
+        "p_slip": 0.1,
+        "p_guess": 0.2,
+        "weight_minor": 0.5,
+        "weight_moderate": 1.0,
+        "weight_severe": 2.0,
+        "propagation_decay": 0.3,
+        "propagation_max_depth": 0,
+        "propagation_max_drop": 0.15,
+        "p_min": 0.01,
+        "p_max": 0.99
+      }
+    },
+    "bkt_plain": {
+      "description": "ablation: standard BKT (every misconception weight 1.0, no propagation)",
+      "policy": "bkt_severity_v2",
+      "params": {
+        "p_init": 0.3,
+        "p_transit": 0.1,
+        "p_slip": 0.1,
+        "p_guess": 0.2,
+        "weight_minor": 1.0,
+        "weight_moderate": 1.0,
+        "weight_severe": 1.0,
+        "propagation_decay": 0.3,
+        "propagation_max_depth": 0,
+        "propagation_max_drop": 0.15,
+        "p_min": 0.01,
+        "p_max": 0.99
+      }
+    }
+  },
+  "primary_arm": "bkt_severity_v2",
+  "reference_arm": "hard_reset_v1",
+  "paired_comparisons": [
+    [
+      "bkt_severity_v2",
+      "hard_reset_v1"
+    ],
+    [
+      "bkt_severity_v2",
+      "bkt_v2_noprop"
+    ],
+    [
+      "bkt_severity_v2",
+      "bkt_plain"
+    ],
+    [
+      "bkt_v2_noprop",
+      "bkt_plain"
+    ]
+  ],
+  "students": {
+    "n": 500,
+    "per_archetype": {
+      "fast_learner": 125,
+      "careless_slipper": 125,
+      "lucky_guesser": 125,
+      "persistent_misconception": 125
+    }
+  },
+  "metric_definitions": {
+    "rmse": "sqrt(mean over turns x concepts of (stored score after the turn - latent 0/1 after the turn)^2); a missing score is 0.0",
+    "unnecessary_reteach_turns": "False-reset re-teaching turns: TEACH turns on a concept that is truly known and uncertified because of a false reset (its score fell below the threshold while the student knew it)",
+    "turns_to_target_restricted": "first turn the target is truly known; turns + 1 if never",
+    "turns_to_target": "first turn the target is truly known (students who never learn it are excluded)",
+    "false_resets": "events where a truly known concept falls from >= threshold to < threshold",
+    "premature_certification_turns": "concept-turns with score >= threshold while the concept is not known",
+    "teach_turns_while_known": "Total teaching turns on known concepts (reset + slow certification): TEACH turns on a concept the student already knows, any cause (a false reset, or a known concept not yet certified)",
+    "turns_to_certified_target": "first turn the target is truly known and scored >= threshold",
+    "reached_target": "target truly known by the last turn (Wilson 95% CI)"
+  },
+  "statistics": {
+    "ci": "Student-t 95% CI of the mean (eval.graph_metrics.mean_ci)",
+    "reach_ci": "Wilson 95% score interval (scipy.stats.binomtest)",
+    "paired_test": "two-sided Wilcoxon signed-rank over non-tied pairs (zero_method='wilcox')",
+    "multiplicity": "Holm within each comparison (one family per pair in paired_comparisons): 4 archetypes x 4 primary metrics",
+    "tie_tolerance": 1e-09
+  },
+  "library_versions": {
+    "numpy": "2.4.2",
+    "scipy": "1.17.1"
+  },
+  "python_hash_seed_at_start": null,
+  "hash_seed_independence": "no output depends on set or hash order; checked by tests/test_mastery_sim.py (subprocess under a different PYTHONHASHSEED)",
+  "llm_cache": "not applicable: no LLM or embedding calls"
+}

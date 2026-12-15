@@ -1,0 +1,65 @@
+{
+  "run_id": "net_coverage-20261214-153148-1a39616-s42",
+  "name": "net_coverage",
+  "smoke_test": false,
+  "seed": 42,
+  "n_samples": 102,
+  "n_errors": 0,
+  "wall_time_s": 137.243,
+  "latency_ms": {
+    "mean": 1338.58,
+    "p50": 1243.9425,
+    "p95": 1728.6947999999998,
+    "max": 5666.273
+  },
+  "usage": {
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "hit_input_tokens": 0,
+    "hit_output_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0,
+    "equivalent_cost_usd": 0.0,
+    "unpriced_models": []
+  },
+  "usage_by_model": {},
+  "llm_cache": null,
+  "llm_cache_hit_rate": null,
+  "metrics": {
+    "tau_abstain": 0.35242744254345076,
+    "n_questions": 34,
+    "by_corpus": {
+      "toc": {
+        "n_chunks": 14,
+        "n": 34,
+        "best_ce_mean": 0.0652770624814652,
+        "best_ce_median": 0.0005999860196129858,
+        "best_ce_p90": 0.08496788701257792,
+        "share_ge_tau_abstain": 0.058823529411764705,
+        "best_cosine_mean": 0.3680991882224094
+      },
+      "pd_apriori": {
+        "n_chunks": 345,
+        "n": 34,
+        "best_ce_mean": 0.6463635777056629,
+        "best_ce_median": 0.8300279235330748,
+        "best_ce_p90": 0.9982758655761842,
+        "share_ge_tau_abstain": 0.7647058823529411,
+        "best_cosine_mean": 0.6239544613229782
+      },
+      "pd": {
+        "n_chunks": 376,
+        "n": 34,
+        "best_ce_mean": 0.6729954032781714,
+        "best_ce_median": 0.8594489994085872,
+        "best_ce_p90": 0.9982758655761842,
+        "share_ge_tau_abstain": 0.7941176470588235,
+        "best_cosine_mean": 0.6277677802209063
+      }
+    }
+  },
+  "notes": null
+}

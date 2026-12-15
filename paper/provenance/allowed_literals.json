@@ -1,0 +1,266 @@
+{
+  "_doc": "Numeric literals the manuscript may contain outside generated macros. Each method constant is pinned to the source line that defines it (eval/verify_paper_claims.py re-checks every pin); unpinned entries must be definitions, external facts or design choices with a reason. Small counts in the text are written as words.",
+  "literals": [
+    {
+      "literal": "384",
+      "why": "MiniLM embedding dimension (concept, chunk and router features)",
+      "pins": [
+        {
+          "file": "src/agents/router_v2.py",
+          "regex": "EMBEDDING_DIM = 384\\b"
+        }
+      ]
+    },
+    {
+      "literal": "0.3",
+      "why": "BKT p_init and propagation decay gamma; MSMS lambda_2; PathSim edge and sequence weights",
+      "pins": [
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "p_init: float = 0\\.3\\b"
+        },
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "propagation_decay: float = Field\\(0\\.3,"
+        },
+        {
+          "file": "src/pathing/msms.py",
+          "regex": "DEFAULT_LAMBDAS[^=]*= \\(0\\.5, 0\\.3, 0\\.2\\)"
+        },
+        {
+          "file": "src/evaluation/pathsim.py",
+          "regex": "edge_weight: float = 0\\.3,\\s*sequence_weight: float = 0\\.3,"
+        }
+      ]
+    },
+    {
+      "literal": "0.1",
+      "why": "BKT learn rate T and slip s",
+      "pins": [
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "p_transit: float = Field\\(0\\.1,"
+        },
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "p_slip: float = Field\\(0\\.1,"
+        }
+      ]
+    },
+    {
+      "literal": "0.2",
+      "why": "BKT guess g; MSMS lambda_3",
+      "pins": [
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "p_guess: float = Field\\(0\\.2,"
+        },
+        {
+          "file": "src/pathing/msms.py",
+          "regex": "DEFAULT_LAMBDAS[^=]*= \\(0\\.5, 0\\.3, 0\\.2\\)"
+        }
+      ]
+    },
+    {
+      "literal": "0.5",
+      "why": "BKT minor-severity weight; MSMS lambda_1",
+      "pins": [
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "weight_minor: float = Field\\(0\\.5,"
+        },
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "weight_moderate: float = Field\\(1\\.0,"
+        },
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "weight_severe: float = Field\\(2\\.0,"
+        },
+        {
+          "file": "src/pathing/msms.py",
+          "regex": "DEFAULT_LAMBDAS[^=]*= \\(0\\.5, 0\\.3, 0\\.2\\)"
+        }
+      ]
+    },
+    {
+      "literal": "0.15",
+      "why": "BKT propagation drop cap; reranker frontier weight; neighbourhood bonus weight",
+      "pins": [
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "propagation_max_drop: float = Field\\(0\\.15,"
+        },
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "propagation_max_depth: int = Field\\(2,"
+        },
+        {
+          "file": "src/retrieval/reranker.py",
+          "regex": "0\\.75 \\* normalized_similarity\\s*\\+ 0\\.15 \\* frontier_alignment\\s*\\+ 0\\.10 \\* structural_value"
+        },
+        {
+          "file": "src/retrieval/hybrid.py",
+          "regex": "0\\.85 \\* base_score \\+ 0\\.15 \\* \\(base_score \\* structural_richness\\)"
+        }
+      ]
+    },
+    {
+      "literal": "0.01",
+      "why": "BKT clamp p_min",
+      "pins": [
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "p_min: float = Field\\(0\\.01,"
+        }
+      ]
+    },
+    {
+      "literal": "0.99",
+      "why": "BKT clamp p_max",
+      "pins": [
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "p_max: float = Field\\(0\\.99,"
+        }
+      ]
+    },
+    {
+      "literal": "0.8",
+      "why": "mastery threshold",
+      "pins": [
+        {
+          "file": "src/mastery/tracker.py",
+          "regex": "MASTERY_THRESHOLD = 0\\.8\\b"
+        }
+      ]
+    },
+    {
+      "literal": "0.6",
+      "why": "reranker frontier score, prerequisite-mastery weight",
+      "pins": [
+        {
+          "file": "src/retrieval/reranker.py",
+          "regex": "\\(0\\.6 \\* context\\[\"prerequisite_mastery\"\\]\\) \\+ \\(0\\.4 \\* mastery_gap\\)"
+        }
+      ]
+    },
+    {
+      "literal": "0.4",
+      "why": "reranker frontier score, mastery-gap weight; PathSim node weight",
+      "pins": [
+        {
+          "file": "src/retrieval/reranker.py",
+          "regex": "\\(0\\.6 \\* context\\[\"prerequisite_mastery\"\\]\\) \\+ \\(0\\.4 \\* mastery_gap\\)"
+        },
+        {
+          "file": "src/evaluation/pathsim.py",
+          "regex": "node_weight: float = 0\\.4,"
+        }
+      ]
+    },
+    {
+      "literal": "0.75",
+      "why": "reranker similarity weight (hand-set, inherited from v1)",
+      "pins": [
+        {
+          "file": "src/retrieval/reranker.py",
+          "regex": "0\\.75 \\* normalized_similarity\\s*\\+ 0\\.15 \\* frontier_alignment\\s*\\+ 0\\.10 \\* structural_value"
+        },
+        {
+          "file": "src/retrieval/reranker.py",
+          "regex": "min\\(context\\[\"unlock_count\"\\], 5\\) / 5\\.0"
+        }
+      ]
+    },
+    {
+      "literal": "0.10",
+      "why": "reranker unlock weight",
+      "pins": [
+        {
+          "file": "src/retrieval/reranker.py",
+          "regex": "0\\.75 \\* normalized_similarity\\s*\\+ 0\\.15 \\* frontier_alignment\\s*\\+ 0\\.10 \\* structural_value"
+        }
+      ]
+    },
+    {
+      "literal": "0.85",
+      "why": "weight of the reranked score in the neighbourhood-bonus combination",
+      "pins": [
+        {
+          "file": "src/retrieval/hybrid.py",
+          "regex": "0\\.85 \\* base_score \\+ 0\\.15 \\* \\(base_score \\* structural_richness\\)"
+        },
+        {
+          "file": "src/retrieval/hybrid.py",
+          "regex": "top_k: int = 3, seed_k: int = 5"
+        },
+        {
+          "file": "src/retrieval/hybrid.py",
+          "regex": "def _get_graph_neighborhood\\(self, concept_id: str, hops: int = 2\\)"
+        }
+      ]
+    },
+    {
+      "literal": "250",
+      "why": "gate-off path: descriptions shorter than this are not compressed",
+      "pins": [
+        {
+          "file": "src/retrieval/compressor.py",
+          "regex": "min_chunk_len: int = 250\\b"
+        }
+      ]
+    },
+    {
+      "literal": "800",
+      "why": "gate v2 excerpt length; four chunks re-scored, two kept",
+      "pins": [
+        {
+          "file": "src/retrieval/tutor_retrieval.py",
+          "regex": "EXCERPT_CHARS = 800\\b"
+        },
+        {
+          "file": "src/retrieval/tutor_retrieval.py",
+          "regex": "CHUNKS_SCORED = 4\\b"
+        },
+        {
+          "file": "src/retrieval/tutor_retrieval.py",
+          "regex": "CHUNKS_KEPT = 2\\b"
+        }
+      ]
+    },
+    {
+      "literal": "3000",
+      "why": "CRAG v2 context window; evidence quote of at least four words; rewrite at least half the draft",
+      "pins": [
+        {
+          "file": "src/retrieval/crag.py",
+          "regex": "CONTEXT_WINDOW_CHARS = 3000\\b"
+        },
+        {
+          "file": "src/retrieval/crag.py",
+          "regex": "MIN_EVIDENCE_WORDS = 4\\b"
+        },
+        {
+          "file": "src/retrieval/crag.py",
+          "regex": "MIN_REWRITE_RATIO = 0\\.5\\b"
+        }
+      ]
+    },
+    {
+      "literal": "42",
+      "why": "global seed of every cited run",
+      "pins": [
+        {
+          "file": "eval/config.py",
+          "regex": "DEFAULT_SEED = 42\\b"
+        }
+      ]
+    },
+    {
+      "literal": "95",
+      "why": "confidence level of every reported CI (bootstrap or t)",
+      "kind": "definition"
+    }
+  ]
+}

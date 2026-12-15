@@ -1,0 +1,55 @@
+{
+  "_source": {
+    "derived_by": "eval.paper_assets.derive_phase5_ood_misses",
+    "file": "samples.jsonl",
+    "sha256": "fc9979a94cd5a5f9b7d8829dc64ef2f4fc0c9e957cc17bc67ea22057b74e79bd"
+  },
+  "arm": "phase5_policy",
+  "group": "ood",
+  "misses": [
+    {
+      "boundary": false,
+      "qid": "p5:api:m:04",
+      "route": "diagnose"
+    },
+    {
+      "boundary": false,
+      "qid": "p5:api:m:06",
+      "route": "diagnose"
+    },
+    {
+      "boundary": false,
+      "qid": "p5:api:m:07",
+      "route": "diagnose"
+    },
+    {
+      "boundary": false,
+      "qid": "p5:api:m:08",
+      "route": "diagnose"
+    },
+    {
+      "boundary": false,
+      "qid": "p5:api:m:10",
+      "route": "diagnose"
+    },
+    {
+      "boundary": true,
+      "qid": "p5:api:q:01",
+      "route": "retrieve"
+    },
+    {
+      "boundary": false,
+      "qid": "p5:api:q:08",
+      "route": "retrieve"
+    },
+    {
+      "boundary": false,
+      "qid": "p5:os:m:08",
+      "route": "diagnose"
+    }
+  ],
+  "n_misses": 8,
+  "n_misses_diagnose_routed": 6,
+  "n_misses_retrieve_routed": 2,
+  "n_ood": 24
+}

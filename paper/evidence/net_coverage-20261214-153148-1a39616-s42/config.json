@@ -1,0 +1,100 @@
+{
+  "run": {
+    "name": "net_coverage",
+    "seed": 42,
+    "smoke_test": false,
+    "max_samples": null,
+    "use_cache": true,
+    "run_id": "net_coverage-20261214-153148-1a39616-s42",
+    "chat_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "git_sha": "1a39616d10601c29b4e1e378f7056196fc95a2f2",
+    "git_dirty": false,
+    "created_at": "2026-12-14T15:31:48+00:00",
+    "extra": {
+      "domain_key": "net",
+      "corpora": {
+        "toc": "corpus_ingest-20261214-152809-1a39616-s42",
+        "pd_apriori": "corpus_ingest-20261214-153031-1a39616-s42",
+        "pd": "corpus_ingest-20261214-152913-1a39616-s42"
+      },
+      "k": 20,
+      "tau_abstain": 0.35242744254345076
+    }
+  },
+  "argv": [
+    "D:\\ML Projects\\imggencheck\\GraphMASAL-p5-clean\\eval\\bench_net_coverage.py",
+    "--corpus",
+    "toc=corpus_ingest-20261214-152809-1a39616-s42",
+    "--corpus",
+    "pd_apriori=corpus_ingest-20261214-153031-1a39616-s42",
+    "--corpus",
+    "pd=corpus_ingest-20261214-152913-1a39616-s42",
+    "--seed",
+    "42",
+    "--artifacts-root",
+    "D:/ML Projects/imggencheck/GraphMASAL/eval/artifacts"
+  ],
+  "python": "3.12.12 (main, Dec 17 2025, 21:10:14) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "langchain-core": "1.2.19",
+    "langchain-openai": "1.1.11",
+    "langgraph": "1.0.10",
+    "openai": "2.28.0",
+    "ragas": "0.4.3",
+    "neo4j": "6.1.0",
+    "sentence-transformers": "5.2.3",
+    "torch": "2.10.0",
+    "networkx": "3.6.1",
+    "rank-bm25": "0.2.2"
+  },
+  "pricing": {
+    "source": "https://developers.openai.com/api/docs/pricing (Standard tier)",
+    "as_of": "2026-12-12"
+  },
+  "dataset": null,
+  "questions": [
+    "router:net:1",
+    "router:net:2",
+    "router:net:3",
+    "router:net:4",
+    "router:net:5",
+    "router:net:6",
+    "router:net:7",
+    "router:net:8",
+    "router:net:12",
+    "router:net:14",
+    "router:net:16",
+    "router:net:17",
+    "router:net:19",
+    "router:net:21",
+    "router:net:22",
+    "router:net:25",
+    "router:net:26",
+    "router:net:30",
+    "router:net:31",
+    "router:net:32",
+    "router:net:33",
+    "router:net:37",
+    "router:net:38",
+    "router:net:39",
+    "router:net:42",
+    "router:net:44",
+    "router:net:46",
+    "router:net:47",
+    "router:net:48",
+    "router:net:49",
+    "ragas:net:0",
+    "ragas:net:4",
+    "ragas:net:6",
+    "ragas:net:7"
+  ],
+  "corpora": {
+    "toc": "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\artifacts\\corpus_ingest-20261214-152809-1a39616-s42\\corpus_net.jsonl",
+    "pd_apriori": "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\artifacts\\corpus_ingest-20261214-153031-1a39616-s42\\corpus_net.jsonl",
+    "pd": "D:\\ML Projects\\imggencheck\\GraphMASAL\\eval\\artifacts\\corpus_ingest-20261214-152913-1a39616-s42\\corpus_net.jsonl"
+  },
+  "tau_abstain_source": "D:\\ML Projects\\imggencheck\\GraphMASAL-p5-clean\\eval\\thresholds\\adaptive_chrag_v2.cross-encoder__ms-marco-MiniLM-L-6-v2.json"
+}

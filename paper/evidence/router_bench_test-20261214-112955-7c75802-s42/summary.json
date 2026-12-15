@@ -1,0 +1,634 @@
+{
+  "run_id": "router_bench_test-20261214-112955-7c75802-s42",
+  "name": "router_bench_test",
+  "smoke_test": false,
+  "seed": 42,
+  "n_samples": 420,
+  "n_errors": 0,
+  "wall_time_s": 330.361,
+  "latency_ms": {
+    "mean": 772.123,
+    "p50": 34.729,
+    "p95": 2383.76925,
+    "max": 4876.422
+  },
+  "usage": {
+    "llm_calls": 140,
+    "cache_hits": 0,
+    "input_tokens": 166125,
+    "output_tokens": 5241,
+    "cached_tokens": 0,
+    "hit_input_tokens": 0,
+    "hit_output_tokens": 0,
+    "total_tokens": 171366,
+    "cost_usd": 0.01746495,
+    "equivalent_cost_usd": 0.01746495,
+    "unpriced_models": []
+  },
+  "usage_by_model": {
+    "gpt-4o-mini-2024-07-18": {
+      "calls": 140,
+      "cache_hits": 0,
+      "input_tokens": 166125,
+      "output_tokens": 5241,
+      "cached_input_tokens": 141312,
+      "cached_tokens": 0,
+      "cost_usd": 0.017464949999999996,
+      "priced": true,
+      "hit_input_tokens": 0,
+      "hit_output_tokens": 0,
+      "equivalent_cost_usd": 0.017464949999999996
+    }
+  },
+  "llm_cache": {
+    "router_v1_llm": {
+      "hits": 0,
+      "misses": 140,
+      "writes": 140
+    },
+    "router_v2_hybrid": {
+      "hits": 0,
+      "misses": 0,
+      "writes": 0
+    },
+    "router_v2_tier1_only": {
+      "hits": 0,
+      "misses": 0,
+      "writes": 0
+    }
+  },
+  "llm_cache_hit_rate": 0.0,
+  "metrics": {
+    "split": "test",
+    "n_items": 140,
+    "warmup": {
+      "encoder_load_ms": 54.579799998464296
+    },
+    "arms": {
+      "router_v1_llm": {
+        "n": 140,
+        "accuracy": 0.9785714285714285,
+        "accuracy_wilson_95": [
+          0.9388952114746261,
+          0.9926859967432213
+        ],
+        "macro_f1": 0.9785177228786253,
+        "cohen_kappa": 0.9570376432078559,
+        "per_class": {
+          "diagnose": {
+            "precision": 0.9701492537313433,
+            "recall": 0.9848484848484849,
+            "f1": 0.9774436090225564,
+            "support": 66
+          },
+          "retrieve": {
+            "precision": 0.9863013698630136,
+            "recall": 0.972972972972973,
+            "f1": 0.979591836734694,
+            "support": 74
+          }
+        },
+        "confusion": {
+          "diagnose": {
+            "diagnose": 65,
+            "retrieve": 1,
+            "invalid": 0
+          },
+          "retrieve": {
+            "diagnose": 2,
+            "retrieve": 72,
+            "invalid": 0
+          }
+        },
+        "n_invalid_predictions": 0,
+        "n_samples": 140,
+        "n_errors": 0,
+        "n_invalid": 0,
+        "fallback_rate": 1.0,
+        "fallback_wilson_95": [
+          0.9732937996305869,
+          0.9999999999999999
+        ],
+        "n_fallback": 140,
+        "decided_by": {
+          "llm": 140
+        },
+        "tier2_output_errors": 0,
+        "latency_ms_uncached": {
+          "n": 140,
+          "mean": 2256.544457142857,
+          "p50": 2189.6955,
+          "p95": 2621.4226999999983
+        },
+        "n_cached_samples_excluded_from_latency": 0,
+        "tier1_ms": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "target_ms": 50.0,
+          "p95_within_target": null
+        },
+        "equivalent_cost_usd_per_query": 0.00012474964285714285,
+        "equivalent_cost_usd_total": 0.01746495,
+        "llm_calls": 140,
+        "slices": {
+          "all7": {
+            "n": 140,
+            "accuracy": 0.9785714285714285,
+            "accuracy_wilson_95": [
+              0.9388952114746261,
+              0.9926859967432213
+            ],
+            "macro_f1": 0.9785177228786253,
+            "n_invalid_predictions": 0,
+            "fallback_rate": 1.0,
+            "n_fallback": 140
+          },
+          "stem5": {
+            "n": 100,
+            "accuracy": 1.0,
+            "accuracy_wilson_95": [
+              0.9630065017930143,
+              1.0
+            ],
+            "macro_f1": 1.0,
+            "n_invalid_predictions": 0,
+            "fallback_rate": 1.0,
+            "n_fallback": 100
+          }
+        },
+        "per_domain": {
+          "api": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.948849104859335,
+            "fallback_rate": 1.0,
+            "n_invalid_predictions": 0
+          },
+          "bio": {
+            "n": 20,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "fallback_rate": 1.0,
+            "n_invalid_predictions": 0
+          },
+          "db": {
+            "n": 20,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "fallback_rate": 1.0,
+            "n_invalid_predictions": 0
+          },
+          "dl": {
+            "n": 20,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "fallback_rate": 1.0,
+            "n_invalid_predictions": 0
+          },
+          "net": {
+            "n": 20,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "fallback_rate": 1.0,
+            "n_invalid_predictions": 0
+          },
+          "os": {
+            "n": 20,
+            "accuracy": 0.9,
+            "macro_f1": 0.8958333333333333,
+            "fallback_rate": 1.0,
+            "n_invalid_predictions": 0
+          },
+          "qc": {
+            "n": 20,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "fallback_rate": 1.0,
+            "n_invalid_predictions": 0
+          }
+        }
+      },
+      "router_v2_hybrid": {
+        "n": 140,
+        "accuracy": 0.9285714285714286,
+        "accuracy_wilson_95": [
+          0.8735102126286542,
+          0.9607416156261346
+        ],
+        "macro_f1": 0.9284399918217134,
+        "cohen_kappa": 0.8569092395748161,
+        "per_class": {
+          "diagnose": {
+            "precision": 0.9117647058823529,
+            "recall": 0.9393939393939394,
+            "f1": 0.9253731343283583,
+            "support": 66
+          },
+          "retrieve": {
+            "precision": 0.9444444444444444,
+            "recall": 0.918918918918919,
+            "f1": 0.9315068493150684,
+            "support": 74
+          }
+        },
+        "confusion": {
+          "diagnose": {
+            "diagnose": 62,
+            "retrieve": 4,
+            "invalid": 0
+          },
+          "retrieve": {
+            "diagnose": 6,
+            "retrieve": 68,
+            "invalid": 0
+          }
+        },
+        "n_invalid_predictions": 0,
+        "n_samples": 140,
+        "n_errors": 0,
+        "n_invalid": 0,
+        "fallback_rate": 0.0,
+        "fallback_wilson_95": [
+          1.734723475976807e-18,
+          0.026706200369412993
+        ],
+        "n_fallback": 0,
+        "decided_by": {
+          "tier1": 140
+        },
+        "tier2_output_errors": 0,
+        "latency_ms_uncached": {
+          "n": 140,
+          "mean": 31.693857142857144,
+          "p50": 29.1075,
+          "p95": 50.84159999999996
+        },
+        "n_cached_samples_excluded_from_latency": 0,
+        "tier1_ms": {
+          "n": 140,
+          "mean": 31.600119285602496,
+          "p50": 29.03129999867815,
+          "p95": 50.737755002592124,
+          "target_ms": 50.0,
+          "p95_within_target": false
+        },
+        "equivalent_cost_usd_per_query": 0.0,
+        "equivalent_cost_usd_total": 0.0,
+        "llm_calls": 0,
+        "slices": {
+          "all7": {
+            "n": 140,
+            "accuracy": 0.9285714285714286,
+            "accuracy_wilson_95": [
+              0.8735102126286542,
+              0.9607416156261346
+            ],
+            "macro_f1": 0.9284399918217134,
+            "n_invalid_predictions": 0,
+            "fallback_rate": 0.0,
+            "n_fallback": 0
+          },
+          "stem5": {
+            "n": 100,
+            "accuracy": 0.96,
+            "accuracy_wilson_95": [
+              0.9016292856411208,
+              0.9843366960084523
+            ],
+            "macro_f1": 0.9599358974358974,
+            "n_invalid_predictions": 0,
+            "fallback_rate": 0.0,
+            "n_fallback": 0
+          }
+        },
+        "per_domain": {
+          "api": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.948849104859335,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "bio": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.949874686716792,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "db": {
+            "n": 20,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "dl": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.949874686716792,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "net": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.949874686716792,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "os": {
+            "n": 20,
+            "accuracy": 0.75,
+            "macro_f1": 0.7150997150997151,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "qc": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.949874686716792,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          }
+        }
+      },
+      "router_v2_tier1_only": {
+        "n": 140,
+        "accuracy": 0.9285714285714286,
+        "accuracy_wilson_95": [
+          0.8735102126286542,
+          0.9607416156261346
+        ],
+        "macro_f1": 0.9284399918217134,
+        "cohen_kappa": 0.8569092395748161,
+        "per_class": {
+          "diagnose": {
+            "precision": 0.9117647058823529,
+            "recall": 0.9393939393939394,
+            "f1": 0.9253731343283583,
+            "support": 66
+          },
+          "retrieve": {
+            "precision": 0.9444444444444444,
+            "recall": 0.918918918918919,
+            "f1": 0.9315068493150684,
+            "support": 74
+          }
+        },
+        "confusion": {
+          "diagnose": {
+            "diagnose": 62,
+            "retrieve": 4,
+            "invalid": 0
+          },
+          "retrieve": {
+            "diagnose": 6,
+            "retrieve": 68,
+            "invalid": 0
+          }
+        },
+        "n_invalid_predictions": 0,
+        "n_samples": 140,
+        "n_errors": 0,
+        "n_invalid": 0,
+        "fallback_rate": 0.0,
+        "fallback_wilson_95": [
+          1.734723475976807e-18,
+          0.026706200369412993
+        ],
+        "n_fallback": 0,
+        "decided_by": {
+          "tier1": 140
+        },
+        "tier2_output_errors": 0,
+        "latency_ms_uncached": {
+          "n": 140,
+          "mean": 28.129450000000002,
+          "p50": 26.127499999999998,
+          "p95": 44.46779999999999
+        },
+        "n_cached_samples_excluded_from_latency": 0,
+        "tier1_ms": {
+          "n": 140,
+          "mean": 28.056189999889675,
+          "p50": 26.063899998916895,
+          "p95": 44.399710000834595,
+          "target_ms": 50.0,
+          "p95_within_target": true
+        },
+        "equivalent_cost_usd_per_query": 0.0,
+        "equivalent_cost_usd_total": 0.0,
+        "llm_calls": 0,
+        "slices": {
+          "all7": {
+            "n": 140,
+            "accuracy": 0.9285714285714286,
+            "accuracy_wilson_95": [
+              0.8735102126286542,
+              0.9607416156261346
+            ],
+            "macro_f1": 0.9284399918217134,
+            "n_invalid_predictions": 0,
+            "fallback_rate": 0.0,
+            "n_fallback": 0
+          },
+          "stem5": {
+            "n": 100,
+            "accuracy": 0.96,
+            "accuracy_wilson_95": [
+              0.9016292856411208,
+              0.9843366960084523
+            ],
+            "macro_f1": 0.9599358974358974,
+            "n_invalid_predictions": 0,
+            "fallback_rate": 0.0,
+            "n_fallback": 0
+          }
+        },
+        "per_domain": {
+          "api": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.948849104859335,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "bio": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.949874686716792,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "db": {
+            "n": 20,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "dl": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.949874686716792,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "net": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.949874686716792,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "os": {
+            "n": 20,
+            "accuracy": 0.75,
+            "macro_f1": 0.7150997150997151,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          },
+          "qc": {
+            "n": 20,
+            "accuracy": 0.95,
+            "macro_f1": 0.949874686716792,
+            "fallback_rate": 0.0,
+            "n_invalid_predictions": 0
+          }
+        }
+      }
+    },
+    "vs_v1": {
+      "router_v2_hybrid": {
+        "n_paired": 140,
+        "mcnemar": {
+          "n": 140,
+          "only_a_correct": 7,
+          "only_b_correct": 0,
+          "p_value": 0.015625,
+          "p_holm": 0.03125,
+          "holm_family_size": 2
+        },
+        "bootstrap": {
+          "B": 10000,
+          "seed": 42,
+          "n": 140,
+          "direction": "B - A",
+          "accuracy": {
+            "diff": -0.04999999999999993,
+            "ci95_lo": -0.08571428571428574,
+            "ci95_hi": -0.014285714285714346
+          },
+          "macro_f1": {
+            "diff": -0.05007773105691182,
+            "ci95_lo": -0.08950624134249903,
+            "ci95_hi": -0.014583333333333389
+          }
+        },
+        "stem5_bootstrap": {
+          "B": 10000,
+          "seed": 42,
+          "n": 100,
+          "direction": "B - A",
+          "accuracy": {
+            "diff": -0.040000000000000036,
+            "ci95_lo": -0.07999999999999996,
+            "ci95_hi": -0.010000000000000009
+          },
+          "macro_f1": {
+            "diff": -0.040064102564102644,
+            "ci95_lo": -0.08080808080808077,
+            "ci95_hi": -0.010001000100010038
+          }
+        },
+        "n_uncached_pairs": 140,
+        "latency_wilcoxon": {
+          "n": 140,
+          "n_nonzero": 140,
+          "median_diff": -2164.9584999999997,
+          "p_value": 1.0114520744886418e-24
+        },
+        "latency_bootstrap": {
+          "n": 140,
+          "latency_p50_ms": {
+            "diff": -2160.5879999999997,
+            "ci95_lo": -2198.854,
+            "ci95_hi": -2139.4327375
+          },
+          "latency_p95_ms": {
+            "diff": -2570.5810999999985,
+            "ci95_lo": -2775.8273999999997,
+            "ci95_hi": -2425.398829999998
+          }
+        }
+      },
+      "router_v2_tier1_only": {
+        "n_paired": 140,
+        "mcnemar": {
+          "n": 140,
+          "only_a_correct": 7,
+          "only_b_correct": 0,
+          "p_value": 0.015625,
+          "p_holm": 0.03125,
+          "holm_family_size": 2
+        },
+        "bootstrap": {
+          "B": 10000,
+          "seed": 42,
+          "n": 140,
+          "direction": "B - A",
+          "accuracy": {
+            "diff": -0.04999999999999993,
+            "ci95_lo": -0.08571428571428574,
+            "ci95_hi": -0.014285714285714346
+          },
+          "macro_f1": {
+            "diff": -0.05007773105691182,
+            "ci95_lo": -0.08950624134249903,
+            "ci95_hi": -0.014583333333333389
+          }
+        },
+        "stem5_bootstrap": {
+          "B": 10000,
+          "seed": 42,
+          "n": 100,
+          "direction": "B - A",
+          "accuracy": {
+            "diff": -0.040000000000000036,
+            "ci95_lo": -0.07999999999999996,
+            "ci95_hi": -0.010000000000000009
+          },
+          "macro_f1": {
+            "diff": -0.040064102564102644,
+            "ci95_lo": -0.08080808080808077,
+            "ci95_hi": -0.010001000100010038
+          }
+        },
+        "n_uncached_pairs": 140,
+        "latency_wilcoxon": {
+          "n": 140,
+          "n_nonzero": 140,
+          "median_diff": -2164.5585,
+          "p_value": 1.0114520744886418e-24
+        },
+        "latency_bootstrap": {
+          "n": 140,
+          "latency_p50_ms": {
+            "diff": -2163.5679999999998,
+            "ci95_lo": -2201.655,
+            "ci95_hi": -2143.5699499999996
+          },
+          "latency_p95_ms": {
+            "diff": -2576.9548999999984,
+            "ci95_lo": -2782.1730000000002,
+            "ci95_hi": -2433.679995
+          }
+        }
+      }
+    }
+  },
+  "notes": null
+}

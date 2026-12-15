@@ -1,0 +1,79 @@
+{
+  "run_id": "crag_audit-20261214-153113-1a39616-s42",
+  "name": "crag_audit",
+  "smoke_test": false,
+  "seed": 42,
+  "n_samples": 140,
+  "n_errors": 0,
+  "wall_time_s": 0.168,
+  "latency_ms": {
+    "mean": 0.76,
+    "p50": 0.513,
+    "p95": 1.849599999999994,
+    "max": 6.901
+  },
+  "usage": {
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "hit_input_tokens": 0,
+    "hit_output_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0,
+    "equivalent_cost_usd": 0.0,
+    "unpriced_models": []
+  },
+  "usage_by_model": {},
+  "llm_cache": null,
+  "llm_cache_hit_rate": null,
+  "metrics": {
+    "n_turns": 140,
+    "swap_kind_counts": {
+      "crag_rewrite": 85,
+      "none": 17,
+      "video_suffix": 38
+    },
+    "crag_rewrites": 85,
+    "verdicts_recovered": 85,
+    "rewrites_by_heuristic_cause_and_domain": {
+      "other": {
+        "bio": 3,
+        "db": 10,
+        "dl": 7,
+        "net": 5,
+        "qc": 6
+      },
+      "unseeded_domain": {
+        "api": 19,
+        "os": 20
+      },
+      "verdict_quotes_student": {
+        "bio": 6,
+        "dl": 3,
+        "net": 4,
+        "qc": 2
+      }
+    },
+    "flags_all_turns": {
+      "unseeded_domain": 40,
+      "verdict_quotes_student": 16,
+      "final_meta_language": 53,
+      "hedge": 46,
+      "quick_check_lost": 51,
+      "generic_video_heading": 11
+    },
+    "flags_crag_rewrites": {
+      "unseeded_domain": 39,
+      "verdict_quotes_student": 16,
+      "final_meta_language": 53,
+      "hedge": 45,
+      "quick_check_lost": 51,
+      "generic_video_heading": 5
+    },
+    "abstained": 0,
+    "note": "rule-based flags; not a correctness judgement (see KNOWN_DATA_ISSUES C1 for the hand-checked breakdown)"
+  },
+  "notes": null
+}

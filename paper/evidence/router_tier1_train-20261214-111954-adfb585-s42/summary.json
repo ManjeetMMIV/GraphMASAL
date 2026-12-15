@@ -1,0 +1,170 @@
+{
+  "run_id": "router_tier1_train-20261214-111954-adfb585-s42",
+  "name": "router_tier1_train",
+  "smoke_test": false,
+  "seed": 42,
+  "n_samples": 100,
+  "n_errors": 0,
+  "wall_time_s": 3.32,
+  "latency_ms": {
+    "mean": null,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "usage": {
+    "llm_calls": 0,
+    "cache_hits": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "hit_input_tokens": 0,
+    "hit_output_tokens": 0,
+    "total_tokens": 0,
+    "cost_usd": 0.0,
+    "equivalent_cost_usd": 0.0,
+    "unpriced_models": []
+  },
+  "usage_by_model": {},
+  "llm_cache": null,
+  "llm_cache_hit_rate": null,
+  "metrics": {
+    "C": 3.0,
+    "cv": {
+      "0.1": {
+        "mean_log_loss": 0.2143436059013196,
+        "fold_log_loss": [
+          0.264436957579637,
+          0.13815437178538145,
+          0.21653486796572877,
+          0.140096993990743,
+          0.31249483818510776
+        ],
+        "oof_accuracy": 0.95
+      },
+      "0.3": {
+        "mean_log_loss": 0.1820584738933493,
+        "fold_log_loss": [
+          0.2222084381389549,
+          0.09786022775779199,
+          0.18871683538503026,
+          0.10041939586956952,
+          0.3010874723153999
+        ],
+        "oof_accuracy": 0.96
+      },
+      "1.0": {
+        "mean_log_loss": 0.16303646383406478,
+        "fold_log_loss": [
+          0.18886174746955833,
+          0.07039025331360257,
+          0.17555596138488966,
+          0.07385137956677826,
+          0.30652297743549506
+        ],
+        "oof_accuracy": 0.96
+      },
+      "3.0": {
+        "mean_log_loss": 0.15438617091781265,
+        "fold_log_loss": [
+          0.16612061280981433,
+          0.054680373135788496,
+          0.17278155867448494,
+          0.05776848694314871,
+          0.32057982302582666
+        ],
+        "oof_accuracy": 0.95
+      },
+      "10.0": {
+        "mean_log_loss": 0.15708291931321366,
+        "fold_log_loss": [
+          0.15370323846311532,
+          0.041792096415006495,
+          0.18721922291025508,
+          0.04744646877395564,
+          0.3552535700037357
+        ],
+        "oof_accuracy": 0.95
+      }
+    },
+    "oof_report": {
+      "n": 100,
+      "accuracy": 0.95,
+      "accuracy_wilson_95": [
+        0.8882495307680808,
+        0.9784563208456319
+      ],
+      "macro_f1": 0.949874686716792,
+      "cohen_kappa": 0.8997594226142742,
+      "per_class": {
+        "diagnose": {
+          "precision": 0.9375,
+          "recall": 0.9574468085106383,
+          "f1": 0.9473684210526315,
+          "support": 47
+        },
+        "retrieve": {
+          "precision": 0.9615384615384616,
+          "recall": 0.9433962264150944,
+          "f1": 0.9523809523809524,
+          "support": 53
+        }
+      },
+      "confusion": {
+        "diagnose": {
+          "diagnose": 45,
+          "retrieve": 2,
+          "invalid": 0
+        },
+        "retrieve": {
+          "diagnose": 3,
+          "retrieve": 50,
+          "invalid": 0
+        }
+      },
+      "n_invalid_predictions": 0
+    },
+    "in_sample_accuracy": 1.0,
+    "numpy_vs_sklearn_max_abs_diff": 8.673617379884035e-19,
+    "embedding_cache_hits": 100,
+    "lodo_diagnostic_train_plus_val": {
+      "api": {
+        "n": 30,
+        "accuracy": 0.9333333333333333,
+        "macro_f1": 0.9321266968325792
+      },
+      "bio": {
+        "n": 30,
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      },
+      "db": {
+        "n": 30,
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      },
+      "dl": {
+        "n": 30,
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      },
+      "net": {
+        "n": 30,
+        "accuracy": 1.0,
+        "macro_f1": 1.0
+      },
+      "os": {
+        "n": 30,
+        "accuracy": 0.7333333333333333,
+        "macro_f1": 0.6590909090909091
+      },
+      "qc": {
+        "n": 30,
+        "accuracy": 0.9,
+        "macro_f1": 0.898989898989899
+      }
+    },
+    "artifact_written_to": "D:\\ML Projects\\imggencheck\\GraphMASAL\\src\\agents\\router_assets\\router_tier1_v2.json"
+  },
+  "notes": null
+}

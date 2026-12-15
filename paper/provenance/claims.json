@@ -1,0 +1,2658 @@
+{
+  "_doc": "Run registry and macro list for the paper. Every number in the manuscript is a macro defined here (or a cell of a table builder in eval/paper_assets.py). Paths are JSON-path segment lists; see eval.paper_assets.resolve_path. Regenerate with `python -m eval.paper_assets --seed 42`.",
+  "runs": {
+    "aura_pre": {
+      "run_id": "aura_snapshot-20261214-153428-1a39616-s42",
+      "files": [
+        "aura_snapshot.json"
+      ],
+      "run_block_file": "aura_snapshot.json",
+      "note": "read-only Aura snapshot before the net_v2 apply",
+      "label": "Testbed, before Networks re-ingest (\\S\\ref{subsec:testbed})"
+    },
+    "aura_post": {
+      "run_id": "aura_snapshot-20261214-153559-1a39616-s42",
+      "files": [
+        "aura_snapshot.json"
+      ],
+      "run_block_file": "aura_snapshot.json",
+      "note": "read-only Aura snapshot after the net_v2 apply; baseline of every Phase 5 live run",
+      "label": "Testbed, as evaluated in Phase~5 (\\S\\ref{subsec:testbed})"
+    },
+    "net_coverage": {
+      "run_id": "net_coverage-20261214-153148-1a39616-s42",
+      "note": "offline Networks corpus coverage on 34 dev questions",
+      "label": "Networks corpus coverage (Table~\\ref{tab:coverage})"
+    },
+    "gate_calib": {
+      "run_id": "gate_calibration-20261214-164221-22155f0-s42",
+      "note": "Retrieval Gate v2 calibration on dev data (router train+val, RAGAS val)",
+      "label": "Relevance-gate threshold (\\S\\ref{subsec:chrag})"
+    },
+    "router_tier1": {
+      "run_id": "router_tier1_train-20261214-111954-adfb585-s42",
+      "note": "Tier-1 router training on router train; LODO diagnostic on train+val",
+      "label": "Router Tier-1 training, LODO (\\S\\ref{subsec:exp_router})"
+    },
+    "router_calib": {
+      "run_id": "router_calibration-20261214-112522-adfb585-s42",
+      "note": "LLM-parity tau calibration on router val",
+      "label": "Router $\\tau$ calibration (\\S\\ref{subsec:exp_router})"
+    },
+    "router_test": {
+      "run_id": "router_bench_test-20261214-112955-7c75802-s42",
+      "lock": "test_split_37cf8611f18d1a2f.json",
+      "note": "one-shot router test split",
+      "label": "Router test (Table~\\ref{tab:router})"
+    },
+    "turn_latency": {
+      "run_id": "turn_latency-20261214-121819-50210fa-s42",
+      "lock": "test_split_37cf8611f18d1a2f_turn_latency.json",
+      "note": "one-shot end-to-end turn latency, v1 vs v2, pre-apply graph",
+      "label": "Turn latency (Table~\\ref{tab:latency})"
+    },
+    "crag_audit": {
+      "run_id": "crag_audit-20261214-153113-1a39616-s42",
+      "note": "rule-based audit of the CRAG rewrites in the turn-latency test run",
+      "label": "Answer-swap audit (\\S\\ref{subsec:exp_latency})"
+    },
+    "phase5": {
+      "run_id": "phase5_ablation-20261214-183917-e17295d-s42",
+      "lock": "test_split_4fc4fd0bc49fb435_phase5_ablation.json",
+      "derived": [
+        "derived_ood_misses.json"
+      ],
+      "note": "one-shot Phase 5 held-out ablation, phase4_policy vs phase5_policy",
+      "label": "Grounding ablation (Table~\\ref{tab:phase5})"
+    },
+    "mastery_primary": {
+      "run_id": "mastery_sim-20261214-055750-695db8b-s42",
+      "note": "500 simulated students, informative severity channel, p_flag 1.0",
+      "label": "Mastery simulation (Fig.~\\ref{fig:mastery}, Tables~\\ref{tab:mastery}, \\ref{tab:severity})"
+    },
+    "mastery_uninformative": {
+      "run_id": "mastery_sim_uninformative-20261214-055800-695db8b-s42",
+      "note": "same, uninformative severity channel",
+      "label": "Mastery, uninformative channel (Table~\\ref{tab:severity})"
+    },
+    "mastery_pflag": {
+      "run_id": "mastery_sim-20261214-055811-695db8b-s42",
+      "note": "same, p_flag 0.5 sensitivity",
+      "label": "Mastery, flag-rate sensitivity (\\S\\ref{subsec:exp_mastery})"
+    },
+    "scaling": {
+      "run_id": "graph_scaling-20261214-194658-afc2394-s42",
+      "note": "synthetic-DAG MSMS-CPO scaling benchmark (clean re-run of 160655)",
+      "label": "Planner scaling (Fig.~\\ref{fig:scaling}, Table~\\ref{tab:scaling})"
+    },
+    "pathsim": {
+      "run_id": "pathsim_multi-20261214-203345-afc2394-s42",
+      "files": [
+        "summary.json",
+        "config.json"
+      ],
+      "note": "PathSim of v2 / v1 / BFS on the 15 single-sink course scenarios; clean re-run of 072105 (identical samples)",
+      "label": "PathSim on course graphs (Table~\\ref{tab:pathsim})"
+    }
+  },
+  "figures": [
+    {
+      "name": "mastery_sim",
+      "run": "mastery_primary",
+      "module": "eval.plot_mastery_sim",
+      "files": [
+        "fig_mastery_sim.pdf"
+      ]
+    },
+    {
+      "name": "graph_scaling",
+      "run": "scaling",
+      "module": "eval.plot_graph_scaling",
+      "files": [
+        "fig_a_cost_vs_V.pdf",
+        "fig_c_savings_vs_sinks.pdf"
+      ]
+    }
+  ],
+  "macros": [
+    {
+      "name": "NConcepts",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "totals",
+          "concepts"
+        ]
+      }
+    },
+    {
+      "name": "NDomains",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "domains",
+          "__len__"
+        ]
+      }
+    },
+    {
+      "name": "ConceptsPerDomain",
+      "fmt": "int",
+      "expr": "c / d",
+      "inputs": {
+        "c": {
+          "run": "aura_post",
+          "file": "aura_snapshot.json",
+          "path": [
+            "snapshot",
+            "totals",
+            "concepts"
+          ]
+        },
+        "d": {
+          "run": "aura_post",
+          "file": "aura_snapshot.json",
+          "path": [
+            "snapshot",
+            "domains",
+            "__len__"
+          ]
+        }
+      }
+    },
+    {
+      "name": "NPrereqEdges",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "prerequisite_edges"
+        ]
+      }
+    },
+    {
+      "name": "NChunks",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "totals",
+          "chunks"
+        ]
+      }
+    },
+    {
+      "name": "NChunkLinks",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "totals",
+          "links"
+        ]
+      }
+    },
+    {
+      "name": "NChunksPre",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_pre",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "totals",
+          "chunks"
+        ]
+      }
+    },
+    {
+      "name": "ChunksNET",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "domains",
+          "Computer Networks",
+          "chunks"
+        ]
+      }
+    },
+    {
+      "name": "ChunksDB",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "domains",
+          "Database Systems",
+          "chunks"
+        ]
+      }
+    },
+    {
+      "name": "ChunksDL",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "domains",
+          "Deep Learning",
+          "chunks"
+        ]
+      }
+    },
+    {
+      "name": "ChunksBIO",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "domains",
+          "Molecular Genetics",
+          "chunks"
+        ]
+      }
+    },
+    {
+      "name": "ChunksQC",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "domains",
+          "Quantum Computing",
+          "chunks"
+        ]
+      }
+    },
+    {
+      "name": "NetChunksTOC",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_pre",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "domains",
+          "Computer Networks",
+          "chunks"
+        ]
+      }
+    },
+    {
+      "name": "NetLinks",
+      "fmt": "int",
+      "ref": {
+        "run": "aura_post",
+        "file": "aura_snapshot.json",
+        "path": [
+          "snapshot",
+          "domains",
+          "Computer Networks",
+          "links"
+        ]
+      }
+    },
+    {
+      "name": "NetDevQuestions",
+      "fmt": "int",
+      "ref": {
+        "run": "net_coverage",
+        "path": [
+          "metrics",
+          "n_questions"
+        ]
+      }
+    },
+    {
+      "name": "TauAbstain",
+      "fmt": "f3",
+      "ref": {
+        "run": "net_coverage",
+        "path": [
+          "metrics",
+          "tau_abstain"
+        ]
+      }
+    },
+    {
+      "name": "NetCovTOCPct",
+      "fmt": "pct1",
+      "ref": {
+        "run": "net_coverage",
+        "path": [
+          "metrics",
+          "by_corpus",
+          "toc",
+          "share_ge_tau_abstain"
+        ]
+      }
+    },
+    {
+      "name": "NetCovAprioriPct",
+      "fmt": "pct1",
+      "ref": {
+        "run": "net_coverage",
+        "path": [
+          "metrics",
+          "by_corpus",
+          "pd_apriori",
+          "share_ge_tau_abstain"
+        ]
+      }
+    },
+    {
+      "name": "NetCovPDPct",
+      "fmt": "pct1",
+      "ref": {
+        "run": "net_coverage",
+        "path": [
+          "metrics",
+          "by_corpus",
+          "pd",
+          "share_ge_tau_abstain"
+        ]
+      }
+    },
+    {
+      "name": "NetChunksApriori",
+      "fmt": "int",
+      "ref": {
+        "run": "net_coverage",
+        "path": [
+          "metrics",
+          "by_corpus",
+          "pd_apriori",
+          "n_chunks"
+        ]
+      }
+    },
+    {
+      "name": "NetChunksPD",
+      "fmt": "int",
+      "ref": {
+        "run": "net_coverage",
+        "path": [
+          "metrics",
+          "by_corpus",
+          "pd",
+          "n_chunks"
+        ]
+      }
+    },
+    {
+      "name": "TauGate",
+      "fmt": "f5",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "tuning",
+          "tau_gate"
+        ]
+      }
+    },
+    {
+      "name": "GateYoudenJ",
+      "fmt": "f3",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "tuning",
+          "youden_j"
+        ]
+      }
+    },
+    {
+      "name": "GateDevN",
+      "fmt": "int",
+      "expr": "a + b + c",
+      "inputs": {
+        "a": {
+          "run": "gate_calib",
+          "path": [
+            "metrics",
+            "n_by_slice",
+            "in_retrieve"
+          ]
+        },
+        "b": {
+          "run": "gate_calib",
+          "path": [
+            "metrics",
+            "n_by_slice",
+            "in_diagnose"
+          ]
+        },
+        "c": {
+          "run": "gate_calib",
+          "path": [
+            "metrics",
+            "n_by_slice",
+            "ood"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GateDevRetrN",
+      "fmt": "int",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "by_slice",
+          "in_retrieve",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "GateDevRetrAbst",
+      "fmt": "int",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "by_slice",
+          "in_retrieve",
+          "abstain"
+        ]
+      }
+    },
+    {
+      "name": "GateDevRetrAbstPct",
+      "fmt": "pct1",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "by_slice",
+          "in_retrieve",
+          "abstention_rate"
+        ]
+      }
+    },
+    {
+      "name": "GateDevDiagN",
+      "fmt": "int",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "by_slice",
+          "in_diagnose",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "GateDevDiagAbst",
+      "fmt": "int",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "by_slice",
+          "in_diagnose",
+          "abstain"
+        ]
+      }
+    },
+    {
+      "name": "GateDevOODN",
+      "fmt": "int",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "by_slice",
+          "ood",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "GateDevOODAbst",
+      "fmt": "int",
+      "ref": {
+        "run": "gate_calib",
+        "path": [
+          "metrics",
+          "by_slice",
+          "ood",
+          "abstain"
+        ]
+      }
+    },
+    {
+      "name": "TierOneC",
+      "fmt": "f1",
+      "ref": {
+        "run": "router_tier1",
+        "path": [
+          "metrics",
+          "C"
+        ]
+      }
+    },
+    {
+      "name": "TierOneTrainN",
+      "fmt": "int",
+      "ref": {
+        "run": "router_tier1",
+        "path": [
+          "metrics",
+          "oof_report",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "TierOneOOFAcc",
+      "fmt": "f2",
+      "ref": {
+        "run": "router_tier1",
+        "path": [
+          "metrics",
+          "oof_report",
+          "accuracy"
+        ]
+      }
+    },
+    {
+      "name": "LODOOS",
+      "fmt": "f3",
+      "ref": {
+        "run": "router_tier1",
+        "path": [
+          "metrics",
+          "lodo_diagnostic_train_plus_val",
+          "os",
+          "accuracy"
+        ]
+      }
+    },
+    {
+      "name": "LODOAPI",
+      "fmt": "f3",
+      "ref": {
+        "run": "router_tier1",
+        "path": [
+          "metrics",
+          "lodo_diagnostic_train_plus_val",
+          "api",
+          "accuracy"
+        ]
+      }
+    },
+    {
+      "name": "LODOQC",
+      "fmt": "f3",
+      "ref": {
+        "run": "router_tier1",
+        "path": [
+          "metrics",
+          "lodo_diagnostic_train_plus_val",
+          "qc",
+          "accuracy"
+        ]
+      }
+    },
+    {
+      "name": "RouterTau",
+      "fmt": "f2",
+      "ref": {
+        "run": "router_calib",
+        "path": [
+          "metrics",
+          "at_tau",
+          "tau"
+        ]
+      }
+    },
+    {
+      "name": "RouterCalibN",
+      "fmt": "int",
+      "ref": {
+        "run": "router_calib",
+        "path": [
+          "metrics",
+          "at_tau",
+          "n_accepted"
+        ]
+      }
+    },
+    {
+      "name": "RouterValTierOneAcc",
+      "fmt": "f4",
+      "ref": {
+        "run": "router_calib",
+        "path": [
+          "metrics",
+          "at_tau",
+          "tier1_accuracy"
+        ]
+      }
+    },
+    {
+      "name": "RouterValLLMAcc",
+      "fmt": "f4",
+      "ref": {
+        "run": "router_calib",
+        "path": [
+          "metrics",
+          "at_tau",
+          "llm_accuracy"
+        ]
+      }
+    },
+    {
+      "name": "RouterValFallbackPct",
+      "fmt": "pct0",
+      "ref": {
+        "run": "router_calib",
+        "path": [
+          "metrics",
+          "at_tau",
+          "fallback_rate_val"
+        ]
+      }
+    },
+    {
+      "name": "RouterTestN",
+      "fmt": "int",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "n_items"
+        ]
+      }
+    },
+    {
+      "name": "RouterAccVone",
+      "fmt": "f4",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "arms",
+          "router_v1_llm",
+          "accuracy"
+        ]
+      }
+    },
+    {
+      "name": "RouterAccHybrid",
+      "fmt": "f4",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "arms",
+          "router_v2_hybrid",
+          "accuracy"
+        ]
+      }
+    },
+    {
+      "name": "RouterAccDiff",
+      "fmt": "pp1",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "bootstrap",
+          "accuracy",
+          "diff"
+        ]
+      }
+    },
+    {
+      "name": "RouterAccDiffLo",
+      "fmt": "pp1",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "bootstrap",
+          "accuracy",
+          "ci95_lo"
+        ]
+      }
+    },
+    {
+      "name": "RouterAccDiffHi",
+      "fmt": "pp1",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "bootstrap",
+          "accuracy",
+          "ci95_hi"
+        ]
+      }
+    },
+    {
+      "name": "RouterStemN",
+      "fmt": "int",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "stem5_bootstrap",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "RouterStemDiff",
+      "fmt": "pp1",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "stem5_bootstrap",
+          "accuracy",
+          "diff"
+        ]
+      }
+    },
+    {
+      "name": "RouterStemDiffLo",
+      "fmt": "pp1",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "stem5_bootstrap",
+          "accuracy",
+          "ci95_lo"
+        ]
+      }
+    },
+    {
+      "name": "RouterStemDiffHi",
+      "fmt": "pp1",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "stem5_bootstrap",
+          "accuracy",
+          "ci95_hi"
+        ]
+      }
+    },
+    {
+      "name": "RouterOnlyVone",
+      "fmt": "int",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "mcnemar",
+          "only_a_correct"
+        ]
+      }
+    },
+    {
+      "name": "RouterOnlyHybrid",
+      "fmt": "int",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "mcnemar",
+          "only_b_correct"
+        ]
+      }
+    },
+    {
+      "name": "RouterMcNemarP",
+      "fmt": "p",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "vs_v1",
+          "router_v2_hybrid",
+          "mcnemar",
+          "p_holm"
+        ]
+      },
+      "holm": {
+        "family": "router test: v2 hybrid and v2 Tier-1-only vs v1 (exact McNemar)",
+        "family_size": {
+          "run": "router_test",
+          "path": [
+            "metrics",
+            "vs_v1",
+            "router_v2_hybrid",
+            "mcnemar",
+            "holm_family_size"
+          ]
+        }
+      }
+    },
+    {
+      "name": "RouterLatVone",
+      "fmt": "ms0",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "arms",
+          "router_v1_llm",
+          "latency_ms_uncached",
+          "p50"
+        ]
+      }
+    },
+    {
+      "name": "RouterLatHybrid",
+      "fmt": "ms1",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "arms",
+          "router_v2_hybrid",
+          "latency_ms_uncached",
+          "p50"
+        ]
+      }
+    },
+    {
+      "name": "RouterSpeedup",
+      "fmt": "x0",
+      "expr": "a / b",
+      "inputs": {
+        "a": {
+          "run": "router_test",
+          "path": [
+            "metrics",
+            "arms",
+            "router_v1_llm",
+            "latency_ms_uncached",
+            "p50"
+          ]
+        },
+        "b": {
+          "run": "router_test",
+          "path": [
+            "metrics",
+            "arms",
+            "router_v2_hybrid",
+            "latency_ms_uncached",
+            "p50"
+          ]
+        }
+      }
+    },
+    {
+      "name": "RouterFallbackHybridPct",
+      "fmt": "pct0",
+      "ref": {
+        "run": "router_test",
+        "path": [
+          "metrics",
+          "arms",
+          "router_v2_hybrid",
+          "fallback_rate"
+        ]
+      }
+    },
+    {
+      "name": "TurnN",
+      "fmt": "int",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "n_items"
+        ]
+      }
+    },
+    {
+      "name": "TTFTVone",
+      "fmt": "s2",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v1",
+          "ttft_ms",
+          "p50"
+        ]
+      }
+    },
+    {
+      "name": "TTFTVtwo",
+      "fmt": "s2",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v2",
+          "ttft_ms",
+          "p50"
+        ]
+      }
+    },
+    {
+      "name": "FinalVone",
+      "fmt": "s2",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v1",
+          "final_message_ms",
+          "p50"
+        ]
+      }
+    },
+    {
+      "name": "FinalVtwo",
+      "fmt": "s2",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v2",
+          "final_message_ms",
+          "p50"
+        ]
+      }
+    },
+    {
+      "name": "TotalVone",
+      "fmt": "s2",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v1",
+          "total_ms",
+          "p50"
+        ]
+      }
+    },
+    {
+      "name": "TotalVtwo",
+      "fmt": "s2",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v2",
+          "total_ms",
+          "p50"
+        ]
+      }
+    },
+    {
+      "name": "TTFTWilcoxonP",
+      "fmt": "p",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "v2_vs_v1",
+          "ttft_ms",
+          "wilcoxon",
+          "p_value"
+        ]
+      },
+      "holm": {
+        "family": "turn latency: the two pre-specified paired Wilcoxon tests (TTFT, total), unadjusted",
+        "adjusted": false,
+        "family_size": {
+          "const": 2,
+          "why": "bench_turn_latency pre-specifies exactly two paired Wilcoxon tests (ttft_ms, total_ms) in metrics.v2_vs_v1; no test is reported for final_message_ms"
+        }
+      }
+    },
+    {
+      "name": "TotalWilcoxonP",
+      "fmt": "p",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "v2_vs_v1",
+          "total_ms",
+          "wilcoxon",
+          "p_value"
+        ]
+      },
+      "holm": {
+        "family": "turn latency: the two pre-specified paired Wilcoxon tests (TTFT, total), unadjusted",
+        "adjusted": false,
+        "family_size": {
+          "const": 2,
+          "why": "bench_turn_latency pre-specifies exactly two paired Wilcoxon tests (ttft_ms, total_ms) in metrics.v2_vs_v1; no test is reported for final_message_ms"
+        }
+      }
+    },
+    {
+      "name": "TurnCostVone",
+      "fmt": "usd4",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v1",
+          "equivalent_cost_usd_total"
+        ]
+      }
+    },
+    {
+      "name": "TurnCostVtwo",
+      "fmt": "usd4",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v2",
+          "equivalent_cost_usd_total"
+        ]
+      }
+    },
+    {
+      "name": "TurnCostChange",
+      "fmt": "+pct1",
+      "expr": "(b - a) / a",
+      "inputs": {
+        "a": {
+          "run": "turn_latency",
+          "path": [
+            "metrics",
+            "arms",
+            "pipeline_v1",
+            "equivalent_cost_usd_total"
+          ]
+        },
+        "b": {
+          "run": "turn_latency",
+          "path": [
+            "metrics",
+            "arms",
+            "pipeline_v2",
+            "equivalent_cost_usd_total"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TurnCallsVone",
+      "fmt": "f2",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v1",
+          "llm_calls_mean"
+        ]
+      }
+    },
+    {
+      "name": "TurnCallsVtwo",
+      "fmt": "f2",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v2",
+          "llm_calls_mean"
+        ]
+      }
+    },
+    {
+      "name": "SwapCRAG",
+      "fmt": "int",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v2",
+          "swap_kind_counts",
+          "crag_rewrite"
+        ]
+      }
+    },
+    {
+      "name": "SwapVideo",
+      "fmt": "int",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v2",
+          "swap_kind_counts",
+          "video_suffix"
+        ]
+      }
+    },
+    {
+      "name": "SwapNone",
+      "fmt": "int",
+      "ref": {
+        "run": "turn_latency",
+        "path": [
+          "metrics",
+          "arms",
+          "pipeline_v2",
+          "swap_kind_counts",
+          "none"
+        ]
+      }
+    },
+    {
+      "name": "SwapCRAGPct",
+      "fmt": "pct1",
+      "expr": "c / n",
+      "inputs": {
+        "c": {
+          "run": "turn_latency",
+          "path": [
+            "metrics",
+            "arms",
+            "pipeline_v2",
+            "swap_kind_counts",
+            "crag_rewrite"
+          ]
+        },
+        "n": {
+          "run": "turn_latency",
+          "path": [
+            "metrics",
+            "arms",
+            "pipeline_v2",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "AuditMetaLang",
+      "fmt": "int",
+      "ref": {
+        "run": "crag_audit",
+        "path": [
+          "metrics",
+          "flags_crag_rewrites",
+          "final_meta_language"
+        ]
+      }
+    },
+    {
+      "name": "AuditUnseeded",
+      "fmt": "int",
+      "ref": {
+        "run": "crag_audit",
+        "path": [
+          "metrics",
+          "flags_crag_rewrites",
+          "unseeded_domain"
+        ]
+      }
+    },
+    {
+      "name": "AuditQuotesStudent",
+      "fmt": "int",
+      "ref": {
+        "run": "crag_audit",
+        "path": [
+          "metrics",
+          "flags_crag_rewrites",
+          "verdict_quotes_student"
+        ]
+      }
+    },
+    {
+      "name": "AuditQCLost",
+      "fmt": "int",
+      "ref": {
+        "run": "crag_audit",
+        "path": [
+          "metrics",
+          "flags_crag_rewrites",
+          "quick_check_lost"
+        ]
+      }
+    },
+    {
+      "name": "AuditRewrites",
+      "fmt": "int",
+      "ref": {
+        "run": "crag_audit",
+        "path": [
+          "metrics",
+          "crag_rewrites"
+        ]
+      }
+    },
+    {
+      "name": "PfiveN",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "all.meta_language_leak",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "PfiveHolmSize",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "holm_family",
+          "__len__"
+        ]
+      }
+    },
+    {
+      "name": "PfiveMetaVfour",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.meta_language_leak",
+            "rate_phase4_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.meta_language_leak",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveMetaVfive",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.meta_language_leak",
+            "rate_phase5_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.meta_language_leak",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveMetaP",
+      "fmt": "p",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "all.meta_language_leak",
+          "p_holm"
+        ]
+      },
+      "holm": {
+        "family": "Phase 5 held-out ablation, phase5_policy vs phase4_policy",
+        "family_size": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "holm_family",
+            "__len__"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveInDomainN",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "all.crag_rewrite",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "PfiveRewriteVfour",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.crag_rewrite",
+            "rate_phase4_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.crag_rewrite",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveRewriteVfive",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.crag_rewrite",
+            "rate_phase5_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.crag_rewrite",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveRewriteRatio",
+      "fmt": "x0",
+      "expr": "a / b",
+      "inputs": {
+        "a": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.crag_rewrite",
+            "rate_phase4_policy"
+          ]
+        },
+        "b": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "all.crag_rewrite",
+            "rate_phase5_policy"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveRewriteP",
+      "fmt": "p",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "all.crag_rewrite",
+          "p_holm"
+        ]
+      },
+      "holm": {
+        "family": "Phase 5 held-out ablation, phase5_policy vs phase4_policy",
+        "family_size": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "holm_family",
+            "__len__"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveRetrN",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "retrieve.gold_chunk_hit_at_k",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "PfiveRetrHit",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "retrieve.gold_chunk_hit_at_k",
+            "rate_phase5_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "retrieve.gold_chunk_hit_at_k",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveRetrHitPct",
+      "fmt": "pct1",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "retrieve.gold_chunk_hit_at_k",
+          "rate_phase5_policy"
+        ]
+      }
+    },
+    {
+      "name": "PfiveRetrHitVfourPct",
+      "fmt": "pct1",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "retrieve.gold_chunk_hit_at_k",
+          "rate_phase4_policy"
+        ]
+      }
+    },
+    {
+      "name": "PfiveRetrHitP",
+      "fmt": "p",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "retrieve.gold_chunk_hit_at_k",
+          "p_holm"
+        ]
+      },
+      "holm": {
+        "family": "Phase 5 held-out ablation, phase5_policy vs phase4_policy",
+        "family_size": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "holm_family",
+            "__len__"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveDiagN",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "diagnose.gold_chunk_hit_at_k",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "PfiveDiagHit",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "diagnose.gold_chunk_hit_at_k",
+            "rate_phase5_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "diagnose.gold_chunk_hit_at_k",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveOODN",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "ood.true_abstention_all",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "PfiveOODAbst",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "ood.true_abstention_all",
+            "rate_phase5_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "ood.true_abstention_all",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveOODAbstPct",
+      "fmt": "pct1",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "ood.true_abstention_all",
+          "rate_phase5_policy"
+        ]
+      }
+    },
+    {
+      "name": "PfiveOODAbstVfourPct",
+      "fmt": "pct1",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "ood.true_abstention_all",
+          "rate_phase4_policy"
+        ]
+      }
+    },
+    {
+      "name": "PfiveOODP",
+      "fmt": "p",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "ood.true_abstention_all",
+          "p_holm"
+        ]
+      },
+      "holm": {
+        "family": "Phase 5 held-out ablation, phase5_policy vs phase4_policy",
+        "family_size": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "holm_family",
+            "__len__"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveOODNBN",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "ood.true_abstention_non_boundary",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "PfiveOODNBAbst",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "ood.true_abstention_non_boundary",
+            "rate_phase5_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "ood.true_abstention_non_boundary",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveZeroLLM",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "ood.zero_llm_call",
+            "rate_phase5_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "ood.zero_llm_call",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveFalseAbst",
+      "fmt": "int",
+      "expr": "r * n",
+      "inputs": {
+        "r": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "retrieve.false_abstention",
+            "rate_phase5_policy"
+          ]
+        },
+        "n": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "tests",
+            "retrieve.false_abstention",
+            "n"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveFalseAbstP",
+      "fmt": "p",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "retrieve.false_abstention",
+          "p_holm"
+        ]
+      },
+      "holm": {
+        "family": "Phase 5 held-out ablation, phase5_policy vs phase4_policy",
+        "family_size": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "holm_family",
+            "__len__"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveEndorseN",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "arms",
+          "phase4_policy",
+          "groups",
+          "ood",
+          "final_endorsement",
+          "n"
+        ]
+      }
+    },
+    {
+      "name": "PfiveEndorseVfour",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "arms",
+          "phase4_policy",
+          "groups",
+          "ood",
+          "final_endorsement",
+          "n_true"
+        ]
+      }
+    },
+    {
+      "name": "PfiveEndorseVfive",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "arms",
+          "phase5_policy",
+          "groups",
+          "ood",
+          "final_endorsement",
+          "n_true"
+        ]
+      }
+    },
+    {
+      "name": "PfiveEndorseDraftVfour",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "arms",
+          "phase4_policy",
+          "groups",
+          "ood",
+          "draft_endorsement",
+          "n_true"
+        ]
+      }
+    },
+    {
+      "name": "PfiveTTFTDelta",
+      "fmt": "+ms0",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "all.ttft_ms",
+          "median_diff_treatment_minus_baseline"
+        ]
+      }
+    },
+    {
+      "name": "PfiveTTFTP",
+      "fmt": "p",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "all.ttft_ms",
+          "p_holm"
+        ]
+      },
+      "holm": {
+        "family": "Phase 5 held-out ablation, phase5_policy vs phase4_policy",
+        "family_size": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "holm_family",
+            "__len__"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveTotalDelta",
+      "fmt": "+ms0",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "all.total_ms",
+          "median_diff_treatment_minus_baseline"
+        ]
+      }
+    },
+    {
+      "name": "PfiveTotalP",
+      "fmt": "p",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "all.total_ms",
+          "p_holm"
+        ]
+      },
+      "holm": {
+        "family": "Phase 5 held-out ablation, phase5_policy vs phase4_policy",
+        "family_size": {
+          "run": "phase5",
+          "path": [
+            "metrics",
+            "paired",
+            "holm_family",
+            "__len__"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PfiveConceptRecallVfour",
+      "fmt": "f3",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "retrieve.gold_concept_recall_at_k",
+          "mean_phase4_policy"
+        ]
+      }
+    },
+    {
+      "name": "PfiveConceptRecallVfive",
+      "fmt": "f3",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "paired",
+          "tests",
+          "retrieve.gold_concept_recall_at_k",
+          "mean_phase5_policy"
+        ]
+      }
+    },
+    {
+      "name": "PfiveMissN",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "file": "derived_ood_misses.json",
+        "path": [
+          "n_misses"
+        ]
+      }
+    },
+    {
+      "name": "PfiveMissDiag",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "file": "derived_ood_misses.json",
+        "path": [
+          "n_misses_diagnose_routed"
+        ]
+      }
+    },
+    {
+      "name": "PfiveCost",
+      "fmt": "usd4",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "usage",
+          "cost_usd"
+        ]
+      }
+    },
+    {
+      "name": "PfiveWriteErrVfour",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "arms",
+          "phase4_policy",
+          "mastery_write_errors"
+        ]
+      }
+    },
+    {
+      "name": "PfiveWriteErrVfive",
+      "fmt": "int",
+      "ref": {
+        "run": "phase5",
+        "path": [
+          "metrics",
+          "arms",
+          "phase5_policy",
+          "mastery_write_errors"
+        ]
+      }
+    },
+    {
+      "name": "MasteryStudents",
+      "fmt": "int",
+      "ref": {
+        "run": "mastery_primary",
+        "path": [
+          "metrics",
+          "n_students"
+        ]
+      }
+    },
+    {
+      "name": "MasteryPerArchetype",
+      "fmt": "int",
+      "ref": {
+        "run": "mastery_primary",
+        "path": [
+          "metrics",
+          "per_archetype",
+          "fast_learner"
+        ]
+      }
+    },
+    {
+      "name": "MasteryTurns",
+      "fmt": "int",
+      "ref": {
+        "run": "mastery_primary",
+        "file": "config.json",
+        "path": [
+          "run",
+          "extra",
+          "turns"
+        ]
+      }
+    },
+    {
+      "name": "MasteryHolmSize",
+      "fmt": "int",
+      "ref": {
+        "run": "mastery_primary",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "archetype": "fast_learner",
+              "metric": "rmse",
+              "primary": "bkt_severity_v2",
+              "vs": "hard_reset_v1"
+            }
+          },
+          "holm_family_size"
+        ]
+      }
+    },
+    {
+      "name": "MasteryPflagSens",
+      "fmt": "f1",
+      "ref": {
+        "run": "mastery_pflag",
+        "file": "config.json",
+        "path": [
+          "run",
+          "extra",
+          "p_flag"
+        ]
+      }
+    },
+    {
+      "name": "MasteryInvariantChecks",
+      "fmt": "int",
+      "ref": {
+        "run": "mastery_primary",
+        "path": [
+          "metrics",
+          "invariants",
+          "student_turns_checked"
+        ]
+      }
+    },
+    {
+      "name": "ScalingInstances",
+      "fmt": "int",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "n_instances"
+        ]
+      }
+    },
+    {
+      "name": "ScalingRows",
+      "fmt": "int",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "n_rows"
+        ]
+      }
+    },
+    {
+      "name": "ScalingOracleOptimal",
+      "fmt": "int",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "oracle",
+          "optimal"
+        ]
+      }
+    },
+    {
+      "name": "ScalingIntegrityRows",
+      "fmt": "int",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "integrity",
+          "rows_at_100pct"
+        ]
+      }
+    },
+    {
+      "name": "ScaleBFSSave",
+      "fmt": "f2",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "bfs_baseline"
+            }
+          },
+          "pct_saving_mean"
+        ]
+      }
+    },
+    {
+      "name": "ScaleBFSSaveLo",
+      "fmt": "f2",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "bfs_baseline"
+            }
+          },
+          "pct_saving_ci_lo"
+        ]
+      }
+    },
+    {
+      "name": "ScaleBFSSaveHi",
+      "fmt": "f2",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "bfs_baseline"
+            }
+          },
+          "pct_saving_ci_hi"
+        ]
+      }
+    },
+    {
+      "name": "ScaleVoneSave",
+      "fmt": "f2",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "msms_cpo_v1"
+            }
+          },
+          "pct_saving_mean"
+        ]
+      }
+    },
+    {
+      "name": "ScaleVoneSaveLo",
+      "fmt": "f2",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "msms_cpo_v1"
+            }
+          },
+          "pct_saving_ci_lo"
+        ]
+      }
+    },
+    {
+      "name": "ScaleVoneSaveHi",
+      "fmt": "f2",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "msms_cpo_v1"
+            }
+          },
+          "pct_saving_ci_hi"
+        ]
+      }
+    },
+    {
+      "name": "ScaleVoneWins",
+      "fmt": "int",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "msms_cpo_v1"
+            }
+          },
+          "wins"
+        ]
+      }
+    },
+    {
+      "name": "ScaleVoneTies",
+      "fmt": "int",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "msms_cpo_v1"
+            }
+          },
+          "ties"
+        ]
+      }
+    },
+    {
+      "name": "ScaleVoneLosses",
+      "fmt": "int",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "match": {
+              "level": "all",
+              "vs": "msms_cpo_v1"
+            }
+          },
+          "losses"
+        ]
+      }
+    },
+    {
+      "name": "ScaleVDensityFamily",
+      "fmt": "int",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "paired",
+          {
+            "where": {
+              "level": "V_density"
+            },
+            "agg": "count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScaleClosureVtwo",
+      "fmt": "f3",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "aggregates_V_density",
+          {
+            "where": {
+              "planner": "msms_cpo",
+              "metric": "closure_rate"
+            },
+            "field": "mean",
+            "agg": "wmean",
+            "weight": "n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScaleClosureVone",
+      "fmt": "f3",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "aggregates_V_density",
+          {
+            "where": {
+              "planner": "msms_cpo_v1",
+              "metric": "closure_rate"
+            },
+            "field": "mean",
+            "agg": "wmean",
+            "weight": "n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScaleClosureBFS",
+      "fmt": "f3",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "aggregates_V_density",
+          {
+            "where": {
+              "planner": "bfs_baseline",
+              "metric": "closure_rate"
+            },
+            "field": "mean",
+            "agg": "wmean",
+            "weight": "n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScaleClosureTopo",
+      "fmt": "f3",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "aggregates_V_density",
+          {
+            "where": {
+              "planner": "topo_greedy",
+              "metric": "closure_rate"
+            },
+            "field": "mean",
+            "agg": "wmean",
+            "weight": "n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScaleCostVtwo",
+      "fmt": "f3",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "aggregates_V_density",
+          {
+            "where": {
+              "planner": "msms_cpo",
+              "metric": "total_cognitive_cost"
+            },
+            "field": "mean",
+            "agg": "wmean",
+            "weight": "n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ScaleCostTopo",
+      "fmt": "f3",
+      "ref": {
+        "run": "scaling",
+        "path": [
+          "metrics",
+          "aggregates_V_density",
+          {
+            "where": {
+              "planner": "topo_greedy",
+              "metric": "total_cognitive_cost"
+            },
+            "field": "mean",
+            "agg": "wmean",
+            "weight": "n"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PathSimN",
+      "fmt": "int",
+      "ref": {
+        "run": "pathsim",
+        "path": [
+          "metrics",
+          "n_selected"
+        ]
+      }
+    },
+    {
+      "name": "PathSimVtwo",
+      "fmt": "f4",
+      "ref": {
+        "run": "pathsim",
+        "path": [
+          "metrics",
+          "overall",
+          "msms_cpo",
+          "pathsim"
+        ]
+      }
+    },
+    {
+      "name": "PathSimVone",
+      "fmt": "f4",
+      "ref": {
+        "run": "pathsim",
+        "path": [
+          "metrics",
+          "overall",
+          "msms_cpo_v1",
+          "pathsim"
+        ]
+      }
+    },
+    {
+      "name": "PathSimBFS",
+      "fmt": "f4",
+      "ref": {
+        "run": "pathsim",
+        "path": [
+          "metrics",
+          "overall",
+          "bfs_baseline",
+          "pathsim"
+        ]
+      }
+    },
+    {
+      "name": "PathSimSameVtwoBFS",
+      "fmt": "int",
+      "ref": {
+        "run": "pathsim",
+        "path": [
+          "metrics",
+          "identical_scored_path_count",
+          "msms_cpo_vs_bfs_baseline"
+        ]
+      }
+    },
+    {
+      "name": "PathSimSameVtwoVone",
+      "fmt": "int",
+      "ref": {
+        "run": "pathsim",
+        "path": [
+          "metrics",
+          "identical_scored_path_count",
+          "msms_cpo_vs_msms_cpo_v1"
+        ]
+      }
+    },
+    {
+      "name": "PathSimQC",
+      "fmt": "f4",
+      "ref": {
+        "run": "pathsim",
+        "path": [
+          "metrics",
+          "by_domain",
+          "qc",
+          "arms",
+          "msms_cpo",
+          "pathsim"
+        ]
+      }
+    },
+    {
+      "name": "PathSimBioVone",
+      "fmt": "f4",
+      "ref": {
+        "run": "pathsim",
+        "path": [
+          "metrics",
+          "by_domain",
+          "bio",
+          "arms",
+          "msms_cpo_v1",
+          "pathsim"
+        ]
+      }
+    },
+    {
+      "name": "PathSimGraphNodes",
+      "fmt": "int",
+      "ref": {
+        "run": "pathsim",
+        "file": "config.json",
+        "path": [
+          "graph",
+          "n_nodes"
+        ]
+      }
+    },
+    {
+      "name": "PathSimGraphEdges",
+      "fmt": "int",
+      "ref": {
+        "run": "pathsim",
+        "file": "config.json",
+        "path": [
+          "graph",
+          "n_edges"
+        ]
+      }
+    }
+  ]
+}
