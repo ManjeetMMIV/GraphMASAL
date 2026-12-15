@@ -70,6 +70,18 @@ def test_validate_run_requires_matching_lock(src, tmp_path):
     assert pa.validate_run(_spec(lock="l.json"), src, locks_dir=locks).lock_sha256
 
 
+def test_lock_hash_ignores_line_endings(src, tmp_path):
+    """A lock checked out with CRLF (core.autocrlf) or LF hashes the same, so provenance verifies on any OS."""
+    shas = []
+    for i, eol in enumerate(("\n", "\r\n")):
+        locks = tmp_path / f"locks{i}"
+        locks.mkdir()
+        body = json.dumps({"first_run": {"run_id": RUN}, "ids": ["a", "b"]}, indent=2).replace("\n", eol)
+        (locks / "l.json").write_bytes(body.encode("utf-8"))
+        shas.append(pa.validate_run(_spec(lock="l.json"), src, locks_dir=locks).lock_sha256)
+    assert shas[0] == shas[1]
+
+
 def test_missing_file_is_an_error(src):
     with pytest.raises(ProvenanceError, match="missing"):
         pa.validate_run(_spec(files=("summary.json", "config.json", "nope.json")), src)

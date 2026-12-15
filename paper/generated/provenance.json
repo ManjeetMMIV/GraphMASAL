@@ -3866,7 +3866,7 @@
       "git_dirty": false,
       "git_sha": "e17295d1a859b051e3034bd003587f5824054471",
       "lock": "test_split_4fc4fd0bc49fb435_phase5_ablation.json",
-      "lock_sha256": "88d1fd01e7c7cf72849194685d0c94a2f7283cb2fb038d8f7c5aa2699a8aa2d8",
+      "lock_sha256": "eb366a4b16eb00aa70e8f4911e58fd5fbc81ae1be14a481464f80a37e20c8ad5",
       "note": "one-shot Phase 5 held-out ablation, phase4_policy vs phase5_policy",
       "run_id": "phase5_ablation-20261214-183917-e17295d-s42",
       "smoke_test": false
@@ -3896,7 +3896,7 @@
       "git_dirty": false,
       "git_sha": "7c7580211357c20a906cc4d889a9b4649c571eee",
       "lock": "test_split_37cf8611f18d1a2f.json",
-      "lock_sha256": "d91c11792906713b91089f043a3cc5c1ae02a8274239077bdcdebd46d74fdb8b",
+      "lock_sha256": "b8d14b7305c2f906d00698b6ffa8e1ad00c40138dd4d141b99dbd858ed0b61dd",
       "note": "one-shot router test split",
       "run_id": "router_bench_test-20261214-112955-7c75802-s42",
       "smoke_test": false
@@ -3941,7 +3941,7 @@
       "git_dirty": false,
       "git_sha": "50210fabc880a3889c3f6e54ec90c995ec08713c",
       "lock": "test_split_37cf8611f18d1a2f_turn_latency.json",
-      "lock_sha256": "ed5f635455461320c5beac74c78aca92089f61cb72bfc909393e139f879deed3",
+      "lock_sha256": "0499b92114396c3c77eabfa872f64eda84b3dadb8457a1b805fc7ec0fea27e56",
       "note": "one-shot end-to-end turn latency, v1 vs v2, pre-apply graph",
       "run_id": "turn_latency-20261214-121819-50210fa-s42",
       "smoke_test": false

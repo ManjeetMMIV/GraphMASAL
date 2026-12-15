@@ -157,7 +157,9 @@ def validate_run(spec: RunSpec, source: Source, locks_dir: Path = LOCKS_DIR) -> 
         first = (lock.get("first_run") or {}).get("run_id")
         if first != spec.run_id:
             raise ProvenanceError(f"{spec.run_id}: lock {spec.lock} records first_run {first!r}")
-        lock_sha = sha256_bytes(lock_bytes)
+        # Locks are tracked as text: git may check them out with CRLF (core.autocrlf) or LF, so the
+        # hash is taken over LF-normalised bytes and is the same on every OS.
+        lock_sha = sha256_bytes(lock_bytes.replace(b"\r\n", b"\n"))
     shas = {name: sha256_bytes(source.read_bytes(spec.run_id, name)) for name in spec.files}
     return RunInfo(spec=spec, git_sha=str(run.get("git_sha")), created_at=str(run.get("created_at")),
                    file_sha256=shas, lock_sha256=lock_sha)
