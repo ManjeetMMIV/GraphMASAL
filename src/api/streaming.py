@@ -158,6 +158,8 @@ class TurnStreamer:
             "retrieval": self.result.get("retrieval_trace") or None,
             # Quick Check grader: did it run, its verdict, and whether it recorded evidence.
             "check_grade": self.result.get("check_grade") or None,
+            # The Tutor's on-track check: known concept taught / checked concept left, and any rewrite.
+            "on_track": self.result.get("on_track") or None,
             "timing": {"ttft_ms": self.ttft_ms, "final_message_ms": self.final_message_ms,
                        "total_ms": self.total_ms},
             "streamed_tokens": self.streamed_tokens,

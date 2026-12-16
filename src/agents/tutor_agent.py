@@ -3,7 +3,7 @@ import urllib.parse
 
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 
-from src.agents import check_grader, concepts
+from src.agents import check_grader, concepts, known_concepts
 from src.agents.guardrails import (CORRECT_CHECK_TOOL, MAX_TUTOR_CORRECT_CHECKS_PER_TURN, UNTRUSTED_NOTE,
                                    CorrectCheckToolArgs, collect_pipeline_warnings, fence_untrusted,
                                    validated_tool_calls)
@@ -21,6 +21,8 @@ from src.retrieval.crag import get_crag_policy
 # calls carrying it, so CRAG, compression, the Router and the Diagnoser never leak tokens.
 TUTOR_ANSWER_TAG = "tutor_answer"
 ANSWER_CONFIG = {"tags": [TUTOR_ANSWER_TAG]}
+# The one rewrite of an off-track reply is not streamed: the final message replaces the streamed draft.
+ON_TRACK_RETRY_CONFIG = {"tags": ["tutor_on_track_retry"]}
 
 # Gated teaching: the model quoted made-up or stale mastery figures live ("75%" for a stored 0.69); the
 # chat page shows the exact figure from the turn metadata instead.
@@ -164,6 +166,32 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
             logging.warning(f"Tutor: could not load concept ID map: {_e}")
             pipeline_warnings.append({"stage": "tutor_concept_map", "error": f"{type(_e).__name__}: {_e}"})
 
+    # "I already know this" marks from the plan modal: never taught as a next concept (known_concepts).
+    known_ids = known_concepts.clean_known_ids(state.get("known_concepts"))
+    known_names: list = []
+    if known_ids:
+        try:
+            _names = {c.id: c.name for c in concepts.get_active_catalog()}
+        except Exception as exc:  # noqa: BLE001 - surfaced; the ids still go into the prompt
+            _names = {}
+            pipeline_warnings.append({"stage": "known_concepts", "error": f"catalog: {type(exc).__name__}: {exc}"})
+        known_names = known_concepts.known_concept_names(known_ids, _names)
+    known_section = known_concepts.known_block(known_names)
+    stay_on = None  # the concept a CHECK RESULT keeps the Tutor on this turn (gated only)
+    current_concept = None
+    reminder = ""  # gated: the short reminder placed after the student's message
+    _catalog: list = []
+
+    def catalog_names() -> list:
+        """Every concept name of the active catalog, read once per turn ([] and a warning on failure)."""
+        if not _catalog:
+            try:
+                _catalog.extend(c.name for c in concepts.get_active_catalog())
+            except Exception as exc:  # noqa: BLE001 - surfaced; plan, retrieved and known names still used
+                _catalog.append(None)
+                pipeline_warnings.append({"stage": "tutor_on_track", "error": f"catalog: {type(exc).__name__}: {exc}"})
+        return [n for n in _catalog if n]
+
     query_source = "user_input"
     if state.get("misconception_detected", False):
         affected = state.get("affected_concepts", [])
@@ -270,7 +298,7 @@ Their mastery estimate for these concepts has been lowered.
 Knowledge context:
 {fenced_retrieval}
 Recommended learning path: {paths}
-
+{known_section}
 TEACHING RULES — follow these strictly:
 1. Gently acknowledge the student's confusion without being harsh.
 2. Immediately begin teaching the FIRST concept in the learning path using this format:
@@ -289,6 +317,8 @@ TEACHING RULES — follow these strictly:
 
     else:
         learning_paths = list(state.get("learning_paths", []))
+        if known_ids:
+            learning_paths = known_concepts.drop_known(learning_paths, known_names, concept_id_map, known_ids)
         current_concept = learning_paths[0] if learning_paths else None
         check_block = ""
         if gated:
@@ -300,7 +330,18 @@ TEACHING RULES — follow these strictly:
             elif grade.has_verdict and grade.answered_check and grade.concept_name:
                 # Not mastered yet (or answered wrongly): stay on the concept the check was about.
                 current_concept = grade.concept_name
+                stay_on = grade.concept_name
             check_block = check_grader.check_result_block(grade, next_concept=current_concept)
+            # "but i know text splitters": a deterministic directive instead of trusting rule 11 alone.
+            claimed = []
+            if known_concepts.says_knows(user_input):
+                claimed = known_concepts.claimed_known(
+                    user_input, [*known_names, *concept_id_map, *retrieved_concept_names, *catalog_names()])
+            claim = known_concepts.claim_block(claimed, known_names, stay_on or current_concept)
+            if claim:
+                check_block = f"{check_block}\n\n{claim}" if check_block else claim
+            reminder = known_concepts.turn_reminder(stay_on=stay_on, next_concept=current_concept,
+                                                    known_names=known_names, claim=claim)
         plan_section = ""
         concept_id_reference = ""
         if learning_paths and gated:
@@ -365,7 +406,7 @@ Long-term memory:
 {fenced_memory}
 Knowledge retrieved from the Knowledge Graph:
 {fenced_retrieval}
-{plan_section}{concept_id_reference}
+{plan_section}{known_section}{concept_id_reference}
 TEACHING RULES — follow these strictly at ALL TIMES:
 1. You are a TEACHER, not a chatbot. When the student signals they are ready (says "yes", "ok", "lets start", "next", etc.), DO NOT ask them what topic to start with. IMMEDIATELY begin teaching the next logical piece of content.
 2. If an ACTIVE LEARNING PLAN is shown above, always teach the stated CURRENT concept first. Do not skip or reorder.
@@ -382,13 +423,24 @@ TEACHING RULES — follow these strictly at ALL TIMES:
 7. If the student asks a specific question, answer it directly and concisely with an example, then ask a follow-up check question.
 8. Do NOT include any YouTube or video links yourself — the system handles that automatically."""
         if gated:
-            system_prompt += f"\n9. {NO_SCORES_RULE}"
+            system_prompt += f"""
+9. {NO_SCORES_RULE}
+10. The next concept always comes from the ACTIVE LEARNING PLAN or the CHECK RESULT. The "Prerequisites" and
+"Unlocks" listed in the retrieved knowledge are background only: never start teaching a concept, or announce
+it as the next one, because it is listed there. When the student asked about a concept outside the plan,
+teach it; once a CHECK RESULT says it is MASTERED, go back to the plan.
+11. If the student says they already know a concept, do not re-teach it. If it is in the list of concepts the
+student already knows, agree in one sentence and continue with the CURRENT concept; otherwise ask ONE Quick
+Check on it so the system can confirm, without a lesson."""
 
     # ------------------------------------------------------------------ #
     # Invoke LLM with full conversation history and tools
     # ------------------------------------------------------------------ #
     llm_with_tools = llm.bind_tools([record_correct_check_tool]) if bind_tool else llm
     messages = _build_messages_with_history(system_prompt, chat_history, user_input)
+    if reminder:
+        # Last before the reply: the live replay showed rules deep in the system prompt were not enough.
+        messages.append(SystemMessage(content=reminder))
 
     print("Tutor is generating teaching response...")
     response = llm_with_tools.invoke(messages, config=ANSWER_CONFIG)
@@ -417,6 +469,46 @@ TEACHING RULES — follow these strictly at ALL TIMES:
                                       "error": f"follow-up made {n} tool call(s); not executed (one write round per turn)"})
         if not final_content:
             pipeline_warnings.append({"stage": "tutor_followup", "error": "follow-up returned no text"})
+
+    # ------------------------------------------------------------------ #
+    # On-track check (the 2026-12-15 live bug): a reply that teaches or quizzes a known concept, or that
+    # starts another concept while the CHECK RESULT said to stay on the checked one. Gated: rewritten once
+    # (the rewrite is kept only if it breaks fewer rules). Policy off: flagged only.
+    # ------------------------------------------------------------------ #
+    on_track = {"checked": False, "violations": [], "rewritten": False, "remaining": []}
+    if final_content and (known_names or stay_on):
+        names = [*catalog_names(), *concept_id_map, *retrieved_concept_names]
+
+        def _violations(text):
+            return known_concepts.off_track_warnings(text, known_names=known_names, catalog_names=names,
+                                                     current_concept=stay_on, must_stay=bool(stay_on))
+
+        found = _violations(final_content)
+        remaining = found
+        on_track.update(checked=True, violations=[w["error"] for w in found])
+        if found and gated:
+            fix = SystemMessage(content=(
+                "Your reply above breaks these rules:\n" + "\n".join(f"- {w['error']}" for w in found)
+                + "\nWrite the whole reply again from the start so that it follows the CHECK RESULT"
+                + (f" and this reminder:\n{reminder}" if reminder else ".")
+                + "\nOutput only the new reply."))
+            try:
+                print(f"Tutor: reply off track ({len(found)} rule(s) broken); rewriting once.")
+                redo = (llm.invoke([*messages, AIMessage(content=final_content), fix],
+                                   config=ON_TRACK_RETRY_CONFIG).content or "")
+                redo_found = _violations(redo) if redo.strip() else found
+                if redo.strip() and len(redo_found) < len(found):
+                    final_content, remaining = redo, redo_found
+                    on_track["rewritten"] = True
+            except Exception as exc:  # noqa: BLE001 - surfaced; the first reply is kept
+                pipeline_warnings.append({"stage": "tutor_on_track",
+                                          "error": f"rewrite failed: {type(exc).__name__}: {exc}"})
+        on_track["remaining"] = [w["error"] for w in remaining]
+        for w in found:
+            status = ("fixed by one rewrite" if on_track["rewritten"] and w["error"] not in on_track["remaining"]
+                      else "still in the reply")
+            print(f"Tutor: WARNING {w['error']} ({status})")
+            pipeline_warnings.append({"stage": "tutor_on_track", "error": f"{w['error']} ({status})"})
 
     # ------------------------------------------------------------------ #
     # CRAG Self-Correction: verify answer is grounded in context
@@ -516,6 +608,7 @@ TEACHING RULES — follow these strictly at ALL TIMES:
         "crag": crag,
         "retrieval_trace": retrieval_trace,
         "check_grade": grade.trace(),
+        "on_track": on_track,
         "abstained": False,
     }
 

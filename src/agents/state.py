@@ -55,6 +55,9 @@ class AgentState(TypedDict):
 
     # Quick Check grader outcome (src.agents.check_grader): ran/skipped, verdict, concept, recorded
     check_grade: Dict[str, Any]
+    # On-track check of the Tutor's reply (src.agents.known_concepts): rule violations found, whether the
+    # reply was rewritten once, and the violations left after that
+    on_track: Dict[str, Any]
 
     # Phase 5: True when the retrieval gate found the question out of curriculum and the Tutor sent
     # the fixed abstention message (no LLM call); False otherwise
@@ -65,6 +68,9 @@ class AgentState(TypedDict):
 
     # The student's selected learning plan (ordered list of concept IDs)
     active_plan: List[str]
+    # Concept ids the student marked "I already know this" for this chat (src.agents.known_concepts):
+    # the Tutor never teaches them as a next concept. Not mastery evidence.
+    known_concepts: List[str]
     # Uploaded documents this chat must not retrieve from (src.retrieval.document_scope); empty = no filter.
     excluded_document_ids: List[str]
 

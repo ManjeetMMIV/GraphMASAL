@@ -115,6 +115,7 @@ async def chat_stream_logic(request: Request, body: ChatRequest, current_user: d
         body.student_id,
         [{"role": m.role, "content": m.content} for m in body.chat_history],
         active_plan=active_plan,
+        known_concepts=(session_doc or {}).get("known_concepts") or [],
         topic=body.topic,
         learning_pace=learning_pace,
         excluded_document_ids=excluded,

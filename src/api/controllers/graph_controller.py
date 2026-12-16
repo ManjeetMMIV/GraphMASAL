@@ -10,6 +10,9 @@ class SelectPlanRequest(BaseModel):
     session_id: str
     plan_id: str
     concept_sequence: list[str]
+    # The concepts the student marked "I already know this" (ids). The Tutor never teaches them as a next
+    # concept; they are not mastery evidence. None (older clients) leaves the chat's stored marks unchanged.
+    known_concept_ids: Optional[list[str]] = None
 
 class ComputePathRequest(BaseModel):
     student_id: Optional[str] = None
@@ -155,15 +158,14 @@ def compute_path_logic(req: ComputePathRequest):
 
 def select_plan_logic(req: SelectPlanRequest):
     from src.storage.qa_store import get_db
+    from src.agents.known_concepts import clean_known_ids
     db = get_db()
-    db["sessions"].update_one(
-        {"session_id": req.session_id},
-        {"$set": {
-            "active_plan": req.concept_sequence,
-            "plan_id": req.plan_id,
-        }},
-    )
-    return {"status": "ok", "plan_id": req.plan_id, "concept_count": len(req.concept_sequence)}
+    update = {"active_plan": req.concept_sequence, "plan_id": req.plan_id}
+    if req.known_concept_ids is not None:
+        update["known_concepts"] = clean_known_ids(req.known_concept_ids)
+    db["sessions"].update_one({"session_id": req.session_id}, {"$set": update})
+    return {"status": "ok", "plan_id": req.plan_id, "concept_count": len(req.concept_sequence),
+            "known_count": len(update.get("known_concepts", []))}
 
 def _progress_note(score) -> str:
     """`` (69% so far, mastered at 80%)`` for a started concept; empty before the first correct check."""

@@ -296,6 +296,8 @@ def test_session_store_selection_and_forgetting(monkeypatch):
                                {"$pull": {"document_ids": {"$in": [PYPSA]}}})
     assert fake.updates[3] == ("many", {"student_id": "me", "active_plan": {"$type": "array"}},
                                {"$pull": {"active_plan": {"$in": ["decarbonization"]}}})
+    assert fake.updates[4] == ("many", {"student_id": "me", "known_concepts": {"$type": "array"}},
+                               {"$pull": {"known_concepts": {"$in": ["decarbonization"]}}})
 
 
 # --------------------------------------------------------------------------- #

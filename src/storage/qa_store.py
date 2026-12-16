@@ -240,7 +240,7 @@ def set_session_documents(session_id: str, document_ids: Optional[List[str]]) ->
 
 def forget_documents(student_id: str, document_ids: List[str], concept_ids: List[str]) -> None:
     """After documents are deleted: drop them from the student's chat selections and drop their
-    concepts from the chats' active plans."""
+    concepts from the chats' active plans and "already known" marks."""
     sessions = _sessions_coll()
     if document_ids:
         sessions.update_many({"student_id": student_id, "document_ids": {"$type": "array"}},
@@ -248,6 +248,8 @@ def forget_documents(student_id: str, document_ids: List[str], concept_ids: List
     if concept_ids:
         sessions.update_many({"student_id": student_id, "active_plan": {"$type": "array"}},
                              {"$pull": {"active_plan": {"$in": list(concept_ids)}}})
+        sessions.update_many({"student_id": student_id, "known_concepts": {"$type": "array"}},
+                             {"$pull": {"known_concepts": {"$in": list(concept_ids)}}})
 
 
 def delete_student_history(student_id: str) -> int:

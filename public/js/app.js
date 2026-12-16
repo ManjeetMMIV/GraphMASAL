@@ -432,6 +432,8 @@ function showSourceSinkModal(concepts) {
                     session_id: sessionId,
                     plan_id: 'custom_path',
                     concept_sequence: conceptSequence,
+                    // "I already know this" marks: the Tutor will not teach them as a next concept.
+                    known_concept_ids: sources,
                 }),
             });
             if (!planRes.ok) throw new Error(await errorDetail(planRes, 'Saving the plan failed'));
