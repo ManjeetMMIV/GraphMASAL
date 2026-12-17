@@ -32,6 +32,38 @@ def document_id_for(file_name: str, file_bytes: bytes) -> str:
     return f"pdf-{_slugify(PathSafe.stem(file_name))}-{file_hash[:12]}"
 
 
+CONCEPT_ID_SEPARATOR = "::"
+
+
+def concept_id_for(document_id: str, raw_id: str) -> str:
+    """Id of a concept extracted from an upload: ``<document_id>::<slug>``.
+
+    The LLM's ids are generic (``fairness``, ``tcp``), so without the prefix two uploads, or an upload
+    and a curriculum concept, would share one node and the later write would overwrite the earlier.
+    """
+    slug = re.sub(r"[^a-z0-9]+", "-", str(raw_id).strip().lower()).strip("-") or "concept"
+    return f"{document_id}{CONCEPT_ID_SEPARATOR}{slug}"
+
+
+# Creates each concept, or refreshes it only when this same document already owns it and it is not a
+# curriculum concept. A node with that id from anywhere else is skipped, not overwritten. Returns the
+# ids actually written.
+Q_STORE_DOC_CONCEPTS = """
+UNWIND $concepts AS c
+OPTIONAL MATCH (existing:Concept {id: c.id})
+WITH c, existing
+WHERE existing IS NULL OR (existing.source_document = $doc_id AND existing.domain IS NULL)
+MERGE (node:Concept {id: c.id})
+SET node.name = c.name,
+    node.description = c.desc,
+    node.source_document = $doc_id,
+    node.embedding = c.embedding,
+    node.updated_at = datetime(),
+    node.created_at = coalesce(node.created_at, datetime())
+RETURN node.id AS id
+"""
+
+
 @lru_cache(maxsize=2)
 def _get_embedding_model(model_name: str) -> SentenceTransformer:
     verbose = _verbose_pdf_ingestion()
@@ -164,73 +196,83 @@ class PdfEmbeddingPipeline:
         if not isinstance(concepts, list) or not concepts:
             return 0
 
-        # Store each concept with an embedding
-        # Pre-calculate valid concepts and their embeddings
-        valid_concepts = []
-        for concept in concepts:
-            c_id = concept.get("id", "").strip()
-            c_name = concept.get("name", "").strip()
-            c_desc = concept.get("description", "").strip()
-            if not c_id or not c_name:
-                continue
+        return self._store_concepts(document_id, file_name, concepts)
 
+    def _store_concepts(self, document_id: str, file_name: str, concepts: list) -> int:
+        """Write the LLM's concepts for ``document_id`` without touching any other Concept.
+
+        Ids are namespaced (``concept_id_for``), and ``Q_STORE_DOC_CONCEPTS`` only creates a node or
+        rewrites one this document already owns, so a curriculum concept or another upload's concept is
+        never overwritten. Links and prerequisite edges use only the ids the write returned.
+        """
+        valid_concepts = []
+        seen: set[str] = set()
+        for concept in concepts:
+            if not isinstance(concept, dict):
+                continue
+            raw_id = str(concept.get("id") or "").strip()
+            c_name = str(concept.get("name") or "").strip()
+            c_desc = str(concept.get("description") or "").strip()
+            if not raw_id or not c_name:
+                continue
+            c_id = concept_id_for(document_id, raw_id)
+            if c_id in seen:  # the LLM repeated an id: keep the first
+                continue
+            seen.add(c_id)
             embedding = self.model.encode(f"{c_name}. {c_desc}").tolist()
-            valid_concepts.append({
-                "id": c_id,
-                "name": c_name,
-                "desc": c_desc,
-                "embedding": embedding
-            })
+            valid_concepts.append({"id": c_id, "name": c_name, "desc": c_desc, "embedding": embedding})
 
         if not valid_concepts:
             return 0
 
-        # 1. Bulk merge all Concept nodes
-        self.conn.query(
-            """
-            UNWIND $concepts AS c
-            MERGE (node:Concept {id: c.id})
-            SET node.name = c.name,
-                node.description = c.desc,
-                node.source_document = $doc_id,
-                node.embedding = c.embedding,
-                node.updated_at = datetime(),
-                node.created_at = coalesce(node.created_at, datetime())
-            """,
-            {"concepts": valid_concepts, "doc_id": document_id}
-        )
+        # 1. Create the concepts (or refresh this document's own); anything else is left alone.
+        rows = self.conn.query(Q_STORE_DOC_CONCEPTS, {"concepts": valid_concepts, "doc_id": document_id})
+        if rows is None:
+            logging.warning(f"Storing concepts for '{file_name}' failed (query returned None).")
+            return 0
+        stored_ids = {r["id"] for r in rows}
+        skipped = [c["id"] for c in valid_concepts if c["id"] not in stored_ids]
+        if skipped:
+            logging.warning(
+                f"Skipped {len(skipped)} concept id(s) for '{file_name}' that belong to another "
+                f"document or the curriculum: {skipped}"
+            )
+        stored = [c for c in valid_concepts if c["id"] in stored_ids]
+        if not stored:
+            return 0
+        stored_list = [c["id"] for c in stored]
 
-        # 2. Bulk link concepts to the student
+        # 2. Link the stored concepts to the student
         if self.student_id:
             self.conn.query(
                 """
                 MERGE (s:Student {id: $student_id})
                 WITH s
-                UNWIND $concepts AS c
-                MATCH (node:Concept {id: c.id})
+                UNWIND $concept_ids AS cid
+                MATCH (node:Concept {id: cid, source_document: $doc_id})
                 MERGE (s)-[:HAS_EXTRACTED]->(node)
                 """,
-                {"student_id": self.student_id, "concepts": valid_concepts}
+                {"student_id": self.student_id, "concept_ids": stored_list, "doc_id": document_id},
             )
 
-        # 3. Bulk create prerequisite edges between consecutive concepts
+        # 3. Prerequisite edges between consecutive stored concepts
         edges = [
-            {"from_id": valid_concepts[i]["id"], "to_id": valid_concepts[i+1]["id"]}
-            for i in range(len(valid_concepts) - 1)
+            {"from_id": stored_list[i], "to_id": stored_list[i + 1]}
+            for i in range(len(stored_list) - 1)
         ]
         if edges:
             self.conn.query(
                 """
                 UNWIND $edges AS edge
-                MATCH (a:Concept {id: edge.from_id}), (b:Concept {id: edge.to_id})
+                MATCH (a:Concept {id: edge.from_id, source_document: $doc_id}),
+                      (b:Concept {id: edge.to_id, source_document: $doc_id})
                 MERGE (a)-[:IS_PREREQUISITE_FOR]->(b)
                 """,
-                {"edges": edges}
+                {"edges": edges, "doc_id": document_id},
             )
 
-        stored = len(valid_concepts)
-        logging.info(f"Extracted and stored {stored} concepts from '{file_name}'.")
-        return stored
+        logging.info(f"Extracted and stored {len(stored)} concepts from '{file_name}'.")
+        return len(stored)
 
     def ingest_pdf_bytes(self, file_name: str, file_bytes: bytes) -> dict:
         print(f"DEBUG: ingest_pdf_bytes called with file_bytes length: {len(file_bytes)}")
