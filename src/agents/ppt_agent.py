@@ -1,7 +1,11 @@
 import json
+import logging
 from src.agents.llm import get_chat_model
 from src.graph.db import Neo4jConnection
 from src.retrieval.hybrid import HybridRetriever
+
+logger = logging.getLogger(__name__)
+
 
 class PPTAgent:
     def __init__(self, conn: Neo4jConnection):
@@ -66,26 +70,38 @@ Expected JSON format:
 """
         
         response = self.llm.invoke(prompt)
-        content = response.content.strip()
-        
-        # Clean up markdown if the LLM still returns it
-        if content.startswith("```json"):
-            content = content[7:]
-        if content.startswith("```"):
-            content = content[3:]
-        if content.endswith("```"):
-            content = content[:-3]
-            
-        try:
-            slides = json.loads(content.strip())
-            if not isinstance(slides, list):
-                raise ValueError("JSON is not a list")
-            return slides
-        except json.JSONDecodeError as e:
-            print(f"Error parsing PPT JSON: {e}")
-            print(f"Raw output: {content}")
-            # Fallback slide
-            return [{
-                "title": concept_name,
-                "bullets": ["Could not generate specific slides due to an error.", "Please try again."]
-            }]
+        slides = parse_slides_json(response.content)
+        if not slides:
+            logger.warning("PPT agent returned no usable slides for %r; raw output: %.500s",
+                           concept_name, response.content)
+        return slides
+
+
+def parse_slides_json(raw) -> list[dict]:
+    """The model's reply -> ``[{"title": str, "bullets": [str, ...]}, ...]``; ``[]`` if there is nothing usable.
+
+    Tolerates code fences and chatter around the array, drops malformed entries, coerces bullets to strings.
+    """
+    text = str(raw or "").strip()
+    start, end = text.find("["), text.rfind("]")
+    if start == -1 or end <= start:
+        return []
+    try:
+        data = json.loads(text[start:end + 1])
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(data, list):
+        return []
+
+    slides = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        bullets = item.get("bullets") or []
+        if isinstance(bullets, str):
+            bullets = [bullets]
+        bullets = [str(b).strip() for b in bullets if b is not None and str(b).strip()] if isinstance(bullets, list) else []
+        if title or bullets:
+            slides.append({"title": title or "Untitled Slide", "bullets": bullets})
+    return slides

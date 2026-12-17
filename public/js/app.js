@@ -100,6 +100,11 @@ function escapeHtml(str) {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// For values placed inside a quoted HTML attribute (escapeHtml leaves quotes alone).
+function escapeAttr(value) {
+    return escapeHtml(String(value ?? '')).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 /**
  * Drop-in fetch wrapper that automatically attaches the Bearer token.
  * For FormData bodies the Content-Type header is omitted so the browser sets
@@ -2082,19 +2087,22 @@ function renderVideoTopics(topics) {
                 <div class="flex gap-2 mb-3">
                     <div class="podcast-container flex-1" id="podcast-${t.id}">
                         <button class="w-full justify-center text-xs bg-indigo-50 text-indigo-600 border border-indigo-200 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition-all font-semibold flex items-center gap-1.5"
-                                onclick="generatePodcast('${t.id}', '${escapeHtml(t.name)}', this)">
+                                data-concept-id="${escapeAttr(t.id)}" data-concept-name="${escapeAttr(t.name)}"
+                                onclick="generatePodcast(this.dataset.conceptId, this.dataset.conceptName, this)">
                             <i class="fa-solid fa-headphones"></i> Audio Lecture
                         </button>
                     </div>
                     <div class="ppt-container flex-1" id="ppt-${t.id}">
                         <button class="w-full justify-center text-xs bg-emerald-50 text-emerald-600 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition-all font-semibold flex items-center gap-1.5"
-                                onclick="generatePresentation('${t.id}', '${escapeHtml(t.name)}', this)">
+                                data-concept-id="${escapeAttr(t.id)}" data-concept-name="${escapeAttr(t.name)}"
+                                onclick="generatePresentation(this.dataset.conceptId, this.dataset.conceptName, this)">
                             <i class="fa-solid fa-file-powerpoint"></i> Presentation
                         </button>
                     </div>
                     <div class="flex-1">
                         <button class="w-full justify-center text-xs bg-amber-50 text-amber-600 border border-amber-200 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition-all font-semibold flex items-center gap-1.5"
-                                onclick="generateNotes('${escapeHtml(t.name)}', this)">
+                                data-concept-name="${escapeAttr(t.name)}"
+                                onclick="generateNotes(this.dataset.conceptName, this)">
                             <i class="fa-solid fa-note-sticky"></i> Short Notes
                         </button>
                     </div>
@@ -2127,16 +2135,26 @@ async function generatePodcast(conceptId, conceptName, btnEl) {
         const data = await res.json();
         
         if (res.ok) {
-            const container = document.getElementById(`podcast-${conceptId}`);
+            const container = btnEl.closest('.podcast-container');
+            const audioUrl = escapeAttr(data.audio_url);
             container.innerHTML = `
                 <div class="bg-card border border-border rounded-lg p-3">
                     <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
                         <span><i class="fa-solid fa-podcast text-indigo-500 mr-1"></i> AI Podcast Lecture</span>
+                        <a href="${audioUrl}" download="${escapeAttr(conceptName)} - lecture.mp3" title="Download MP3"
+                           class="text-indigo-500 hover:text-indigo-700 normal-case tracking-normal font-semibold">
+                            <i class="fa-solid fa-download"></i> MP3
+                        </a>
                     </div>
                     <audio controls autoplay class="w-full h-8" style="outline: none;">
-                        <source src="${data.audio_url}" type="audio/mpeg">
+                        <source src="${audioUrl}" type="audio/mpeg">
                         Your browser does not support the audio element.
                     </audio>
+                    ${data.script ? `
+                    <details class="mt-2">
+                        <summary class="text-[11px] text-slate-500 cursor-pointer select-none">Show transcript</summary>
+                        <p class="text-[11px] text-slate-600 mt-1 whitespace-pre-line max-h-40 overflow-y-auto custom-scrollbar">${escapeHtml(data.script)}</p>
+                    </details>` : ''}
                 </div>
             `;
         } else {
@@ -2182,9 +2200,9 @@ async function generatePresentation(conceptId, conceptName, btnEl) {
         const data = await res.json();
         
         if (res.ok) {
-            const container = document.getElementById(`ppt-${conceptId}`);
+            const container = btnEl.closest('.ppt-container');
             container.innerHTML = `
-                <a href="${data.ppt_url}" download class="w-full justify-center text-xs bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-lg hover:bg-emerald-700 transition-all font-semibold flex items-center gap-1.5 shadow-sm">
+                <a href="${escapeAttr(data.ppt_url)}" download="${escapeAttr(conceptName)}.pptx" class="w-full justify-center text-xs bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-lg hover:bg-emerald-700 transition-all font-semibold flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-download"></i> Download PPT
                 </a>
             `;
@@ -2242,6 +2260,7 @@ function showNotesModal(conceptName, notesMarkdown) {
 
     const modal = document.createElement('div');
     modal.id = 'notesModal';
+    modal.dataset.conceptName = conceptName;
     modal.style.cssText = `
         position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999;
         display:flex; align-items:center; justify-content:center;
@@ -2260,7 +2279,10 @@ function showNotesModal(conceptName, notesMarkdown) {
                     <h2 style="margin:0; font-size:1.25rem; font-weight:700; color:#1e293b;">${escapeHtml(conceptName)}</h2>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button onclick="copyNotes()" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#475569; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
+                    <button onclick="downloadNotesPdf()" title="Opens the print dialog: choose 'Save as PDF'" style="background:#fef3c7; border:1px solid #fcd34d; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#92400e; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='#fde68a'" onmouseout="this.style.background='#fef3c7'">
+                        <i class="fa-solid fa-file-pdf"></i> PDF
+                    </button>
+                    <button id="notesCopyBtn" onclick="copyNotes()" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#475569; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
                         <i class="fa-regular fa-copy"></i> Copy
                     </button>
                     <button onclick="document.getElementById('notesModal').remove()" style="background:#fee2e2; border:1px solid #fca5a5; border-radius:8px; padding:7px 12px; font-size:13px; color:#dc2626; cursor:pointer; transition:all 0.15s;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'">
@@ -2284,13 +2306,60 @@ function copyNotes() {
     const content = document.getElementById('notesContent');
     if (!content) return;
     navigator.clipboard.writeText(content.innerText).then(() => {
-        const btn = document.querySelector('#notesModal button');
+        const btn = document.getElementById('notesCopyBtn');
         const orig = btn?.innerHTML;
         if (btn) {
             btn.innerHTML = '<i class="fa-solid fa-check text-emerald-500"></i> Copied!';
             setTimeout(() => { if(btn) btn.innerHTML = orig; }, 2000);
         }
     });
+}
+
+// "Download PDF": print the already-rendered (sanitized) notes from a hidden iframe; the browser's print
+// dialog offers "Save as PDF". No new dependency, and the text stays selectable in the PDF.
+function downloadNotesPdf() {
+    const modal = document.getElementById('notesModal');
+    const content = document.getElementById('notesContent');
+    if (!modal || !content) return;
+    const title = `${modal.dataset.conceptName || 'Notes'} - Short Notes`;
+
+    document.getElementById('notesPrintFrame')?.remove();
+    const frame = document.createElement('iframe');
+    frame.id = 'notesPrintFrame';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0; visibility:hidden;';
+    document.body.appendChild(frame);
+
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
+<style>
+  @page { margin: 18mm 16mm; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1e293b; font-size: 11.5pt; line-height: 1.55; }
+  header { border-bottom: 2px solid #f59e0b; margin-bottom: 14px; padding-bottom: 6px; }
+  header small { font: 700 8pt system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #b45309; }
+  header h1 { margin: 2px 0 0; font-size: 18pt; }
+  h1, h2, h3 { font-family: system-ui, sans-serif; break-after: avoid; }
+  h2 { font-size: 13pt; margin: 16px 0 6px; color: #0f172a; }
+  ul, ol { padding-left: 20px; } li { margin: 2px 0; }
+  code, pre { font-family: Consolas, monospace; font-size: 10pt; background: #f1f5f9; border-radius: 3px; }
+  pre { padding: 8px; white-space: pre-wrap; break-inside: avoid; }
+  table { border-collapse: collapse; } td, th { border: 1px solid #cbd5e1; padding: 4px 8px; }
+  footer { margin-top: 24px; font: 8pt system-ui, sans-serif; color: #94a3b8; }
+</style></head><body>
+<header><small>Short Notes</small><h1>${escapeHtml(modal.dataset.conceptName || 'Notes')}</h1></header>
+<main>${content.innerHTML}</main>
+<footer>Generated by GraphMASAL on ${escapeHtml(new Date().toLocaleDateString())}</footer>
+</body></html>`);
+    doc.close();
+
+    const printIt = () => {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+        setTimeout(() => frame.remove(), 60000);
+    };
+    // give the iframe a tick to lay out before printing
+    setTimeout(printIt, 150);
 }
 
 

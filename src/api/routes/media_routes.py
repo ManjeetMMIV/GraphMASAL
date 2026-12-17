@@ -11,14 +11,16 @@ from src.api.controllers.media_controller import (
 
 router = APIRouter(tags=["Media"], dependencies=[Depends(get_current_user)])
 
+# The *_logic coroutines run their blocking work in the thread pool: the event loop stays free.
+
 @router.post("/api/lecture/generate")
 async def generate_lecture(req: LectureRequest):
     return await generate_lecture_logic(req)
 
 @router.post("/api/ppt/generate")
 async def generate_ppt(req: PPTRequest):
-    return generate_ppt_logic(req)
+    return await generate_ppt_logic(req)
 
 @router.post("/api/notes/generate")
 async def generate_notes(req: NotesRequest):
-    return generate_notes_logic(req)
+    return await generate_notes_logic(req)

@@ -66,7 +66,7 @@ dnspython==2.8.0
     # via pymongo
 docstring-parser==0.18.0
     # via instructor
-edge-tts==7.2.8
+edge-tts==7.4.2
     # via graphmasal (pyproject.toml)
 fastapi==0.135.1
     # via graphmasal (pyproject.toml)

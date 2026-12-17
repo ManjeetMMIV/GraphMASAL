@@ -7,7 +7,7 @@ requires-python = ">=3.12,<3.14"
 dependencies = [
     "passlib[bcrypt]>=1.7.4",
     "distro>=1.9.0",
-    "edge-tts>=7.2.8",
+    "edge-tts>=7.4.2",
     "fastapi>=0.135.1",
     "graphviz>=0.20.3",
     "langchain-ollama>=1.0.1",
