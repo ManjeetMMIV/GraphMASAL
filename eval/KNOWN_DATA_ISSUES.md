@@ -142,12 +142,16 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
 
     `test_frozen_v1_still_maps_fragments_to_other_concepts_and_src_does_not` records the behaviour difference from v1.
 
-### S2. Other student-scoped routes still trust a client-supplied `student_id` (partly fixed)
+### S2. Other student-scoped routes still trust a client-supplied `student_id` (fixed)
 
 - **Status (2026-12-15):** fixed for the sessions routes (UX Tier 1) and for the documents and graph routes (documents feature).
   - They act for the signed-in student. A `student_id` that is sent must match it (403), and a `session_id` must be theirs (404).
   - `tests/test_sessions_api.py` and `tests/test_documents_scope.py` cover this.
-  - **Still open:** `src/api/routes/teacher_routes.py` (teacher–student link).
+- **Status (2026-12-17):** teacher routes fixed by the courses feature (branch `feature-courses`).
+  - `src/api/routes/teacher_routes.py` was rewritten around courses. No URL carries a `teacher_id`; the teacher is the signed-in user.
+  - Another teacher's course is a 404. A student's profile is readable only through a course of the teacher's that the student is enrolled in (403 otherwise). The legacy `teachers` collection and `/api/teacher/student/{student_id}/progress` are gone.
+  - Teachers' course PDFs are retrieved only for students enrolled in the course (`document_scope.compute_excluded`, `Q_COURSE_MATERIALS`).
+  - `tests/test_course_routes.py`, `tests/test_courses_access.py` and `tests/test_documents_scope.py` cover this.
 - **Where (as found):**
   - `src/api/routes/documents_routes.py`: list, upload, delete all.
   - `src/api/routes/graph_routes.py`: roadmap, concepts, knowledge graph, videos.

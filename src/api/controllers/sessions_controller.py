@@ -33,6 +33,8 @@ class NewSessionRequest(BaseModel):
     learning_pace: Literal["slow", "normal", "fast"] = "normal"
     # The student's uploads this chat uses; None (default) = all of them, including later uploads.
     document_ids: Optional[List[str]] = None
+    # Optional course tag: must be a course the student is enrolled in.
+    course_id: Optional[str] = None
 
     _dedupe_ids = field_validator("document_ids")(classmethod(lambda cls, v: _dedupe(v)))
 
@@ -94,9 +96,12 @@ def create_new_session(req: NewSessionRequest, current_user: dict):
     """Create a new chat session and ensure the student exists in Neo4j."""
     student_id = signed_in_student(current_user, req.student_id)
     _check_own_documents(student_id, req.document_ids)
+    if req.course_id is not None:
+        from src.courses.access import enrolled_course
+        enrolled_course(req.course_id, student_id)
     bootstrap_student(student_id)
     return create_session(student_id=student_id, topic=req.topic, learning_pace=req.learning_pace,
-                          document_ids=req.document_ids)
+                          document_ids=req.document_ids, course_id=req.course_id)
 
 
 def set_session_documents_logic(session_id: str, req: SessionDocumentsRequest, current_user: dict):

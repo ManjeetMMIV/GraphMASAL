@@ -35,10 +35,6 @@ def _turns_coll():
     return _get_db().qa_sessions
 
 
-def _teachers_coll():
-    return _get_db().teachers
-
-
 def _users_coll():
     return _get_db().users
 
@@ -65,8 +61,8 @@ def init_db() -> None:
         turns.create_index("session_id")
         turns.create_index("timestamp")
 
-        teachers = _teachers_coll()
-        teachers.create_index("teacher_id", unique=True)
+        from src.courses.store import init_indexes as _course_indexes
+        _course_indexes(_get_db())
 
         users = _users_coll()
         users.create_index("user_id", unique=True)
@@ -83,11 +79,11 @@ def init_db() -> None:
 # --------------------------------------------------------------------------- #
 
 def create_session(*, student_id: str, topic: str, learning_pace: str = "normal",
-                   document_ids: Optional[List[str]] = None) -> Dict[str, Any]:
+                   document_ids: Optional[List[str]] = None, course_id: Optional[str] = None) -> Dict[str, Any]:
     """Create a new chat session document. Returns the session dict.
 
     ``document_ids`` are the student's uploads this chat uses; None (the default) means all of them,
-    including later uploads."""
+    including later uploads. ``course_id`` tags the chat with one of the student's courses (or None)."""
     sessions = _sessions_coll()
     session_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
@@ -97,6 +93,7 @@ def create_session(*, student_id: str, topic: str, learning_pace: str = "normal"
         "topic": topic,
         "learning_pace": learning_pace,
         "document_ids": None if document_ids is None else list(document_ids),
+        "course_id": course_id,
         "created_at": now,
         "updated_at": now,
     }
@@ -113,7 +110,7 @@ def get_sessions_summary(student_id: str) -> List[Dict[str, Any]]:
     session_docs = list(
         sessions.find(
             {"student_id": student_id},
-            {"_id": 0, "session_id": 1, "topic": 1, "created_at": 1, "updated_at": 1},
+            {"_id": 0, "session_id": 1, "topic": 1, "course_id": 1, "created_at": 1, "updated_at": 1},
         ).sort([("updated_at", DESCENDING), ("created_at", DESCENDING)])
     )
 
@@ -267,35 +264,6 @@ def delete_session(session_id: str) -> bool:
     turns.delete_many({"session_id": session_id})
     result = sessions.delete_one({"session_id": session_id})
     return result.deleted_count > 0
-
-
-# --------------------------------------------------------------------------- #
-# Teacher Monitored Students Management
-# --------------------------------------------------------------------------- #
-
-def get_teacher_students(teacher_id: str) -> List[str]:
-    """Return a list of student IDs monitored by the teacher."""
-    doc = _teachers_coll().find_one({"teacher_id": teacher_id})
-    if not doc:
-        return []
-    return doc.get("student_ids", [])
-
-
-def add_teacher_student(teacher_id: str, student_id: str) -> None:
-    """Add a student ID to the teacher's list of monitored students (deduplicated)."""
-    _teachers_coll().update_one(
-        {"teacher_id": teacher_id},
-        {"$addToSet": {"student_ids": student_id}},
-        upsert=True
-    )
-
-
-def remove_teacher_student(teacher_id: str, student_id: str) -> None:
-    """Remove a student ID from the teacher's list."""
-    _teachers_coll().update_one(
-        {"teacher_id": teacher_id},
-        {"$pull": {"student_ids": student_id}}
-    )
 
 
 # --------------------------------------------------------------------------- #

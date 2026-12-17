@@ -26,6 +26,12 @@ def _slugify(value: str) -> str:
     return value or "pdf"
 
 
+def document_id_for(file_name: str, file_bytes: bytes) -> str:
+    """The ``PDFDocument`` id a file gets: slug of its name + the first 12 hex digits of its sha256."""
+    file_hash = hashlib.sha256(file_bytes).hexdigest()
+    return f"pdf-{_slugify(PathSafe.stem(file_name))}-{file_hash[:12]}"
+
+
 @lru_cache(maxsize=2)
 def _get_embedding_model(model_name: str) -> SentenceTransformer:
     verbose = _verbose_pdf_ingestion()
@@ -231,8 +237,7 @@ class PdfEmbeddingPipeline:
         # Load document from bytes using PyMuPDF
         doc = fitz.open(stream=file_bytes, filetype="pdf")
         file_hash = hashlib.sha256(file_bytes).hexdigest()
-        base_id = _slugify(PathSafe.stem(file_name))
-        document_id = f"pdf-{base_id}-{file_hash[:12]}"
+        document_id = document_id_for(file_name, file_bytes)
 
         self.conn.query(
             """

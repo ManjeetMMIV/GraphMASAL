@@ -142,17 +142,19 @@ Q_UNLINK_UPLOAD = """
 MATCH (:Student {id: $student_id})-[u:HAS_UPLOADED]->(:PDFDocument {id: $document_id})
 DELETE u RETURN count(u) AS n
 """
-# The document and its chunks go only once nobody has it uploaded (the same file uploaded by two
-# students is one node: the id is a content hash). The guard is repeated in the query itself.
+# The document and its chunks go only once nobody has it uploaded and no course holds it as material
+# (the same file uploaded twice is one node: the id is a content hash). The guard is in the query itself.
 Q_DELETE_CHUNKS = """
 MATCH (d:PDFDocument {id: $document_id})
 WHERE NOT EXISTS { MATCH (:Student)-[:HAS_UPLOADED]->(d) }
+  AND NOT EXISTS { MATCH (:Course)-[:HAS_MATERIAL]->(d) }
 MATCH (d)-[:HAS_CHUNK]->(c:PDFChunk)
 DETACH DELETE c RETURN count(c) AS n
 """
 Q_DELETE_DOCUMENT = """
 MATCH (d:PDFDocument {id: $document_id})
 WHERE NOT EXISTS { MATCH (:Student)-[:HAS_UPLOADED]->(d) }
+  AND NOT EXISTS { MATCH (:Course)-[:HAS_MATERIAL]->(d) }
 DETACH DELETE d RETURN count(d) AS n
 """
 # Concepts extracted from the file that nobody else uses. Curriculum concepts (with a domain) and
@@ -161,6 +163,7 @@ Q_DELETE_ORPHAN_CONCEPTS = """
 MATCH (c:Concept) WHERE c.id IN $concept_ids AND c.domain IS NULL
   AND NOT EXISTS { MATCH (:Student)-[:HAS_EXTRACTED]->(c) }
   AND NOT EXISTS { MATCH (:PDFChunk)-[:COVERS_CONCEPT]->(c) }
+  AND NOT EXISTS { MATCH (:Course)-[:HAS_MATERIAL]->(:PDFDocument {id: c.source_document}) }
 DETACH DELETE c RETURN count(c) AS n
 """
 

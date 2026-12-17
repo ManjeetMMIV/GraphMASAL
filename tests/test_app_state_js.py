@@ -197,4 +197,9 @@ def test_app_js_has_no_native_dialogs_or_session_storage():
     src = (REPO / "public" / "js" / "app.js").read_text(encoding="utf-8")
     assert not re.search(r"(?<![\w.])(alert|confirm|prompt)\(", src)
     assert "window.prompt(" not in src and "sessionStorage.setItem" not in src and "sessionStorage.getItem" not in src
-    assert "bootstrap();" in src and "/api/auth/me" in src
+    # bootstrap runs once every script (app.js, teacher_console.js, student_courses.js) has loaded.
+    assert "document.addEventListener('DOMContentLoaded', bootstrap);" in src and "/api/auth/me" in src
+    for name in ("teacher_console.js", "student_courses.js"):
+        other = (REPO / "public" / "js" / name).read_text(encoding="utf-8")
+        assert not re.search(r"(?<![\w.])(alert|confirm|prompt)\(", other), name
+        assert "onclick=" not in other, name   # delegated listeners, no ids interpolated into handlers

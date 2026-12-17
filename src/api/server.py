@@ -33,6 +33,7 @@ from src.api.routes import (
     graph_routes,
     documents_routes,
     teacher_routes,
+    course_routes,
     media_routes,
     chat_routes,
     ui_routes
@@ -44,6 +45,8 @@ app.include_router(sessions_routes.session_router)
 app.include_router(graph_routes.router)
 app.include_router(documents_routes.router)
 app.include_router(teacher_routes.router)
+app.include_router(course_routes.router)
+app.include_router(course_routes.session_router)
 app.include_router(media_routes.router)
 app.include_router(chat_routes.router)
 app.include_router(ui_routes.router)

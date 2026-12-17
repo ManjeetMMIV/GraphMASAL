@@ -171,6 +171,13 @@
                 <span class="text-xs text-gray-500">|</span>
                 <span class="text-xs text-slate-600">Studying: <span id="headerTopic"
                         class="text-indigo-600 font-semibold"></span></span>
+                <!-- The chat's course (student_courses.js): its materials feed this chat's tutor -->
+                <label id="chatCourseWrap" class="hidden items-center gap-1 text-[10px] uppercase tracking-wider font-semibold text-slate-500 ml-2" title="Tag this chat with a course: the tutor uses that course's materials">
+                    <i class="fa-solid fa-book text-indigo-500"></i>
+                    <select id="chatCourseSelect" class="bg-white border border-border rounded-md px-1.5 py-1 text-[11px] normal-case tracking-normal font-semibold text-slate-700 focus:outline-none focus:border-primary max-w-[180px]">
+                        <option value="">No course</option>
+                    </select>
+                </label>
                 
                 <!-- Quick Up Next Dropdown -->
                 <div class="relative group ml-2">
@@ -216,6 +223,16 @@
             <!-- LEFT SIDEBAR: Session History -->
             <aside id="leftSidebar"
                 class="w-64 bg-surface border-r border-border flex flex-col flex-shrink-0 overflow-hidden">
+                <!-- My courses (student_courses.js) -->
+                <div class="border-b border-border">
+                    <div class="px-4 pt-3 pb-2 flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-widest text-slate-500">My courses</span>
+                        <button id="joinCourseBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800" title="Join a course with its code">
+                            <i class="fa-solid fa-plus mr-0.5"></i>Join
+                        </button>
+                    </div>
+                    <div id="myCourseList" class="px-3 pb-3 space-y-1 max-h-40 overflow-y-auto custom-scrollbar"></div>
+                </div>
                 <div class="p-4 flex items-center justify-between border-b border-border">
                     <span class="text-xs font-semibold uppercase tracking-widest text-slate-500">Conversations</span>
                     <button id="refreshSessionsBtn" class="text-slate-400 hover:text-slate-700 transition-colors"
@@ -380,251 +397,41 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- TEACHER APP -->
+    <!-- TEACHER APP (rendered by public/js/teacher_console.js) -->
     <!-- ================================================================ -->
     <div id="teacherShell" class="hidden flex-1 flex flex-col h-screen overflow-hidden">
-        <!-- Teacher Header -->
         <header class="h-12 bg-surface/90 border-b border-border backdrop-blur-md flex items-center justify-between px-4 z-20 flex-shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0">
                     <i class="fa-solid fa-chalkboard-user text-white text-xs"></i>
                 </div>
-                <span class="text-sm font-semibold text-slate-800">GraphMASAL | Teacher Console</span>
-                <span class="text-xs text-gray-500">|</span>
-                <span class="text-xs text-slate-600">Monitoring Student Progress</span>
+                <button type="button" id="tcHomeBtn" class="text-sm font-semibold text-slate-800 hover:text-indigo-600 flex-shrink-0">GraphMASAL | Teacher Console</button>
+                <span id="tcCrumb" class="text-xs text-slate-500 truncate"></span>
             </div>
             <div class="flex items-center gap-4">
-                <span class="text-xs text-slate-600"><i class="fa-regular fa-user mr-1.5 text-indigo-600"></i>Teacher ID: <span id="teacherHeaderId" class="font-semibold text-indigo-600"></span></span>
+                <span class="text-xs text-slate-600"><i class="fa-regular fa-user mr-1.5 text-indigo-600"></i><span id="teacherHeaderId" class="font-semibold text-indigo-600"></span></span>
                 <button id="teacherLogoutBtn" class="flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 bg-card border border-border rounded-lg px-3 py-1.5 transition-all hover:border-red-500/50 hover:bg-red-50">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout
                 </button>
             </div>
         </header>
 
-        <!-- Split Layout -->
         <div class="flex flex-1 overflow-hidden">
-            <!-- Left Sidebar: Monitored Students -->
+            <!-- Left: my courses -->
             <aside class="w-64 bg-surface border-r border-border flex flex-col flex-shrink-0 overflow-hidden">
                 <div class="p-3 border-b border-border">
-                    <button id="btnViewClassOverview" type="button" class="w-full flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-all shadow-sm">
-                        <span class="flex items-center gap-2"><i class="fa-solid fa-chart-pie text-sm"></i> Class Overview</span>
-                        <span id="badgeClassStudentCount" class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+                    <button id="tcNewCourseBtn" type="button" class="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-indigo-500 transition-all shadow-md shadow-primary/20">
+                        <i class="fa-solid fa-plus"></i> New course
                     </button>
                 </div>
-                <div class="px-4 py-2 border-b border-border flex items-center justify-between">
-                    <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Monitored Students</span>
+                <div class="px-4 py-2 border-b border-border">
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">My courses</span>
                 </div>
-                <form id="addStudentForm" class="flex gap-2 p-3 border-b border-border bg-card/25">
-                    <input type="text" id="addStudentIdInput" placeholder="Add student ID..." 
-                        class="flex-1 bg-surface border border-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-primary text-slate-800 placeholder-slate-400" required>
-                    <button type="submit" title="Add student"
-                        class="w-8 h-8 rounded-xl bg-primary hover:bg-indigo-500 text-white flex items-center justify-center flex-shrink-0 transition-all shadow-md shadow-primary/20">
-                        <i class="fa-solid fa-plus text-xs"></i>
-                    </button>
-                </form>
-                <div id="teacherStudentList" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1">
-                    <div class="text-center text-slate-500 text-xs py-8">
-                        <i class="fa-solid fa-users-slash text-2xl mb-2 block"></i>
-                        No students monitored yet
-                    </div>
-                </div>
+                <div id="tcCourseList" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-1"></div>
             </aside>
 
-            <!-- Right Main Area: Student Progress Dashboard -->
-            <main class="flex-1 bg-dark overflow-y-auto custom-scrollbar p-6">
-                <!-- Class-Wide Analytics Dashboard (Default View) -->
-                <div id="teacherClassDashboard" class="space-y-6">
-                    <!-- Class Header / Summary Bar -->
-                    <div class="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
-                                <h2 class="text-xl font-bold text-slate-800">Class Cohort Overview</h2>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-1">Aggregated knowledge graph mastery, doubt telemetry, and learning progress for all students</p>
-                        </div>
-                        <!-- Cohort Quick KPIs -->
-                        <div class="flex gap-3 flex-wrap">
-                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2 text-center min-w-[90px]">
-                                <span class="block text-2xl font-bold text-primary" id="classStatTotalStudents">0</span>
-                                <span class="text-[9px] uppercase font-semibold tracking-wider text-slate-500">Students</span>
-                            </div>
-                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2 text-center min-w-[90px]">
-                                <span class="block text-2xl font-bold text-emerald-600" id="classStatAvgMastery">0%</span>
-                                <span class="text-[9px] uppercase font-semibold tracking-wider text-slate-500">Class Avg</span>
-                            </div>
-                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2 text-center min-w-[90px]">
-                                <span class="block text-2xl font-bold text-amber-500" id="classStatTotalDoubts">0</span>
-                                <span class="text-[9px] uppercase font-semibold tracking-wider text-slate-500">Doubts</span>
-                            </div>
-                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2 text-center min-w-[90px]">
-                                <span class="block text-2xl font-bold text-red-500" id="classStatAtRisk">0</span>
-                                <span class="text-[9px] uppercase font-semibold tracking-wider text-slate-500">At-Risk</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Students Performance Roster Table -->
-                    <div class="bg-card border border-border rounded-2xl p-5 shadow-sm">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
-                                <i class="fa-solid fa-users text-indigo-600"></i> Student Performance & Mastery Roster
-                            </h3>
-                            <span class="text-[11px] text-slate-400">Click a student to view full individual cognitive profile</span>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs">
-                                <thead>
-                                    <tr class="border-b border-border text-[10px] uppercase tracking-wider text-slate-400">
-                                        <th class="py-2.5 px-3">Student ID</th>
-                                        <th class="py-2.5 px-3">Status</th>
-                                        <th class="py-2.5 px-3 w-44">Mastery Rate</th>
-                                        <th class="py-2.5 px-3 text-center">Mastered (&ge;80%)</th>
-                                        <th class="py-2.5 px-3 text-center">In Progress</th>
-                                        <th class="py-2.5 px-3 text-center">Doubts Flagged</th>
-                                        <th class="py-2.5 px-3 text-right">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="classRosterTableBody" class="divide-y divide-border/60">
-                                    <tr>
-                                        <td colspan="7" class="text-center py-8 text-slate-400">Loading student roster...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Grid: Concept Bottlenecks & Class Doubts -->
-                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                        <!-- Left: Concept Struggle / Class Bottlenecks -->
-                        <div class="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-sm">
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
-                                    <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Class-Wide Concept Bottlenecks
-                                </h3>
-                                <span class="text-[10px] text-slate-400 bg-amber-50 border border-amber-200 text-amber-700 px-2 py-0.5 rounded-full font-semibold">Priority Teaching Targets</span>
-                            </div>
-                            <div id="classConceptAnalyticsList" class="space-y-3 flex-1 overflow-y-auto max-h-[380px] custom-scrollbar pr-1">
-                                <div class="text-xs text-slate-400 italic py-4 text-center">No concept mastery data available.</div>
-                            </div>
-                        </div>
-
-                        <!-- Right: Class Doubts & Misconceptions Feed -->
-                        <div class="bg-card border border-border rounded-2xl p-5 flex flex-col shadow-sm">
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
-                                    <i class="fa-solid fa-bolt text-red-500"></i> Recent Cohort Misconceptions & Doubts
-                                </h3>
-                                <span class="text-[10px] text-slate-400">Real-time flagged queries</span>
-                            </div>
-                            <div id="classRecentDoubtsList" class="space-y-3 flex-1 overflow-y-auto max-h-[380px] custom-scrollbar pr-1">
-                                <div class="text-xs text-slate-400 italic py-4 text-center">No misconceptions recorded across students.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Individual Student Dashboard (Hidden by default, shown when student selected) -->
-                <div id="teacherStudentDashboard" class="hidden space-y-6">
-                    <button id="btnBackToClassOverview" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5 transition-all">
-                        <i class="fa-solid fa-arrow-left"></i> Back to Class Cohort Overview
-                    </button>
-                    <!-- Student Header / Quick Stats Card -->
-                    <div class="glass-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <h2 class="text-xl font-bold text-slate-800" id="teacherSelectedStudentTitle">student_123</h2>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-1">Cognitive profile and progress reports</p>
-                        </div>
-                        <!-- Stats Grid -->
-                        <div class="flex gap-4 flex-wrap">
-                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2.5 text-center min-w-[100px]">
-                                <span class="block text-2xl font-bold text-primary" id="statTotalSessions">0</span>
-                                <span class="text-[10px] uppercase font-semibold tracking-wider text-slate-500">Active Topics</span>
-                            </div>
-                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2.5 text-center min-w-[100px]">
-                                <span class="block text-2xl font-bold text-amber-500" id="statTotalDoubts">0</span>
-                                <span class="text-[10px] uppercase font-semibold tracking-wider text-slate-500">Doubts Detected</span>
-                            </div>
-                            <div class="bg-surface/60 border border-border rounded-xl px-4 py-2.5 text-center min-w-[100px]">
-                                <span class="block text-2xl font-bold text-emerald-500" id="statMasteryRate">0%</span>
-                                <span class="text-[10px] uppercase font-semibold tracking-wider text-slate-500">Mastery Rate</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Main Grid -->
-                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                        <!-- Left Grid: Mastery Profile (Strong vs Doubts) -->
-                        <div class="space-y-6">
-                            <!-- Strong Topics -->
-                            <div class="bg-card border border-border rounded-2xl p-5 flex flex-col">
-                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
-                                    <i class="fa-solid fa-circle-check text-emerald-500"></i> Strong Topics (&ge; 80% Mastery)
-                                </h3>
-                                <div id="dashboardStrongTopics" class="space-y-3 flex-1 overflow-y-auto max-h-72 custom-scrollbar">
-                                    <div class="text-xs text-slate-500 italic py-2">No concepts mastered yet.</div>
-                                </div>
-                            </div>
-
-                            <!-- Weak Topics / In Progress -->
-                            <div class="bg-card border border-border rounded-2xl p-5 flex flex-col">
-                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
-                                    <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Topics in Progress / Gaps
-                                </h3>
-                                <div id="dashboardWeakTopics" class="space-y-3 flex-1 overflow-y-auto max-h-72 custom-scrollbar">
-                                    <div class="text-xs text-slate-500 italic py-2">No active learning topics yet.</div>
-                                </div>
-                            </div>
-                            
-                            <!-- Unstarted Topics -->
-                            <div class="bg-card border border-border rounded-2xl p-5 flex flex-col">
-                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
-                                    <i class="fa-regular fa-circle text-slate-500"></i> Other Extracted Concepts
-                                </h3>
-                                <div id="dashboardUnstartedTopics" class="space-y-2 flex-1 overflow-y-auto max-h-52 custom-scrollbar">
-                                    <div class="text-xs text-slate-500 italic py-2">No other concepts available.</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Right Grid: Active Learning Paths & doubts -->
-                        <div class="space-y-6">
-                            <!-- Generated Learning Paths -->
-                            <div class="bg-card border border-border rounded-2xl p-5">
-                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
-                                    <i class="fa-solid fa-map-location-dot text-indigo-600"></i> Active Learning Paths
-                                </h3>
-                                <div id="dashboardActivePaths" class="space-y-4 max-h-[350px] overflow-y-auto custom-scrollbar">
-                                    <div class="text-xs text-slate-500 italic">No learning plans found.</div>
-                                </div>
-                            </div>
-
-                            <!-- Doubt Log -->
-                            <div class="bg-card border border-border rounded-2xl p-5">
-                                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
-                                    <i class="fa-solid fa-heart-crack text-red-500"></i> Doubt & Misconception Log
-                                </h3>
-                                <div id="dashboardDoubtLog" class="space-y-3 max-h-[400px] overflow-y-auto custom-scrollbar">
-                                    <div class="text-xs text-slate-500 italic">No misconceptions detected so far.</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bottom: Recent Chat Feed -->
-                    <div class="bg-card border border-border rounded-2xl p-5">
-                        <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
-                            <i class="fa-regular fa-comments text-primary"></i> Recent Chat Feed (Last 10 turns)
-                        </h3>
-                        <div id="dashboardActivityFeed" class="space-y-4 max-h-[500px] overflow-y-auto custom-scrollbar">
-                            <div class="text-xs text-slate-500 italic">No activity logs recorded.</div>
-                        </div>
-                    </div>
-                </div>
-            </main>
+            <!-- Main: course grid, or one course with tabs -->
+            <main id="tcMain" class="flex-1 bg-dark overflow-y-auto custom-scrollbar p-6"></main>
         </div>
     </div>
 
@@ -707,7 +514,9 @@
     <script src="/static/js/safe_html.js?v=1"></script>
     <script src="/static/js/chat_turn.js?v=1"></script>
     <script src="/static/js/app_state.js?v=3"></script>
-    <script src="/static/js/app.js?v=14"></script>
+    <script src="/static/js/app.js?v=15"></script>
+    <script src="/static/js/teacher_console.js?v=1"></script>
+    <script src="/static/js/student_courses.js?v=1"></script>
 </body>
 
 </html>

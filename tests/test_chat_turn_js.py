@@ -89,5 +89,6 @@ def test_app_js_commits_only_through_finalize_turn_and_renders_only_sanitized_ma
     assert src.count("state.chatHistory.push({ role: 'assistant'") == 1
     assert "content: outcome.assistantContent" in src
     index = (REPO / "src" / "ui" / "templates" / "index.html").read_text(encoding="utf-8")
-    order = [index.index(s) for s in ("sse_parser.js", "safe_html.js", "chat_turn.js", "app_state.js", "app.js?v=14")]
+    order = [index.index(s) for s in ("sse_parser.js", "safe_html.js", "chat_turn.js", "app_state.js", "app.js?v=15",
+                                      "/static/js/teacher_console.js", "/static/js/student_courses.js")]
     assert order == sorted(order)

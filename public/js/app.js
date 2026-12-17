@@ -18,14 +18,19 @@ const state = {
     isProcessing: false,
     activeSessions: [],
     teacherId: '',
-    monitoredStudents: [],
-    selectedStudentId: '',
     authToken: (S.loadAuth(store) || {}).token || '',
     abortController: null,   // the in-flight /api/chat request (Stop button)
     stickToBottom: true,     // auto-scroll only while the reader is at the bottom
     documentIds: null,       // uploads this chat uses: null = all, [] = none, [ids] = only these
     myDocuments: [],         // the student's uploads, as /api/documents lists them
+    courseId: null,          // the course this chat is tagged with (student_courses.js), null = none
+    myCourses: [],           // the student's enrolled courses
 };
+
+// student_courses.js keeps the chat's course picker in step with the open chat.
+function courseChanged() {
+    if (typeof syncChatCourse === 'function') syncChatCourse();
+}
 
 // ------------------------------------------------------------------ //
 // DOM References
@@ -530,6 +535,7 @@ async function enterStudentApp(studentId, { topic = '' } = {}) {
         setComposerEnabled(true);
         chatInput.focus();
         loadDocuments();  // after the chat list: the documents query is the slow one
+        if (typeof loadMyCourses === 'function') loadMyCourses();
     }
 }
 
@@ -585,8 +591,8 @@ async function signOut({ message = '', revoke = true } = {}) {
         }
         S.clearAuth(store);
         Object.assign(state, { studentId: '', topic: '', sessionId: null, chatHistory: [], authToken: '',
-                               teacherId: '', selectedStudentId: '', isProcessing: false,
-                               documentIds: null, myDocuments: [] });
+                               teacherId: '', isProcessing: false,
+                               documentIds: null, myDocuments: [], courseId: null, myCourses: [] });
         clearChat();
         sessionList.innerHTML = '';
         history.replaceState(null, '', location.pathname + location.search);
@@ -634,6 +640,8 @@ function startNewChat({ replaceUrl = false } = {}) {
     state.topic = '';
     state.chatHistory = [];
     state.documentIds = null;           // a new chat uses all uploads until the student unticks one
+    state.courseId = null;              // and no course until one is picked
+    courseChanged();
     renderDocumentList(state.myDocuments);
     setHeaderTitle(S.DEFAULT_TITLE);
     clearChat();
@@ -652,7 +660,7 @@ async function createSession(topic) {
     const res = await authFetch('/api/sessions/new', {
         method: 'POST',
         body: JSON.stringify({ student_id: state.studentId, topic: topic || '', learning_pace: S.getPace(store),
-                               document_ids: state.documentIds }),
+                               document_ids: state.documentIds, course_id: state.courseId }),
     });
     if (!res.ok) throw new Error(await errorDetail(res, 'Could not create the chat'));
     return res.json();
@@ -697,6 +705,8 @@ async function openSession(sessionId, { updateUrl = true, replaceUrl = false } =
     state.topic = data.info?.topic || '';
     state.chatHistory = S.toChatHistory(data.history);
     state.documentIds = Array.isArray(data.info?.document_ids) ? data.info.document_ids : null;
+    state.courseId = data.info?.course_id || null;
+    courseChanged();
     renderDocumentList(state.myDocuments);
     setHeaderTitle(S.sessionTitle(data.info));
     clearChat();
@@ -2453,40 +2463,7 @@ const teacherStartBtnLabel      = document.getElementById('teacherStartBtnLabel'
 const teacherAuthError          = document.getElementById('teacherAuthError');
 const teacherRegisterToggle     = document.getElementById('teacherRegisterToggle');
 
-const teacherShell        = document.getElementById('teacherShell');
-const teacherHeaderId     = document.getElementById('teacherHeaderId');
 const teacherLogoutBtn    = document.getElementById('teacherLogoutBtn');
-const addStudentForm      = document.getElementById('addStudentForm');
-const addStudentIdInput   = document.getElementById('addStudentIdInput');
-const teacherStudentList  = document.getElementById('teacherStudentList');
-
-const teacherPlaceholder        = document.getElementById('teacherPlaceholder');
-const teacherStudentDashboard  = document.getElementById('teacherStudentDashboard');
-const teacherSelectedStudentTitle = document.getElementById('teacherSelectedStudentTitle');
-
-const statTotalSessions   = document.getElementById('statTotalSessions');
-const statTotalDoubts     = document.getElementById('statTotalDoubts');
-const statMasteryRate     = document.getElementById('statMasteryRate');
-
-const dashboardStrongTopics     = document.getElementById('dashboardStrongTopics');
-const dashboardWeakTopics       = document.getElementById('dashboardWeakTopics');
-const dashboardUnstartedTopics  = document.getElementById('dashboardUnstartedTopics');
-const dashboardActivePaths      = document.getElementById('dashboardActivePaths');
-const dashboardDoubtLog         = document.getElementById('dashboardDoubtLog');
-const dashboardActivityFeed     = document.getElementById('dashboardActivityFeed');
-
-// Class Overview DOM Elements
-const teacherClassDashboard     = document.getElementById('teacherClassDashboard');
-const btnViewClassOverview      = document.getElementById('btnViewClassOverview');
-const badgeClassStudentCount    = document.getElementById('badgeClassStudentCount');
-const btnBackToClassOverview    = document.getElementById('btnBackToClassOverview');
-const classStatTotalStudents    = document.getElementById('classStatTotalStudents');
-const classStatAvgMastery       = document.getElementById('classStatAvgMastery');
-const classStatTotalDoubts      = document.getElementById('classStatTotalDoubts');
-const classStatAtRisk           = document.getElementById('classStatAtRisk');
-const classRosterTableBody      = document.getElementById('classRosterTableBody');
-const classConceptAnalyticsList = document.getElementById('classConceptAnalyticsList');
-const classRecentDoubtsList     = document.getElementById('classRecentDoubtsList');
 
 // Login Tabs Switchers
 tabStudent.addEventListener('click', () => {
@@ -2559,440 +2536,7 @@ teacherLoginForm.addEventListener('submit', async (e) => {
     }
 });
 
-async function enterTeacherApp(teacherId) {
-    state.teacherId = teacherId;
-    teacherHeaderId.textContent = teacherId;
-    document.title = 'Teacher console · GraphMASAL';
-    showShell(teacherShell);
-    await loadMonitoredStudents();
-    showClassOverview();
-}
-
-// Load Monitored Students
-async function loadMonitoredStudents() {
-    if (!state.teacherId) return;
-    try {
-        const res = await authFetch(`/api/teacher/${encodeURIComponent(state.teacherId)}/students`);
-        const data = await res.json();
-        state.monitoredStudents = data.students || [];
-        if (badgeClassStudentCount) badgeClassStudentCount.textContent = state.monitoredStudents.length;
-        renderMonitoredStudentsList();
-    } catch (err) {
-        console.warn('Failed to load monitored students', err);
-    }
-}
-
-// Render Monitored Students List
-function renderMonitoredStudentsList() {
-    if (!state.monitoredStudents.length) {
-        teacherStudentList.innerHTML = `
-            <div class="text-center text-gray-600 text-xs py-8">
-                <i class="fa-solid fa-users-slash text-2xl mb-2 block"></i>
-                No students monitored yet
-            </div>`;
-        return;
-    }
-
-    teacherStudentList.innerHTML = state.monitoredStudents.map(studentId => `
-        <div class="student-item group ${studentId === state.selectedStudentId ? 'active' : ''}"
-             data-id="${studentId}" onclick="selectStudent('${studentId}')">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-                <i class="fa-solid fa-user-graduate text-indigo-500 text-xs flex-shrink-0"></i>
-                <span class="truncate font-semibold text-xs text-slate-700 group-hover:text-slate-900">${studentId}</span>
-            </div>
-            <button onclick="event.stopPropagation(); removeMonitoredStudent('${studentId}')" 
-                class="opacity-0 group-hover:opacity-100 hover:opacity-100 text-red-500 hover:text-red-600 p-1 rounded transition-all hover:bg-red-50" 
-                title="Remove student">
-                <i class="fa-solid fa-trash-can text-[10px]"></i>
-            </button>
-        </div>
-    `).join('');
-}
-
-// Add Monitored Student
-addStudentForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const studentId = addStudentIdInput.value.trim();
-    if (!studentId || !state.teacherId) return;
-
-    try {
-        const res = await authFetch(`/api/teacher/${encodeURIComponent(state.teacherId)}/students`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ student_id: studentId })
-        });
-        if (!res.ok) throw new Error('Failed to add student');
-        
-        addStudentIdInput.value = '';
-        await loadMonitoredStudents();
-        selectStudent(studentId);
-    } catch (err) {
-        showToast('Failed to add student.', 'error');
-    }
-});
-
-// Remove Monitored Student
-async function removeMonitoredStudent(studentId) {
-    if (!(await confirmDialog({ title: 'Remove student?', message: `Stop monitoring "${studentId}"? Their data is not deleted.`, confirmLabel: 'Remove', danger: true }))) return;
-    try {
-        const res = await authFetch(`/api/teacher/${encodeURIComponent(state.teacherId)}/students/${encodeURIComponent(studentId)}`, {
-            method: 'DELETE'
-        });
-        if (!res.ok) throw new Error('Failed to remove student');
-        
-        if (state.selectedStudentId === studentId) {
-            state.selectedStudentId = '';
-            teacherPlaceholder.classList.remove('hidden');
-            teacherStudentDashboard.classList.add('hidden');
-        }
-        await loadMonitoredStudents();
-    } catch (err) {
-        showToast('Failed to remove student.', 'error');
-    }
-}
-
-// Show Class-Wide Overview Dashboard
-async function showClassOverview() {
-    state.selectedStudentId = '';
-    document.querySelectorAll('.student-item').forEach(el => el.classList.remove('active'));
-    if (btnViewClassOverview) {
-        btnViewClassOverview.classList.add('bg-indigo-100', 'border-indigo-300');
-    }
-    
-    if (teacherClassDashboard) teacherClassDashboard.classList.remove('hidden');
-    if (teacherStudentDashboard) teacherStudentDashboard.classList.add('hidden');
-    
-    await loadClassAnalytics();
-}
-
-// Load and Render Class-Wide Analytics
-async function loadClassAnalytics() {
-    if (!state.teacherId) return;
-    try {
-        const res = await authFetch(`/api/teacher/${encodeURIComponent(state.teacherId)}/class-analytics`);
-        if (!res.ok) throw new Error('Failed to load class analytics');
-        const data = await res.json();
-        renderClassAnalytics(data);
-    } catch (err) {
-        console.error('Error loading class analytics:', err);
-        if (classRosterTableBody) {
-            classRosterTableBody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-red-400">Failed to load class analytics.</td></tr>`;
-        }
-    }
-}
-
-// Render Class-Wide Analytics UI
-function renderClassAnalytics(data) {
-    if (badgeClassStudentCount) badgeClassStudentCount.textContent = data.total_students || 0;
-    if (classStatTotalStudents) classStatTotalStudents.textContent = data.total_students || 0;
-    if (classStatAvgMastery) classStatAvgMastery.textContent = `${data.class_avg_mastery || 0}%`;
-    if (classStatTotalDoubts) classStatTotalDoubts.textContent = data.total_doubts || 0;
-    if (classStatAtRisk) classStatAtRisk.textContent = data.at_risk_count || 0;
-
-    // 1. Roster Table
-    const students = data.students || [];
-    if (!students.length) {
-        classRosterTableBody.innerHTML = `
-            <tr>
-                <td colspan="7" class="text-center py-8 text-slate-400 italic">
-                    <i class="fa-solid fa-user-plus text-lg mb-1 block"></i>
-                    No students added yet. Add a student ID in the sidebar to begin tracking.
-                </td>
-            </tr>`;
-    } else {
-        classRosterTableBody.innerHTML = students.map(s => {
-            const statusBadge = s.status === 'Excelling' 
-                ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i class="fa-solid fa-circle-check text-[9px] mr-1"></i>Excelling</span>`
-                : s.status === 'Needs Attention'
-                ? `<span class="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i class="fa-solid fa-triangle-exclamation text-[9px] mr-1"></i>Needs Attention</span>`
-                : `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i class="fa-solid fa-clock text-[9px] mr-1"></i>On Track</span>`;
-
-            const barColor = s.mastery_rate >= 75 ? 'bg-emerald-500' : s.mastery_rate >= 40 ? 'bg-amber-500' : 'bg-red-500';
-
-            return `
-                <tr class="hover:bg-card/40 transition-colors">
-                    <td class="py-3 px-3 font-semibold text-slate-800 flex items-center gap-2">
-                        <div class="w-6 h-6 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center font-bold text-[10px]">
-                            ${s.student_id.substring(0, 2).toUpperCase()}
-                        </div>
-                        <span>${s.student_id}</span>
-                    </td>
-                    <td class="py-3 px-3">${statusBadge}</td>
-                    <td class="py-3 px-3">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-xs text-slate-700 min-w-[32px]">${s.mastery_rate}%</span>
-                            <div class="h-2 flex-1 bg-surface rounded-full overflow-hidden border border-border/50">
-                                <div class="h-full ${barColor} rounded-full" style="width: ${s.mastery_rate}%;"></div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="py-3 px-3 text-center font-semibold text-emerald-600">${s.strong_count}</td>
-                    <td class="py-3 px-3 text-center font-semibold text-amber-500">${s.weak_count}</td>
-                    <td class="py-3 px-3 text-center">
-                        ${s.doubts_count > 0 ? `<span class="bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full font-bold text-[10px]">${s.doubts_count}</span>` : '<span class="text-slate-400">0</span>'}
-                    </td>
-                    <td class="py-3 px-3 text-right">
-                        <button onclick="selectStudent('${s.student_id}')" class="px-2.5 py-1 text-xs font-semibold bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white rounded-lg border border-indigo-200 hover:border-indigo-600 transition-all shadow-sm">
-                            Inspect <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i>
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join('');
-    }
-
-    // 2. Concept Bottlenecks
-    const concepts = data.concept_analytics || [];
-    if (!concepts.length) {
-        classConceptAnalyticsList.innerHTML = `<div class="text-xs text-slate-400 italic py-4 text-center">No concept mastery recorded.</div>`;
-    } else {
-        classConceptAnalyticsList.innerHTML = concepts.map(c => {
-            const barColor = c.avg_mastery >= 75 ? 'bg-emerald-500' : c.avg_mastery >= 40 ? 'bg-amber-500' : 'bg-red-500';
-            return `
-                <div class="bg-surface/60 border border-border/70 rounded-xl p-3 hover:border-indigo-300 transition-all">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <span class="text-xs font-semibold text-slate-800 truncate">${c.name}</span>
-                            <span class="text-[9px] bg-slate-100 text-slate-500 border border-slate-200 px-1.5 py-0.2 rounded font-medium flex-shrink-0">${c.domain}</span>
-                        </div>
-                        <span class="text-xs font-bold text-slate-700 ml-2">${c.avg_mastery}%</span>
-                    </div>
-                    <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden mb-2">
-                        <div class="h-full ${barColor} rounded-full" style="width: ${c.avg_mastery}%;"></div>
-                    </div>
-                    <div class="flex items-center justify-between text-[10px] text-slate-500">
-                        <span class="flex items-center gap-1 text-amber-600"><i class="fa-solid fa-triangle-exclamation text-[9px]"></i> ${c.struggling_students} need review</span>
-                        <span class="flex items-center gap-1 text-emerald-600"><i class="fa-solid fa-circle-check text-[9px]"></i> ${c.mastered_students} mastered</span>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    // 3. Recent Class Doubts
-    const doubts = data.recent_class_doubts || [];
-    if (!doubts.length) {
-        classRecentDoubtsList.innerHTML = `<div class="text-xs text-slate-400 italic py-4 text-center">No misconceptions recorded across students. The class is learning smoothly!</div>`;
-    } else {
-        classRecentDoubtsList.innerHTML = doubts.map(d => {
-            const timeAgo = d.timestamp ? formatTimestamp(d.timestamp) : 'recently';
-            return `
-                <div class="bg-surface/60 border border-red-100 rounded-xl p-3 hover:border-red-300 transition-all">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded"><i class="fa-solid fa-user-graduate mr-1"></i>${d.student_id || 'Student'}</span>
-                        <span class="text-[9px] text-slate-400">${timeAgo}</span>
-                    </div>
-                    <p class="text-xs font-medium text-slate-800 my-1 line-clamp-2">"${escapeHtml(d.user_query || d.question || '')}"</p>
-                    ${d.detected_misconception || d.misconception_reason ? `
-                        <div class="text-[10px] text-red-600 bg-red-50/60 border border-red-200/60 rounded px-2 py-1 mt-1">
-                            <span class="font-semibold">Misconception:</span> ${escapeHtml(d.detected_misconception || d.misconception_reason)}
-                        </div>
-                    ` : ''}
-                </div>
-            `;
-        }).join('');
-    }
-}
-
-// Select Student and Load Progress
-async function selectStudent(studentId) {
-    state.selectedStudentId = studentId;
-    
-    document.querySelectorAll('.student-item').forEach(el => {
-        el.classList.toggle('active', el.dataset.id === studentId);
-    });
-    if (btnViewClassOverview) {
-        btnViewClassOverview.classList.remove('bg-indigo-100', 'border-indigo-300');
-    }
-
-    if (teacherClassDashboard) teacherClassDashboard.classList.add('hidden');
-    if (teacherStudentDashboard) teacherStudentDashboard.classList.remove('hidden');
-    
-    teacherSelectedStudentTitle.textContent = studentId;
-    
-    const spinner = `<div class="flex justify-center py-8"><i class="fa-solid fa-circle-notch fa-spin text-xl text-indigo-500"></i></div>`;
-    dashboardStrongTopics.innerHTML = spinner;
-    dashboardWeakTopics.innerHTML = spinner;
-    dashboardUnstartedTopics.innerHTML = spinner;
-    dashboardActivePaths.innerHTML = spinner;
-    dashboardDoubtLog.innerHTML = spinner;
-    dashboardActivityFeed.innerHTML = spinner;
-
-    statTotalSessions.textContent = '-';
-    statTotalDoubts.textContent = '-';
-    statMasteryRate.textContent = '-%';
-
-    try {
-        const res = await authFetch(`/api/teacher/student/${encodeURIComponent(studentId)}/progress`);
-        if (!res.ok) throw new Error('Failed to fetch student progress');
-        const data = await res.json();
-        
-        renderStudentProgress(data);
-    } catch (err) {
-        console.error(err);
-        const errMsg = `<div class="text-xs text-red-400 py-4">Error loading progress data.</div>`;
-        dashboardStrongTopics.innerHTML = errMsg;
-        dashboardWeakTopics.innerHTML = errMsg;
-        dashboardUnstartedTopics.innerHTML = errMsg;
-        dashboardActivePaths.innerHTML = errMsg;
-        dashboardDoubtLog.innerHTML = errMsg;
-        dashboardActivityFeed.innerHTML = errMsg;
-    }
-}
-
-// Render Student Progress Report
-function renderStudentProgress(data) {
-    const sessions = data.sessions || [];
-    const doubts = data.doubts || [];
-    const mp = data.mastery_profile || {};
-    
-    const strong = mp.strong_topics || [];
-    const weak = mp.weak_topics || [];
-    const unstarted = mp.unstarted_topics || [];
-    
-    const totalConcepts = strong.length + weak.length + unstarted.length;
-    const masteryRate = totalConcepts > 0 ? Math.round((strong.length / totalConcepts) * 100) : 0;
-    
-    statTotalSessions.textContent = sessions.length;
-    statTotalDoubts.textContent = doubts.length;
-    statMasteryRate.textContent = `${masteryRate}%`;
-    
-    // Strong Topics
-    if (strong.length === 0) {
-        dashboardStrongTopics.innerHTML = `<div class="text-xs text-slate-500 italic py-2">No concepts mastered yet (&ge; 80% score).</div>`;
-    } else {
-        dashboardStrongTopics.innerHTML = strong.map(c => `
-            <div class="bg-surface/50 border border-border/60 rounded-xl p-3">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-semibold text-slate-800">${c.name}</span>
-                    <span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full font-semibold">${c.mastery_pct}%</span>
-                </div>
-                <div class="h-1.5 w-full bg-surface rounded-full overflow-hidden">
-                    <div class="h-full bg-emerald-500 rounded-full" style="width: ${c.mastery_pct}%;"></div>
-                </div>
-                ${c.desc ? `<p class="text-[10px] text-slate-500 mt-1 line-clamp-1">${escapeHtml(c.desc)}</p>` : ''}
-            </div>
-        `).join('');
-    }
-    
-    // Weak Topics
-    if (weak.length === 0) {
-        dashboardWeakTopics.innerHTML = `<div class="text-xs text-slate-500 italic py-2">No active learning topics in progress (0% &lt; score &lt; 80%).</div>`;
-    } else {
-        dashboardWeakTopics.innerHTML = weak.map(c => `
-            <div class="bg-surface/50 border border-border/60 rounded-xl p-3">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-semibold text-slate-800">${c.name}</span>
-                    <span class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full font-semibold">${c.mastery_pct}%</span>
-                </div>
-                <div class="h-1.5 w-full bg-surface rounded-full overflow-hidden">
-                    <div class="h-full bg-amber-500 rounded-full" style="width: ${c.mastery_pct}%;"></div>
-                </div>
-                ${c.desc ? `<p class="text-[10px] text-slate-500 mt-1 line-clamp-1">${escapeHtml(c.desc)}</p>` : ''}
-            </div>
-        `).join('');
-    }
-    
-    // Unstarted
-    if (unstarted.length === 0) {
-        dashboardUnstartedTopics.innerHTML = `<div class="text-xs text-slate-500 italic py-1">No other concepts in database.</div>`;
-    } else {
-        dashboardUnstartedTopics.innerHTML = `
-            <div class="flex flex-wrap gap-1.5">
-                ${unstarted.map(c => `
-                    <span class="text-[10px] px-2 py-1 bg-surface/50 border border-border rounded-lg text-slate-600 font-semibold" title="${escapeHtml(c.desc || '')}">
-                        ${c.name}
-                    </span>
-                `).join('')}
-            </div>`;
-    }
-    
-    // Active Paths
-    if (sessions.length === 0) {
-        dashboardActivePaths.innerHTML = `<div class="text-xs text-slate-500 italic py-2">No learning sessions found for this student.</div>`;
-    } else {
-        dashboardActivePaths.innerHTML = sessions.map(s => {
-            const planNames = s.active_plan_names || [];
-            const planSeqHtml = planNames.length > 0 
-                ? `<div class="mt-2 flex flex-wrap items-center gap-1.5">
-                     ${planNames.map((name, i) => `
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">${name}</span>
-                        ${i < planNames.length - 1 ? '<i class="fa-solid fa-arrow-right text-slate-400 text-[8px]"></i>' : ''}
-                     `).join('')}
-                   </div>`
-                : `<span class="text-[10px] text-slate-500 block mt-1">Default/No customized path computed yet</span>`;
-                
-            return `
-                <div class="bg-surface/50 border border-border/60 rounded-xl p-3.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-slate-800">${escapeHtml(s.topic || 'Untitled Session')}</span>
-                        <span class="text-[9px] text-slate-500">${timeAgo(s.updated_at || s.created_at)}</span>
-                    </div>
-                    <div class="text-[10px] text-slate-500 mt-1 flex items-center gap-2">
-                        <span>${s.turn_count || 0} discussion turns</span>
-                        <span>·</span>
-                        <span>Session ID: ${s.session_id.substring(0, 8)}...</span>
-                    </div>
-                    ${planSeqHtml}
-                </div>
-            `;
-        }).join('');
-    }
-    
-    // Doubt Log
-    if (doubts.length === 0) {
-        dashboardDoubtLog.innerHTML = `<div class="text-xs text-slate-500 italic py-2">No misconceptions or doubts recorded. The student is learning smoothly!</div>`;
-    } else {
-        dashboardDoubtLog.innerHTML = doubts.map(d => `
-            <div class="bg-red-50 border border-red-200 rounded-xl p-3.5 space-y-2">
-                <div class="flex items-center justify-between gap-2 border-b border-red-100 pb-1.5">
-                    <span class="text-[10px] text-red-700 font-semibold uppercase tracking-wider"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Misconception Detected</span>
-                    <span class="text-[9px] text-slate-500">${timeAgo(d.timestamp)}</span>
-                </div>
-                <div>
-                    <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">Student Question</span>
-                    <p class="text-xs text-slate-700 italic mt-0.5">&ldquo;${escapeHtml(d.user_input)}&rdquo;</p>
-                </div>
-                <div>
-                    <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">Tutor Guidance / Explanation</span>
-                    <div class="text-xs text-slate-700 mt-1 chat-bubble max-w-none bg-white border border-border p-2.5 rounded-xl leading-relaxed">
-                        ${renderMarkdown(d.final_response)}
-                    </div>
-                </div>
-                ${d.affected_concepts && d.affected_concepts.length > 0 ? `
-                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        <span class="text-[9px] text-slate-500 uppercase tracking-wider">Affected:</span>
-                        ${d.affected_concepts.map(c => `<span class="text-[9px] px-1.5 py-0.5 bg-red-50 border border-red-200 text-red-700 rounded font-semibold">${c}</span>`).join('')}
-                    </div>` : ''}
-            </div>
-        `).join('');
-    }
-    
-    // Activity Feed
-    const feed = data.recent_activity || [];
-    if (feed.length === 0) {
-        dashboardActivityFeed.innerHTML = `<div class="text-xs text-slate-500 italic py-2">No chat exchanges recorded yet.</div>`;
-    } else {
-        dashboardActivityFeed.innerHTML = feed.map(turn => `
-            <div class="border-l-2 border-border pl-4 space-y-1.5 py-1">
-                <div class="flex items-center justify-between text-[9px] text-slate-500">
-                    <span>${turn.session_id ? `Session ID: ${turn.session_id.substring(0, 8)}...` : ''}</span>
-                    <span>${timeAgo(turn.timestamp)}</span>
-                </div>
-                <div class="flex items-start gap-1.5">
-                    <span class="text-[10px] font-semibold text-indigo-600 uppercase tracking-wider mt-0.5 flex-shrink-0 w-8">User:</span>
-                    <p class="text-xs text-slate-700 font-medium">&ldquo;${escapeHtml(turn.user_input)}&rdquo;</p>
-                </div>
-                <div class="flex items-start gap-1.5">
-                    <span class="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider mt-0.5 flex-shrink-0 w-8">Tutor:</span>
-                    <div class="text-xs text-slate-700 chat-bubble max-w-none p-0 bg-transparent border-none leading-relaxed">
-                        ${renderMarkdown(turn.final_response)}
-                    </div>
-                </div>
-            </div>
-        `).join('');
-    }
-}
+// The teacher console itself (courses, analytics, materials) is public/js/teacher_console.js.
 
 // Teacher Logout Action
 teacherLogoutBtn.addEventListener('click', async () => {
@@ -3009,15 +2553,8 @@ document.getElementById('studentLogoutBtn')?.addEventListener('click', async () 
 });
 
 
-// Class Overview Navigation Listeners
-if (btnViewClassOverview) {
-    btnViewClassOverview.addEventListener('click', showClassOverview);
-}
-if (btnBackToClassOverview) {
-    btnBackToClassOverview.addEventListener('click', showClassOverview);
-}
-
 // ------------------------------------------------------------------ //
 // Start: restore a saved sign-in (and the chat in the URL), else show the sign-in screen
 // ------------------------------------------------------------------ //
-bootstrap();
+// After every script has run: teacher_console.js and student_courses.js load after this file.
+document.addEventListener('DOMContentLoaded', bootstrap);

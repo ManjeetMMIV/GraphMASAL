@@ -10,6 +10,8 @@ For a turn, the API turns that into the set of *excluded* uploaded documents (ot
 plus the student's own unselected ones) and the Tutor runs retrieval inside ``scoped(excluded)``.
 ``SemanticSearch`` and the PDF-excerpt lookup read ``excluded_documents()`` and skip concepts and chunks
 of excluded documents. The built-in course corpus is never excluded (its documents have no uploader).
+Teachers' course materials are excluded unless the student is enrolled in the course (and, when the chat
+is tagged with a course, unless it is that course).
 
 Outside ``scoped`` (benchmarks, the CLI) nothing is filtered and the queries are exactly as before.
 The scope is a ``ContextVar``, so the Tutor's enrichment worker threads (``ContextThreadPoolExecutor``)
@@ -51,21 +53,44 @@ MATCH (s:Student)-[:HAS_UPLOADED]->(d:PDFDocument)
 RETURN d.id AS id, collect(DISTINCT s.id) AS owners
 """
 
+# Course materials (a teacher's uploads): ``(:Course)-[:HAS_MATERIAL]->(:PDFDocument)``.
+Q_COURSE_MATERIALS = """
+MATCH (k:Course)-[:HAS_MATERIAL]->(d:PDFDocument)
+RETURN d.id AS id, collect(DISTINCT k.id) AS courses
+"""
 
-def compute_excluded(rows: Sequence[dict], student_id: str, selection: Optional[Sequence[str]]) -> list[str]:
-    """Uploaded documents a chat must not see: other students' uploads and, when ``selection`` is a
-    list, the student's own uploads that are not in it. ``selection=None`` means all own uploads."""
+
+def compute_excluded(rows: Sequence[dict], student_id: str, selection: Optional[Sequence[str]],
+                     course_rows: Sequence[dict] = (), allowed_courses: Iterable[str] = ()) -> list[str]:
+    """Uploaded documents a chat must not see.
+
+    - Student uploads: other students' uploads and, when ``selection`` is a list, the student's own
+      uploads that are not in it. ``selection=None`` means all own uploads.
+    - Course materials: every course document unless one of its courses is in ``allowed_courses``
+      (the student's enrolled courses, or only the chat's course when the chat is tagged with one).
+
+    A document that is both (the same file, so the same content-hash id) is visible when either rule
+    allows it."""
     chosen = None if selection is None else set(selection)
+    allowed = set(allowed_courses or ())
+    owners_of = {row["id"]: set(row.get("owners") or []) for row in rows}
+    courses_of = {row["id"]: set(row.get("courses") or []) for row in course_rows}
     excluded = []
-    for row in rows:
-        doc_id, owners = row["id"], set(row.get("owners") or [])
-        if student_id not in owners or (chosen is not None and doc_id not in chosen):
+    for doc_id in set(owners_of) | set(courses_of):
+        by_upload = student_id in owners_of.get(doc_id, set()) and (chosen is None or doc_id in chosen)
+        by_course = bool(courses_of.get(doc_id, set()) & allowed)
+        if not (by_upload or by_course):
             excluded.append(doc_id)
     return sorted(excluded)
 
 
-def excluded_for(conn, student_id: str, selection: Optional[Sequence[str]]) -> list[str]:
+def excluded_for(conn, student_id: str, selection: Optional[Sequence[str]],
+                 allowed_courses: Iterable[str] = ()) -> list[str]:
     rows = conn.query(Q_UPLOAD_OWNERS)
     if rows is None:
         raise DocumentScopeError("uploaded-document owner lookup failed (query returned None)")
-    return compute_excluded([dict(r) for r in rows], student_id, selection)
+    course_rows = conn.query(Q_COURSE_MATERIALS)
+    if course_rows is None:
+        raise DocumentScopeError("course-material lookup failed (query returned None)")
+    return compute_excluded([dict(r) for r in rows], student_id, selection,
+                            [dict(r) for r in course_rows], allowed_courses)

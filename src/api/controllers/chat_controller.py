@@ -59,18 +59,35 @@ def _find_session(session_id: str):
     return _qa_get_db()["sessions"].find_one({"session_id": session_id})
 
 
-def _excluded_documents(student_id: str, selection) -> list:
-    """Uploaded documents this turn must not retrieve from: other students' uploads and the student's own
-    uploads not ticked for this chat (``selection`` None = all own uploads). Fails closed: without the
-    owner lookup the turn cannot be scoped, so it is refused rather than run over everyone's uploads."""
+def _allowed_courses(student_id: str, course_id) -> list:
+    """Courses whose materials this turn may use: the chat's course if the student is still enrolled in
+    it, else (untagged chat) every course the student is enrolled in."""
+    from src.courses import store as course_store
+
+    enrolled = course_store.student_course_ids(student_id)
+    if course_id:
+        return [course_id] if course_id in enrolled else []
+    return enrolled
+
+
+def _excluded_documents(student_id: str, selection, course_id=None) -> list:
+    """Uploaded documents this turn must not retrieve from: other students' uploads, the student's own
+    uploads not ticked for this chat (``selection`` None = all own uploads) and course materials outside
+    the allowed courses. Fails closed: without the lookups the turn cannot be scoped, so it is refused
+    rather than run over everyone's uploads."""
     from src.api.dependencies import get_neo4j_connection
     from src.retrieval.document_scope import DocumentScopeError, excluded_for
 
+    try:
+        allowed = _allowed_courses(student_id, course_id)
+    except Exception as exc:
+        logger.exception("chat: enrollment lookup failed")
+        raise HTTPException(status_code=503, detail="Course store unavailable") from exc
     conn = get_neo4j_connection()
     if not conn:
         raise HTTPException(status_code=503, detail="Knowledge graph unavailable")
     try:
-        return excluded_for(conn, student_id, selection)
+        return excluded_for(conn, student_id, selection, allowed)
     except DocumentScopeError as exc:
         logger.error("chat: %s", exc)
         raise HTTPException(status_code=503, detail="Knowledge graph unavailable") from exc
@@ -105,7 +122,8 @@ async def chat_stream_logic(request: Request, body: ChatRequest, current_user: d
     session_doc = await authorize_chat(body, current_user)
     active_plan = (session_doc or {}).get("active_plan", [])
     learning_pace = (session_doc or {}).get("learning_pace", "normal")
-    excluded = await run_in_threadpool(_excluded_documents, body.student_id, (session_doc or {}).get("document_ids"))
+    excluded = await run_in_threadpool(_excluded_documents, body.student_id, (session_doc or {}).get("document_ids"),
+                                       (session_doc or {}).get("course_id"))
 
     from src.agents.workflow import initial_state
     from src.api.streaming import TurnStreamer

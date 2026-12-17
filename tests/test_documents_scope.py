@@ -33,6 +33,52 @@ def test_excluded_documents(selection, expected):
     assert compute_excluded(OWNERS, "me", selection) == expected
 
 
+COURSE_ROWS = [{"id": "pdf-net-notes", "courses": ["c-net"]}, {"id": "pdf-db-notes", "courses": ["c-db"]},
+               {"id": RAG, "courses": ["c-db"]}]      # a course PDF that is also one of my uploads
+
+
+@pytest.mark.parametrize("allowed,expected", [
+    ([], ["pdf-db-notes", "pdf-net-notes"]),                    # not enrolled: no course material
+    (["c-net", "c-db"], []),                                    # untagged chat: every enrolled course
+    (["c-net"], ["pdf-db-notes"]),                              # chat tagged with the networks course
+])
+def test_course_materials_follow_enrollment(allowed, expected):
+    rows = [{"id": RAG, "owners": ["me"]}]
+    assert compute_excluded(rows, "me", None, COURSE_ROWS, allowed) == expected
+
+
+def test_a_course_pdf_is_hidden_from_students_outside_the_course_even_if_another_student_uploaded_it():
+    rows = [{"id": "pdf-net-notes", "owners": ["bob"]}]
+    assert compute_excluded(rows, "me", None, COURSE_ROWS, ["c-db"]) == ["pdf-net-notes"]
+    assert "pdf-net-notes" not in compute_excluded(rows, "me", None, COURSE_ROWS, ["c-net"])
+
+
+def test_unticking_my_upload_still_leaves_it_visible_through_my_course():
+    rows = [{"id": RAG, "owners": ["me"]}]
+    assert RAG not in compute_excluded(rows, "me", [], COURSE_ROWS, ["c-db"])
+    assert RAG in compute_excluded(rows, "me", [], COURSE_ROWS, [])
+
+
+def test_chat_scope_uses_the_chats_course_only_while_enrolled(monkeypatch):
+    import src.api.dependencies as deps
+    from src.api.controllers.chat_controller import _excluded_documents
+    from src.courses import store as course_store
+
+    monkeypatch.setattr(course_store, "student_course_ids", lambda sid: ["c-net", "c-db"])
+    answers = {document_scope.Q_UPLOAD_OWNERS: [], document_scope.Q_COURSE_MATERIALS: COURSE_ROWS}
+    conn = SimpleNamespace(query=lambda q, *a, **k: answers[q], close=lambda: None)
+    monkeypatch.setattr(deps, "get_neo4j_connection", lambda: conn)
+    assert _excluded_documents("me", None) == []
+    assert _excluded_documents("me", None, "c-net") == sorted(["pdf-db-notes", RAG])
+    assert _excluded_documents("me", None, "c-gone") == sorted(["pdf-db-notes", "pdf-net-notes", RAG])
+
+
+def test_course_lookup_failure_fails_closed():
+    conn = SimpleNamespace(query=lambda q, *a, **k: [] if q == document_scope.Q_UPLOAD_OWNERS else None)
+    with pytest.raises(document_scope.DocumentScopeError):
+        document_scope.excluded_for(conn, "me", None, ["c-net"])
+
+
 def test_scope_is_set_reset_and_seen_by_worker_threads():
     from langchain_core.runnables.config import ContextThreadPoolExecutor
 
@@ -126,7 +172,9 @@ def test_initial_state_carries_the_scope():
 def test_chat_scope_lookup_fails_closed(monkeypatch):
     import src.api.dependencies as deps
     from src.api.controllers.chat_controller import _excluded_documents
+    from src.courses import store as course_store
 
+    monkeypatch.setattr(course_store, "student_course_ids", lambda sid: [])
     monkeypatch.setattr(deps, "get_neo4j_connection", lambda: None)
     with pytest.raises(HTTPException) as e:
         _excluded_documents("me", None)
@@ -245,6 +293,9 @@ def test_delete_queries_cannot_reach_course_material():
 
     for q in (dc.Q_DELETE_CHUNKS, dc.Q_DELETE_DOCUMENT):
         assert "NOT EXISTS { MATCH (:Student)-[:HAS_UPLOADED]->(d) }" in q and "{id: $document_id}" in q
+        assert "NOT EXISTS { MATCH (:Course)-[:HAS_MATERIAL]->(d) }" in q   # a teacher's identical course PDF
+    assert "NOT EXISTS { MATCH (:Course)-[:HAS_MATERIAL]->(:PDFDocument {id: c.source_document}) }" \
+        in dc.Q_DELETE_ORPHAN_CONCEPTS
     assert "c.domain IS NULL" in dc.Q_DELETE_ORPHAN_CONCEPTS
     assert "NOT EXISTS { MATCH (:PDFChunk)-[:COVERS_CONCEPT]->(c) }" in dc.Q_DELETE_ORPHAN_CONCEPTS
     assert "NOT EXISTS { MATCH (:Student)-[:HAS_EXTRACTED]->(c) }" in dc.Q_DELETE_ORPHAN_CONCEPTS
