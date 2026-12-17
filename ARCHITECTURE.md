@@ -1,6 +1,6 @@
 # System Architecture & Conventions
 
-This document outlines the core structural conventions established for the GraphMASAL project, specifically detailing the nomenclature and file structures for the AI agents driving the backend logic.
+This document outlines the core structural conventions established for the COMPASS project (repository: GraphMASAL), specifically detailing the nomenclature and file structures for the AI agents driving the backend logic.
 
 ## 1. Agent Naming Convention
 

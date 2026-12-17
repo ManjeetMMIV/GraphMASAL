@@ -4,30 +4,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GraphMASAL | AI Tutor</title>
-    <meta name="description" content="Intelligent tutoring system, powered by knowledge graphs and AI agents.">
+    <title>COMPASS | AI Tutor</title>
+    <meta name="description" content="COMPASS: an intelligent tutoring system, powered by knowledge graphs and AI agents.">
+    <meta name="theme-color" content="#070d1a">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23070d1a' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M32 8 L39 32 L32 56 L25 32Z' fill='%2360a5fa'/%3E%3Cpath d='M32 8 L39 32 L25 32Z' fill='%23f87171'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/styles.css?v=premium_ui">
+    <link rel="stylesheet" href="/static/styles.css?v=compass1">
     <script>
+        // COMPASS dark-navy theme. The light Tailwind scales the HTML and JS use (slate, gray,
+        // indigo and the status colours) are redefined as dark-theme scales: 50–300 become navy
+        // tints for backgrounds and borders, 700–900 become light text, 400–600 stay mid-tone.
+        // So `bg-indigo-50 text-indigo-700` renders as a dark blue pill with light text, and all
+        // hover/opacity variants follow without editing each class.
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
                     colors: {
-                        primary: '#4f46e5',
-                        accent: '#7c3aed',
-                        dark: '#f7f4ef',
-                        surface: '#f0ebe3',
-                        card: '#fffcf7',
-                        border: '#e5ddd0',
-                    }
+                        primary: '#3b82f6',
+                        accent: '#06b6d4',
+                        dark: '#070d1a',
+                        surface: '#0b1424',
+                        card: '#101b30',
+                        border: '#1e2d4a',
+                        slate: {
+                            50: '#0f1a30', 100: '#14213b', 200: '#1e2d4a', 300: '#3a4d70', 400: '#6b7fa3',
+                            500: '#8b9bbb', 600: '#a6b4cd', 700: '#c2cde0', 800: '#dbe3f0', 900: '#eef2f8', 950: '#f8fafc',
+                        },
+                        gray: {
+                            50: '#0f1a30', 100: '#14213b', 200: '#1e2d4a', 300: '#3a4d70', 400: '#6b7fa3',
+                            500: '#8b9bbb', 600: '#a6b4cd', 700: '#c2cde0', 800: '#dbe3f0', 900: '#eef2f8', 950: '#f8fafc',
+                        },
+                        indigo: {
+                            50: '#0f1f3d', 100: '#15294f', 200: '#1f3a6b', 300: '#2f5592', 400: '#60a5fa',
+                            500: '#4f93f8', 600: '#60a5fa', 700: '#93c5fd', 800: '#bfdbfe', 900: '#dbeafe', 950: '#eff6ff',
+                        },
+                        purple: {
+                            50: '#121c3f', 100: '#18244f', 200: '#26366e', 300: '#3a4e96', 400: '#818cf8',
+                            500: '#6d7ff5', 600: '#93a5fb', 700: '#b4c3fd', 800: '#d4dcfe', 900: '#e8edff', 950: '#f3f6ff',
+                        },
+                        violet: {
+                            50: '#121c3f', 100: '#18244f', 200: '#26366e', 300: '#3a4e96', 400: '#818cf8',
+                            500: '#6d7ff5', 600: '#93a5fb', 700: '#b4c3fd', 800: '#d4dcfe', 900: '#e8edff', 950: '#f3f6ff',
+                        },
+                        pink: {
+                            50: '#0a2530', 100: '#0e3040', 200: '#134a5e', 300: '#1a6680', 400: '#22d3ee',
+                            500: '#06b6d4', 600: '#22d3ee', 700: '#67e8f9', 800: '#a5f3fc', 900: '#cffafe', 950: '#ecfeff',
+                        },
+                        red: {
+                            50: '#2a1220', 100: '#3a1726', 200: '#5c1f2e', 300: '#80293b', 400: '#f87171',
+                            500: '#ef4444', 600: '#e5484d', 700: '#fca5a5', 800: '#fecaca', 900: '#fee2e2', 950: '#fff1f1',
+                        },
+                        rose: {
+                            50: '#2a1222', 100: '#3b1730', 200: '#5e1f3a', 300: '#82294d', 400: '#fb7185',
+                            500: '#f43f5e', 600: '#fb7185', 700: '#fda4af', 800: '#fecdd3', 900: '#ffe4e6', 950: '#fff1f2',
+                        },
+                        orange: {
+                            50: '#2a1a10', 100: '#3a2414', 200: '#5c3518', 300: '#7f4a1f', 400: '#fb923c',
+                            500: '#f97316', 600: '#fb923c', 700: '#fdba74', 800: '#fed7aa', 900: '#ffedd5', 950: '#fff7ed',
+                        },
+                        amber: {
+                            50: '#2a2110', 100: '#3a2d14', 200: '#5c4518', 300: '#7c5c1c', 400: '#fbbf24',
+                            500: '#f59e0b', 600: '#fbbf24', 700: '#fcd34d', 800: '#fde68a', 900: '#fef3c7', 950: '#fffbeb',
+                        },
+                        emerald: {
+                            50: '#0b2a24', 100: '#0f3a30', 200: '#155c45', 300: '#1d7a5a', 400: '#34d399',
+                            500: '#10b981', 600: '#059669', 700: '#6ee7b7', 800: '#a7f3d0', 900: '#d1fae5', 950: '#ecfdf5',
+                        },
+                    },
                 }
             }
         }
     </script>
+    <!-- three.js for the login page's 3D compass (public/js/compass_bg.js) -->
+    <script type="importmap">
+        { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js" } }
+    </script>
 </head>
 
-<body class="bg-transparent text-slate-800 h-screen overflow-hidden font-sans flex flex-col">
+<body class="theme-compass bg-transparent text-slate-800 h-screen overflow-hidden font-sans flex flex-col">
 
     <!-- ================================================================ -->
     <!-- ONBOARDING OVERLAY -->
@@ -40,28 +100,25 @@
     </div>
 
     <div id="onboardingOverlay" class="fixed inset-0 z-50 overflow-y-auto bg-transparent flex">
-        <!-- Animated background blobs -->
-        <div class="fixed inset-0 overflow-hidden pointer-events-none">
-            <div class="blob blob-1"></div>
-            <div class="blob blob-2"></div>
-            <div class="blob blob-3"></div>
+        <!-- 3D compass background (public/js/compass_bg.js); the gradient behind it is the no-WebGL fallback -->
+        <div class="login-backdrop fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+            <canvas id="compassBg" class="absolute inset-0 w-full h-full"></canvas>
+            <div class="login-vignette absolute inset-0"></div>
         </div>
 
-        <div class="relative z-10 w-full max-w-[400px] m-auto px-6 py-12">
+        <div id="loginPanel" class="relative z-10 w-full max-w-[400px] m-auto px-6 py-12">
             <!-- Logo -->
             <div class="text-center mb-6">
                 <div
                     class="w-16 h-16 rounded-[20px] bg-gradient-to-br from-primary to-accent flex items-center justify-center mx-auto mb-3 shadow-2xl shadow-primary/40 logo-pulse">
-                    <i class="fa-solid fa-brain text-2xl text-white"></i>
+                    <i class="fa-solid fa-compass text-3xl text-white"></i>
                 </div>
-                <h1
-                    class="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
-                    GraphMASAL</h1>
-                <p class="text-slate-600 mt-2 text-sm">Your AI-powered Tutor — powered by Knowledge Graphs</p>
+                <h1 class="brand-wordmark text-4xl font-extrabold">COMPASS</h1>
+                <p class="text-slate-600 mt-2 text-sm">Your AI tutor, navigating knowledge graphs</p>
             </div>
 
             <!-- Onboarding Form -->
-            <div class="glass-card p-6">
+            <div class="glass-card login-card p-6">
                 <!-- Portal Tabs -->
                 <div class="flex border-b border-border mb-6">
                     <button id="tabStudent" type="button" class="flex-1 pb-3 text-center border-b-2 border-primary text-sm font-semibold text-primary transition-all">
@@ -104,7 +161,7 @@
                                 <span class="text-[9px] font-normal text-slate-400 text-center leading-tight">More examples &amp; analogies</span>
                             </button>
                             <button type="button" data-pace="normal"
-                                class="pace-btn flex flex-col items-center gap-1 py-3 px-2 rounded-xl border-2 border-primary bg-primary/5 text-primary text-xs font-semibold" style="box-shadow:0 0 0 2px rgba(99,102,241,0.15)">
+                                class="pace-btn flex flex-col items-center gap-1 py-3 px-2 rounded-xl border-2 border-primary bg-primary/5 text-primary text-xs font-semibold" style="box-shadow:0 0 0 2px rgba(59,130,246,0.2)">
                                 <span class="text-lg">📖</span>
                                 <span>Normal</span>
                                 <span class="text-[9px] font-normal text-indigo-400 text-center leading-tight">Balanced explanations</span>
@@ -165,28 +222,28 @@
             <div class="flex items-center gap-3">
                 <div
                     class="w-6 h-6 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                    <i class="fa-solid fa-brain text-white text-xs"></i>
+                    <i class="fa-solid fa-compass text-white text-sm"></i>
                 </div>
-                <span class="text-sm font-semibold text-slate-800">GraphMASAL</span>
+                <span class="brand-wordmark text-sm font-extrabold">COMPASS</span>
                 <span class="text-xs text-gray-500">|</span>
                 <span class="text-xs text-slate-600">Studying: <span id="headerTopic"
                         class="text-indigo-600 font-semibold"></span></span>
                 <!-- The chat's course (student_courses.js): its materials feed this chat's tutor -->
                 <label id="chatCourseWrap" class="hidden items-center gap-1 text-[10px] uppercase tracking-wider font-semibold text-slate-500 ml-2" title="Tag this chat with a course: the tutor uses that course's materials">
                     <i class="fa-solid fa-book text-indigo-500"></i>
-                    <select id="chatCourseSelect" class="bg-white border border-border rounded-md px-1.5 py-1 text-[11px] normal-case tracking-normal font-semibold text-slate-700 focus:outline-none focus:border-primary max-w-[180px]">
+                    <select id="chatCourseSelect" class="bg-card border border-border rounded-md px-1.5 py-1 text-[11px] normal-case tracking-normal font-semibold text-slate-700 focus:outline-none focus:border-primary max-w-[180px]">
                         <option value="">No course</option>
                     </select>
                 </label>
                 
                 <!-- Quick Up Next Dropdown -->
                 <div class="relative group ml-2">
-                    <button class="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold bg-white border border-border px-2 py-1 rounded-md text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition-all shadow-sm">
+                    <button class="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold bg-card border border-border px-2 py-1 rounded-md text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition-all shadow-sm">
                         <i class="fa-solid fa-list-ul"></i> Up Next
                         <i class="fa-solid fa-chevron-down text-[8px] opacity-70"></i>
                     </button>
                     <!-- Dropdown Content -->
-                    <div class="absolute left-0 top-full mt-2 w-72 bg-white border border-border rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 transform origin-top-left scale-95 group-hover:scale-100">
+                    <div class="absolute left-0 top-full mt-2 w-72 bg-card border border-border rounded-xl shadow-xl shadow-black/50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 transform origin-top-left scale-95 group-hover:scale-100">
                         <div class="px-3 py-2 border-b border-border bg-slate-50 rounded-t-xl">
                             <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Optimal Learning Path</span>
                         </div>
@@ -306,7 +363,7 @@
                             <i class="fa-solid fa-arrow-up text-sm"></i>
                         </button>
                         <button type="button" id="stopBtn" title="Stop generating"
-                            class="hidden absolute right-2 bottom-2 w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white rounded-xl flex items-center justify-center transition-all shadow-lg">
+                            class="hidden absolute right-2 bottom-2 w-10 h-10 bg-rose-500 hover:bg-rose-400 text-white rounded-xl flex items-center justify-center transition-all shadow-lg">
                             <i class="fa-solid fa-stop text-sm"></i>
                         </button>
                     </form>
@@ -405,7 +462,7 @@
                 <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0">
                     <i class="fa-solid fa-chalkboard-user text-white text-xs"></i>
                 </div>
-                <button type="button" id="tcHomeBtn" class="text-sm font-semibold text-slate-800 hover:text-indigo-600 flex-shrink-0">GraphMASAL | Teacher Console</button>
+                <button type="button" id="tcHomeBtn" class="text-sm font-semibold text-slate-800 hover:text-indigo-600 flex-shrink-0">COMPASS <span class="text-slate-500 font-medium">| Teacher Console</span></button>
                 <span id="tcCrumb" class="text-xs text-slate-500 truncate"></span>
             </div>
             <div class="flex items-center gap-4">
@@ -452,7 +509,7 @@
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
-            <div class="flex-1 overflow-auto p-4 bg-white rounded-b-2xl" id="mermaidContainer">
+            <div class="flex-1 overflow-auto p-4 bg-dark rounded-b-2xl" id="mermaidContainer">
                 <div class="w-full h-full flex items-center justify-center text-gray-400">
                     <i class="fa-solid fa-circle-notch fa-spin text-4xl text-indigo-500"></i>
                 </div>
@@ -514,9 +571,10 @@
     <script src="/static/js/safe_html.js?v=1"></script>
     <script src="/static/js/chat_turn.js?v=1"></script>
     <script src="/static/js/app_state.js?v=3"></script>
-    <script src="/static/js/app.js?v=15"></script>
-    <script src="/static/js/teacher_console.js?v=1"></script>
-    <script src="/static/js/student_courses.js?v=1"></script>
+    <script src="/static/js/app.js?v=16"></script>
+    <script src="/static/js/teacher_console.js?v=2"></script>
+    <script src="/static/js/student_courses.js?v=2"></script>
+    <script type="module" src="/static/js/compass_bg.js?v=1"></script>
 </body>
 
 </html>

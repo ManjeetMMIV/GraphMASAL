@@ -33,7 +33,7 @@ function renderMyCourses() {
     }
     myCourseList.innerHTML = state.myCourses.map(c => `
         <button type="button" data-course-id="${sEsc(c.course_id)}"
-            class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs hover:bg-white border border-transparent hover:border-indigo-200 transition-all">
+            class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs hover:bg-card border border-transparent hover:border-indigo-200 transition-all">
             <i class="fa-solid fa-book text-indigo-500 text-[11px] flex-shrink-0"></i>
             <span class="truncate font-semibold text-slate-700 flex-1">${sEsc(c.name)}</span>
             <span class="text-[10px] text-slate-400 flex-shrink-0 truncate max-w-[70px]">${sEsc(c.teacher_id)}</span>
@@ -125,7 +125,7 @@ async function openStudentCourse(courseId) {
                     <button type="button" data-use class="text-[11px] font-semibold text-indigo-600 hover:underline">Use in this chat</button>
                 </div>
                 ${materials.length ? materials.map(m => `
-                    <div class="flex items-center gap-3 border border-border rounded-xl px-3 py-2.5 bg-white/60">
+                    <div class="flex items-center gap-3 border border-border rounded-xl px-3 py-2.5 bg-card/60">
                         <i class="fa-solid ${fileIcon(m.file_name)} text-lg w-5 text-center"></i>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-semibold text-slate-800 truncate">${sEsc(m.title || m.file_name)}</div>

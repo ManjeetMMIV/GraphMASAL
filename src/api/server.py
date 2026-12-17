@@ -15,7 +15,7 @@ from src.retrieval.tutor_retrieval import validate_gate_config  # noqa: E402
 validate_gate_config()
 
 # Initialize FastAPI
-app = FastAPI(title="GraphMASAL API", version="1.0.0")
+app = FastAPI(title="COMPASS API", version="1.0.0")
 
 # Setup CORS
 app.add_middleware(

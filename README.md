@@ -1,4 +1,4 @@
-# KgMASAL: Knowledge-graph-Augmented Multi-Agent System for Adaptive Learning
+# COMPASS: Knowledge-graph-Augmented Multi-Agent System for Adaptive Learning
 
 [![Live Demo](https://img.shields.io/badge/Demo-Live%20on%20Render-brightgreen)](https://graphmasal-3.onrender.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
@@ -7,7 +7,7 @@
 [![MongoDB](https://img.shields.io/badge/Persistence-MongoDB%20Atlas-47A248.svg)](https://www.mongodb.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**KgMASAL** is a stateful, graph-grounded multi-agent Intelligent Tutoring System (ITS) designed for explainable, closed-loop adaptive education. By coupling dynamic property graphs with multi-agent LangGraph orchestration, KgMASAL bridges conversational flexibility with rigorous pedagogical structure, verifiable domain reasoning, and persistent cognitive modeling.
+**COMPASS** (research name and paper: **KgMASAL**) is a stateful, graph-grounded multi-agent Intelligent Tutoring System (ITS) designed for explainable, closed-loop adaptive education. By coupling dynamic property graphs with multi-agent LangGraph orchestration, KgMASAL bridges conversational flexibility with rigorous pedagogical structure, verifiable domain reasoning, and persistent cognitive modeling.
 
 Evaluated extensively across **5 university-level STEM curricula**:
 1. 🧠 **Deep Learning Foundations** (Supervised Learning, Loss Formulations, Backprop, Vectorization, Regularization)

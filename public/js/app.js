@@ -1,5 +1,5 @@
 /* ============================================================
-   GraphMASAL — App JS
+   COMPASS — App JS
    ============================================================ */
 
 // ------------------------------------------------------------------ //
@@ -77,7 +77,17 @@ const roadmapMeta       = document.getElementById('roadmapMeta');
 // ------------------------------------------------------------------ //
 // Init
 // ------------------------------------------------------------------ //
-mermaid.initialize({ startOnLoad: false, theme: 'base' });
+mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    themeVariables: {  // COMPASS dark navy
+        darkMode: true, background: '#070d1a', fontFamily: 'Inter, sans-serif',
+        primaryColor: '#132a52', primaryTextColor: '#dbe3f0', primaryBorderColor: '#3b82f6',
+        secondaryColor: '#0e3040', tertiaryColor: '#101b30', lineColor: '#60a5fa',
+        textColor: '#dbe3f0', mainBkg: '#132a52', nodeBorder: '#3b82f6', clusterBkg: '#101b30',
+        edgeLabelBackground: '#0b1424',
+    },
+});
 
 // ------------------------------------------------------------------ //
 // Utilities
@@ -160,7 +170,7 @@ function showToast(message, kind = 'info', { timeout = 4500 } = {}) {
     }
     const style = TOAST_STYLES[kind] || TOAST_STYLES.info;
     const toast = document.createElement('div');
-    toast.className = `toast pointer-events-auto max-w-sm bg-white border ${style.cls} shadow-xl rounded-xl px-4 py-3 text-sm flex items-start gap-2`;
+    toast.className = `toast pointer-events-auto max-w-sm bg-card border ${style.cls} shadow-xl rounded-xl px-4 py-3 text-sm flex items-start gap-2`;
     const icon = document.createElement('i');
     icon.className = `fa-solid ${style.icon} mt-0.5`;
     const text = document.createElement('div');
@@ -180,9 +190,9 @@ function showToast(message, kind = 'info', { timeout = 4500 } = {}) {
 function openDialog({ title, message = '', confirmLabel = 'OK', cancelLabel = 'Cancel', danger = false, input = null }) {
     return new Promise((resolve) => {
         const overlay = document.createElement('div');
-        overlay.className = 'fixed inset-0 z-[90] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4';
+        overlay.className = 'fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4';
         const box = document.createElement('div');
-        box.className = 'bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4';
+        box.className = 'bg-card border border-border rounded-2xl shadow-2xl shadow-black/50 w-full max-w-md p-6 space-y-4';
         box.setAttribute('role', 'dialog');
         box.setAttribute('aria-modal', 'true');
         const h = document.createElement('h3');
@@ -259,7 +269,7 @@ document.querySelectorAll('.pace-btn').forEach(btn => {
             btn.querySelector('span:nth-child(3)').className = 'text-[9px] font-normal text-amber-500 text-center leading-tight';
         } else if (pace === 'normal') {
             btn.classList.add('border-2', 'border-primary', 'bg-primary/5', 'text-primary');
-            btn.style.boxShadow = '0 0 0 2px rgba(99,102,241,0.15)';
+            btn.style.boxShadow = '0 0 0 2px rgba(59,130,246,0.2)';
             btn.querySelector('span:nth-child(3)').className = 'text-[9px] font-normal text-indigo-400 text-center leading-tight';
         } else if (pace === 'fast') {
             btn.classList.add('border-emerald-400', 'bg-emerald-50', 'text-emerald-700');
@@ -343,40 +353,40 @@ onboardingForm.addEventListener('submit', async (e) => {
 function showSourceSinkModal(concepts) {
     const listHtml = concepts.length > 0
         ? concepts.map(c => `
-        <div style="background:#fffcf7; border:1px solid #e5ddd0; border-radius:12px; padding:12px; margin-bottom:8px; display:flex; gap:12px; align-items:start;">
+        <div style="background:#101b30; border:1px solid #1e2d4a; border-radius:12px; padding:12px; margin-bottom:8px; display:flex; gap:12px; align-items:start;">
             <div style="flex:1">
-                <div style="font-weight:600; font-size:0.95rem; color:#334155; margin-bottom:4px;">${c.name}</div>
-                <div style="font-size:0.75rem; color:#64748b; line-height:1.4;">${escapeHtml(c.desc || '')}</div>
+                <div style="font-weight:600; font-size:0.95rem; color:#cbd5e1; margin-bottom:4px;">${c.name}</div>
+                <div style="font-size:0.75rem; color:#8b9bbb; line-height:1.4;">${escapeHtml(c.desc || '')}</div>
             </div>
             <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
                 <label style="font-size:0.7rem; color:#10b981; display:flex; align-items:center; gap:4px; cursor:pointer;">
                     <input type="checkbox" name="source" value="${c.id}" class="accent-emerald-500"> I know this
                 </label>
-                <label style="font-size:0.7rem; color:#6366f1; display:flex; align-items:center; gap:4px; cursor:pointer;">
+                <label style="font-size:0.7rem; color:#3b82f6; display:flex; align-items:center; gap:4px; cursor:pointer;">
                     <input type="checkbox" name="sink" value="${c.id}" class="accent-indigo-500"> I want to learn this
                 </label>
             </div>
         </div>
     `).join('')
-        : `<div style="text-align:center; padding:48px 16px; color:#64748b;">
-            <i class="fa-solid fa-file-arrow-up" style="font-size:2.5rem; margin-bottom:16px; display:block; color:#475569;"></i>
-            <div style="font-size:1rem; font-weight:600; color:#94a3b8; margin-bottom:8px;">No concepts extracted yet</div>
+        : `<div style="text-align:center; padding:48px 16px; color:#8b9bbb;">
+            <i class="fa-solid fa-file-arrow-up" style="font-size:2.5rem; margin-bottom:16px; display:block; color:#a6b4cd;"></i>
+            <div style="font-size:1rem; font-weight:600; color:#7c8db0; margin-bottom:8px;">No concepts extracted yet</div>
             <div style="font-size:0.85rem; line-height:1.6;">Upload a PDF from the Knowledge Base panel on the right,<br>then click the 🧠 brain button to extract concepts,<br>and come back here to choose your learning path.</div>
         </div>`;
 
     const modal = document.createElement('div');
     modal.id = 'planSelectModal';
     modal.style.cssText = `
-        position:fixed; inset:0; background:rgba(51,65,85,0.45); z-index:9999;
+        position:fixed; inset:0; background:rgba(2,6,16,0.72); z-index:9999;
         display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px);`;
 
     modal.innerHTML = `
-        <div style="background:#fffcf7; border:1px solid #e5ddd0; border-radius:24px; width:90%; max-width:800px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px -12px rgba(79,70,229,0.12);">
-            <div style="padding:24px 32px; border-bottom:1px solid #e5ddd0; background:#f7f4ef;">
-                <h2 style="margin:0 0 8px; font-size:1.5rem; color:#1e293b; display:flex; align-items:center; gap:12px;">
+        <div style="background:#101b30; border:1px solid #1e2d4a; border-radius:24px; width:90%; max-width:800px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px -12px rgba(37,99,235,0.12);">
+            <div style="padding:24px 32px; border-bottom:1px solid #1e2d4a; background:#0b1424;">
+                <h2 style="margin:0 0 8px; font-size:1.5rem; color:#e2e8f0; display:flex; align-items:center; gap:12px;">
                     <i class="fa-solid fa-route text-indigo-600"></i> Customize Your Path
                 </h2>
-                <p style="margin:0; font-size:0.9rem; color:#64748b;">
+                <p style="margin:0; font-size:0.9rem; color:#8b9bbb;">
                     Select what you already know (sources) and what you want to achieve (targets). We'll compute the optimal route.
                 </p>
             </div>
@@ -385,11 +395,11 @@ function showSourceSinkModal(concepts) {
                 ${listHtml}
             </div>
 
-            <div style="padding:24px 32px; border-top:1px solid #e5ddd0; background:#f7f4ef; display:flex; justify-content:space-between; align-items:center;">
-                <button id="skipBtn" style="background:transparent; color:#64748b; border:1px solid #e5ddd0; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:500; transition:all 0.2s;">
+            <div style="padding:24px 32px; border-top:1px solid #1e2d4a; background:#0b1424; display:flex; justify-content:space-between; align-items:center;">
+                <button id="skipBtn" style="background:transparent; color:#8b9bbb; border:1px solid #1e2d4a; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:500; transition:all 0.2s;">
                     Skip (Default Path)
                 </button>
-                <button id="computeBtn" style="background:#6366f1; color:white; border:none; padding:10px 24px; border-radius:10px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px 0 rgba(99,102,241,0.39); transition:all 0.2s;">
+                <button id="computeBtn" style="background:#3b82f6; color:white; border:none; padding:10px 24px; border-radius:10px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px 0 rgba(59,130,246,0.39); transition:all 0.2s;">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> Compute Optimal Path
                 </button>
             </div>
@@ -596,7 +606,7 @@ async function signOut({ message = '', revoke = true } = {}) {
         clearChat();
         sessionList.innerHTML = '';
         history.replaceState(null, '', location.pathname + location.search);
-        document.title = 'GraphMASAL';
+        document.title = 'COMPASS';
         showLogin(message);
     } finally {
         _signingOut = false;
@@ -608,7 +618,7 @@ async function signOut({ message = '', revoke = true } = {}) {
 // ------------------------------------------------------------------ //
 function setHeaderTitle(title) {
     headerTopic.textContent = title;
-    document.title = `${title} · GraphMASAL`;
+    document.title = `${title} · COMPASS`;
 }
 
 function navigateTo(sessionId, { replace = false } = {}) {
@@ -1699,15 +1709,15 @@ function showRoadmap() {
     roadmapMeta.textContent = 'Fetching knowledge graph…';
     mermaidContainer.innerHTML = `
         <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
-            <i class="fa-solid fa-circle-notch fa-spin" style="font-size:2.5rem;color:#6366f1;"></i>
-            <div style="color:#94a3b8;font-size:0.9rem;">Building your knowledge graph…</div>
+            <i class="fa-solid fa-circle-notch fa-spin" style="font-size:2.5rem;color:#3b82f6;"></i>
+            <div style="color:#7c8db0;font-size:0.9rem;">Building your knowledge graph…</div>
         </div>`;
     roadmapModal.classList.remove('opacity-0', 'pointer-events-none');
     roadmapModal.firstElementChild.classList.remove('scale-95');
 
     if (!state.studentId || !state.sessionId) {
         roadmapMeta.textContent = 'No active session.';
-        mermaidContainer.innerHTML = `<div style="text-align:center;padding:80px 20px;color:#64748b;">Please start a learning session first.</div>`;
+        mermaidContainer.innerHTML = `<div style="text-align:center;padding:80px 20px;color:#8b9bbb;">Please start a learning session first.</div>`;
         return;
     }
 
@@ -1723,8 +1733,8 @@ function showRoadmap() {
             if (allNodes.length === 0) {
                 roadmapMeta.textContent = 'No concepts extracted yet.';
                 mermaidContainer.innerHTML = `
-                    <div style="text-align:center;padding:80px 20px;color:#64748b;">
-                        <i class="fa-solid fa-diagram-project" style="font-size:2.5rem;margin-bottom:16px;display:block;color:#334155;"></i>
+                    <div style="text-align:center;padding:80px 20px;color:#8b9bbb;">
+                        <i class="fa-solid fa-diagram-project" style="font-size:2.5rem;margin-bottom:16px;display:block;color:#cbd5e1;"></i>
                         No knowledge graph available yet.<br>Upload a PDF and extract concepts first.
                     </div>`;
                 return;
@@ -1740,10 +1750,10 @@ function showRoadmap() {
             // UPCOMING  (in plan, after current): Indigo — queued 🔵
             // OFF-PLAN  (not in active plan): Light gray ⚪
             const stateColors = {
-                mastered:  { bg: '#d1fae5', border: '#10b981', font: '#065f46', shadow: '#10b98144' },
-                current:   { bg: '#fef3c7', border: '#f59e0b', font: '#92400e', shadow: '#f59e0b55' },
-                upcoming:  { bg: '#ede9fe', border: '#6366f1', font: '#3730a3', shadow: '#6366f144' },
-                offplan:   { bg: '#f8fafc', border: '#cbd5e1', font: '#64748b', shadow: null },
+                mastered:  { bg: '#063b2e', border: '#10b981', font: '#a7f3d0', shadow: '#10b98144' },
+                current:   { bg: '#3a2a0c', border: '#f59e0b', font: '#fde68a', shadow: '#f59e0b55' },
+                upcoming:  { bg: '#132a52', border: '#3b82f6', font: '#bfdbfe', shadow: '#3b82f644' },
+                offplan:   { bg: '#111c33', border: '#3a4d70', font: '#8b9bbb', shadow: null },
             };
 
             function getNodeState(n) {
@@ -1793,14 +1803,14 @@ function showRoadmap() {
                     from: e.source,
                     to: e.target,
                     color: {
-                        color: bothActive ? '#6366f1' : '#e2e8f0',
-                        highlight: '#6366f1',
+                        color: bothActive ? '#3b82f6' : '#1e2d4a',
+                        highlight: '#3b82f6',
                         opacity: bothActive ? 1 : 0.5,
                     },
                     width: bothActive ? 2.5 : 1,
                     arrows: { to: { enabled: true, scaleFactor: bothActive ? 0.8 : 0.5 } },
                     smooth: { type: 'cubicBezier', forceDirection: 'vertical', roundness: 0.4 },
-                    shadow: bothActive ? { enabled: true, color: '#6366f133', size: 6 } : false,
+                    shadow: bothActive ? { enabled: true, color: '#3b82f633', size: 6 } : false,
                 };
             });
 
@@ -1814,7 +1824,7 @@ function showRoadmap() {
                             id: `path_${i}`,
                             from: id,
                             to: activePlan[i + 1],
-                            color: { color: '#a5b4fc', highlight: '#6366f1', opacity: 0.8 },
+                            color: { color: '#60a5fa', highlight: '#3b82f6', opacity: 0.8 },
                             width: 2,
                             dashes: [8, 4],
                             arrows: { to: { enabled: true, scaleFactor: 0.8 } },
@@ -1829,35 +1839,35 @@ function showRoadmap() {
             const upcomingCount = justification?.upcoming_count ?? 0;
             const reason = justification?.reason ?? '';
             const justificationBanner = activePlan.length > 0 ? `
-                <div style="padding:10px 16px;background:#fafafa;border-bottom:1px solid #e2e8f0;font-size:12.5px;color:#475569;display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
-                    <span style="font-weight:600;color:#1e293b;">📋 Path Justification:</span>
+                <div style="padding:10px 16px;background:#0b1424;border-bottom:1px solid #1e2d4a;font-size:12.5px;color:#a6b4cd;display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+                    <span style="font-weight:600;color:#e2e8f0;">📋 Path Justification:</span>
                     <span>${reason}</span>
                     <span style="margin-left:auto;display:flex;gap:12px;">
                         <span style="color:#10b981;font-weight:600;">✅ ${masteredCount} mastered</span>
                         <span style="color:#f59e0b;font-weight:600;">🎯 1 current</span>
-                        <span style="color:#6366f1;font-weight:600;">🔵 ${upcomingCount} upcoming</span>
+                        <span style="color:#3b82f6;font-weight:600;">🔵 ${upcomingCount} upcoming</span>
                     </span>
                 </div>` : '';
 
             roadmapMeta.textContent = `${activePlan.length > 0 ? `Learning Path: ${activePlan.length} steps · ` : ''}${allNodes.length} concepts · ${allEdges.length} prerequisites`;
             mermaidContainer.innerHTML = `
                 ${justificationBanner}
-                <div style="display:flex;gap:16px;padding:8px 16px;background:#ffffff;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;align-items:center;">
-                    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;">
-                        <div style="width:14px;height:14px;border-radius:3px;background:#d1fae5;border:2px solid #10b981;"></div> Mastered
+                <div style="display:flex;gap:16px;padding:8px 16px;background:#0b1424;border-bottom:1px solid #1e2d4a;flex-wrap:wrap;align-items:center;">
+                    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#a6b4cd;">
+                        <div style="width:14px;height:14px;border-radius:3px;background:#063b2e;border:2px solid #10b981;"></div> Mastered
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;">
-                        <div style="width:14px;height:14px;border-radius:3px;background:#fef3c7;border:2px solid #f59e0b;"></div> Currently Learning
+                    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#a6b4cd;">
+                        <div style="width:14px;height:14px;border-radius:3px;background:#3a2a0c;border:2px solid #f59e0b;"></div> Currently Learning
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;">
-                        <div style="width:14px;height:14px;border-radius:3px;background:#ede9fe;border:2px solid #6366f1;"></div> Upcoming
+                    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#a6b4cd;">
+                        <div style="width:14px;height:14px;border-radius:3px;background:#132a52;border:2px solid #3b82f6;"></div> Upcoming
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;">
-                        <div style="width:14px;height:14px;border-radius:3px;background:#f8fafc;border:1px solid #cbd5e1;"></div> Related Knowledge
+                    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#a6b4cd;">
+                        <div style="width:14px;height:14px;border-radius:3px;background:#111c33;border:1px solid #3a4d70;"></div> Related Knowledge
                     </div>
-                    <div style="margin-left:auto;font-size:11px;color:#94a3b8;">Drag · Scroll to zoom · Hover for details</div>
+                    <div style="margin-left:auto;font-size:11px;color:#7c8db0;">Drag · Scroll to zoom · Hover for details</div>
                 </div>
-                <div id="visGraphContainer" style="width:100%;height:calc(100% - ${activePlan.length > 0 ? 88 : 44}px);background-color:#f8fafc;"></div>
+                <div id="visGraphContainer" style="width:100%;height:calc(100% - ${activePlan.length > 0 ? 88 : 44}px);background-color:#070d1a;"></div>
             `;
 
             // Render vis.js graph
@@ -1945,10 +1955,10 @@ async function refreshGraphAfterTurn() {
         if (_visNodesDataSet && freshNodes.length > 0) {
             const activeSet = new Set(activePlan);
             const stateColors = {
-                mastered: { bg: '#d1fae5', border: '#10b981', font: '#065f46' },
-                current:  { bg: '#fef3c7', border: '#f59e0b', font: '#92400e' },
-                upcoming: { bg: '#ede9fe', border: '#6366f1', font: '#3730a3' },
-                offplan:  { bg: '#f8fafc', border: '#cbd5e1', font: '#64748b' },
+                mastered: { bg: '#063b2e', border: '#10b981', font: '#a7f3d0' },
+                current:  { bg: '#3a2a0c', border: '#f59e0b', font: '#4a3510' },
+                upcoming: { bg: '#132a52', border: '#3b82f6', font: '#bfdbfe' },
+                offplan:  { bg: '#111c33', border: '#3a4d70', font: '#8b9bbb' },
             };
             const updates = freshNodes.map(n => {
                 let nodeState;
@@ -1980,7 +1990,7 @@ async function refreshGraphAfterTurn() {
                 if (reasonSpan) reasonSpan.textContent = justification.reason;
                 const masteredSpan = banner.querySelector('span[style*="#10b981"]');
                 if (masteredSpan) masteredSpan.textContent = `✅ ${justification.mastered_count ?? 0} mastered`;
-                const upcomingSpan = banner.querySelector('span[style*="#6366f1"]');
+                const upcomingSpan = banner.querySelector('span[style*="#3b82f6"]');
                 if (upcomingSpan) upcomingSpan.textContent = `🔵 ${justification.upcoming_count ?? 0} upcoming`;
             }
         }
@@ -2051,7 +2061,7 @@ let _allVideoTopics = [];  // cache for filter/search
 const STATUS_CONFIG = {
     mastered:  { label: '✅ Mastered',           badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: '#10b981' },
     current:   { label: '🎯 Currently Learning', badge: 'bg-amber-50  text-amber-700  border-amber-200',  bar: '#f59e0b' },
-    upcoming:  { label: '🔵 Upcoming',           badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', bar: '#4f46e5' },
+    upcoming:  { label: '🔵 Upcoming',           badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', bar: '#3b82f6' },
 };
 
 function renderVideoTopics(topics) {
@@ -2077,7 +2087,7 @@ function renderVideoTopics(topics) {
         return `
         <div class="video-topic-card mb-4 bg-surface/60 border border-border rounded-xl overflow-hidden" data-status="${t.status}" data-name="${t.name.toLowerCase()}">
             <!-- Mastery progress bar (top accent) -->
-            <div class="h-1 w-full" style="background:linear-gradient(to right, ${sc.bar} ${t.mastery_pct}%, #1e1e2e ${t.mastery_pct}%);"></div>
+            <div class="h-1 w-full" style="background:linear-gradient(to right, ${sc.bar} ${t.mastery_pct}%, #1e2d4a ${t.mastery_pct}%);"></div>
             
             <div class="p-4">
                 <!-- Topic Header -->
@@ -2212,7 +2222,7 @@ async function generatePresentation(conceptId, conceptName, btnEl) {
         if (res.ok) {
             const container = btnEl.closest('.ppt-container');
             container.innerHTML = `
-                <a href="${escapeAttr(data.ppt_url)}" download="${escapeAttr(conceptName)}.pptx" class="w-full justify-center text-xs bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-lg hover:bg-emerald-700 transition-all font-semibold flex items-center gap-1.5 shadow-sm">
+                <a href="${escapeAttr(data.ppt_url)}" download="${escapeAttr(conceptName)}.pptx" class="w-full justify-center text-xs bg-emerald-600 text-white border border-emerald-500 px-3 py-1.5 rounded-lg hover:bg-emerald-500 transition-all font-semibold flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-download"></i> Download PPT
                 </a>
             `;
@@ -2272,36 +2282,36 @@ function showNotesModal(conceptName, notesMarkdown) {
     modal.id = 'notesModal';
     modal.dataset.conceptName = conceptName;
     modal.style.cssText = `
-        position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999;
+        position:fixed; inset:0; background:rgba(2,6,16,0.72); z-index:9999;
         display:flex; align-items:center; justify-content:center;
         backdrop-filter:blur(8px); padding:16px;`;
 
     modal.innerHTML = `
-        <div style="background:#fffdf7; border:1px solid #e5ddd0; border-radius:20px; width:100%; max-width:680px;
+        <div style="background:#101b30; border:1px solid #1e2d4a; border-radius:20px; width:100%; max-width:680px;
                     max-height:88vh; display:flex; flex-direction:column; overflow:hidden;
                     box-shadow:0 25px 60px -12px rgba(0,0,0,0.25);">
             <!-- Header -->
-            <div style="padding:20px 28px 16px; border-bottom:1px solid #e5ddd0; background:#f7f4ef; flex-shrink:0; display:flex; align-items:center; justify-content:space-between;">
+            <div style="padding:20px 28px 16px; border-bottom:1px solid #1e2d4a; background:#0b1424; flex-shrink:0; display:flex; align-items:center; justify-content:space-between;">
                 <div>
                     <div style="font-size:10px; font-weight:700; color:#f59e0b; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px;">
                         <i class="fa-solid fa-note-sticky"></i> Short Notes
                     </div>
-                    <h2 style="margin:0; font-size:1.25rem; font-weight:700; color:#1e293b;">${escapeHtml(conceptName)}</h2>
+                    <h2 style="margin:0; font-size:1.25rem; font-weight:700; color:#e2e8f0;">${escapeHtml(conceptName)}</h2>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button onclick="downloadNotesPdf()" title="Opens the print dialog: choose 'Save as PDF'" style="background:#fef3c7; border:1px solid #fcd34d; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#92400e; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='#fde68a'" onmouseout="this.style.background='#fef3c7'">
+                    <button onclick="downloadNotesPdf()" title="Opens the print dialog: choose 'Save as PDF'" style="background:#3a2a0c; border:1px solid #7c5c1c; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#fde68a; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='#4a3510'" onmouseout="this.style.background='#3a2a0c'">
                         <i class="fa-solid fa-file-pdf"></i> PDF
                     </button>
-                    <button id="notesCopyBtn" onclick="copyNotes()" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#475569; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
+                    <button id="notesCopyBtn" onclick="copyNotes()" style="background:#14213b; border:1px solid #3a4d70; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#a6b4cd; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='#1e2d4a'" onmouseout="this.style.background='#14213b'">
                         <i class="fa-regular fa-copy"></i> Copy
                     </button>
-                    <button onclick="document.getElementById('notesModal').remove()" style="background:#fee2e2; border:1px solid #fca5a5; border-radius:8px; padding:7px 12px; font-size:13px; color:#dc2626; cursor:pointer; transition:all 0.15s;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'">
+                    <button onclick="document.getElementById('notesModal').remove()" style="background:#3a1726; border:1px solid #80293b; border-radius:8px; padding:7px 12px; font-size:13px; color:#fca5a5; cursor:pointer; transition:all 0.15s;" onmouseover="this.style.background='#4a1d2e'" onmouseout="this.style.background='#3a1726'">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
             </div>
             <!-- Content -->
-            <div id="notesContent" style="padding:24px 28px; overflow-y:auto; flex:1; font-size:0.875rem; line-height:1.7; color:#334155;" class="custom-scrollbar prose prose-sm max-w-none">
+            <div id="notesContent" style="padding:24px 28px; overflow-y:auto; flex:1; font-size:0.875rem; line-height:1.7; color:#cbd5e1;" class="custom-scrollbar prose prose-sm max-w-none">
                 ${renderMarkdown(notesMarkdown)}
             </div>
         </div>
@@ -2359,7 +2369,7 @@ function downloadNotesPdf() {
 </style></head><body>
 <header><small>Short Notes</small><h1>${escapeHtml(modal.dataset.conceptName || 'Notes')}</h1></header>
 <main>${content.innerHTML}</main>
-<footer>Generated by GraphMASAL on ${escapeHtml(new Date().toLocaleDateString())}</footer>
+<footer>Generated by COMPASS on ${escapeHtml(new Date().toLocaleDateString())}</footer>
 </body></html>`);
     doc.close();
 

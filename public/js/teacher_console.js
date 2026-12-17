@@ -113,7 +113,7 @@ function stopPolling() {
 async function enterTeacherApp(teacherId) {
     state.teacherId = teacherId;
     document.getElementById('teacherHeaderId').textContent = teacherId;
-    document.title = 'Teacher console · GraphMASAL';
+    document.title = 'Teacher console · COMPASS';
     showShell(document.getElementById('teacherShell'));
     TC.course = null;
     await loadTeacherCourses();
@@ -287,7 +287,7 @@ function renderCourseFrame() {
                     ${c.description ? `<p class="text-xs text-slate-500 mt-1">${esc(c.description)}</p>` : ''}
                     <div class="flex flex-wrap gap-1 mt-2">${domainChips(c.domains) || '<span class="text-[10px] text-slate-400 italic">No curriculum domains (concepts come from uploaded PDFs only)</span>'}</div>
                 </div>
-                <div class="bg-white/80 border border-indigo-200 rounded-xl px-4 py-3 text-center flex-shrink-0">
+                <div class="bg-card/80 border border-indigo-200 rounded-xl px-4 py-3 text-center flex-shrink-0">
                     <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-500">Join code</div>
                     <div class="flex items-center gap-2 mt-1">
                         <span class="font-mono text-2xl font-bold tracking-[0.2em] text-indigo-700">${esc(c.join_code)}</span>
@@ -497,7 +497,7 @@ async function loadStudentDetail(panel, studentId) {
                     <div class="space-y-2 max-h-96 overflow-y-auto custom-scrollbar">${p.doubts.length ? p.doubts.map(d => `
                         <details class="border border-red-100 bg-red-50/40 rounded-xl p-3">
                             <summary class="text-xs text-slate-700 cursor-pointer">“${esc(d.user_input)}” <span class="text-[9px] text-slate-400 ml-1">${esc(timeAgo(d.timestamp))}</span></summary>
-                            <div class="text-xs text-slate-700 mt-2 chat-bubble max-w-none bg-white border border-border p-2.5 rounded-xl">${renderMarkdown(d.final_response || '')}</div>
+                            <div class="text-xs text-slate-700 mt-2 chat-bubble max-w-none bg-surface border border-border p-2.5 rounded-xl">${renderMarkdown(d.final_response || '')}</div>
                         </details>`).join('') : '<div class="text-xs text-slate-500 italic">No misconceptions recorded in this course.</div>'}</div>
                 </div>
             </div>
