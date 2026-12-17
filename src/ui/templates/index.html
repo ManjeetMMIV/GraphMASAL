@@ -11,7 +11,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23070d1a' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M32 8 L39 32 L32 56 L25 32Z' fill='%2360a5fa'/%3E%3Cpath d='M32 8 L39 32 L25 32Z' fill='%23f87171'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/styles.css?v=compass1">
+    <link rel="stylesheet" href="/static/styles.css?v=compass2">
     <script>
         // COMPASS dark-navy theme. The light Tailwind scales the HTML and JS use (slate, gray,
         // indigo and the status colours) are redefined as dark-theme scales: 50–300 become navy
@@ -106,21 +106,21 @@
             <div class="login-vignette absolute inset-0"></div>
         </div>
 
-        <div id="loginPanel" class="relative z-10 w-full max-w-[400px] m-auto px-6 py-12">
+        <div id="loginPanel" class="relative z-10 w-full max-w-[440px] m-auto px-4 py-8">
             <!-- Logo -->
-            <div class="text-center mb-6">
+            <div class="text-center mb-5">
                 <div
-                    class="w-16 h-16 rounded-[20px] bg-gradient-to-br from-primary to-accent flex items-center justify-center mx-auto mb-3 shadow-2xl shadow-primary/40 logo-pulse">
-                    <i class="fa-solid fa-compass text-3xl text-white"></i>
+                    class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center mx-auto mb-3 shadow-2xl shadow-primary/40 logo-pulse">
+                    <i class="fa-solid fa-compass text-2xl text-white"></i>
                 </div>
-                <h1 class="brand-wordmark text-4xl font-extrabold">COMPASS</h1>
-                <p class="text-slate-600 mt-2 text-sm">Your AI tutor, navigating knowledge graphs</p>
+                <h1 class="brand-wordmark text-3xl font-extrabold">COMPASS</h1>
+                <p class="text-slate-500 mt-1.5 text-sm">Your AI tutor, navigating knowledge graphs</p>
             </div>
 
             <!-- Onboarding Form -->
             <div class="glass-card login-card p-6">
                 <!-- Portal Tabs -->
-                <div class="flex border-b border-border mb-6">
+                <div class="flex border-b border-border mb-5">
                     <button id="tabStudent" type="button" class="flex-1 pb-3 text-center border-b-2 border-primary text-sm font-semibold text-primary transition-all">
                         <i class="fa-solid fa-graduation-cap mr-1.5"></i>Student Portal
                     </button>
@@ -130,53 +130,48 @@
                 </div>
 
                 <!-- Student Login Form -->
-                <form id="onboardingForm" class="space-y-4">
+                <form id="onboardingForm" class="space-y-3.5">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Your
-                            Student ID</label>
-                        <input type="text" id="onboardStudentId" placeholder="e.g. student_123"
-                            class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-slate-800 placeholder-slate-400"
+                        <label for="onboardStudentId" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Student ID</label>
+                        <input type="text" id="onboardStudentId" placeholder="e.g. student_123" autocomplete="username"
+                            class="login-input w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-all text-slate-800 placeholder-slate-400"
                             required>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Password</label>
-                        <input type="password" id="onboardPassword" placeholder="Enter your password"
-                            class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-slate-800 placeholder-slate-400"
+                        <label for="onboardPassword" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
+                        <input type="password" id="onboardPassword" placeholder="Enter your password" autocomplete="current-password"
+                            class="login-input w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-all text-slate-800 placeholder-slate-400"
                             required>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Start a new
-                            chat on <span class="normal-case font-normal tracking-normal text-slate-400">(optional — leave empty to continue where you left off)</span></label>
-                        <input type="text" id="onboardTopic" placeholder="e.g. Virtual Memory, Scheduling, Deadlocks..."
-                            class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-slate-800 placeholder-slate-400"
-                            >
+                        <label for="onboardTopic" class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            <span>New chat topic</span>
+                            <span class="normal-case tracking-normal font-medium text-[10px] text-slate-400 border border-border rounded-full px-2 py-0.5">Optional</span>
+                        </label>
+                        <input type="text" id="onboardTopic" placeholder="Leave empty to continue your last chat"
+                            title="e.g. Virtual Memory, Scheduling, Deadlocks. Leave empty to continue where you left off."
+                            class="login-input w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-all text-slate-800 placeholder-slate-400">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Learning Pace</label>
-                        <div class="grid grid-cols-3 gap-2" id="pacePicker">
-                            <button type="button" data-pace="slow"
-                                class="pace-btn flex flex-col items-center gap-1 py-3 px-2 rounded-xl border border-border bg-surface hover:border-amber-400 hover:bg-amber-50 transition-all text-slate-600 hover:text-amber-700 text-xs font-semibold">
-                                <span class="text-lg">🐢</span>
-                                <span>Slow</span>
-                                <span class="text-[9px] font-normal text-slate-400 text-center leading-tight">More examples &amp; analogies</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Learning pace</span>
+                        <div class="grid grid-cols-3 gap-2" id="pacePicker" role="group" aria-label="Learning pace">
+                            <button type="button" data-pace="slow" aria-pressed="false" class="pace-btn">
+                                <span class="pace-head"><span aria-hidden="true">🐢</span>Slow</span>
+                                <span class="pace-sub">More examples</span>
                             </button>
-                            <button type="button" data-pace="normal"
-                                class="pace-btn flex flex-col items-center gap-1 py-3 px-2 rounded-xl border-2 border-primary bg-primary/5 text-primary text-xs font-semibold" style="box-shadow:0 0 0 2px rgba(59,130,246,0.2)">
-                                <span class="text-lg">📖</span>
-                                <span>Normal</span>
-                                <span class="text-[9px] font-normal text-indigo-400 text-center leading-tight">Balanced explanations</span>
+                            <button type="button" data-pace="normal" aria-pressed="true" class="pace-btn">
+                                <span class="pace-head"><span aria-hidden="true">📖</span>Normal</span>
+                                <span class="pace-sub">Balanced</span>
                             </button>
-                            <button type="button" data-pace="fast"
-                                class="pace-btn flex flex-col items-center gap-1 py-3 px-2 rounded-xl border border-border bg-surface hover:border-emerald-400 hover:bg-emerald-50 transition-all text-slate-600 hover:text-emerald-700 text-xs font-semibold">
-                                <span class="text-lg">⚡</span>
-                                <span>Fast</span>
-                                <span class="text-[9px] font-normal text-slate-400 text-center leading-tight">Dense &amp; direct</span>
+                            <button type="button" data-pace="fast" aria-pressed="false" class="pace-btn">
+                                <span class="pace-head"><span aria-hidden="true">⚡</span>Fast</span>
+                                <span class="pace-sub">Dense &amp; direct</span>
                             </button>
                         </div>
                         <input type="hidden" id="onboardPace" value="normal">
                     </div>
                     <button type="submit" id="startBtn"
-                        class="w-full py-3 bg-gradient-to-r from-primary to-accent text-white font-semibold rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
+                        class="w-full !mt-5 py-3 bg-gradient-to-r from-primary to-accent text-white font-semibold rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-rocket"></i>
                         <span id="startBtnLabel">Sign In &amp; Start Learning</span>
                     </button>
@@ -185,22 +180,21 @@
                 </form>
 
                 <!-- Teacher Login Form (Hidden by default) -->
-                <form id="teacherLoginForm" class="space-y-4 hidden">
+                <form id="teacherLoginForm" class="space-y-3.5 hidden">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Your
-                            Teacher ID</label>
+                        <label for="onboardTeacherId" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Teacher ID</label>
                         <input type="text" id="onboardTeacherId" placeholder="e.g. teacher_123"
-                            class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-slate-800 placeholder-slate-400"
+                            class="login-input w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-all text-slate-800 placeholder-slate-400"
                             required>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">Password</label>
+                        <label for="onboardTeacherPassword" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
                         <input type="password" id="onboardTeacherPassword" placeholder="Enter your password"
-                            class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-slate-800 placeholder-slate-400"
+                            class="login-input w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-all text-slate-800 placeholder-slate-400"
                             required>
                     </div>
                     <button type="submit" id="teacherStartBtn"
-                        class="w-full py-3 bg-gradient-to-r from-primary to-accent text-white font-semibold rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
+                        class="w-full !mt-5 py-3 bg-gradient-to-r from-primary to-accent text-white font-semibold rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i>
                         <span id="teacherStartBtnLabel">Sign In</span>
                     </button>
@@ -571,10 +565,10 @@
     <script src="/static/js/safe_html.js?v=1"></script>
     <script src="/static/js/chat_turn.js?v=1"></script>
     <script src="/static/js/app_state.js?v=3"></script>
-    <script src="/static/js/app.js?v=16"></script>
+    <script src="/static/js/app.js?v=17"></script>
     <script src="/static/js/teacher_console.js?v=2"></script>
     <script src="/static/js/student_courses.js?v=2"></script>
-    <script type="module" src="/static/js/compass_bg.js?v=1"></script>
+    <script type="module" src="/static/js/compass_bg.js?v=3"></script>
 </body>
 
 </html>

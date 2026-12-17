@@ -250,31 +250,11 @@ function openDialog({ title, message = '', confirmLabel = 'OK', cancelLabel = 'C
 const confirmDialog = (opts) => openDialog(opts);
 const promptDialog = (opts) => openDialog({ ...opts, input: { placeholder: opts.placeholder || '', value: opts.value || '' } });
 
-// Pace picker toggle logic
+// Pace picker: the selected button carries aria-pressed="true"; styles.css colours it by pace
 document.querySelectorAll('.pace-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-        const pace = btn.dataset.pace;
-        onboardPace.value = pace;
-        document.querySelectorAll('.pace-btn').forEach(b => {
-            b.className = b.className
-                .replace(/border-2 border-primary bg-primary\/5 text-primary/g, 'border border-border bg-surface text-slate-600')
-                .replace(/border border-amber-400 bg-amber-50 text-amber-700/g, 'border border-border bg-surface text-slate-600')
-                .replace(/border border-emerald-400 bg-emerald-50 text-emerald-700/g, 'border border-border bg-surface text-slate-600');
-            b.style.boxShadow = '';
-            b.querySelector('span:nth-child(3)').className = 'text-[9px] font-normal text-slate-400 text-center leading-tight';
-        });
-        if (pace === 'slow') {
-            btn.classList.replace('border', 'border');
-            btn.classList.add('border-amber-400', 'bg-amber-50', 'text-amber-700');
-            btn.querySelector('span:nth-child(3)').className = 'text-[9px] font-normal text-amber-500 text-center leading-tight';
-        } else if (pace === 'normal') {
-            btn.classList.add('border-2', 'border-primary', 'bg-primary/5', 'text-primary');
-            btn.style.boxShadow = '0 0 0 2px rgba(59,130,246,0.2)';
-            btn.querySelector('span:nth-child(3)').className = 'text-[9px] font-normal text-indigo-400 text-center leading-tight';
-        } else if (pace === 'fast') {
-            btn.classList.add('border-emerald-400', 'bg-emerald-50', 'text-emerald-700');
-            btn.querySelector('span:nth-child(3)').className = 'text-[9px] font-normal text-emerald-500 text-center leading-tight';
-        }
+        onboardPace.value = btn.dataset.pace;
+        document.querySelectorAll('.pace-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
     });
 });
 

@@ -382,14 +382,15 @@ function init() {
 
         // Wide screens: the login card moves left (CSS .login-wide) and the compass fills the
         // free space on the right, fully visible. Otherwise it stays centred behind the card.
-        const wide = w >= 1024 && camera.aspect >= 1.25;
+        // Split layout whenever the compass has room beside the card (>= 480 px free)
+        const panelRight = Math.max(0.06 * w, w / 2 - 640) + 440;    // #loginPanel max-width; margin matches styles.css
+        const wide = w >= 1024 && w - panelRight >= 480;
         document.body.classList.toggle('login-wide', wide);
         const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
         const halfW = halfH * camera.aspect;
         let x = 0;
         let scale = 1;
         if (wide) {
-            const panelRight = Math.max(0.06 * w, w / 2 - 640) + 400;    // matches styles.css
             const centrePx = (panelRight + w) / 2;
             x = (centrePx / w * 2 - 1) * halfW;
             const freeWorld = ((w - panelRight) / w) * 2 * halfW;

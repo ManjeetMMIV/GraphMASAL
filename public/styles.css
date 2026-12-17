@@ -93,6 +93,8 @@ h1.brand-wordmark { filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.35)); }
 }
 .login-backdrop canvas { opacity: 0; transition: opacity 1.2s ease; }
 .login-backdrop canvas.ready { opacity: 1; }
+/* Centred layout (narrow screens): the compass sits behind the card, so keep it a quiet backdrop */
+body:not(.login-wide) .login-backdrop canvas.ready { opacity: 0.45; }
 /* Darkens the centre a little so the form stays readable over the compass */
 .login-vignette {
     background: radial-gradient(ellipse at center, rgba(7, 13, 26, 0.25) 0%, rgba(7, 13, 26, 0.05) 45%, rgba(7, 13, 26, 0.75) 100%);
@@ -103,6 +105,32 @@ h1.brand-wordmark { filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.35)); }
 @media (min-width: 1024px) {
     body.login-wide #loginPanel { margin-left: max(6vw, calc(50vw - 640px)); }
 }
+
+/* Login form fields and the pace picker */
+.login-input:focus { border-color: var(--primary) !important; }
+.pace-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 0.55rem 0.4rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background: rgba(11, 20, 36, 0.75);
+    color: #a6b4cd;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: border-color 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.pace-btn:hover { border-color: var(--border-hi); color: var(--text); }
+.pace-btn .pace-head { display: inline-flex; align-items: center; gap: 0.35rem; }
+.pace-btn .pace-sub { font-size: 10px; font-weight: 400; color: #6b7fa3; text-align: center; line-height: 1.2; }
+.pace-btn[aria-pressed="true"] { color: #93c5fd; border-color: var(--primary); background: rgba(37, 99, 235, 0.14); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
+.pace-btn[aria-pressed="true"] .pace-sub { color: #60a5fa; }
+.pace-btn[data-pace="slow"][aria-pressed="true"] { color: #fcd34d; border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15); }
+.pace-btn[data-pace="slow"][aria-pressed="true"] .pace-sub { color: #fbbf24; }
+.pace-btn[data-pace="fast"][aria-pressed="true"] { color: #6ee7b7; border-color: #10b981; background: rgba(16, 185, 129, 0.12); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+.pace-btn[data-pace="fast"][aria-pressed="true"] .pace-sub { color: #34d399; }
 
 /* Glass card */
 .glass-card {
