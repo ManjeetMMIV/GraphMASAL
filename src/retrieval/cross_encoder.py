@@ -53,6 +53,13 @@ def _load_cross_encoder(model_name: str, max_length: int):
 
 @lru_cache(maxsize=2)
 def _load_torch_cross_encoder(model_name: str, max_length: int):
+    from src.retrieval.onnx_models import log_model_load
+
+    with log_model_load("cross-encoder", model_name, "torch"):
+        return _build_torch_cross_encoder(model_name, max_length)
+
+
+def _build_torch_cross_encoder(model_name: str, max_length: int):
     from sentence_transformers import CrossEncoder
 
     if _verbose():

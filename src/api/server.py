@@ -1,4 +1,6 @@
 import os
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,8 +16,38 @@ from src.retrieval.tutor_retrieval import validate_gate_config  # noqa: E402
 
 validate_gate_config()
 
+# Fail at start-up on a bad GRAPHMASAL_MODEL_BACKEND value, not on the first chat turn or upload.
+from src.retrieval.onnx_models import get_model_backend, process_rss_mb  # noqa: E402
+
+MODEL_BACKEND = get_model_backend()
+STARTUP_RECOVERY_ENV = "GRAPHMASAL_STARTUP_RECOVERY"  # "off" skips the MongoDB recovery job (tests)
+
+
+def _recover_interrupted_ingests() -> None:
+    try:
+        from src.courses.materials import fail_interrupted_ingests
+
+        fail_interrupted_ingests()
+    except Exception as exc:  # MongoDB unreachable: the app still serves; the job retries next start
+        print(f"[startup] interrupted-ingestion recovery skipped: {exc}", flush=True)
+
+
+def startup_report() -> str:
+    rss = process_rss_mb()
+    return f"[startup] model backend={get_model_backend()} rss={'n/a' if rss is None else f'{rss:.0f} MB'}"
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    print(startup_report(), flush=True)
+    if os.getenv(STARTUP_RECOVERY_ENV, "on").strip().lower() != "off":
+        # On a thread: a slow or unreachable MongoDB must not delay the port opening.
+        threading.Thread(target=_recover_interrupted_ingests, name="ingest-recovery", daemon=True).start()
+    yield
+
+
 # Initialize FastAPI
-app = FastAPI(title="COMPASS API", version="1.0.0")
+app = FastAPI(title="COMPASS API", version="1.0.0", lifespan=lifespan)
 
 # Setup CORS
 app.add_middleware(

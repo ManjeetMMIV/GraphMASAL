@@ -57,6 +57,13 @@ def _get_sentence_transformer(model_name: str) -> Any:
 
 @lru_cache(maxsize=2)
 def _get_torch_sentence_transformer(model_name: str) -> Any:
+    from src.retrieval.onnx_models import log_model_load
+
+    with log_model_load("sentence-encoder", model_name, "torch"):
+        return _load_torch_sentence_transformer(model_name)
+
+
+def _load_torch_sentence_transformer(model_name: str) -> Any:
     from sentence_transformers import SentenceTransformer
 
     verbose = _verbose_retrieval()

@@ -10,7 +10,7 @@ from typing import Any
 from pypdf import PdfReader
 
 from src.graph.db import Neo4jConnection
-from src.retrieval.onnx_models import get_model_backend, get_onnx_sentence_encoder
+from src.retrieval.onnx_models import get_model_backend, get_onnx_sentence_encoder, log_model_load
 
 
 def _verbose_pdf_ingestion() -> bool:
@@ -75,6 +75,11 @@ def _get_embedding_model(model_name: str) -> Any:
 
 @lru_cache(maxsize=2)
 def _get_torch_embedding_model(model_name: str) -> Any:
+    with log_model_load("sentence-encoder (ingestion)", model_name, "torch"):
+        return _load_torch_embedding_model(model_name)
+
+
+def _load_torch_embedding_model(model_name: str) -> Any:
     from sentence_transformers import SentenceTransformer
 
     verbose = _verbose_pdf_ingestion()

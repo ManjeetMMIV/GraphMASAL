@@ -4,6 +4,11 @@
 Ingestion is slow (embeddings + an LLM concept-extraction call), so the upload returns once the file is
 stored and ``ingest_material`` runs afterwards as a background task; the page polls ``ingest_status``
 (stored -> ingesting -> ingested | failed; non-PDF files are ``not_pdf``).
+
+A background task dies with the process, so an ingestion the server restarted in the middle of (on
+Render: an out-of-memory kill, a deploy, a free-tier spin-down) would stay ``stored``/``ingesting``
+for ever. ``fail_interrupted_ingests`` runs at start-up and marks those failed, so the teacher sees it
+and can upload the file again.
 """
 from __future__ import annotations
 
@@ -72,6 +77,25 @@ def store_material(course_id: str, teacher_id: str, file_name: str, data: bytes,
         "ingest_error": None,
         "uploaded_by": teacher_id,
     })
+
+
+UNFINISHED_STATUSES = ("stored", "ingesting")
+INTERRUPTED_ERROR = "Interrupted: the server restarted during ingestion. Delete the file and upload it again."
+
+
+def fail_interrupted_ingests() -> int:
+    """Start-up: no ingestion of this process can be running yet, so every unfinished one was cut off.
+
+    Only safe with a single server process (Render runs one: ``WEB_CONCURRENCY=1``); with several, a
+    starting worker could not tell another worker's live ingestion from a dead one, so it does nothing.
+    """
+    if int(os.getenv("WEB_CONCURRENCY", "1") or "1") != 1:
+        logger.info("skipping interrupted-ingestion recovery: more than one server process")
+        return 0
+    n = store.fail_unfinished_ingests(list(UNFINISHED_STATUSES), INTERRUPTED_ERROR)
+    if n:
+        logger.warning("marked %d interrupted course-material ingestion(s) as failed", n)
+    return n
 
 
 def ingest_material(course_id: str, material_id: str) -> None:

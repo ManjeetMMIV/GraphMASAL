@@ -8,8 +8,13 @@ same models from the official fp32 ``onnx/model.onnx`` export each Hugging Face 
 ``tokenizers`` + ``onnxruntime`` only.
 
 Selection: ``GRAPHMASAL_MODEL_BACKEND`` = ``torch`` (default; every eval run and paper number uses
-it, and ``baseline_v1`` is untouched) or ``onnx`` (the Render deployment). An unknown value fails
-loud. Under ``onnx`` neither ``torch`` nor ``sentence_transformers`` is imported.
+it, and ``baseline_v1`` is untouched) or ``onnx`` (the Render deployment). When it is unset on Render
+(which sets ``RENDER`` in every service), the default is ``onnx``: the torch path does not fit a
+512 MB instance, so a service created without ``render.yaml`` must not fall back to it. An unknown
+value fails loud. Under ``onnx`` neither ``torch`` nor ``sentence_transformers`` is imported.
+
+Every model load prints one ``[models]`` line with the backend and the process's resident memory
+before and after (Linux ``/proc``; ``n/a`` elsewhere), so a deployment log shows what a load cost.
 
 The classes mirror the parts of the sentence-transformers API the app calls:
 
@@ -30,6 +35,8 @@ import argparse
 import json
 import os
 import threading
+import time
+from contextlib import contextmanager
 from functools import lru_cache
 from typing import Any, Sequence
 
@@ -38,6 +45,8 @@ import numpy as np
 BACKEND_ENV = "GRAPHMASAL_MODEL_BACKEND"
 BACKENDS = ("torch", "onnx")
 DEFAULT_BACKEND = "torch"
+RENDER_ENV = "RENDER"  # set by Render in every service
+RENDER_DEFAULT_BACKEND = "onnx"
 
 DEFAULT_ENCODER = "all-MiniLM-L6-v2"
 DEFAULT_CROSS_ENCODER = "cross-encoder/ms-marco-MiniLM-L-6-v2"
@@ -46,13 +55,44 @@ DEFAULT_BATCH_SIZE = 8
 ONNX_FILE = "onnx/model.onnx"
 
 
+def default_backend() -> str:
+    """The backend used when ``GRAPHMASAL_MODEL_BACKEND`` is unset: ``onnx`` on Render, else ``torch``."""
+    return RENDER_DEFAULT_BACKEND if (os.getenv(RENDER_ENV) or "").strip() else DEFAULT_BACKEND
+
+
 def get_model_backend() -> str:
-    """The active backend (env ``GRAPHMASAL_MODEL_BACKEND``; unset or blank: ``torch``)."""
+    """The active backend (env ``GRAPHMASAL_MODEL_BACKEND``; unset or blank: ``default_backend()``)."""
     raw = os.getenv(BACKEND_ENV)
-    backend = DEFAULT_BACKEND if raw is None or not raw.strip() else raw.strip().lower()
+    backend = default_backend() if raw is None or not raw.strip() else raw.strip().lower()
     if backend not in BACKENDS:
         raise ValueError(f"{BACKEND_ENV}={raw!r} is not one of {BACKENDS}")
     return backend
+
+
+def process_rss_mb(status_path: str = "/proc/self/status") -> float | None:
+    """Resident memory of this process in MB (Linux ``VmRSS``), or None where ``/proc`` is absent."""
+    try:
+        with open(status_path, encoding="ascii") as fh:
+            for line in fh:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) / 1024.0  # kB
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
+def _fmt_mb(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:.0f} MB"
+
+
+@contextmanager
+def log_model_load(kind: str, model_name: str, backend: str):
+    """Print one ``[models]`` line around a model load: backend, seconds, resident memory before/after."""
+    before, t0 = process_rss_mb(), time.perf_counter()
+    yield
+    after = process_rss_mb()
+    print(f"[models] loaded {kind} {model_name} backend={backend} in {time.perf_counter() - t0:.1f}s "
+          f"rss {_fmt_mb(before)} -> {_fmt_mb(after)}", flush=True)
 
 
 def hub_repo_id(model_name: str) -> str:
@@ -204,14 +244,16 @@ class OnnxCrossEncoder:
 @lru_cache(maxsize=2)
 def get_onnx_sentence_encoder(model_name: str = DEFAULT_ENCODER) -> OnnxSentenceEncoder:
     """One shared copy per model (router, retrieval and ingestion all use it)."""
-    return OnnxSentenceEncoder(model_name)
+    with log_model_load("sentence-encoder", model_name, "onnx"):
+        return OnnxSentenceEncoder(model_name)
 
 
 @lru_cache(maxsize=2)
 def get_onnx_cross_encoder(model_name: str = DEFAULT_CROSS_ENCODER,
                            max_length: int = DEFAULT_CROSS_ENCODER_MAX_LENGTH) -> OnnxCrossEncoder:
     """One shared copy per (model, max_length) (Adaptive CH-RAG scorer and the reranker)."""
-    return OnnxCrossEncoder(model_name, max_length=max_length)
+    with log_model_load("cross-encoder", model_name, "onnx"):
+        return OnnxCrossEncoder(model_name, max_length=max_length)
 
 
 def prefetch() -> None:

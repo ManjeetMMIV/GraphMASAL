@@ -1,6 +1,7 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
+from starlette.concurrency import run_in_threadpool
 from src.api.dependencies import get_current_user
 from src.api.controllers.sessions_controller import signed_in_student
 from src.api.controllers.documents_controller import (
@@ -27,7 +28,8 @@ async def list_documents(student_id: Optional[str] = None, current_user: dict = 
 
 @router.post("/api/extract_concepts")
 async def extract_concepts(req: ExtractConceptsRequest, current_user: dict = Depends(get_current_user)):
-    return extract_concepts_logic(signed_in_student(current_user, req.student_id))
+    # Blocking (model load + an LLM call per document): on a worker thread, not the event loop.
+    return await run_in_threadpool(extract_concepts_logic, signed_in_student(current_user, req.student_id))
 
 
 @router.post("/api/upload_pdf")

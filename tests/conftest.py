@@ -12,6 +12,10 @@ import os
 
 import pytest
 
+# A TestClient used as a context manager runs the app's start-up; never let it write to the real
+# MongoDB (the interrupted-ingestion recovery in src.api.server). Tests that want it turn it on.
+os.environ.setdefault("GRAPHMASAL_STARTUP_RECOVERY", "off")
+
 collect_ignore = [
     "test_pathsim.py",
     "test_scenario.py",

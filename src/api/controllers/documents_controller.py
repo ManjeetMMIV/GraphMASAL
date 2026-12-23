@@ -3,6 +3,7 @@ from typing import Optional
 from fastapi import HTTPException
 from pydantic import BaseModel
 from fastapi import UploadFile
+from starlette.concurrency import run_in_threadpool
 
 from src.api.dependencies import get_neo4j_connection, bootstrap_student
 
@@ -98,16 +99,26 @@ def extract_concepts_logic(student_id: str):
         conn.close()
 
 async def upload_pdf_logic(student_id: str, file: UploadFile):
+    """Read the upload, then ingest it on a worker thread.
+
+    Ingestion is blocking and slow (model load, PyMuPDF, a vision-OCR call per scanned page, one Neo4j
+    write per chunk, the concept-extraction LLM call). Run on the event loop it froze every other
+    request, the health check included, until it finished.
+    """
+    bytes_data = await file.read()
+    return await run_in_threadpool(ingest_upload, student_id, file.filename, bytes_data)
+
+
+def ingest_upload(student_id: str, file_name: str, bytes_data: bytes):
     conn = get_neo4j_connection()
     if not conn:
         raise HTTPException(status_code=500, detail="Neo4j credentials are missing.")
     try:
         bootstrap_student(student_id)
-        bytes_data = await file.read()
         from src.ingestion.pdf_pipeline import PdfEmbeddingPipeline
         pipeline = PdfEmbeddingPipeline(conn, student_id=student_id)
         pipeline.initialize_concept_schema()
-        result = pipeline.ingest_pdf_bytes(file.filename, bytes_data)
+        result = pipeline.ingest_pdf_bytes(file_name, bytes_data)
         from src.pathing.graph_adapter import GraphAdapter
         GraphAdapter.invalidate_cache(student_id)
         return result

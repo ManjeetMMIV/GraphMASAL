@@ -185,6 +185,15 @@ def update_material(material_id: str, fields: Dict[str, Any]) -> None:
     _db().course_materials.update_one({"material_id": material_id}, {"$set": fields})
 
 
+def fail_unfinished_ingests(statuses: List[str], error: str) -> int:
+    """Mark every PDF material whose ``ingest_status`` is in ``statuses`` as failed; returns how many."""
+    res = _db().course_materials.update_many(
+        {"content_type": "application/pdf", "ingest_status": {"$in": list(statuses)}},
+        {"$set": {"ingest_status": "failed", "ingest_error": error}},
+    )
+    return res.matched_count
+
+
 def delete_material_record(material_id: str) -> None:
     _db().course_materials.delete_one({"material_id": material_id})
 
