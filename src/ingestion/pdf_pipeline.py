@@ -5,11 +5,12 @@ import re
 from contextlib import redirect_stderr, redirect_stdout
 from functools import lru_cache
 from io import BytesIO, StringIO
+from typing import Any
 
 from pypdf import PdfReader
-from sentence_transformers import SentenceTransformer
 
 from src.graph.db import Neo4jConnection
+from src.retrieval.onnx_models import get_model_backend, get_onnx_sentence_encoder
 
 
 def _verbose_pdf_ingestion() -> bool:
@@ -64,8 +65,18 @@ RETURN node.id AS id
 """
 
 
+def _get_embedding_model(model_name: str) -> Any:
+    """Ingestion's bi-encoder: under ``GRAPHMASAL_MODEL_BACKEND=onnx`` the shared ONNX copy (thread-safe,
+    no torch); otherwise its own sentence-transformers copy, as before."""
+    if get_model_backend() == "onnx":
+        return get_onnx_sentence_encoder(model_name)
+    return _get_torch_embedding_model(model_name)
+
+
 @lru_cache(maxsize=2)
-def _get_embedding_model(model_name: str) -> SentenceTransformer:
+def _get_torch_embedding_model(model_name: str) -> Any:
+    from sentence_transformers import SentenceTransformer
+
     verbose = _verbose_pdf_ingestion()
     if verbose:
         return SentenceTransformer(model_name)

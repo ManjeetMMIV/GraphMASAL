@@ -1,19 +1,41 @@
 services:
   - type: web
-    name: graphmasal
-    env: python
-    buildCommand: "pip install -r requirements.txt"
-    startCommand: "python main.py"
+    name: compass
+    runtime: python
+    region: singapore
+    plan: free
+    branch: deploy
+    autoDeploy: true
+    # CPU-only torch first (the PyPI Linux wheel pulls several GB of CUDA libraries); the
+    # requirements.txt pin torch==2.10.0 is then already satisfied by 2.10.0+cpu. torch stays
+    # installed for the eval code, but the app never imports it: GRAPHMASAL_MODEL_BACKEND=onnx runs
+    # both models with ONNX Runtime (src/retrieval/onnx_models.py), which fits in 512 MB.
+    # --prefetch downloads both ONNX models into HF_HOME (inside the project dir, which Render keeps
+    # from build to runtime), so a restart does not re-download them.
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu &&
+      pip install -r requirements.txt &&
+      python -m src.retrieval.onnx_models --prefetch
+    startCommand: python main.py
+    healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.0
+        value: 3.12.8
+      - key: GRAPHMASAL_MODEL_BACKEND
+        value: onnx
+      - key: HF_HOME
+        value: /opt/render/project/src/.cache/huggingface
+      # One worker = one copy of the models in memory.
+      - key: WEB_CONCURRENCY
+        value: "1"
       - key: NEO4J_URI
         sync: false
       - key: NEO4J_USERNAME
         sync: false
       - key: NEO4J_PASSWORD
         sync: false
-      - key: OPENAI_API_KEY
-        sync: false
       - key: MONGO_URI
+        sync: false
+      - key: OPENAI_API_KEY
         sync: false

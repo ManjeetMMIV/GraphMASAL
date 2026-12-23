@@ -1,13 +1,18 @@
 import os
 from dotenv import load_dotenv
 from src.graph.db import Neo4jConnection
-from sentence_transformers import SentenceTransformer
+from src.retrieval.onnx_models import get_model_backend, get_onnx_sentence_encoder
 
 class ConceptEmbedder:
     def __init__(self, conn: Neo4jConnection, model_name: str = 'all-MiniLM-L6-v2'):
         self.conn = conn
         print(f"Loading HuggingFace model: {model_name}...")
-        self.model = SentenceTransformer(model_name)
+        if get_model_backend() == "onnx":
+            self.model = get_onnx_sentence_encoder(model_name)
+        else:
+            from sentence_transformers import SentenceTransformer
+
+            self.model = SentenceTransformer(model_name)
         print("Model loaded successfully.")
 
     def embed_all_concepts(self):

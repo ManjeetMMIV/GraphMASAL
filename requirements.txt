@@ -75,6 +75,8 @@ filelock==3.25.0
     #   datasets
     #   huggingface-hub
     #   torch
+flatbuffers==26.12.11
+    # via onnxruntime
 frozenlist==1.8.0
     # via
     #   aiohttp
@@ -220,6 +222,8 @@ numpy==2.4.2
     #   transformers
 ollama==0.6.1
     # via langchain-ollama
+onnxruntime==1.32.0
+    # via graphmasal (pyproject.toml)
 openai==2.28.0
     # via
     #   graphmasal (pyproject.toml)
@@ -252,6 +256,8 @@ propcache==0.5.2
     # via
     #   aiohttp
     #   yarl
+protobuf==7.37.1
+    # via onnxruntime
 pyarrow==23.0.1
     # via datasets
 pycparser==3.11
@@ -307,6 +313,8 @@ pyyaml==6.0.3
     #   langchain-core
     #   transformers
 ragas==0.4.3
+    # via graphmasal (pyproject.toml)
+rank-bm25==0.2.2
     # via graphmasal (pyproject.toml)
 regex==2026.2.28
     # via

@@ -5,9 +5,9 @@ from contextlib import redirect_stderr
 from contextlib import redirect_stdout
 from functools import lru_cache
 from io import StringIO
+from typing import Any
 
 from dotenv import load_dotenv
-from sentence_transformers import SentenceTransformer
 
 from src.graph.db import Neo4jConnection
 from src.retrieval import document_scope
@@ -44,8 +44,21 @@ def _quiet_hf_load_noise() -> None:
 ENCODE_LOCK = threading.Lock()
 
 
+def _get_sentence_transformer(model_name: str) -> Any:
+    """The shared bi-encoder for ``model_name`` on the active backend (``GRAPHMASAL_MODEL_BACKEND``):
+    a sentence-transformers model (``torch``, default) or ``OnnxSentenceEncoder`` (``onnx``, which
+    never imports torch)."""
+    from src.retrieval.onnx_models import get_model_backend, get_onnx_sentence_encoder
+
+    if get_model_backend() == "onnx":
+        return get_onnx_sentence_encoder(model_name)
+    return _get_torch_sentence_transformer(model_name)
+
+
 @lru_cache(maxsize=2)
-def _get_sentence_transformer(model_name: str) -> SentenceTransformer:
+def _get_torch_sentence_transformer(model_name: str) -> Any:
+    from sentence_transformers import SentenceTransformer
+
     verbose = _verbose_retrieval()
     if verbose:
         print(f"Loading HuggingFace model for search: {model_name}...")

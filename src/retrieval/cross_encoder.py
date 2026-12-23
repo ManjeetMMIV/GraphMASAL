@@ -41,8 +41,18 @@ def _verbose() -> bool:
     return os.getenv("GRAPHMASAL_VERBOSE_RETRIEVAL", "0").strip().lower() in {"1", "true", "yes", "on"}
 
 
-@lru_cache(maxsize=2)
 def _load_cross_encoder(model_name: str, max_length: int):
+    """The shared cross-encoder on the active backend (``GRAPHMASAL_MODEL_BACKEND``): a
+    sentence-transformers ``CrossEncoder`` (``torch``, default) or ``OnnxCrossEncoder`` (``onnx``)."""
+    from src.retrieval.onnx_models import get_model_backend, get_onnx_cross_encoder
+
+    if get_model_backend() == "onnx":
+        return get_onnx_cross_encoder(model_name, max_length)
+    return _load_torch_cross_encoder(model_name, max_length)
+
+
+@lru_cache(maxsize=2)
+def _load_torch_cross_encoder(model_name: str, max_length: int):
     from sentence_transformers import CrossEncoder
 
     if _verbose():
@@ -91,6 +101,8 @@ class CrossEncoderScorer:
         pairs = [(query, t) for t in texts]
         kwargs: dict[str, Any] = {"batch_size": self.batch_size, "show_progress_bar": False,
                                   "convert_to_numpy": True}
+        if getattr(self.model, "returns_raw_logits", False):  # OnnxCrossEncoder: already raw, no torch
+            return [float(x) for x in list(self.model.predict(pairs, **kwargs))]
         try:
             import torch
 

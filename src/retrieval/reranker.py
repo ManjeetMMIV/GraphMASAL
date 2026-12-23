@@ -19,6 +19,12 @@ class StructureAwareReranker:
             return None
 
         if self._cross_encoder is None:
+            from src.retrieval.onnx_models import get_model_backend, get_onnx_cross_encoder
+
+            if get_model_backend() == "onnx":  # raw logits like CrossEncoder.predict's default here
+                self._cross_encoder = get_onnx_cross_encoder(self.model_name)
+                return self._cross_encoder
+
             from sentence_transformers import CrossEncoder
 
             verbose = os.getenv("GRAPHMASAL_VERBOSE_RETRIEVAL", "0").strip().lower() in {"1", "true", "yes", "on"}
