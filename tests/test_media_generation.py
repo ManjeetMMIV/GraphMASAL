@@ -235,6 +235,9 @@ def test_media_buttons_pass_concept_names_via_data_attributes():
     js = (REPO / "public" / "js" / "app.js").read_text(encoding="utf-8")
     # an apostrophe in a name ("Little's Law") used to break onclick="fn('...', '${escapeHtml(name)}')"
     assert not re.search(r"onclick=\"\w+\([^\"]*'\$\{escapeHtml\(", js)
-    for fn in ("generatePodcast", "generatePresentation", "generateNotes"):
-        assert f"onclick=\"{fn}(this.dataset." in js
+    # The card buttons carry the name in data attributes and one delegated listener reads it back:
+    # no inline handler sees the name at all.
+    assert 'data-media-start="${kind}" data-concept-name="${name}"' in js and "const name = escapeAttr(conceptName);" in js
+    assert "startMediaJob(start.dataset.mediaStart, start.dataset.conceptName)" in js
+    assert not re.search(r"onclick=\"(generatePodcast|generatePresentation|generateNotes|startMediaJob)\(", js)
     assert "function downloadNotesPdf()" in js

@@ -210,6 +210,7 @@ async function openCreateCourseModal() {
     await loadDomains();
     const overlay = document.createElement('div');
     overlay.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4';
+    overlay.dataset.escClose = '';   // app.js: Esc closes it like its close button
     overlay.innerHTML = `
         <form class="bg-card border border-border rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
             <div class="flex items-center justify-between">

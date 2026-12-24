@@ -11,6 +11,7 @@ from src.storage.qa_store import (
     get_session_info,
     delete_session,
     set_session_documents,
+    rename_session,
 )
 
 MAX_TOPIC_CHARS = 120
@@ -23,6 +24,14 @@ def _dedupe(ids: Optional[List[str]]) -> Optional[List[str]]:
     if len(ids) > MAX_DOCUMENT_IDS:
         raise ValueError(f"at most {MAX_DOCUMENT_IDS} document ids")
     return list(dict.fromkeys(i.strip() for i in ids if i and i.strip()))
+
+
+def _clean_topic(v: str) -> str:
+    """Collapse whitespace; at most MAX_TOPIC_CHARS characters."""
+    v = " ".join(v.split())
+    if len(v) > MAX_TOPIC_CHARS:
+        raise ValueError(f"topic must be at most {MAX_TOPIC_CHARS} characters")
+    return v
 
 
 class NewSessionRequest(BaseModel):
@@ -38,12 +47,19 @@ class NewSessionRequest(BaseModel):
 
     _dedupe_ids = field_validator("document_ids")(classmethod(lambda cls, v: _dedupe(v)))
 
+    _topic_ok = field_validator("topic")(classmethod(lambda cls, v: _clean_topic(v)))
+
+
+class RenameSessionRequest(BaseModel):
+    # The chat's new title: whitespace collapsed, 1..MAX_TOPIC_CHARS characters.
+    topic: str
+
     @field_validator("topic")
     @classmethod
-    def _clean_topic(cls, v: str) -> str:
-        v = " ".join(v.split())
-        if len(v) > MAX_TOPIC_CHARS:
-            raise ValueError(f"topic must be at most {MAX_TOPIC_CHARS} characters")
+    def _non_empty_topic(cls, v: str) -> str:
+        v = _clean_topic(v)
+        if not v:
+            raise ValueError("topic must not be empty")
         return v
 
 
@@ -122,6 +138,14 @@ def get_session(session_id: str, current_user: dict):
     """Return session info + full message history (assistant messages carry their turn metadata)."""
     info = owned_session(session_id, current_user)
     return {"info": info, "history": get_session_history(session_id)}
+
+
+def rename_session_logic(session_id: str, req: RenameSessionRequest, current_user: dict):
+    """Rename one of the signed-in student's chats."""
+    owned_session(session_id, current_user)
+    if not rename_session(session_id, req.topic):
+        raise HTTPException(status_code=404, detail="Session not found")
+    return {"status": "ok", "session_id": session_id, "topic": req.topic}
 
 
 def delete_session_logic(session_id: str, current_user: dict):

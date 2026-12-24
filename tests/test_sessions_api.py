@@ -33,6 +33,16 @@ def api(monkeypatch):
     monkeypatch.setattr(sc, "get_session_info", lambda sid: box.sessions.get(sid))
     monkeypatch.setattr(sc, "get_session_history", lambda sid: [{"role": "user", "content": "hi"}])
     monkeypatch.setattr(sc, "delete_session", lambda sid: box.deleted.append(sid) or True)
+    box.renamed = []
+
+    def rename_session(sid, topic):
+        box.renamed.append((sid, topic))
+        if sid not in box.sessions:
+            return False
+        box.sessions[sid]["topic"] = topic
+        return True
+
+    monkeypatch.setattr(sc, "rename_session", rename_session)
     app.dependency_overrides[get_current_user] = lambda: box.user
     box.client = TestClient(app)
     yield box
@@ -117,6 +127,53 @@ def test_topic_is_normalised_and_bounded(api):
     assert api.created[-1]["topic"] == "Virtual memory" and api.created[-1]["learning_pace"] == "fast"
     assert api.client.post("/api/sessions/new", json={"topic": "x" * 121}).status_code == 422
     assert api.client.post("/api/sessions/new", json={"learning_pace": "warp"}).status_code == 422
+
+
+# --------------------------------------------------------------------------- #
+# Renaming a chat
+# --------------------------------------------------------------------------- #
+
+def test_own_chat_can_be_renamed(api):
+    r = api.client.patch("/api/session/s-alice", json={"topic": "  Paging  and \n TLBs "})
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok", "session_id": "s-alice", "topic": "Paging and TLBs"}
+    assert api.renamed == [("s-alice", "Paging and TLBs")] and api.sessions["s-alice"]["topic"] == "Paging and TLBs"
+
+
+def test_renaming_another_students_or_a_missing_chat_is_a_404(api):
+    for sid in ("s-bob", "s-missing"):
+        assert api.client.patch(f"/api/session/{sid}", json={"topic": "mine now"}).status_code == 404
+    assert api.renamed == [] and api.sessions["s-bob"]["topic"] == "db"
+
+
+def test_rename_needs_a_non_empty_bounded_title(api):
+    for body in ({"topic": ""}, {"topic": "  \n "}, {"topic": "x" * 121}, {}):
+        assert api.client.patch("/api/session/s-alice", json=body).status_code == 422
+    assert api.client.patch("/api/session/s-alice", json={"topic": "x" * 120}).status_code == 200
+    assert api.renamed == [("s-alice", "x" * 120)]
+
+
+def test_teachers_cannot_rename_chats(api):
+    api.user = {"user_id": "teach", "role": "teacher"}
+    assert api.client.patch("/api/session/s-alice", json={"topic": "t"}).status_code == 403
+    assert api.renamed == []
+
+
+def test_rename_session_sets_only_the_topic(monkeypatch):
+    import src.storage.qa_store as qs
+
+    calls = []
+
+    class _Sessions:
+        def update_one(self, query, update):
+            calls.append((query, update))
+            return SimpleNamespace(matched_count=1 if query["session_id"] == "s1" else 0)
+
+    monkeypatch.setattr(qs, "_sessions_coll", lambda: _Sessions())
+    assert qs.rename_session("s1", "New title") is True
+    assert qs.rename_session("nope", "x") is False
+    # updated_at is not touched: renaming does not move the chat to the top of the list
+    assert calls[0] == ({"session_id": "s1"}, {"$set": {"topic": "New title"}})
 
 
 # --------------------------------------------------------------------------- #

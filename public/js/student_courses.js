@@ -108,6 +108,7 @@ async function openStudentCourse(courseId) {
     const materials = data.materials || [];
     const overlay = document.createElement('div');
     overlay.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-end';
+    overlay.dataset.escClose = '';   // app.js: Esc closes it like its close button
     overlay.innerHTML = `
         <div class="bg-card border-l border-border w-full max-w-md h-full flex flex-col shadow-2xl">
             <div class="p-5 border-b border-border flex items-start justify-between gap-3">
