@@ -197,6 +197,52 @@ def test_a_quick_check_on_a_known_concept_is_caught():
     assert [w["error"] for w in ws] == ["the Quick Check asks about 'Text Splitters', which the student marked as already known"]
 
 
+LIVE_DRIFT_CHECK = ("Now, let's solidify this understanding with a quick check.\n\n---\n\n*Quick Check:* Can you explain "
+                    "how quantum parallelism benefits quantum computing through the use of superposition?")
+PLAN_NAMES = ["Quantum Bits", "Quantum Computation", "Quantum Parallelism"]
+
+
+def test_regression_the_live_quick_check_drift_is_caught():
+    """2026-12-24: no heading, only the Quick Check left Quantum Bits for Quantum Parallelism."""
+    ws = kc.off_track_warnings(LIVE_DRIFT_CHECK, known_names=[], catalog_names=PLAN_NAMES,
+                               current_concept="Quantum Bits", must_stay=True, check_names=PLAN_NAMES)
+    assert [w["error"] for w in ws] == [
+        "the Quick Check asks about 'Quantum Parallelism' while the current concept is 'Quantum Bits'"]
+
+
+@pytest.mark.parametrize("text,kw", [
+    # A check that names the current concept may relate it to another one.
+    ("*Quick Check:* How do quantum bits make quantum parallelism possible?", {}),
+    # A check on the current concept in other words ("qubit", not the name) is fine.
+    ("*Quick Check:* How many basis states does one qubit have?", {}),
+    # Without check_names (the callers before this fix), the Quick Check rule is off.
+    (LIVE_DRIFT_CHECK, {"check_names": ()}),
+    # Without must_stay there is nothing to stay on.
+    (LIVE_DRIFT_CHECK, {"must_stay": False}),
+])
+def test_on_topic_or_unguarded_quick_checks_are_not_flagged(text, kw):
+    args = {"known_names": [], "catalog_names": PLAN_NAMES, "current_concept": "Quantum Bits", "must_stay": True,
+            "check_names": PLAN_NAMES, **kw}
+    assert kc.off_track_warnings(text, **args) == []
+
+
+def test_a_known_concept_in_the_quick_check_is_reported_once():
+    ws = kc.off_track_warnings("*Quick Check:* What does quantum parallelism give you?", known_names=["Quantum Parallelism"],
+                               catalog_names=PLAN_NAMES, current_concept="Quantum Bits", must_stay=True,
+                               check_names=PLAN_NAMES)
+    assert [w["error"] for w in ws] == [
+        "the Quick Check asks about 'Quantum Parallelism', which the student marked as already known"]
+
+
+def test_turn_reminder_variants():
+    back = kc.turn_reminder(stay_on="Quantum Bits", next_concept=None, known_names=[], back_from="Quantum Parallelism")
+    assert "Do not continue with **Quantum Parallelism**. Return to the plan's current concept **Quantum Bits**" in back
+    mis = kc.turn_reminder(stay_on="Quantum Bits", next_concept=None, known_names=[], misconception=True)
+    assert "misconception about **Quantum Bits**" in mis and "Correct the specific error" in mis
+    plain = kc.turn_reminder(stay_on="Quantum Bits", next_concept=None, known_names=[])
+    assert "confirm what was right" in plain  # unchanged without the new flags
+
+
 @pytest.mark.parametrize("msg,expect", [
     ("but i know text splitters nah", ["Text Splitters"]),
     ("I've already learned semantic chunking", ["Semantic Chunking"]),
