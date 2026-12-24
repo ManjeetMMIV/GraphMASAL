@@ -235,6 +235,13 @@ def set_session_documents(session_id: str, document_ids: Optional[List[str]]) ->
     return result.matched_count == 1
 
 
+def rename_session(session_id: str, topic: str) -> bool:
+    """Set a chat's title (its ``topic``). ``updated_at`` is left alone so the chat keeps its place in
+    the list. True if the session exists."""
+    result = _sessions_coll().update_one({"session_id": session_id}, {"$set": {"topic": topic}})
+    return result.matched_count == 1
+
+
 def forget_documents(student_id: str, document_ids: List[str], concept_ids: List[str]) -> None:
     """After documents are deleted: drop them from the student's chat selections and drop their
     concepts from the chats' active plans and "already known" marks."""

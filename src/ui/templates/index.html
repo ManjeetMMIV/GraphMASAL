@@ -221,7 +221,7 @@
                 <span class="brand-wordmark text-sm font-extrabold">COMPASS</span>
                 <span class="text-xs text-gray-500">|</span>
                 <span class="text-xs text-slate-600">Studying: <span id="headerTopic"
-                        class="text-indigo-600 font-semibold"></span></span>
+                        class="text-indigo-600 font-semibold rounded px-0.5" title="Click to rename this chat"></span></span>
                 <!-- The chat's course (student_courses.js): its materials feed this chat's tutor -->
                 <label id="chatCourseWrap" class="hidden items-center gap-1 text-[10px] uppercase tracking-wider font-semibold text-slate-500 ml-2" title="Tag this chat with a course: the tutor uses that course's materials">
                     <i class="fa-solid fa-book text-indigo-500"></i>
@@ -261,6 +261,25 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
+                <!-- Generated media tray (audio / presentations / notes): app.js renders the list -->
+                <div class="relative" id="mediaTrayWrap">
+                    <button id="mediaTrayBtn" type="button" title="Generated audio, presentations and notes"
+                        aria-haspopup="true" aria-expanded="false"
+                        class="relative flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 bg-card border border-border rounded-lg px-3 py-1.5 transition-all hover:border-primary/50">
+                        <i id="mediaTrayIcon" class="fa-solid fa-bolt"></i> Generated
+                        <span id="mediaTrayBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-[18px] text-center"></span>
+                    </button>
+                    <div id="mediaTrayPanel" role="dialog" aria-label="Generated media"
+                        class="hidden absolute right-0 top-full mt-2 w-80 bg-card border border-border rounded-xl shadow-xl shadow-black/50 z-50">
+                        <div class="px-3 py-2 border-b border-border flex items-center justify-between">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Generated media</span>
+                            <button id="mediaTrayClose" type="button" title="Close" class="w-6 h-6 rounded-full hover:bg-surface text-slate-500 hover:text-slate-800">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+                        <div id="mediaTrayList" class="max-h-80 overflow-y-auto custom-scrollbar p-2 space-y-1.5"></div>
+                    </div>
+                </div>
                 <button id="newChatBtn" title="New Chat"
                     class="flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 bg-card border border-border rounded-lg px-3 py-1.5 transition-all hover:border-primary/50">
                     <i class="fa-solid fa-plus"></i> New Chat
@@ -498,10 +517,16 @@
                     <h2 class="text-lg font-bold text-slate-800">Optimal Learning Path</h2>
                     <p class="text-xs text-slate-500 mt-0.5" id="roadmapMeta">Analyzing trajectory…</p>
                 </div>
-                <button id="closeRoadmapModal"
-                    class="w-8 h-8 rounded-full bg-surface hover:bg-border flex items-center justify-center transition-colors text-slate-600 hover:text-slate-900">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button id="minimiseRoadmapModal" type="button" title="Minimise"
+                        class="w-8 h-8 rounded-full bg-surface hover:bg-border flex items-center justify-center transition-colors text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-window-minimize text-xs"></i>
+                    </button>
+                    <button id="closeRoadmapModal" type="button" title="Close (Esc)"
+                        class="w-8 h-8 rounded-full bg-surface hover:bg-border flex items-center justify-center transition-colors text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
             </div>
             <div class="flex-1 overflow-auto p-4 bg-dark rounded-b-2xl" id="mermaidContainer">
                 <div class="w-full h-full flex items-center justify-center text-gray-400">
@@ -529,10 +554,16 @@
                         <p class="text-xs text-slate-500 mt-0.5" id="videoLibraryMeta">Topic-wise video recommendations for your learning plan</p>
                     </div>
                 </div>
-                <button id="closeVideoLibraryModal"
-                    class="w-8 h-8 rounded-full bg-surface hover:bg-border flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button id="minimiseVideoLibraryModal" type="button" title="Minimise: generations keep running"
+                        class="w-8 h-8 rounded-full bg-surface hover:bg-border flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors">
+                        <i class="fa-solid fa-window-minimize text-xs"></i>
+                    </button>
+                    <button id="closeVideoLibraryModal" type="button" title="Close (Esc): generations keep running"
+                        class="w-8 h-8 rounded-full bg-surface hover:bg-border flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
             </div>
             <!-- Search / Filter bar -->
             <div class="px-5 py-3 border-b border-border flex items-center gap-3">
@@ -565,9 +596,10 @@
     <script src="/static/js/safe_html.js?v=1"></script>
     <script src="/static/js/chat_turn.js?v=1"></script>
     <script src="/static/js/app_state.js?v=3"></script>
-    <script src="/static/js/app.js?v=17"></script>
-    <script src="/static/js/teacher_console.js?v=2"></script>
-    <script src="/static/js/student_courses.js?v=2"></script>
+    <script src="/static/js/media_jobs.js?v=1"></script>
+    <script src="/static/js/app.js?v=18"></script>
+    <script src="/static/js/teacher_console.js?v=3"></script>
+    <script src="/static/js/student_courses.js?v=3"></script>
     <script type="module" src="/static/js/compass_bg.js?v=3"></script>
 </body>
 

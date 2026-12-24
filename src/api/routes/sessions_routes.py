@@ -4,12 +4,14 @@ from fastapi import APIRouter, Depends
 from src.api.dependencies import get_current_user
 from src.api.controllers.sessions_controller import (
     NewSessionRequest,
+    RenameSessionRequest,
     SessionDocumentsRequest,
     create_new_session,
     set_session_documents_logic,
     list_sessions,
     get_session,
-    delete_session_logic
+    delete_session_logic,
+    rename_session_logic,
 )
 
 router = APIRouter(prefix="/api/sessions", tags=["Sessions"], dependencies=[Depends(get_current_user)])
@@ -32,6 +34,12 @@ async def list_sessions_route(student_id: Optional[str] = None, current_user: di
 @session_router.get("/{session_id}")
 async def get_session_route(session_id: str, current_user: dict = Depends(get_current_user)):
     return get_session(session_id, current_user)
+
+
+@session_router.patch("/{session_id}")
+async def rename_session_route(session_id: str, req: RenameSessionRequest,
+                               current_user: dict = Depends(get_current_user)):
+    return rename_session_logic(session_id, req, current_user)
 
 
 @session_router.delete("/{session_id}")

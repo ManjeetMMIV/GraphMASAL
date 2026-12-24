@@ -159,7 +159,8 @@ const TOAST_STYLES = {
     error:   { icon: 'fa-triangle-exclamation', cls: 'border-red-200 text-red-700' },
 };
 
-function showToast(message, kind = 'info', { timeout = 4500 } = {}) {
+// `action` ({label, onClick}) adds a button to the toast (e.g. "Open" when a generation finishes).
+function showToast(message, kind = 'info', { timeout = 4500, action = null } = {}) {
     let host = document.getElementById('toastHost');
     if (!host) {
         host = document.createElement('div');
@@ -181,7 +182,20 @@ function showToast(message, kind = 'info', { timeout = 4500 } = {}) {
     close.className = 'ml-2 text-slate-400 hover:text-slate-700';
     close.innerHTML = '<i class="fa-solid fa-xmark text-xs"></i>';
     close.addEventListener('click', () => toast.remove());
-    toast.append(icon, text, close);
+    toast.append(icon, text);
+    if (action) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ml-1 flex-shrink-0 text-xs font-semibold text-indigo-600 hover:text-indigo-800 border border-indigo-200 rounded-lg px-2 py-0.5';
+        btn.textContent = action.label;
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();   // so the "click outside closes the tray" listener does not undo an Open
+            toast.remove();
+            action.onClick();
+        });
+        toast.appendChild(btn);
+    }
+    toast.appendChild(close);
     host.appendChild(toast);
     if (timeout) setTimeout(() => toast.remove(), timeout);
 }
@@ -249,6 +263,48 @@ function openDialog({ title, message = '', confirmLabel = 'OK', cancelLabel = 'C
 }
 const confirmDialog = (opts) => openDialog(opts);
 const promptDialog = (opts) => openDialog({ ...opts, input: { placeholder: opts.placeholder || '', value: opts.value || '' } });
+
+// ------------------------------------------------------------------ //
+// Minimised boxes: a chip per box in a bottom-left dock; clicking the chip brings the box back
+// ------------------------------------------------------------------ //
+function panelDockHost() {
+    let host = document.getElementById('panelDock');
+    if (!host) {
+        host = document.createElement('div');
+        host.id = 'panelDock';
+        host.className = 'fixed bottom-[76px] left-3 z-[70] flex flex-col-reverse items-start gap-2 w-[232px] pointer-events-none';
+        host.setAttribute('aria-label', 'Minimised windows');
+        document.body.appendChild(host);
+    }
+    return host;
+}
+
+// Hide a box and leave a chip for it. `show` runs when the chip is clicked.
+function minimisePanel({ id, label, icon, hide, show }) {
+    hide();
+    removeDockChip(id);
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.dataset.panel = id;
+    chip.title = `Restore ${label}`;
+    chip.className = 'pointer-events-auto flex items-center gap-2 max-w-full bg-card border border-border hover:border-primary/60 shadow-xl rounded-xl px-3 py-2 text-xs font-semibold text-slate-700';
+    const i = document.createElement('i');
+    i.className = `fa-solid ${icon} text-indigo-500 flex-shrink-0`;
+    const text = document.createElement('span');
+    text.className = 'truncate';
+    text.textContent = label;
+    const up = document.createElement('i');
+    up.className = 'fa-solid fa-up-right-and-down-left-from-center text-[9px] text-slate-400 flex-shrink-0';
+    chip.append(i, text, up);
+    chip.addEventListener('click', () => { chip.remove(); show(); });
+    panelDockHost().appendChild(chip);
+}
+
+function removeDockChip(id) {
+    document.querySelector(`#panelDock [data-panel="${id}"]`)?.remove();
+}
+
+const isShown = (modal) => !!modal && !modal.classList.contains('pointer-events-none');
 
 // Pace picker: the selected button carries aria-pressed="true"; styles.css colours it by pace
 document.querySelectorAll('.pace-btn').forEach(btn => {
@@ -362,8 +418,13 @@ function showSourceSinkModal(concepts) {
 
     modal.innerHTML = `
         <div style="background:#101b30; border:1px solid #1e2d4a; border-radius:24px; width:90%; max-width:800px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px -12px rgba(37,99,235,0.12);">
-            <div style="padding:24px 32px; border-bottom:1px solid #1e2d4a; background:#0b1424;">
-                <h2 style="margin:0 0 8px; font-size:1.5rem; color:#e2e8f0; display:flex; align-items:center; gap:12px;">
+            <div style="padding:24px 32px; border-bottom:1px solid #1e2d4a; background:#0b1424; position:relative;">
+                <button id="planCloseBtn" type="button" title="Close without changing your plan (Esc)"
+                    class="w-8 h-8 rounded-full bg-surface hover:bg-border flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors"
+                    style="position:absolute; top:20px; right:24px;">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+                <h2 style="margin:0 0 8px; font-size:1.5rem; color:#e2e8f0; display:flex; align-items:center; gap:12px; padding-right:40px;">
                     <i class="fa-solid fa-route text-indigo-600"></i> Customize Your Path
                 </h2>
                 <p style="margin:0; font-size:0.9rem; color:#8b9bbb;">
@@ -390,6 +451,9 @@ function showSourceSinkModal(concepts) {
 
     const computeBtn = modal.querySelector('#computeBtn');
     const skipBtn = modal.querySelector('#skipBtn');
+    modal.dataset.escClose = '';   // Esc closes it like the close button: no plan is computed
+    modal.querySelector('#planCloseBtn').addEventListener('click', () => modal.remove());
+    modal.addEventListener('click', (e) => { if (e.target === modal && !computeBtn.disabled) modal.remove(); });
 
     // Make mutually exclusive per concept
     modal.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -585,6 +649,8 @@ async function signOut({ message = '', revoke = true } = {}) {
                                documentIds: null, myDocuments: [], courseId: null, myCourses: [] });
         clearChat();
         sessionList.innerHTML = '';
+        closeAllPanels();
+        resetMediaJobs();
         history.replaceState(null, '', location.pathname + location.search);
         document.title = 'COMPASS';
         showLogin(message);
@@ -599,6 +665,10 @@ async function signOut({ message = '', revoke = true } = {}) {
 function setHeaderTitle(title) {
     headerTopic.textContent = title;
     document.title = `${title} · COMPASS`;
+    const renamable = !!state.sessionId;   // an unsaved new chat has nothing to rename yet
+    headerTopic.classList.toggle('cursor-pointer', renamable);
+    headerTopic.classList.toggle('hover:bg-indigo-50', renamable);
+    headerTopic.title = renamable ? 'Click to rename this chat' : '';
 }
 
 function navigateTo(sessionId, { replace = false } = {}) {
@@ -821,13 +891,19 @@ function renderSessionList(sessions) {
         title.textContent = S.sessionTitle(s);
         title.title = S.sessionTitle(s);
         left.appendChild(title);
+        const ren = document.createElement('button');
+        ren.type = 'button';
+        ren.dataset.action = 'rename';
+        ren.title = 'Rename chat';
+        ren.className = 'rename-session-btn opacity-60 hover:opacity-100 text-slate-500 hover:text-indigo-600 px-1.5 py-1 rounded flex-shrink-0 transition-all hover:bg-indigo-50';
+        ren.innerHTML = '<i class="fa-solid fa-pen text-xs"></i>';
         const del = document.createElement('button');
         del.type = 'button';
         del.dataset.action = 'delete';
         del.title = 'Delete chat';
         del.className = 'delete-session-btn opacity-60 hover:opacity-100 text-red-500 hover:text-red-600 px-2 py-1 rounded flex-shrink-0 transition-all hover:bg-red-50';
         del.innerHTML = '<i class="fa-solid fa-trash-can text-sm"></i>';
-        top.append(left, del);
+        top.append(left, ren, del);
 
         const meta = document.createElement('div');
         meta.className = 'session-meta flex gap-2';
@@ -845,17 +921,24 @@ function markActiveSession(sessionId) {
 
 sessionList.addEventListener('click', (e) => {
     const item = e.target.closest('.session-item');
-    if (!item) return;
+    if (!item || e.target.closest('input')) return;   // clicks inside the rename box
     if (e.target.closest('[data-action="delete"]')) {
         e.stopPropagation();
         deleteSession(item.dataset.id);
+    } else if (e.target.closest('[data-action="rename"]')) {
+        e.stopPropagation();
+        startSidebarRename(item);
     } else if (item.dataset.id !== state.sessionId) {
         openSession(item.dataset.id);
     }
 });
+sessionList.addEventListener('dblclick', (e) => {
+    const item = e.target.closest('.session-item');
+    if (item && e.target.closest('.session-topic')) startSidebarRename(item);
+});
 sessionList.addEventListener('keydown', (e) => {
     const item = e.target.closest('.session-item');
-    if (item && (e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) {
+    if (item && (e.key === 'Enter' || e.key === ' ') && !e.target.closest('button, input')) {
         e.preventDefault();
         if (item.dataset.id !== state.sessionId) openSession(item.dataset.id);
     }
@@ -887,6 +970,80 @@ async function deleteSession(sessionId) {
         showToast(err?.message || 'Failed to delete the chat.', 'error');
     }
 }
+
+// ------------------------------------------------------------------ //
+// Rename a chat (sidebar pencil / double-click, or the header title)
+// ------------------------------------------------------------------ //
+const MAX_TITLE_CHARS = 120;   // same limit as the server (sessions_controller.MAX_TOPIC_CHARS)
+
+// Swap `el` for a text box. Enter or leaving the box saves, Esc cancels; an empty or unchanged
+// title changes nothing.
+function inlineEdit(el, { value, onSave, className = '' }) {
+    if (el.hidden) return;   // already editing
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = MAX_TITLE_CHARS;
+    input.value = value;
+    input.setAttribute('aria-label', 'Chat name');
+    input.className = `bg-card border border-primary rounded px-1.5 py-0.5 text-xs text-slate-800 focus:outline-none min-w-0 ${className}`;
+    el.hidden = true;
+    el.after(input);
+    input.focus();
+    input.select();
+    let done = false;
+    const finish = (save) => {
+        if (done) return;
+        done = true;
+        const next = input.value.replace(/\s+/g, ' ').trim();
+        input.remove();
+        el.hidden = false;
+        if (save && next && next !== value) onSave(next);
+    };
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+    });
+    input.addEventListener('blur', () => finish(true));
+    input.addEventListener('click', (e) => e.stopPropagation());
+}
+
+function startSidebarRename(item) {
+    const title = item.querySelector('.session-topic');
+    const s = state.activeSessions.find((x) => x.session_id === item.dataset.id);
+    if (!title || !s) return;
+    inlineEdit(title, { value: S.sessionTitle(s), className: 'flex-1',
+                        onSave: (topic) => renameSession(s.session_id, topic) });
+}
+
+async function renameSession(sessionId, topic) {
+    try {
+        const res = await authFetch(`/api/session/${encodeURIComponent(sessionId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ topic }),
+        });
+        if (!res.ok) throw new Error(await errorDetail(res, 'Could not rename the chat'));
+        const data = await res.json();
+        const s = state.activeSessions.find((x) => x.session_id === sessionId);
+        if (s) s.topic = data.topic;
+        if (state.sessionId === sessionId) {
+            state.topic = data.topic;
+            setHeaderTitle(S.sessionTitle(data));
+        }
+        renderSessionList(state.activeSessions);
+        showToast('Chat renamed.', 'success', { timeout: 2000 });
+    } catch (err) {
+        console.error(err);
+        showToast(err?.message || 'Could not rename the chat.', 'error');
+        renderSessionList(state.activeSessions);
+    }
+}
+
+headerTopic.addEventListener('click', () => {
+    if (!state.sessionId) return;
+    const sessionId = state.sessionId;
+    inlineEdit(headerTopic, { value: headerTopic.textContent, className: 'w-56',
+                              onSave: (topic) => renameSession(sessionId, topic) });
+});
 
 refreshSessionsBtn.addEventListener('click', loadSessions);
 
@@ -1685,7 +1842,14 @@ let _visNodesDataSet = null;
 let _visEdgesDataSet = null;
 let _lastMasteryMap  = {};  // snapshot after last turn — used to detect changes
 
+function revealRoadmap() {
+    removeDockChip('roadmap');
+    roadmapModal.classList.remove('opacity-0', 'pointer-events-none');
+    roadmapModal.firstElementChild.classList.remove('scale-95');
+}
+
 function showRoadmap() {
+    removeDockChip('roadmap');
     roadmapMeta.textContent = 'Fetching knowledge graph…';
     mermaidContainer.innerHTML = `
         <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
@@ -1899,13 +2063,24 @@ function showRoadmap() {
         });
 }
 
-function hideRoadmap() {
+function concealRoadmap() {
     roadmapModal.classList.add('opacity-0', 'pointer-events-none');
     roadmapModal.firstElementChild.classList.add('scale-95');
 }
 
+function hideRoadmap() {
+    concealRoadmap();
+    removeDockChip('roadmap');
+}
+
 showRoadmapBtn.addEventListener('click', showRoadmap);
 closeRoadmapModal.addEventListener('click', hideRoadmap);
+document.getElementById('minimiseRoadmapModal').addEventListener('click', () => {
+    const forSession = state.sessionId;
+    minimisePanel({ id: 'roadmap', label: 'Learning Roadmap', icon: 'fa-diagram-project', hide: concealRoadmap,
+                    // another chat opened meanwhile: draw that chat's roadmap instead of a stale one
+                    show: () => (state.sessionId === forSession ? revealRoadmap() : showRoadmap()) });
+});
 roadmapModal.addEventListener('click', e => { if (e.target === roadmapModal) hideRoadmap(); });
 
 /**
@@ -2083,29 +2258,11 @@ function renderVideoTopics(topics) {
                 </div>
                 ${t.desc ? `<p class="text-[11px] text-gray-500 mb-3 line-clamp-2">${t.desc}</p>` : ''}
                 
-                <!-- Podcast, PPT & Notes Generators -->
+                <!-- Podcast, PPT & Notes Generators: drawn from their jobs (they keep running if this closes) -->
                 <div class="flex gap-2 mb-3">
-                    <div class="podcast-container flex-1" id="podcast-${t.id}">
-                        <button class="w-full justify-center text-xs bg-indigo-50 text-indigo-600 border border-indigo-200 px-3 py-1.5 rounded-lg hover:bg-indigo-100 transition-all font-semibold flex items-center gap-1.5"
-                                data-concept-id="${escapeAttr(t.id)}" data-concept-name="${escapeAttr(t.name)}"
-                                onclick="generatePodcast(this.dataset.conceptId, this.dataset.conceptName, this)">
-                            <i class="fa-solid fa-headphones"></i> Audio Lecture
-                        </button>
-                    </div>
-                    <div class="ppt-container flex-1" id="ppt-${t.id}">
-                        <button class="w-full justify-center text-xs bg-emerald-50 text-emerald-600 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition-all font-semibold flex items-center gap-1.5"
-                                data-concept-id="${escapeAttr(t.id)}" data-concept-name="${escapeAttr(t.name)}"
-                                onclick="generatePresentation(this.dataset.conceptId, this.dataset.conceptName, this)">
-                            <i class="fa-solid fa-file-powerpoint"></i> Presentation
-                        </button>
-                    </div>
-                    <div class="flex-1">
-                        <button class="w-full justify-center text-xs bg-amber-50 text-amber-600 border border-amber-200 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition-all font-semibold flex items-center gap-1.5"
-                                data-concept-name="${escapeAttr(t.name)}"
-                                onclick="generateNotes(this.dataset.conceptName, this)">
-                            <i class="fa-solid fa-note-sticky"></i> Short Notes
-                        </button>
-                    </div>
+                    ${mediaSlotHtml('audio', t.name)}
+                    ${mediaSlotHtml('ppt', t.name)}
+                    ${mediaSlotHtml('notes', t.name)}
                 </div>
 
                 <!-- Video Links -->
@@ -2117,146 +2274,319 @@ function renderVideoTopics(topics) {
     }).join('');
 }
 
-async function generatePodcast(conceptId, conceptName, btnEl) {
-    btnEl.disabled = true;
-    btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating Audio (takes a few seconds)...';
-    btnEl.classList.add('opacity-70', 'cursor-not-allowed');
+// ------------------------------------------------------------------ //
+// Study media (audio lecture, presentation, short notes) as page-level jobs
+// ------------------------------------------------------------------ //
+// The request belongs to `mediaJobs` (media_jobs.js), not to the card's button: closing or
+// minimising the Video Library does not lose a result. The Generated tray in the header lists every
+// job, a toast says when one finishes, and a reopened library draws each card from its job.
+const J = window.GraphMasalJobs;
+const mediaJobs = J.createJobStore();
+const MEDIA_KINDS = {
+    audio: { url: '/api/lecture/generate', icon: 'fa-headphones', label: 'Audio Lecture',
+             btn: 'bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100' },
+    ppt:   { url: '/api/ppt/generate', icon: 'fa-file-powerpoint', label: 'Presentation',
+             btn: 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' },
+    notes: { url: '/api/notes/generate', icon: 'fa-note-sticky', label: 'Short Notes',
+             btn: 'bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-100' },
+};
+const SLOT_BTN = 'w-full justify-center text-xs border px-3 py-1.5 rounded-lg transition-all font-semibold flex items-center gap-1.5';
 
-    try {
-        const res = await authFetch('/api/lecture/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                student_id: state.studentId,
-                session_id: state.sessionId,
-                concept_name: conceptName
-            })
-        });
-        const data = await res.json();
-        
-        if (res.ok) {
-            const container = btnEl.closest('.podcast-container');
-            const audioUrl = escapeAttr(data.audio_url);
-            container.innerHTML = `
+// One card slot (kind × concept) for the current chat, drawn from its job's state.
+function mediaSlotInner(kind, conceptName) {
+    const k = MEDIA_KINDS[kind];
+    const job = mediaJobs.forConcept(kind, state.sessionId, conceptName);
+    const name = escapeAttr(conceptName);
+    if (job?.status === 'running') {
+        return `<button type="button" disabled class="${SLOT_BTN} ${k.btn} opacity-70 cursor-not-allowed">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Generating…</button>`;
+    }
+    if (job?.status === 'failed') {
+        return `<button type="button" data-media-start="${kind}" data-concept-name="${name}" title="${escapeAttr(job.error)}"
+                    class="${SLOT_BTN} bg-red-50 text-red-600 border-red-200 hover:bg-red-100">
+                    <i class="fa-solid fa-rotate-right"></i> ${k.label} failed · Retry</button>`;
+    }
+    if (job?.status === 'done') {
+        const r = job.result || {};
+        if (kind === 'audio') {
+            const audioUrl = escapeAttr(r.audio_url);
+            return `
                 <div class="bg-card border border-border rounded-lg p-3">
                     <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
                         <span><i class="fa-solid fa-podcast text-indigo-500 mr-1"></i> AI Podcast Lecture</span>
-                        <a href="${audioUrl}" download="${escapeAttr(conceptName)} - lecture.mp3" title="Download MP3"
+                        <a href="${audioUrl}" download="${name} - lecture.mp3" title="Download MP3"
                            class="text-indigo-500 hover:text-indigo-700 normal-case tracking-normal font-semibold">
                             <i class="fa-solid fa-download"></i> MP3
                         </a>
                     </div>
-                    <audio controls autoplay class="w-full h-8" style="outline: none;">
-                        <source src="${audioUrl}" type="audio/mpeg">
-                        Your browser does not support the audio element.
-                    </audio>
-                    ${data.script ? `
+                    <audio controls preload="none" class="w-full h-8" style="outline: none;" src="${audioUrl}"></audio>
+                    ${r.script ? `
                     <details class="mt-2">
                         <summary class="text-[11px] text-slate-500 cursor-pointer select-none">Show transcript</summary>
-                        <p class="text-[11px] text-slate-600 mt-1 whitespace-pre-line max-h-40 overflow-y-auto custom-scrollbar">${escapeHtml(data.script)}</p>
+                        <p class="text-[11px] text-slate-600 mt-1 whitespace-pre-line max-h-40 overflow-y-auto custom-scrollbar">${escapeHtml(r.script)}</p>
                     </details>` : ''}
-                </div>
-            `;
-        } else {
-            showToast('Failed to generate podcast: ' + (data.detail || 'Unknown error'), 'error');
-            btnEl.innerHTML = '<i class="fa-solid fa-headphones"></i> Generate Podcast Lecture (Failed, Try Again)';
-            btnEl.disabled = false;
-            btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
+                </div>`;
         }
-    } catch (err) {
-        console.error(err);
-        showToast('Network error while generating podcast.', 'error');
-        btnEl.innerHTML = '<i class="fa-solid fa-headphones"></i> Generate Podcast Lecture (Failed, Try Again)';
-        btnEl.disabled = false;
-        btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
+        if (kind === 'ppt') {
+            return `<a href="${escapeAttr(r.ppt_url)}" download="${name}.pptx" class="${SLOT_BTN} bg-emerald-600 text-white border-emerald-500 hover:bg-emerald-500 shadow-sm">
+                        <i class="fa-solid fa-download"></i> Download PPT</a>`;
+        }
+        return `<button type="button" data-media-open="${escapeAttr(job.key)}" class="${SLOT_BTN} bg-amber-500 text-white border-amber-400 hover:bg-amber-400 shadow-sm">
+                    <i class="fa-solid fa-book-open"></i> Open notes</button>`;
     }
+    return `<button type="button" data-media-start="${kind}" data-concept-name="${name}" class="${SLOT_BTN} ${k.btn}">
+                <i class="fa-solid ${k.icon}"></i> ${k.label}</button>`;
 }
 
-async function generatePresentation(conceptId, conceptName, btnEl) {
-    const customPrompt = await promptDialog({
-        title: `Presentation on ${conceptName}`,
-        message: 'Any specific focus? (e.g. "Use lots of examples", "Make it for beginners"). Leave blank for the default template.',
-        confirmLabel: 'Generate (Ctrl+Enter)',
+function mediaSlotHtml(kind, conceptName) {
+    const job = mediaJobs.forConcept(kind, state.sessionId, conceptName);
+    return `<div class="media-slot flex-1" data-kind="${kind}" data-concept-name="${escapeAttr(conceptName)}"
+                 data-status="${job ? job.status : 'none'}">${mediaSlotInner(kind, conceptName)}</div>`;
+}
+
+// Redraw only the slots whose job changed, so a playing <audio> is left alone.
+function refreshMediaSlots() {
+    videoLibraryContent.querySelectorAll('.media-slot').forEach((slot) => {
+        const { kind, conceptName } = slot.dataset;
+        const job = mediaJobs.forConcept(kind, state.sessionId, conceptName);
+        const status = job ? job.status : 'none';
+        if (slot.dataset.status === status) return;
+        slot.dataset.status = status;
+        slot.innerHTML = mediaSlotInner(kind, conceptName);
     });
-    
-    // User cancelled prompt
-    if (customPrompt === null) return;
+}
 
-    btnEl.disabled = true;
-    btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating PPT...';
-    btnEl.classList.add('opacity-70', 'cursor-not-allowed');
-
-    try {
-        const res = await authFetch('/api/ppt/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                student_id: state.studentId,
-                session_id: state.sessionId,
-                concept_name: conceptName,
-                custom_prompt: customPrompt
-            })
+async function startMediaJob(kind, conceptName) {
+    if (!state.studentId || !state.sessionId) {
+        showToast('Please start a learning session first.', 'info');
+        return;
+    }
+    let customPrompt = '';
+    if (kind === 'ppt') {
+        customPrompt = await promptDialog({
+            title: `Presentation on ${conceptName}`,
+            message: 'Any specific focus? (e.g. "Use lots of examples", "Make it for beginners"). Leave blank for the default template.',
+            confirmLabel: 'Generate (Ctrl+Enter)',
         });
-        const data = await res.json();
-        
-        if (res.ok) {
-            const container = btnEl.closest('.ppt-container');
-            container.innerHTML = `
-                <a href="${escapeAttr(data.ppt_url)}" download="${escapeAttr(conceptName)}.pptx" class="w-full justify-center text-xs bg-emerald-600 text-white border border-emerald-500 px-3 py-1.5 rounded-lg hover:bg-emerald-500 transition-all font-semibold flex items-center gap-1.5 shadow-sm">
-                    <i class="fa-solid fa-download"></i> Download PPT
-                </a>
-            `;
-        } else {
-            showToast('Failed to generate presentation: ' + (data.detail || 'Unknown error'), 'error');
-            btnEl.innerHTML = '<i class="fa-solid fa-file-powerpoint"></i> Presentation (Failed, Try Again)';
-            btnEl.disabled = false;
-            btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
-        }
+        if (customPrompt === null) return;   // cancelled
+    }
+    const job = mediaJobs.start(kind, state.sessionId, conceptName);
+    if (!job) {
+        showToast(`${J.KIND_LABELS[kind]} for "${conceptName}" is already being generated.`, 'info');
+        return;
+    }
+    refreshMediaViews();
+    showToast(`Generating ${J.KIND_LABELS[kind].toLowerCase()} for "${conceptName}". You can close this window and keep studying: you'll be notified when it's ready.`,
+              'info', { timeout: 4000 });
+
+    const body = { student_id: state.studentId, session_id: state.sessionId, concept_name: conceptName };
+    if (kind === 'ppt') body.custom_prompt = customPrompt;
+    let finished = null;
+    try {
+        const res = await authFetch(MEDIA_KINDS[kind].url, { method: 'POST', body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        finished = res.ok ? mediaJobs.succeed(job.key, data)
+                          : mediaJobs.fail(job.key, data.detail ? String(data.detail) : `server error ${res.status}`);
     } catch (err) {
         console.error(err);
-        showToast('Network error while generating presentation.', 'error');
-        btnEl.innerHTML = '<i class="fa-solid fa-file-powerpoint"></i> Presentation (Failed, Try Again)';
-        btnEl.disabled = false;
-        btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
+        finished = mediaJobs.fail(job.key, 'Network error');
+    }
+    if (finished) notifyMediaJob(finished);   // null: removed from the tray, or signed out, meanwhile
+    refreshMediaViews();
+}
+
+function notifyMediaJob(job) {
+    const what = `${J.KIND_LABELS[job.kind]} for "${job.conceptName}"`;
+    if (job.status === 'done') {
+        // Still looking at the library (not minimised, tab in front): show the notes straight away, as before.
+        if (job.kind === 'notes' && isShown(videoLibraryModal) && !document.hidden && !document.getElementById('notesModal')) {
+            mediaJobs.markSeen(job.key);
+            openMediaResult(job);
+            showToast(`${what} is ready.`, 'success', { timeout: 2500 });
+            return;
+        }
+        const verb = { audio: 'Play', ppt: 'Download', notes: 'Open' }[job.kind];
+        showToast(`${what} is ready.`, 'success', { timeout: 10000, action: { label: verb, onClick: () => openMediaResult(job) } });
+    } else {
+        showToast(`${what} failed: ${job.error}`, 'error', { timeout: 10000,
+                  action: { label: 'Retry', onClick: () => startMediaJob(job.kind, job.conceptName) } });
     }
 }
 
-async function generateNotes(conceptName, btnEl) {
-    const origHtml = btnEl.innerHTML;
-    btnEl.disabled = true;
-    btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating...';
-    btnEl.classList.add('opacity-70', 'cursor-not-allowed');
-
-    try {
-        const res = await authFetch('/api/notes/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                student_id: state.studentId,
-                session_id: state.sessionId,
-                concept_name: conceptName
-            })
-        });
-        const data = await res.json();
-
-        if (res.ok) {
-            showNotesModal(data.concept_name || conceptName, data.notes);
-        } else {
-            showToast('Failed to generate notes: ' + (data.detail || 'Unknown error'), 'error');
-        }
-    } catch (err) {
-        console.error(err);
-        showToast('Network error while generating notes.', 'error');
-    } finally {
-        btnEl.disabled = false;
-        btnEl.innerHTML = origHtml;
-        btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
+function openMediaResult(job) {
+    mediaJobs.markSeen(job.key);
+    const r = job.result || {};
+    if (job.kind === 'notes') {
+        closeMediaTray();
+        showNotesModal(r.concept_name || job.conceptName, r.notes || '');
+    } else if (job.kind === 'ppt') {
+        const a = document.createElement('a');
+        a.href = r.ppt_url;
+        a.download = `${job.conceptName}.pptx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    } else {
+        openMediaTray();
+        const audio = mediaTrayList.querySelector(`[data-job-key="${CSS.escape(job.key)}"] audio`);
+        audio?.scrollIntoView({ block: 'nearest' });
+        audio?.play().catch(() => {});
     }
+    refreshMediaViews();
+}
+
+// ---- the Generated tray (header)
+const mediaTrayWrap  = document.getElementById('mediaTrayWrap');
+const mediaTrayBtn   = document.getElementById('mediaTrayBtn');
+const mediaTrayPanel = document.getElementById('mediaTrayPanel');
+const mediaTrayList  = document.getElementById('mediaTrayList');
+const mediaTrayBadge = document.getElementById('mediaTrayBadge');
+const mediaTrayIcon  = document.getElementById('mediaTrayIcon');
+const _trayRows = new Map();   // job key -> {status, el}: unchanged rows are reused (a playing audio keeps playing)
+
+function trayRow(job) {
+    const k = MEDIA_KINDS[job.kind];
+    const row = document.createElement('div');
+    row.dataset.jobKey = job.key;
+    row.className = 'border border-border rounded-lg p-2.5 bg-surface/60';
+    const r = job.result || {};
+    let status = '';
+    let body = '';
+    if (job.status === 'running') {
+        status = '<span class="text-indigo-500"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Generating…</span>';
+    } else if (job.status === 'failed') {
+        status = '<span class="text-red-500"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Failed</span>';
+        body = `<p class="text-[11px] text-red-500 mt-1 break-words">${escapeHtml(job.error)}</p>
+                <button type="button" data-tray-retry class="mt-1.5 text-[11px] font-semibold text-indigo-600 hover:underline"><i class="fa-solid fa-rotate-right mr-1"></i>Retry</button>`;
+    } else {
+        status = '<span class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>Ready</span>';
+        if (job.kind === 'audio') {
+            body = `<audio controls preload="none" class="w-full h-8 mt-1.5" src="${escapeAttr(r.audio_url)}"></audio>
+                    <a href="${escapeAttr(r.audio_url)}" download="${escapeAttr(job.conceptName)} - lecture.mp3" class="inline-block mt-1 text-[11px] font-semibold text-indigo-600 hover:underline"><i class="fa-solid fa-download mr-1"></i>MP3</a>`;
+        } else if (job.kind === 'ppt') {
+            body = `<a href="${escapeAttr(r.ppt_url)}" download="${escapeAttr(job.conceptName)}.pptx" class="inline-block mt-1.5 text-[11px] font-semibold text-emerald-600 hover:underline"><i class="fa-solid fa-download mr-1"></i>Download PPT</a>`;
+        } else {
+            body = `<button type="button" data-tray-open class="mt-1.5 text-[11px] font-semibold text-amber-600 hover:underline"><i class="fa-solid fa-book-open mr-1"></i>Open notes</button>`;
+        }
+    }
+    row.innerHTML = `
+        <div class="flex items-start gap-2">
+            <i class="fa-solid ${k.icon} text-slate-500 mt-0.5 w-4 text-center"></i>
+            <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold text-slate-800 truncate" title="${escapeAttr(job.conceptName)}">${escapeHtml(job.conceptName)}</div>
+                <div class="text-[10px] text-slate-500">${escapeHtml(J.KIND_LABELS[job.kind])} · ${status}</div>
+            </div>
+            <button type="button" data-tray-dismiss title="${job.status === 'running' ? 'Stop tracking (the result will be dropped)' : 'Remove from the list'}"
+                class="text-slate-400 hover:text-slate-700 w-5 h-5 flex-shrink-0"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+        </div>${body}`;
+    return row;
+}
+
+function renderMediaTray() {
+    const jobs = mediaJobs.list();
+    if (!jobs.length) {
+        _trayRows.clear();
+        mediaTrayList.innerHTML = `<div class="text-xs text-slate-500 text-center py-6 px-3 leading-relaxed">
+            Nothing generated yet.<br>Use <b>Audio Lecture</b>, <b>Presentation</b> or <b>Short Notes</b> in the Video Library;
+            you can close it while they generate.</div>`;
+        return;
+    }
+    const rows = jobs.map((job) => {
+        const cached = _trayRows.get(job.key);
+        if (cached && cached.status === job.status && cached.order === job.order) return cached.el;
+        const el = trayRow(job);
+        _trayRows.set(job.key, { status: job.status, order: job.order, el });
+        return el;
+    });
+    for (const key of [..._trayRows.keys()]) if (!mediaJobs.get(key)) _trayRows.delete(key);
+    mediaTrayList.replaceChildren(...rows);
+}
+
+function updateMediaBadge() {
+    if (trayOpen()) mediaJobs.markSeen();
+    const n = mediaJobs.unseenCount();
+    mediaTrayBadge.textContent = String(n);
+    mediaTrayBadge.classList.toggle('hidden', n === 0);
+    const busy = mediaJobs.running().length > 0;
+    mediaTrayIcon.className = busy ? 'fa-solid fa-circle-notch fa-spin text-indigo-500' : 'fa-solid fa-bolt';
+    mediaTrayBtn.title = busy ? 'Generating… open to see progress' : 'Generated audio, presentations and notes';
+    // In another tab: "(n) ✓ <title>" so the student sees something finished.
+    document.title = J.titleWithBadge(document.title, document.hidden ? n : 0);
+}
+
+function refreshMediaViews() {
+    refreshMediaSlots();
+    renderMediaTray();
+    updateMediaBadge();
+}
+
+const trayOpen = () => !mediaTrayPanel.classList.contains('hidden');
+function openMediaTray() {
+    mediaTrayPanel.classList.remove('hidden');
+    mediaTrayBtn.setAttribute('aria-expanded', 'true');
+    mediaJobs.markSeen();
+    renderMediaTray();
+    updateMediaBadge();
+}
+function closeMediaTray() {
+    mediaTrayPanel.classList.add('hidden');
+    mediaTrayBtn.setAttribute('aria-expanded', 'false');
+}
+
+mediaTrayBtn.addEventListener('click', () => (trayOpen() ? closeMediaTray() : openMediaTray()));
+document.getElementById('mediaTrayClose').addEventListener('click', closeMediaTray);
+// composedPath is fixed at dispatch: a row removed by its own click (✕) still counts as inside.
+document.addEventListener('click', (e) => {
+    if (trayOpen() && !e.composedPath().includes(mediaTrayWrap)) closeMediaTray();
+});
+mediaTrayList.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-job-key]');
+    const job = row && mediaJobs.get(row.dataset.jobKey);
+    if (!job) return;
+    if (e.target.closest('[data-tray-dismiss]')) {
+        mediaJobs.dismiss(job.key);
+        refreshMediaViews();
+    } else if (e.target.closest('[data-tray-retry]')) {
+        startMediaJob(job.kind, job.conceptName);
+    } else if (e.target.closest('[data-tray-open]')) {
+        openMediaResult(job);
+    }
+});
+document.addEventListener('visibilitychange', updateMediaBadge);
+
+// Card buttons in the Video Library (delegated: cards are redrawn on every filter).
+videoLibraryContent.addEventListener('click', (e) => {
+    const start = e.target.closest('[data-media-start]');
+    if (start) { startMediaJob(start.dataset.mediaStart, start.dataset.conceptName); return; }
+    const open = e.target.closest('[data-media-open]');
+    const job = open && mediaJobs.get(open.dataset.mediaOpen);
+    if (job) openMediaResult(job);
+});
+
+// Sign-out: forget every job (late results are dropped by the store).
+function resetMediaJobs() {
+    mediaJobs.clear();
+    closeMediaTray();
+    refreshMediaViews();
+}
+
+function closeNotesModal() {
+    document.getElementById('notesModal')?.remove();
+    removeDockChip('notes');
+}
+
+// Hide the notes (kept in the page, so PDF and Copy still work after restoring them).
+function minimiseNotesModal() {
+    const modal = document.getElementById('notesModal');
+    if (!modal) return;
+    minimisePanel({ id: 'notes', label: `Notes: ${modal.dataset.conceptName || ''}`, icon: 'fa-note-sticky',
+                    hide: () => { modal.style.display = 'none'; },
+                    show: () => { modal.style.display = 'flex'; } });
 }
 
 function showNotesModal(conceptName, notesMarkdown) {
-    // Remove existing modal if any
-    document.getElementById('notesModal')?.remove();
+    // Replace any open (or minimised) notes
+    closeNotesModal();
 
     const modal = document.createElement('div');
     modal.id = 'notesModal';
@@ -2285,7 +2615,10 @@ function showNotesModal(conceptName, notesMarkdown) {
                     <button id="notesCopyBtn" onclick="copyNotes()" style="background:#14213b; border:1px solid #3a4d70; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; color:#a6b4cd; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.15s;" onmouseover="this.style.background='#1e2d4a'" onmouseout="this.style.background='#14213b'">
                         <i class="fa-regular fa-copy"></i> Copy
                     </button>
-                    <button onclick="document.getElementById('notesModal').remove()" style="background:#3a1726; border:1px solid #80293b; border-radius:8px; padding:7px 12px; font-size:13px; color:#fca5a5; cursor:pointer; transition:all 0.15s;" onmouseover="this.style.background='#4a1d2e'" onmouseout="this.style.background='#3a1726'">
+                    <button onclick="minimiseNotesModal()" title="Minimise" style="background:#14213b; border:1px solid #3a4d70; border-radius:8px; padding:7px 12px; font-size:12px; color:#a6b4cd; cursor:pointer; transition:all 0.15s;" onmouseover="this.style.background='#1e2d4a'" onmouseout="this.style.background='#14213b'">
+                        <i class="fa-solid fa-window-minimize"></i>
+                    </button>
+                    <button onclick="closeNotesModal()" title="Close (Esc)" style="background:#3a1726; border:1px solid #80293b; border-radius:8px; padding:7px 12px; font-size:13px; color:#fca5a5; cursor:pointer; transition:all 0.15s;" onmouseover="this.style.background='#4a1d2e'" onmouseout="this.style.background='#3a1726'">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -2298,7 +2631,7 @@ function showNotesModal(conceptName, notesMarkdown) {
     `;
 
     // Close on backdrop click
-    modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+    modal.addEventListener('click', e => { if (e.target === modal) closeNotesModal(); });
     document.body.appendChild(modal);
 }
 
@@ -2376,7 +2709,15 @@ function applyVideoFilters() {
     renderVideoTopics(filtered);
 }
 
+function revealVideoLibrary() {
+    removeDockChip('videos');
+    videoLibraryModal.classList.remove('opacity-0', 'pointer-events-none');
+    videoLibraryModal.firstElementChild.classList.remove('scale-95');
+    refreshMediaSlots();   // jobs may have finished while it was minimised
+}
+
 function showVideoLibrary() {
+    removeDockChip('videos');
     videoLibraryModal.classList.remove('opacity-0', 'pointer-events-none');
     videoLibraryModal.firstElementChild.classList.remove('scale-95');
 
@@ -2415,9 +2756,15 @@ function showVideoLibrary() {
         });
 }
 
-function hideVideoLibrary() {
+function concealVideoLibrary() {
     videoLibraryModal.classList.add('opacity-0', 'pointer-events-none');
     videoLibraryModal.firstElementChild.classList.add('scale-95');
+}
+
+// Closing never cancels a generation: the Generated tray keeps it.
+function hideVideoLibrary() {
+    concealVideoLibrary();
+    removeDockChip('videos');
 }
 
 // Filter button clicks
@@ -2436,6 +2783,36 @@ videoSearchInput.addEventListener('input', applyVideoFilters);
 showVideosBtn.addEventListener('click', showVideoLibrary);
 closeVideoLibraryModal.addEventListener('click', hideVideoLibrary);
 videoLibraryModal.addEventListener('click', e => { if (e.target === videoLibraryModal) hideVideoLibrary(); });
+document.getElementById('minimiseVideoLibraryModal').addEventListener('click', () => {
+    const forSession = state.sessionId;
+    minimisePanel({ id: 'videos', label: 'Video Library', icon: 'fa-photo-film', hide: concealVideoLibrary,
+                    show: () => (state.sessionId === forSession ? revealVideoLibrary() : showVideoLibrary()) });
+});
+
+// Esc closes the topmost box. openDialog handles its own Esc first (capture phase, preventDefault),
+// and so does a rename box.
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const notes = document.getElementById('notesModal');
+    const overlays = [...document.querySelectorAll('[data-esc-close]')];
+    let handled = true;
+    if (trayOpen()) closeMediaTray();
+    else if (notes && notes.style.display !== 'none') closeNotesModal();
+    else if (overlays.length) overlays[overlays.length - 1].remove();
+    else if (isShown(videoLibraryModal)) hideVideoLibrary();
+    else if (isShown(roadmapModal)) hideRoadmap();
+    else handled = false;
+    if (handled) e.preventDefault();
+});
+
+// Sign-out: close every box and forget minimised ones.
+function closeAllPanels() {
+    closeNotesModal();
+    hideVideoLibrary();
+    hideRoadmap();
+    document.querySelectorAll('[data-esc-close]').forEach((el) => el.remove());
+    document.getElementById('panelDock')?.replaceChildren();
+}
 
 
 // ================================================================== //
