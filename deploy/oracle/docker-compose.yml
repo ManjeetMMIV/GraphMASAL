@@ -1,0 +1,61 @@
+# COMPASS on an Oracle Cloud Always Free VM: the app behind Caddy (automatic HTTPS).
+# Run from the repo root:  sudo docker compose -f deploy/oracle/docker-compose.yml up -d --build
+# COMPASS_DOMAIN comes from deploy/oracle/.env, which setup.sh writes (git-ignored).
+name: compass
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: compass-app:latest
+    env_file:
+      - ../../.env            # NEO4J_*, MONGO_URI, OPENAI_API_KEY, LangSmith keys
+    environment:
+      # Wins over anything in .env: the parity-checked ONNX path, one worker.
+      GRAPHMASAL_MODEL_BACKEND: onnx
+      WEB_CONCURRENCY: "1"
+    volumes:
+      # Generated audio and slides survive restarts and rebuilds.
+      - compass_audio:/app/public/audio
+      - compass_presentations:/app/public/presentations
+    expose:
+      - "8000"                # reachable by Caddy only, not from the internet
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      COMPASS_DOMAIN: ${COMPASS_DOMAIN:?set COMPASS_DOMAIN in deploy/oracle/.env (setup.sh does this)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # TLS certificates: keep them, or Let's Encrypt rate limits bite
+      - caddy_config:/config
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  compass_audio:
+  compass_presentations:
+  caddy_data:
+  caddy_config:

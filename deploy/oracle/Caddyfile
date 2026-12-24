@@ -1,0 +1,15 @@
+# Caddy gets and renews a Let's Encrypt certificate for COMPASS_DOMAIN by itself.
+{$COMPASS_DOMAIN} {
+	encode gzip
+	# Course materials and student PDFs are uploaded through here.
+	request_body {
+		max_size 50MB
+	}
+	reverse_proxy app:8000 {
+		# Send chat tokens (SSE) to the browser as they arrive instead of buffering them.
+		flush_interval -1
+		transport http {
+			read_timeout 10m
+		}
+	}
+}

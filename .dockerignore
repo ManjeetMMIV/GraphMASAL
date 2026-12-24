@@ -1,0 +1,34 @@
+# Secrets: the app reads .env at run time through docker compose (env_file), never from the image.
+.env
+*.env
+
+# Local environments, caches and VCS
+.git
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+.pytest_cache
+.cache
+.vscode
+.idea
+
+# Not needed to run the app
+tests
+paper
+skills
+*.pdf
+
+# eval/ is research code. The app reads only eval/thresholds/ at run time
+# (src/retrieval/tutor_retrieval.py, retrieval gate thresholds), so keep that folder.
+eval/*
+!eval/thresholds
+
+# Generated media lives in Docker volumes, not in the image
+public/audio/*
+public/presentations/*
+
+# Deployment files themselves
+deploy
+render.yaml
