@@ -1,7 +1,10 @@
+import base64
 import hashlib
 import logging
 import os
 import re
+import time
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import redirect_stderr, redirect_stdout
 from functools import lru_cache
 from io import BytesIO, StringIO
@@ -20,6 +23,28 @@ def _verbose_pdf_ingestion() -> bool:
         "yes",
         "on",
     }
+
+
+OCR_MIN_TEXT_CHARS = 50     # a page with less text than this is treated as scanned and OCR'd
+DEFAULT_OCR_WORKERS = 4     # concurrent vision-OCR calls (env GRAPHMASAL_OCR_WORKERS)
+EMBED_BATCH_SIZE = 32       # the ONNX encoder caps this at its own (memory-bound) batch size
+CHUNK_WRITE_BATCH = 200     # chunks per UNWIND write
+
+
+def _env_flag(name: str) -> bool:
+    return os.getenv(name, "0").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _force_reingest() -> bool:
+    """``GRAPHMASAL_FORCE_REINGEST=1``: re-ingest an upload even when the same document is already stored."""
+    return _env_flag("GRAPHMASAL_FORCE_REINGEST")
+
+
+def _ocr_workers() -> int:
+    try:
+        return max(1, int(os.getenv("GRAPHMASAL_OCR_WORKERS", str(DEFAULT_OCR_WORKERS))))
+    except ValueError:
+        return DEFAULT_OCR_WORKERS
 
 
 def _slugify(value: str) -> str:
@@ -62,6 +87,49 @@ SET node.name = c.name,
     node.updated_at = datetime(),
     node.created_at = coalesce(node.created_at, datetime())
 RETURN node.id AS id
+"""
+
+
+# Unique ids for chunks and documents: without them every ``MERGE (:PDFChunk {id})`` scans all chunks.
+Q_PDF_CHUNK_ID_CONSTRAINT = "CREATE CONSTRAINT pdf_chunk_id IF NOT EXISTS FOR (c:PDFChunk) REQUIRE c.id IS UNIQUE"
+Q_PDF_DOCUMENT_ID_CONSTRAINT = (
+    "CREATE CONSTRAINT pdf_document_id IF NOT EXISTS FOR (d:PDFDocument) REQUIRE d.id IS UNIQUE"
+)
+
+# One write per batch of chunks (properties exactly as the old one-chunk-per-query write set them).
+Q_UPSERT_CHUNKS = """
+MATCH (d:PDFDocument {id: $document_id})
+UNWIND $rows AS r
+MERGE (c:PDFChunk {id: r.id})
+SET c.document_id = $document_id,
+    c.file_name = $file_name,
+    c.page_number = r.page_number,
+    c.chunk_number = r.chunk_number,
+    c.content = r.content,
+    c.embedding = r.embedding,
+    c.updated_at = datetime(),
+    c.created_at = coalesce(c.created_at, datetime())
+MERGE (d)-[:HAS_CHUNK]->(c)
+RETURN count(c) AS n
+"""
+
+# Is this document already stored, and how much of it: chunks, and the concepts it owns.
+Q_EXISTING_INGEST = """
+MATCH (d:PDFDocument {id: $document_id})
+OPTIONAL MATCH (d)-[:HAS_CHUNK]->(ch:PDFChunk)
+WITH d, count(ch) AS chunk_count
+OPTIONAL MATCH (k:Concept {source_document: $document_id})
+WHERE k.domain IS NULL
+RETURN chunk_count, count(k) AS concept_count
+"""
+
+# A re-upload of a stored document: link the uploader to the concepts that document owns.
+Q_LINK_EXISTING_CONCEPTS = """
+MERGE (s:Student {id: $student_id})
+WITH s
+MATCH (node:Concept {source_document: $doc_id})
+WHERE node.domain IS NULL
+MERGE (s)-[:HAS_EXTRACTED]->(node)
 """
 
 
@@ -116,6 +184,36 @@ def _chunk_page_text(text: str, chunk_size: int = 900, overlap: int = 150) -> li
     return chunks
 
 
+def _ocr_page(client: Any, page_number: int, image_b64: str) -> str | None:
+    """Text of one page image from gpt-4o-mini vision, or None if the call failed (the page is then skipped)."""
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": "Extract all readable text from this scanned document page. Return ONLY the extracted text, formatting it as cleanly as possible. If there is no text, return nothing."},
+                        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_b64}"}}
+                    ]
+                }
+            ],
+            max_tokens=2000
+        )
+        return (response.choices[0].message.content or "").strip()
+    except Exception as e:
+        print(f"DEBUG: OCR failed for Page {page_number}: {e}")
+        return None
+
+
+def _log_ingest_timing(file_name: str, pages: int, chunks: int, ocr_pages: int,
+                       timings: dict, total: float, reused: bool = False) -> None:
+    """One ``[ingest]`` line per document: sizes and wall-clock seconds per stage."""
+    stages = " ".join(f"{k}={v:.2f}s" for k, v in timings.items())
+    print(f"[ingest] file={file_name!r} pages={pages} chunks={chunks} ocr_pages={ocr_pages} "
+          f"reused={reused} {stages} total={total:.2f}s", flush=True)
+
+
 import fitz  # PyMuPDF
 
 class PdfEmbeddingPipeline:
@@ -126,10 +224,12 @@ class PdfEmbeddingPipeline:
         self.model = _get_embedding_model(model_name)
 
     def initialize_concept_schema(self) -> None:
-        """Create constraints and vector index for Concept nodes."""
+        """Create the id constraints and the vector indexes for Concept and PDFChunk nodes."""
         self.conn.query(
             "CREATE CONSTRAINT concept_id IF NOT EXISTS FOR (c:Concept) REQUIRE c.id IS UNIQUE;"
         )
+        self.conn.query(Q_PDF_DOCUMENT_ID_CONSTRAINT)
+        self.conn.query(Q_PDF_CHUNK_ID_CONSTRAINT)
         self.conn.query(
             """
             CREATE VECTOR INDEX concept_embedding IF NOT EXISTS
@@ -151,6 +251,7 @@ class PdfEmbeddingPipeline:
             }}
             """
         )
+        self._schema_ready = True  # ingest_pdf_bytes then skips it (callers already run it first)
 
     def _extract_and_store_concepts(
         self, document_id: str, file_name: str, all_chunks: list[str]
@@ -290,12 +391,73 @@ class PdfEmbeddingPipeline:
         logging.info(f"Extracted and stored {len(stored)} concepts from '{file_name}'.")
         return len(stored)
 
+    def _existing_ingest(self, document_id: str) -> dict | None:
+        """Chunk and owned-concept counts of an already stored document, or None if it is not stored."""
+        rows = self.conn.query(Q_EXISTING_INGEST, {"document_id": document_id})
+        return dict(rows[0]) if rows else None
+
+    def _link_existing_document(self, document_id: str) -> None:
+        """Give this uploader the document's concepts, as a full ingest would (HAS_UPLOADED is already set)."""
+        if self.student_id:
+            self.conn.query(Q_LINK_EXISTING_CONCEPTS, {"student_id": self.student_id, "doc_id": document_id})
+
+    def _ocr_pages(self, client: Any, doc: Any, page_indexes: list[int]) -> dict[int, str]:
+        """Vision-OCR the given pages concurrently; returns page index -> text for the pages that succeeded.
+
+        Pixmaps are rendered here, on the calling thread (PyMuPDF documents are not thread-safe), and at
+        most ``2 * workers`` rendered pages are held at once, so a long scanned book does not sit in memory.
+        """
+        results: dict[int, str] = {}
+        if not page_indexes:
+            return results
+        workers = _ocr_workers()
+        pending: dict[Future, int] = {}
+
+        def collect(done) -> None:
+            for fut in done:
+                page_index = pending.pop(fut)
+                text = fut.result()
+                if text is not None:
+                    results[page_index] = text
+
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="pdf-ocr") as pool:
+            for page_index in page_indexes:
+                if len(pending) >= 2 * workers:
+                    done, _ = wait(pending, return_when=FIRST_COMPLETED)
+                    collect(done)
+                pix = doc[page_index].get_pixmap(dpi=150)
+                image_b64 = base64.b64encode(pix.tobytes("png")).decode("utf-8")
+                del pix
+                pending[pool.submit(_ocr_page, client, page_index + 1, image_b64)] = page_index
+            while pending:
+                done, _ = wait(pending, return_when=FIRST_COMPLETED)
+                collect(done)
+        return results
+
+    def _write_chunks(self, document_id: str, file_name: str, rows: list[dict]) -> int:
+        """Upsert the chunks in batches of ``CHUNK_WRITE_BATCH``; returns how many were written."""
+        written = 0
+        for start in range(0, len(rows), CHUNK_WRITE_BATCH):
+            batch = rows[start:start + CHUNK_WRITE_BATCH]
+            result = self.conn.query(
+                Q_UPSERT_CHUNKS, {"document_id": document_id, "file_name": file_name, "rows": batch}
+            )
+            if result is None:
+                logging.warning(f"Writing chunks {start + 1}-{start + len(batch)} of '{file_name}' failed.")
+                continue
+            written += int(result[0]["n"]) if result else 0
+        return written
+
     def ingest_pdf_bytes(self, file_name: str, file_bytes: bytes) -> dict:
-        print(f"DEBUG: ingest_pdf_bytes called with file_bytes length: {len(file_bytes)}")
-        # Load document from bytes using PyMuPDF
+        t_start = time.perf_counter()
+        timings = {"parse_ocr": 0.0, "embed": 0.0, "write": 0.0, "concepts": 0.0}
+        if not getattr(self, "_schema_ready", False):
+            self.initialize_concept_schema()
+
         doc = fitz.open(stream=file_bytes, filetype="pdf")
         file_hash = hashlib.sha256(file_bytes).hexdigest()
         document_id = document_id_for(file_name, file_bytes)
+        page_count_total = len(doc)
 
         self.conn.query(
             """
@@ -311,7 +473,7 @@ class PdfEmbeddingPipeline:
                 "id": document_id,
                 "file_name": file_name,
                 "sha256": file_hash,
-                "page_count": len(doc),
+                "page_count": page_count_total,
                 "embedding_model": self.model_name,
             },
         )
@@ -327,85 +489,78 @@ class PdfEmbeddingPipeline:
                 {"student_id": self.student_id, "document_id": document_id}
             )
 
-        import base64
-        import os
+        # The same bytes under the same name were already fully ingested (chunks, then concepts: concepts
+        # are written last, so having them means the chunk writes finished): link, don't redo.
+        existing = None if _force_reingest() else self._existing_ingest(document_id)
+        if existing and existing.get("chunk_count") and existing.get("concept_count"):
+            doc.close()
+            self._link_existing_document(document_id)
+            _log_ingest_timing(file_name, page_count_total, int(existing["chunk_count"]), 0, timings,
+                               time.perf_counter() - t_start, reused=True)
+            return {
+                "document_id": document_id,
+                "file_name": file_name,
+                "page_count": page_count_total,
+                "chunk_count": int(existing["chunk_count"]),
+                "concept_count": int(existing["concept_count"]),
+                "sha256": file_hash,
+                "reused": True,
+            }
+
         from openai import OpenAI
 
         client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-        chunk_count = 0
-        all_chunk_texts: list[str] = []  # collect for concept extraction
 
-        for page_index in range(len(doc)):
+        # Pass 1: text layer of every page; pages with negligible text go to vision OCR.
+        t0 = time.perf_counter()
+        page_texts: list[str] = []
+        ocr_indexes: list[int] = []
+        for page_index in range(page_count_total):
             page = doc[page_index]
-            # PyMuPDF extraction
             page_text = page.get_text("text") or ""
-            images = page.get_images(full=True)
-
-            # OpenAI Vision OCR Fallback for pages with negligible text
-            if len(page_text.strip()) < 50:
-                logging.warning(f"DEBUG: Triggering OCR fallback for Page {page_index + 1} (text length: {len(page_text.strip())}, images: {len(images)})")
-                pix = page.get_pixmap(dpi=150)
-                base64_image = base64.b64encode(pix.tobytes("png")).decode("utf-8")
-
-                try:
-                    response = client.chat.completions.create(
-                        model="gpt-4o-mini",
-                        messages=[
-                            {
-                                "role": "user",
-                                "content": [
-                                    {"type": "text", "text": "Extract all readable text from this scanned document page. Return ONLY the extracted text, formatting it as cleanly as possible. If there is no text, return nothing."},
-                                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{base64_image}"}}
-                                ]
-                            }
-                        ],
-                        max_tokens=2000
-                    )
-                    ocr_text = response.choices[0].message.content or ""
-                    page_text += "\n" + ocr_text.strip()
-                except Exception as e:
-                    print(f"DEBUG: OCR failed for Page {page_index + 1}: {e}")
-
-            page_chunks = _chunk_page_text(page_text)
-            if not page_chunks:
-                continue
-
-            all_chunk_texts.extend(page_chunks)  # collect for concept extraction
-            embeddings = self.model.encode(page_chunks)
-            for idx, (chunk_text, embedding) in enumerate(zip(page_chunks, embeddings), start=1):
-                chunk_id = f"{document_id}-p{page_index + 1}-c{idx}"
-                self.conn.query(
-                    """
-                    MATCH (d:PDFDocument {id: $document_id})
-                    MERGE (c:PDFChunk {id: $chunk_id})
-                    SET c.document_id = $document_id,
-                        c.file_name = $file_name,
-                        c.page_number = $page_number,
-                        c.chunk_number = $chunk_number,
-                        c.content = $content,
-                        c.embedding = $embedding,
-                        c.updated_at = datetime(),
-                        c.created_at = coalesce(c.created_at, datetime())
-                    MERGE (d)-[:HAS_CHUNK]->(c)
-                    """,
-                    {
-                        "document_id": document_id,
-                        "chunk_id": chunk_id,
-                        "file_name": file_name,
-                        "page_number": page_index + 1,
-                        "chunk_number": idx,
-                        "content": chunk_text,
-                        "embedding": embedding.tolist(),
-                    },
+            page_texts.append(page_text)
+            if len(page_text.strip()) < OCR_MIN_TEXT_CHARS:
+                logging.warning(
+                    f"DEBUG: Triggering OCR fallback for Page {page_index + 1} "
+                    f"(text length: {len(page_text.strip())}, images: {len(page.get_images(full=True))})"
                 )
-                chunk_count += 1  # ← was missing before, caused 0 chunks reported
+                ocr_indexes.append(page_index)
 
-        page_count_total = len(doc)
+        # Pass 2: OCR those pages concurrently, then put the text back on its own page.
+        for page_index, ocr_text in self._ocr_pages(client, doc, ocr_indexes).items():
+            page_texts[page_index] += "\n" + ocr_text
         doc.close()
 
+        rows: list[dict] = []
+        for page_index, page_text in enumerate(page_texts):
+            for idx, chunk_text in enumerate(_chunk_page_text(page_text), start=1):
+                rows.append({
+                    "id": f"{document_id}-p{page_index + 1}-c{idx}",
+                    "page_number": page_index + 1,
+                    "chunk_number": idx,
+                    "content": chunk_text,
+                })
+        all_chunk_texts = [r["content"] for r in rows]  # for concept extraction
+        timings["parse_ocr"] = time.perf_counter() - t0
+
+        # One embedding pass over the whole document.
+        t0 = time.perf_counter()
+        if rows:
+            embeddings = self.model.encode(all_chunk_texts, batch_size=EMBED_BATCH_SIZE)
+            for row, embedding in zip(rows, embeddings):
+                row["embedding"] = embedding.tolist()
+        timings["embed"] = time.perf_counter() - t0
+
+        t0 = time.perf_counter()
+        chunk_count = self._write_chunks(document_id, file_name, rows)
+        timings["write"] = time.perf_counter() - t0
+
         # Extract and store concepts from all collected chunks
-        self.initialize_concept_schema()
+        t0 = time.perf_counter()
         concept_count = self._extract_and_store_concepts(document_id, file_name, all_chunk_texts)
+        timings["concepts"] = time.perf_counter() - t0
+        _log_ingest_timing(file_name, page_count_total, chunk_count, len(ocr_indexes), timings,
+                           time.perf_counter() - t_start)
         logging.info(f"Ingestion complete: {chunk_count} chunks, {concept_count} concepts for '{file_name}'")
 
         return {
