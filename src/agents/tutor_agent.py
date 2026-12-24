@@ -177,7 +177,14 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
             pipeline_warnings.append({"stage": "known_concepts", "error": f"catalog: {type(exc).__name__}: {exc}"})
         known_names = known_concepts.known_concept_names(known_ids, _names)
     known_section = known_concepts.known_block(known_names)
+    # The active plan's CURRENT concept: the first unmastered plan concept the Planner listed (known ones
+    # dropped). None without a plan, or when the first entry is not a plan concept (e.g. "mastered it all").
+    plan_paths = list(state.get("learning_paths", []))
+    if known_ids:
+        plan_paths = known_concepts.drop_known(plan_paths, known_names, concept_id_map, known_ids)
+    plan_current = plan_paths[0] if active_plan and plan_paths and plan_paths[0] in concept_id_map else None
     stay_on = None  # the concept a CHECK RESULT keeps the Tutor on this turn (gated only)
+    back_from = None  # gated: the off-plan concept a Quick Check was on; the Tutor returns to plan_current
     current_concept = None
     reminder = ""  # gated: the short reminder placed after the student's message
     _catalog: list = []
@@ -272,7 +279,9 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
     grade = _grade_pending_check(
         policy=grader_policy, state=state, chat_history=chat_history, user_input=user_input,
         is_continuation=is_continuation, plan_rows=rows, retrieval_trace=retrieval_trace, student_id=student_id,
-        mastery_write_errors=mastery_write_errors, pipeline_warnings=pipeline_warnings)
+        mastery_write_errors=mastery_write_errors, pipeline_warnings=pipeline_warnings,
+        plan_order=[concept_id_map[n] for n in plan_paths if n in concept_id_map],
+        current_concept_id=concept_id_map.get(plan_current) if plan_current else None)
     # With a verdict the grader has already recorded the evidence; the Tutor gets no tool (no double write).
     # Without one (policy off, nothing to grade, grader failure) the Tutor keeps its own tool call.
     bind_tool = not grade.has_verdict
@@ -287,13 +296,21 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
     if state.get("misconception_detected", False):
         affected = state.get("affected_concepts", [])
         paths = "\n".join(state.get("learning_paths", []))
+        # Gated + active plan (live 2026-12-24): anchor the remediation on the affected plan concept, by name,
+        # and guard the reply; the unanchored reply drifted into a Quick Check on a later plan concept.
+        plan_names_by_id = {cid: name for name, cid in concept_id_map.items()}
+        anchored = [plan_names_by_id[c] for c in affected if c in plan_names_by_id] if gated and active_plan else []
+        if anchored:
+            current_concept = stay_on = anchored[0]
+            reminder = known_concepts.turn_reminder(stay_on=stay_on, next_concept=None, known_names=known_names,
+                                                    misconception=True)
         system_prompt = f"""You are an expert, structured AI tutor. The student is: {student_id}.
 {pace_block}
 {UNTRUSTED_NOTE}
 Long-term memory:
 {fenced_memory}
 
-The student has a misconception about: {affected}.
+The student has a misconception about: {", ".join(anchored) if anchored else affected}.
 Their mastery estimate for these concepts has been lowered.
 Knowledge context:
 {fenced_retrieval}
@@ -309,7 +326,13 @@ TEACHING RULES — follow these strictly:
    - **Quick check:** ask the student ONE specific question to verify understanding
 3. Do NOT say "feel free to ask" or "let me know if you have questions" — instead always end with your check question.
 4. Keep the response focused and educational, not conversational filler."""
-        if gated:
+        if anchored:
+            system_prompt += f"""
+5. Stay on **{stay_on}**: first correct the specific error in the student's message, then re-explain that part of
+   **{stay_on}**. Do NOT start, teach or quiz any other concept (not the next plan concept, nothing listed under
+   "Unlocks" or "Prerequisites"), and do NOT offer to move on. End with ONE Quick Check on **{stay_on}**.
+{NO_SCORES_RULE}"""
+        elif gated:
             # Stay-on-concept teaching applies after a misconception too (live: "...or move on to the next one?").
             system_prompt += f"""
 5. Stay on the concept(s) above: do NOT offer to move on to another concept. End with ONE Quick Check on it.
@@ -322,7 +345,19 @@ TEACHING RULES — follow these strictly:
         current_concept = learning_paths[0] if learning_paths else None
         check_block = ""
         if gated:
-            if grade.mastered:
+            graded_id = grade.concept_id if grade.has_verdict and grade.answered_check else None
+            # A detour (live 2026-12-24): the Quick Check was on another concept than the plan's current one.
+            # Its evidence is already recorded; the Tutor goes back to the plan instead of staying on the
+            # detour until it is mastered (which kept the chat on plan concept #6 while #1 was current).
+            detour = bool(plan_current and graded_id and grade.concept_name
+                          and graded_id != concept_id_map.get(plan_current))
+            if detour:
+                if grade.mastered:
+                    learning_paths = [n for n in learning_paths
+                                      if n != grade.concept_name and concept_id_map.get(n) != graded_id]
+                current_concept = stay_on = plan_current
+                back_from = grade.concept_name
+            elif grade.mastered:
                 # The Planner listed the plan before this turn's write: drop the concept just mastered.
                 learning_paths = [n for n in learning_paths
                                   if n != grade.concept_name and concept_id_map.get(n) != grade.concept_id]
@@ -331,7 +366,8 @@ TEACHING RULES — follow these strictly:
                 # Not mastered yet (or answered wrongly): stay on the concept the check was about.
                 current_concept = grade.concept_name
                 stay_on = grade.concept_name
-            check_block = check_grader.check_result_block(grade, next_concept=current_concept)
+            check_block = check_grader.check_result_block(grade, next_concept=current_concept,
+                                                          back_to=plan_current if detour else None)
             # "but i know text splitters": a deterministic directive instead of trusting rule 11 alone.
             claimed = []
             if known_concepts.says_knows(user_input):
@@ -341,7 +377,7 @@ TEACHING RULES — follow these strictly:
             if claim:
                 check_block = f"{check_block}\n\n{claim}" if check_block else claim
             reminder = known_concepts.turn_reminder(stay_on=stay_on, next_concept=current_concept,
-                                                    known_names=known_names, claim=claim)
+                                                    known_names=known_names, claim=claim, back_from=back_from)
         plan_section = ""
         concept_id_reference = ""
         if learning_paths and gated:
@@ -428,7 +464,7 @@ TEACHING RULES — follow these strictly at ALL TIMES:
 10. The next concept always comes from the ACTIVE LEARNING PLAN or the CHECK RESULT. The "Prerequisites" and
 "Unlocks" listed in the retrieved knowledge are background only: never start teaching a concept, or announce
 it as the next one, because it is listed there. When the student asked about a concept outside the plan,
-teach it; once a CHECK RESULT says it is MASTERED, go back to the plan.
+teach it; after they answer its Quick Check, the CHECK RESULT says where to continue: follow it.
 11. If the student says they already know a concept, do not re-teach it. If it is in the list of concepts the
 student already knows, agree in one sentence and continue with the CURRENT concept; otherwise ask ONE Quick
 Check on it so the system can confirm, without a lesson."""
@@ -481,7 +517,8 @@ Check on it so the system can confirm, without a lesson."""
 
         def _violations(text):
             return known_concepts.off_track_warnings(text, known_names=known_names, catalog_names=names,
-                                                     current_concept=stay_on, must_stay=bool(stay_on))
+                                                     current_concept=stay_on, must_stay=bool(stay_on),
+                                                     check_names=[*concept_id_map, *retrieved_concept_names])
 
         found = _violations(final_content)
         remaining = found
@@ -626,10 +663,14 @@ def _read_mastery(student_id: str, concept_id: str) -> float | None:
 
 def _grade_pending_check(*, policy, state, chat_history, user_input, is_continuation, plan_rows,
                          retrieval_trace, student_id, mastery_write_errors,
-                         pipeline_warnings) -> check_grader.GradeResult:
+                         pipeline_warnings, plan_order=(), current_concept_id=None) -> check_grader.GradeResult:
     """Grade the student's answer to a pending Quick Check before the Tutor replies.
 
-    The candidate concepts are the active plan and the concepts retrieved this turn. A correct verdict
+    With an active plan the candidate concepts are the plan's concepts only: the unmastered ones
+    (``plan_order``) first, so the current one always fits under ``MAX_CANDIDATES``, and the grader is told
+    which one is current. Live 2026-12-24: with retrieved course concepts among the candidates, a course
+    concept that duplicates the plan's got the credit and the roadmap never moved. Without a plan the
+    candidates are the concepts retrieved this turn. A correct verdict
     is written through ``_record_correct_checks`` (strict resolution, student-id guard, per-turn cap)
     and the new score is read back, so the Tutor knows whether the concept is now mastered.
     """
@@ -641,9 +682,11 @@ def _grade_pending_check(*, policy, state, chat_history, user_input, is_continua
     if check_text is None:
         return check_grader.GradeResult(ran=False, skipped=skip)
 
-    candidates: list = [(r["id"], r.get("name") or r["id"]) for r in (plan_rows or []) if r.get("id")]
+    plan = {r["id"]: (r["id"], r.get("name") or r["id"]) for r in (plan_rows or []) if r.get("id")}
+    candidates: list = [plan[cid] for cid in plan_order if cid in plan]
+    candidates += [c for cid, c in plan.items() if c not in candidates]
     retrieved_ids = [c for c in (retrieval_trace or {}).get("concept_ids") or [] if isinstance(c, str)]
-    if retrieved_ids:
+    if retrieved_ids and not candidates:
         try:
             names = {c.id: c.name for c in concepts.get_active_catalog()}
         except Exception as exc:  # noqa: BLE001 - surfaced, the plan candidates are still used
@@ -652,7 +695,7 @@ def _grade_pending_check(*, policy, state, chat_history, user_input, is_continua
         known = {cid for cid, _ in candidates}
         candidates += [(cid, names.get(cid) or cid) for cid in retrieved_ids if cid not in known]
 
-    result = check_grader.grade_quick_check(check_text, user_input, candidates)
+    result = check_grader.grade_quick_check(check_text, user_input, candidates, current_concept_id=current_concept_id)
     if result.error:
         print(f"Tutor: WARNING Quick Check grader failed: {result.error}")
         pipeline_warnings.append({"stage": "check_grader", "error": result.error})

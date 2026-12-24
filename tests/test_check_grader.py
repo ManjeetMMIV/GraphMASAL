@@ -277,8 +277,9 @@ def test_a_mastered_concept_moves_the_tutor_to_the_next_one(tutor):
     assert f"1. {GD_NAME}" in tutor.system and f"1. {BP_NAME}" not in tutor.system
 
 
-def test_a_check_on_a_later_concept_is_finished_before_returning_to_the_plan(tutor):
-    """The student is past the first unmastered plan concept: stay on the checked one until mastered."""
+def test_without_an_active_plan_a_checked_concept_is_finished_before_moving_on(tutor):
+    """No active plan (``learning_paths`` only): stay on the checked concept until mastered. With an active
+    plan, a check on another concept returns to the plan's current one instead (tests/test_plan_drift.py)."""
     tutor.run([AIMessage(content="Correct ...")], [verdict(concept_id=BELL)], learning_paths=[GD_NAME, BELL_NAME])
     assert f"Your CURRENT concept is: **{BELL_NAME}**" in tutor.system
     tutor.scores[BELL] = 0.92

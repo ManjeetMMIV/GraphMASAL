@@ -8,6 +8,52 @@ def _warning(error: str) -> dict:
     return {"stage": "planner", "error": error}
 
 
+def _plan_progress(student_id: str, active_plan: list, extra_ids, warnings: list) -> tuple[list, dict]:
+    """(unmastered plan ids in plan order, id -> name for the plan and ``extra_ids``).
+
+    A concept is unmastered below 0.8. When the query fails the plan is treated as fully unmastered
+    (as in v1) and a warning is appended; any other exception propagates to the caller.
+    """
+    ids = list(dict.fromkeys([*active_plan, *extra_ids]))
+    # Phase 4: the shared pooled connection instead of a new driver per turn.
+    with _managed_connection() as _conn:
+        # Fetch names and mastery scores for all concepts in the plan
+        rows = _conn.query(
+            """
+                UNWIND $ids AS cid
+                MATCH (c:Concept {id: cid})
+                OPTIONAL MATCH (s:Student {id: $sid})-[r:HAS_MASTERY_OF]->(c)
+                RETURN c.id AS id, c.name AS name, coalesce(r.score, 0.0) AS score
+                """,
+            {"ids": ids if extra_ids else active_plan, "sid": student_id},
+        )
+    if rows is None:
+        # Neo4jConnection.query returns None when the query raised (the frozen db layer
+        # only prints the error). The plan is then treated as fully unmastered, as in v1.
+        warnings.append(_warning("active-plan mastery lookup failed (query returned None); "
+                                 "plan treated as unmastered"))
+    id_to_name = {r["id"]: r["name"] for r in (rows or [])}
+    unmastered_ids = []
+    for cid in active_plan:
+        # Find the row for this concept to check its score (default 0.0 if not found)
+        row = next((r for r in (rows or []) if r["id"] == cid), None)
+        score = row["score"] if row else 0.0
+        if score < 0.8:
+            unmastered_ids.append(cid)
+    return unmastered_ids, id_to_name
+
+
+def _pace_slice(unmastered_ids: list, pace: str) -> list:
+    """Pace controls how many concepts are queued at once:
+    Slow -> 3 (smaller chunks, less overwhelming), Normal -> 10 (default),
+    Fast -> 5, starting from the very next one (don't skip ahead!)."""
+    if pace == "slow":
+        return unmastered_ids[:3]
+    if pace == "fast":
+        return unmastered_ids[:5]
+    return unmastered_ids[:10]
+
+
 def planner_node(state: AgentState):
     """
     The Planner Agent — two modes:
@@ -21,7 +67,25 @@ def planner_node(state: AgentState):
     misconception = state.get("misconception_detected", False)
     pace = state.get("learning_pace", "normal")
 
-    # Mode 1: Misconception remediation (original behavior)
+    # Mode 1a: misconception inside an active plan (live bug 2026-12-24): the whole-graph MSMS roadmap
+    # below spans every subject ("The Central Dogma...", "Relational Model...") and pulled the Tutor off the
+    # plan. With a plan, remediation is the affected concept(s) first, then the plan's next unmastered ones.
+    if misconception and active_plan:
+        affected = [c for c in state.get("affected_concepts", []) if isinstance(c, str)]
+        warnings = []
+        try:
+            unmastered_ids, id_to_name = _plan_progress(state["student_id"], active_plan, affected, warnings)
+        except Exception as e:
+            logging.warning(f"Planner: failed to resolve the plan for remediation: {e}")
+            warnings.append(_warning(f"active-plan lookup failed: {type(e).__name__}: {e}; raw ids used"))
+            unmastered_ids, id_to_name = list(active_plan), {}
+        next_ids = _pace_slice(unmastered_ids, pace)
+        ordered = list(dict.fromkeys([*affected, *next_ids]))
+        paths_list = [id_to_name.get(cid, cid) for cid in ordered]
+        print(f"Planner: misconception on {affected} inside the active plan -> {paths_list}")
+        return {"learning_paths": paths_list, "pipeline_warnings": warnings}
+
+    # Mode 1: Misconception remediation (original behavior; no active plan)
     if misconception:
         affected = state.get("affected_concepts", [])
         print(f"Misconception detected on {affected}. Re-calculating MSMS paths...")
@@ -47,54 +111,14 @@ def planner_node(state: AgentState):
     if active_plan:
         warnings = []
         try:
-            # Phase 4: the shared pooled connection instead of a new driver per turn.
-            with _managed_connection() as _conn:
-                # Fetch names and mastery scores for all concepts in the plan
-                rows = _conn.query(
-                    """
-                UNWIND $ids AS cid 
-                MATCH (c:Concept {id: cid}) 
-                OPTIONAL MATCH (s:Student {id: $sid})-[r:HAS_MASTERY_OF]->(c)
-                RETURN c.id AS id, c.name AS name, coalesce(r.score, 0.0) AS score
-                """,
-                    {"ids": active_plan, "sid": state["student_id"]},
-                )
-            if rows is None:
-                # Neo4jConnection.query returns None when the query raised (the frozen db layer
-                # only prints the error). The plan is then treated as fully unmastered, as in v1.
-                warnings.append(_warning("active-plan mastery lookup failed (query returned None); "
-                                         "plan treated as unmastered"))
-            
-            # Filter out concepts that are already mastered (score >= 0.8)
-            unmastered_ids = []
-            id_to_name = {}
-            for r in (rows or []):
-                id_to_name[r["id"]] = r["name"]
-                
-            for cid in active_plan:
-                # Find the row for this concept to check its score (default 0.0 if not found)
-                row = next((r for r in (rows or []) if r["id"] == cid), None)
-                score = row["score"] if row else 0.0
-                if score < 0.8:
-                    unmastered_ids.append(cid)
-            
+            unmastered_ids, id_to_name = _plan_progress(state["student_id"], active_plan, (), warnings)
+
             if not unmastered_ids:
                 print("Planner: All concepts in the active plan are mastered!")
                 return {"learning_paths": ["The student has mastered the entire active plan! Congratulations!"],
                         "pipeline_warnings": warnings}
 
-            # Pace controls how many concepts are queued at once:
-            # Slow  -> 3 concepts (smaller chunks, less overwhelming)
-            # Normal -> 10 concepts (default)
-            # Fast  -> 5 concepts but starts from the most advanced unmastered
-            if pace == "slow":
-                next_ids = unmastered_ids[:3]
-            elif pace == "fast":
-                # Give 5 concepts starting from the very next one (don't skip ahead!)
-                next_ids = unmastered_ids[:5]
-            else:
-                next_ids = unmastered_ids[:10]
-
+            next_ids = _pace_slice(unmastered_ids, pace)
             plan_names = [id_to_name.get(cid, cid) for cid in next_ids]
             print(f"Planner ({pace} pace) active_plan -> next unmastered: {plan_names}")
             return {"learning_paths": plan_names, "pipeline_warnings": warnings}

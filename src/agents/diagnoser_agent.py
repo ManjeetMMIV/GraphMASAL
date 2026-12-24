@@ -41,7 +41,12 @@ def diagnoser_node(state: AgentState):
     llm_with_tools = llm.bind_tools([record_misconception_tool])
 
     catalog = concepts.get_active_catalog()
-    concept_list_text = "\n".join(f"  - `{c.id}`: {c.name} ({c.description})" for c in catalog)
+    # With an active plan, misconceptions are recorded only on plan concepts (live 2026-12-24: a course
+    # concept that duplicates the plan's "Quantum Bits" was lowered instead, so the roadmap never showed it).
+    # Without a plan (every eval run), the full catalog is listed exactly as before.
+    plan_ids = {cid for cid in state.get("active_plan") or [] if cid in catalog}
+    listed = [c for c in catalog if c.id in plan_ids] if plan_ids else list(catalog)
+    concept_list_text = "\n".join(f"  - `{c.id}`: {c.name} ({c.description})" for c in listed)
 
     system_prompt = f"""You are the Diagnostic Engine of an AI Tutor.
 The student's ID is: {state['student_id']}.
@@ -113,6 +118,11 @@ Your sole job is to detect whether the student is expressing a fundamental misco
             # Empty, fragmentary or hallucinated ids never map to another concept: skip and surface.
             print(f"Diagnoser: WARNING mastery not recorded: {exc}")
             mastery_write_errors.append({"agent": "Diagnoser", "concept_id": args.concept_id, "error": str(exc)})
+            continue
+        if plan_ids and concept_id not in plan_ids:
+            error = f"{concept_id!r} is not in the active plan; mastery not recorded"
+            print(f"Diagnoser: WARNING {error}")
+            mastery_write_errors.append({"agent": "Diagnoser", "concept_id": args.concept_id, "error": error})
             continue
         if concept_id not in flagged_concepts:
             flagged_concepts.append(concept_id)

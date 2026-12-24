@@ -128,11 +128,24 @@ def claim_block(claimed: Sequence[str], known_names: Sequence[str], current_conc
 
 
 def turn_reminder(*, stay_on: str | None, next_concept: str | None, known_names: Sequence[str],
-                  claim: str = "") -> str:
-    """The short reminder placed after the student's message (gated teaching; '' when nothing applies)."""
+                  claim: str = "", back_from: str | None = None, misconception: bool = False) -> str:
+    """The short reminder placed after the student's message (gated teaching; '' when nothing applies).
+
+    ``back_from``: the Quick Check was on that concept, not on the plan's current one (``stay_on``), so the
+    Tutor returns to ``stay_on``. ``misconception``: the student's message holds a misconception about
+    ``stay_on``, which the Tutor corrects without leaving the concept.
+    """
     lines = []
+    never_other = "Do NOT start or quiz any other concept, including any listed under \"Unlocks\" or \"Prerequisites\"."
     if claim:
         lines.append(claim)
+    elif stay_on and misconception:
+        lines.append(f"The student's message has a misconception about **{stay_on}**. Correct the specific error, "
+                     f"re-explain just that part of **{stay_on}**, and end with ONE Quick Check on **{stay_on}**. "
+                     + never_other)
+    elif stay_on and back_from:
+        lines.append(f"Do not continue with **{back_from}**. Return to the plan's current concept **{stay_on}** and "
+                     f"end with ONE Quick Check on **{stay_on}**. " + never_other)
     elif stay_on:
         lines.append(f"Stay on **{stay_on}**: confirm what was right and ask ONE new Quick Check on it. Do NOT start "
                      "any other concept, including any listed under \"Unlocks\" or \"Prerequisites\".")
@@ -167,12 +180,31 @@ def taught_concepts(text: str | None) -> list[str]:
     return out
 
 
+def _names_in(text_key: str, names: Iterable[str]) -> list[str]:
+    """The names whose (plural-insensitive) normalized form occurs as whole words in ``text_key``
+    ("-"-delimited, as built by ``off_track_warnings``); longer names win over names they contain."""
+    hits = [n for n in dict.fromkeys(n for n in names if n)
+            if len(_stem(n)) >= 3 and re.search(rf"-{re.escape(_stem(n))}s?-", text_key)]
+    hits.sort(key=lambda n: -len(_stem(n)))
+    out: list[str] = []
+    for n in hits:
+        if not any(_stem(n) in _stem(longer) for longer in out):
+            out.append(n)
+    return out
+
+
 def off_track_warnings(text: str | None, *, known_names: Sequence[str], catalog_names: Iterable[str],
-                       current_concept: str | None, must_stay: bool) -> list[dict]:
+                       current_concept: str | None, must_stay: bool,
+                       check_names: Iterable[str] = ()) -> list[dict]:
     """Pipeline warnings for a reply that teaches a known concept, or that starts a concept other than
     ``current_concept`` while the CHECK RESULT said to stay on it (``must_stay``).
 
     Only headings that name a concept of the catalog count, so "### Example" never triggers a warning.
+    With ``must_stay``, a Quick Check that names one of ``check_names`` (the plan's and this turn's
+    concepts) other than ``current_concept``, and not the current one, is also a warning: the 2026-12-24
+    live bug drifted only in the Quick Check ("...how quantum parallelism benefits..." while the plan was
+    on Quantum Bits), with no heading. ``check_names`` is kept to the plan, not the whole catalog, so
+    generic names of other courses ("Processes") cannot flag an on-topic check.
     The reply is not changed: the warnings go into the turn log for review.
     """
     known = {normalize_concept_key(n) for n in known_names}
@@ -197,4 +229,15 @@ def off_track_warnings(text: str | None, *, known_names: Sequence[str], catalog_
         if normalize_concept_key(name) not in seen and len(stem) >= 3 and re.search(rf"-{re.escape(stem)}s?-", check):
             warnings.append({"stage": "tutor_on_track",
                              "error": f"the Quick Check asks about {name!r}, which the student marked as already known"})
+    if must_stay and current:
+        named = _names_in(check, [*check_names, current_concept])
+        named_keys = {normalize_concept_key(n) for n in named}
+        if current not in named_keys:
+            for name in named:
+                key = normalize_concept_key(name)
+                if key in known or key in seen:
+                    continue  # already reported above (known concept / heading)
+                warnings.append({"stage": "tutor_on_track",
+                                 "error": f"the Quick Check asks about {name!r} while the current concept is "
+                                          f"{current_concept!r}"})
     return warnings
