@@ -62,7 +62,7 @@ def turn_run_config(config: dict | None = None) -> dict:
 
 def initial_state(user_input: str, student_id: str, chat_history=None, *, active_plan=None,
                   topic: str = "", learning_pace: str = "normal", excluded_document_ids=None,
-                  known_concepts=None) -> dict:
+                  known_concepts=None, material_document_ids=None, material_domains=None) -> dict:
     """The initial AgentState for one turn (the API, the CLI and the benches all build it here)."""
     return {
         "student_id": student_id,
@@ -81,6 +81,8 @@ def initial_state(user_input: str, student_id: str, chat_history=None, *, active
         "active_plan": list(active_plan or []),
         "known_concepts": list(known_concepts or []),
         "excluded_document_ids": list(excluded_document_ids or []),
+        "material_document_ids": list(material_document_ids or []),
+        "material_domains": list(material_domains or []),
         "topic": topic,
         "learning_pace": learning_pace,
     }
@@ -96,8 +98,10 @@ def validate_turn_policies() -> dict:
     from src.retrieval.crag import get_crag_policy
     from src.retrieval.tutor_retrieval import validate_gate_config
 
+    from src.agents.turn_intent import get_plan_chat_policy
+
     return {"crag_policy": get_crag_policy(), "concept_video_links": get_video_link_policy(),
-            "retrieval_gate": validate_gate_config()}
+            "retrieval_gate": validate_gate_config(), "plan_chat": get_plan_chat_policy()}
 
 
 def build_graph():

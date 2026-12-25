@@ -29,6 +29,28 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip_live)
 
 
+@pytest.fixture(autouse=True)
+def _plan_chat_retrieval_follows_the_tests_retrieval_fake(monkeypatch):
+    """Plan chats (GRAPHMASAL_PLAN_CHAT_POLICY=v2) retrieve through ``retrieve_for_plan_chat_live``, which
+    would run the real ``HybridRetriever`` (MiniLM, Neo4j). Unit tests never do: by default it is served by
+    the test's own ``tutor_agent.hybrid_retrieval_tool`` fake (its context text and the concept and chunk
+    ids it records), so the existing Tutor tests keep their retrieval on the v2 path. Tests of the plan-chat
+    retrieval itself call ``retrieve_for_plan_chat`` with injected fakes, or patch this function again."""
+    import src.agents.tutor_agent as tutor_mod
+    from src.retrieval import tutor_retrieval
+
+    def adapter(conn, query, student_id, *, plan, anchor, enforce_gate):
+        with tutor_retrieval.collect_retrieval_trace() as trace:
+            context = tutor_mod.hybrid_retrieval_tool.invoke({"query": query, "student_id": student_id})
+        return tutor_retrieval.PlanTutorRetrieval(
+            context=context or "", passed=True, gate_score=None, tau_gate=None, domain=None,
+            concept_ids=list(trace["concept_ids"]), chunk_ids=list(trace["chunk_ids"]),
+            anchor_concept_id=anchor.id if anchor is not None else None)
+
+    monkeypatch.setattr(tutor_retrieval, "retrieve_for_plan_chat_live", adapter)
+    yield
+
+
 @pytest.fixture(autouse=True, scope="session")
 def _no_langsmith_tracing():
     """Never upload traces from tests. ``src.agents.workflow`` loads ``.env`` with override=True, so

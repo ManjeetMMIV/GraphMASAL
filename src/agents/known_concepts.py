@@ -195,7 +195,8 @@ def _names_in(text_key: str, names: Iterable[str]) -> list[str]:
 
 def off_track_warnings(text: str | None, *, known_names: Sequence[str], catalog_names: Iterable[str],
                        current_concept: str | None, must_stay: bool,
-                       check_names: Iterable[str] = ()) -> list[dict]:
+                       check_names: Iterable[str] = (), require_quick_check: bool = False,
+                       earlier_checks: Sequence[str] = (), earlier_lessons: Sequence[str] = ()) -> list[dict]:
     """Pipeline warnings for a reply that teaches a known concept, or that starts a concept other than
     ``current_concept`` while the CHECK RESULT said to stay on it (``must_stay``).
 
@@ -205,6 +206,12 @@ def off_track_warnings(text: str | None, *, known_names: Sequence[str], catalog_
     live bug drifted only in the Quick Check ("...how quantum parallelism benefits..." while the plan was
     on Quantum Bits), with no heading. ``check_names`` is kept to the plan, not the whole catalog, so
     generic names of other courses ("Processes") cannot flag an on-topic check.
+    ``require_quick_check`` (gated plan chats): a reply without a Quick Check is a warning too; live
+    2026-12-25 a CRAG rewrite dropped the Quick Check and the next turn had nothing to grade or guard.
+    ``earlier_checks`` / ``earlier_lessons`` (gated plan chats): the Quick Checks the Tutor already asked
+    and its earlier replies. A Quick Check that repeats an earlier one, or a lesson that nearly duplicates an
+    earlier one, is a warning (scenario bench 2026-12-25: "ok next" re-sent the identical lesson and the
+    same unanswered Quick Check). A short recap under the same heading is not a repeat.
     The reply is not changed: the warnings go into the turn log for review.
     """
     known = {normalize_concept_key(n) for n in known_names}
@@ -240,4 +247,48 @@ def off_track_warnings(text: str | None, *, known_names: Sequence[str], catalog_
                 warnings.append({"stage": "tutor_on_track",
                                  "error": f"the Quick Check asks about {name!r} while the current concept is "
                                           f"{current_concept!r}"})
+    asked = quick_check_text(text)
+    if require_quick_check and not asked:
+        target = f" on {current_concept!r}" if current_concept else ""
+        warnings.append({"stage": "tutor_on_track",
+                         "error": f"the reply does not end with a Quick Check{target}"})
+    if asked and any(is_repeated_check(asked, earlier) for earlier in earlier_checks):
+        warnings.append({"stage": "tutor_on_track",
+                         "error": "the Quick Check repeats an earlier one; ask a new question"})
+    if any(is_repeated_lesson(text, earlier) for earlier in earlier_lessons):
+        what = f" on {current_concept!r}" if current_concept else ""
+        warnings.append({"stage": "tutor_on_track",
+                         "error": f"the reply repeats an earlier lesson{what}; give a two-sentence recap instead"})
     return warnings
+
+
+REPEAT_RATIO = 0.85  # difflib ratio of two normalised Quick Check questions at which one repeats the other
+
+
+def is_repeated_check(question: str | None, earlier: str | None) -> bool:
+    """True when ``question`` is the same Quick Check as ``earlier`` (case, punctuation and spacing ignored)."""
+    import difflib
+
+    a, b = normalize_concept_key(question or ""), normalize_concept_key(earlier or "")
+    if len(a) < 12 or len(b) < 12:
+        return False
+    return a == b or difflib.SequenceMatcher(None, a, b).ratio() >= REPEAT_RATIO
+
+
+LESSON_MIN_CHARS = 80  # a lesson body shorter than this (normalised) is a recap or a one-liner, never a repeat
+
+
+def lesson_body(text: str | None) -> str:
+    """The reply before its last "Quick Check" marker (the whole reply when there is none)."""
+    matches = list(re.finditer(r"quick\s*check", text or "", re.I))
+    return (text or "")[:matches[-1].start()] if matches else (text or "")
+
+
+def is_repeated_lesson(text: str | None, earlier: str | None) -> bool:
+    """True when the lesson of ``text`` nearly duplicates the lesson of ``earlier`` (REPEAT_RATIO)."""
+    import difflib
+
+    a, b = normalize_concept_key(lesson_body(text)), normalize_concept_key(lesson_body(earlier))
+    if len(a) < LESSON_MIN_CHARS or len(b) < LESSON_MIN_CHARS:
+        return False
+    return a == b or difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() >= REPEAT_RATIO
