@@ -9,7 +9,6 @@
 
 const TC = {
     courses: [],
-    domains: null,        // the knowledge graph's curriculum domains, loaded once
     course: null,         // the open course
     tab: 'overview',
     analytics: null,      // the open course's analytics (overview + students tabs)
@@ -98,10 +97,6 @@ function conceptNames(names) {
     return (names || []).length ? `<span class="text-[10px] text-slate-500">${esc(names.join(', '))}</span>` : '';
 }
 
-function domainChips(domains) {
-    return (domains || []).map(d => `<span class="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded font-medium">${esc(d)}</span>`).join(' ');
-}
-
 function emptyNote(text, icon = 'fa-circle-info') {
     return `<div class="text-xs text-slate-500 italic py-6 text-center"><i class="fa-solid ${icon} text-lg mb-1 block text-slate-400"></i>${esc(text)}</div>`;
 }
@@ -174,7 +169,6 @@ function showTeacherHome() {
                 <span class="text-[10px] font-mono bg-slate-100 border border-slate-200 text-slate-600 px-1.5 py-0.5 rounded flex-shrink-0" title="Join code">${esc(c.join_code)}</span>
             </div>
             ${c.description ? `<p class="text-xs text-slate-500 line-clamp-2">${esc(c.description)}</p>` : ''}
-            <div class="flex flex-wrap gap-1">${domainChips(c.domains)}</div>
             <div class="flex items-center gap-4 text-xs text-slate-600 mt-auto pt-2 border-t border-border/70">
                 <span><i class="fa-solid fa-user-graduate text-indigo-500 mr-1"></i>${esc(c.student_count)} students</span>
                 <span><i class="fa-solid fa-folder-open text-amber-500 mr-1"></i>${esc(c.material_count)} materials</span>
@@ -193,36 +187,15 @@ function showTeacherHome() {
             <div class="bg-card border border-dashed border-border rounded-2xl p-10 text-center">
                 <i class="fa-solid fa-chalkboard-user text-3xl text-indigo-400 mb-3"></i>
                 <p class="text-sm font-semibold text-slate-700">Create your first course</p>
-                <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Pick the curriculum domains it covers, upload your materials, and share the join code with your students.</p>
+                <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Upload your own materials (the AI tutor learns them) and share the join code with your students.</p>
                 <button type="button" data-action="new-course" class="mt-4 px-4 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-indigo-500">New course</button>
             </div>`}
         </div>`;
 }
 
-async function loadDomains() {
-    if (TC.domains) return TC.domains;
-    try {
-        TC.domains = (await tcApi('/api/teacher/domains')).domains || [];
-    } catch (err) {
-        showToast(err.message || 'Could not load curriculum domains', 'error');
-        return [];
-    }
-    return TC.domains;
-}
-
-function domainCheckboxes(selected, name = 'domains') {
-    const chosen = new Set(selected || []);
-    if (!TC.domains || !TC.domains.length) return `<p class="text-xs text-slate-500 italic">No curriculum domains in the knowledge graph.</p>`;
-    return `<div class="grid grid-cols-2 gap-1.5">${TC.domains.map(d => `
-        <label class="flex items-center gap-2 text-xs text-slate-700 bg-surface/60 border border-border rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-indigo-300">
-            <input type="checkbox" name="${esc(name)}" value="${esc(d)}" ${chosen.has(d) ? 'checked' : ''} class="accent-indigo-600"> ${esc(d)}
-        </label>`).join('')}</div>`;
-}
-
 const INPUT_CLS = 'w-full bg-surface border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary text-slate-800';
 
-async function openCreateCourseModal() {
-    await loadDomains();
+function openCreateCourseModal() {
     const overlay = document.createElement('div');
     overlay.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4';
     overlay.dataset.escClose = '';   // app.js: Esc closes it like its close button
@@ -236,9 +209,7 @@ async function openCreateCourseModal() {
                 <input name="name" required maxlength="120" class="${INPUT_CLS}" placeholder="e.g. Computer Networks — Section A"></div>
             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Description <span class="font-normal text-slate-400">(optional)</span></label>
                 <textarea name="description" rows="2" maxlength="2000" class="${INPUT_CLS}"></textarea></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Curriculum domains</label>
-                <p class="text-[11px] text-slate-500 mb-2">The course's concepts are these domains' concepts plus those extracted from the PDFs you upload.</p>
-                ${domainCheckboxes([])}</div>
+            <p class="text-[11px] text-slate-500">After creating it, upload your materials under <b>Materials</b>: the AI tutor teaches this course's students from them.</p>
             <p data-error class="hidden text-xs text-red-500"></p>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" data-close class="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-slate-600 hover:bg-surface">Cancel</button>
@@ -256,7 +227,6 @@ async function openCreateCourseModal() {
         const body = {
             name: form.elements['name'].value,
             description: form.elements['description'].value,
-            domains: [...form.querySelectorAll('input[name="domains"]:checked')].map(i => i.value),
         };
         try {
             const course = await tcApi('/api/teacher/courses', { method: 'POST', body: JSON.stringify(body) });
@@ -301,7 +271,6 @@ function renderCourseFrame() {
                 <div class="min-w-0">
                     <h1 class="text-xl font-bold text-slate-800 truncate">${esc(c.name)}</h1>
                     ${c.description ? `<p class="text-xs text-slate-500 mt-1">${esc(c.description)}</p>` : ''}
-                    <div class="flex flex-wrap gap-1 mt-2">${domainChips(c.domains) || '<span class="text-[10px] text-slate-400 italic">No curriculum domains (concepts come from uploaded PDFs only)</span>'}</div>
                 </div>
                 <div class="bg-card/80 border border-indigo-200 rounded-xl px-4 py-3 text-center flex-shrink-0">
                     <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-500">Join code</div>
@@ -643,8 +612,7 @@ async function deleteMaterial(materialId, fileName) {
 }
 
 // ---- Settings -----------------------------------------------------------------------------------
-async function renderSettings(panel) {
-    await loadDomains();
+function renderSettings(panel) {
     if (TC.tab !== 'settings') return;
     const c = TC.course;
     panel.innerHTML = `
@@ -655,7 +623,6 @@ async function renderSettings(panel) {
                     <input name="name" required maxlength="120" class="${INPUT_CLS}" value="${esc(c.name)}"></div>
                 <div><label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
                     <textarea name="description" rows="3" maxlength="2000" class="${INPUT_CLS}">${esc(c.description)}</textarea></div>
-                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Curriculum domains</label>${domainCheckboxes(c.domains)}</div>
                 <div class="flex justify-end"><button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-white hover:bg-indigo-500">Save changes</button></div>
             </form>
             <div class="space-y-5">
@@ -674,8 +641,7 @@ async function renderSettings(panel) {
     panel.querySelector('#tcSettingsForm').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.target;
-        const body = { name: f.elements['name'].value, description: f.elements['description'].value,
-                       domains: [...f.querySelectorAll('input[name="domains"]:checked')].map(i => i.value) };
+        const body = { name: f.elements['name'].value, description: f.elements['description'].value };
         try {
             await tcApi(`/api/teacher/courses/${encodeURIComponent(c.course_id)}`, { method: 'PATCH', body: JSON.stringify(body) });
             showToast('Course saved', 'success');
