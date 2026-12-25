@@ -3,7 +3,7 @@ import urllib.parse
 
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 
-from src.agents import check_grader, concepts, known_concepts
+from src.agents import check_grader, concepts, known_concepts, turn_intent
 from src.agents.guardrails import (CORRECT_CHECK_TOOL, MAX_TUTOR_CORRECT_CHECKS_PER_TURN, UNTRUSTED_NOTE,
                                    CorrectCheckToolArgs, collect_pipeline_warnings, fence_untrusted,
                                    validated_tool_calls)
@@ -28,6 +28,25 @@ ON_TRACK_RETRY_CONFIG = {"tags": ["tutor_on_track_retry"]}
 # chat page shows the exact figure from the turn metadata instead.
 NO_SCORES_RULE = ("Never state a mastery score, percentage or progress figure, even if one appears in the "
                   "material above; the app shows the student's progress.")
+
+# Plan chats (GRAPHMASAL_PLAN_CHAT_POLICY=v2, src.agents.turn_intent). The concept lookup also returns each
+# plan concept's material (seeded domain or uploaded document) for materials-only retrieval.
+Q_PLAN_CONCEPTS = ("UNWIND $ids AS cid MATCH (c:Concept {id: cid}) RETURN c.id AS id, c.name AS name, "
+                   "c.description AS desc")
+Q_PLAN_CONCEPTS_V2 = Q_PLAN_CONCEPTS + ", c.source_document AS source_document, c.domain AS domain"
+# Live 2026-12-25: with only one-line concept cards the Tutor asked a Quick Check the material could not
+# answer ("give an example of a physical system that realizes a qubit") and the next turn had nothing to build on.
+PLAN_GROUNDING_RULE = ("COURSE MATERIAL: teach from the course excerpts in the retrieved knowledge when they are "
+                       "given, and ask each Quick Check only about what your lesson or those excerpts state.")
+
+
+def off_material_rule(current_concept: str | None) -> str:
+    """The plan-chat instruction for a question the chat's material does not cover (the gate failed)."""
+    back = (f"Then return to the CURRENT concept **{current_concept}**: end with ONE Quick Check on "
+            f"**{current_concept}**." if current_concept else "Then offer to continue with the learning plan.")
+    return ("OFF-MATERIAL QUESTION: this chat's course material does not cover the student's question. Answer it "
+            "in 2-3 plain sentences, without a heading, without starting a lesson on it and without quizzing it. "
+            + back)
 
 
 def _make_youtube_links(concept_name: str) -> str:
@@ -119,9 +138,16 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
     }
     pace_block = _PACE_INSTRUCTIONS.get(pace, _PACE_INSTRUCTIONS["normal"])
 
+    active_plan = state.get("active_plan", [])
+    # Plan chats (GRAPHMASAL_PLAN_CHAT_POLICY=v2): only read with an active plan, so a chat without one never
+    # depends on the flag and keeps every prompt and path byte-identical.
+    plan_chat = bool(active_plan) and turn_intent.get_plan_chat_policy() == "v2"
+
     # Determine if this is a "start/continue" signal or an actual question
-    # (the signal set now lives in router_v2, whose Tier-1 rule uses the same test)
-    is_continuation = user_input.strip().lower() in CONTINUATION_SIGNALS
+    # (the signal set now lives in router_v2, whose Tier-1 rule uses the same test). A plan chat also takes
+    # short "go on" messages ("ok next", live 2026-12-25) as a continuation.
+    is_continuation = (turn_intent.is_continuation(user_input) if plan_chat
+                       else user_input.strip().lower() in CONTINUATION_SIGNALS)
     pipeline_warnings = []
 
     # Quick Check grading policy. "on": the answer is graded before the Tutor replies and the Tutor stays
@@ -142,7 +168,6 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
     # ------------------------------------------------------------------ #
     # Build retrieval query + concept ID mapping for the LLM
     # ------------------------------------------------------------------ #
-    active_plan = state.get("active_plan", [])
     next_concept_name = None
     concept_id_map = {}  # name → id mapping so LLM can pass correct IDs to tools
     rows = []  # Bug 5 fix: initialize before try block to prevent NameError
@@ -152,10 +177,7 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
         try:
             # Phase 4: the shared pooled connection instead of a new driver per turn.
             with _managed_connection() as _conn:
-                rows = _conn.query(
-                    "UNWIND $ids AS cid MATCH (c:Concept {id: cid}) RETURN c.id AS id, c.name AS name, c.description AS desc",
-                    {"ids": active_plan}
-                )
+                rows = _conn.query(Q_PLAN_CONCEPTS_V2 if plan_chat else Q_PLAN_CONCEPTS, {"ids": active_plan})
             if rows is None:
                 # The frozen db layer returns None when the query raised (it only prints the error).
                 pipeline_warnings.append({"stage": "tutor_concept_map",
@@ -199,11 +221,50 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
                 pipeline_warnings.append({"stage": "tutor_on_track", "error": f"catalog: {type(exc).__name__}: {exc}"})
         return [n for n in _catalog if n]
 
+    # ------------------------------------------------------------------ #
+    # Plan chats: grade first, so the retrieval query can follow the verdict
+    # ------------------------------------------------------------------ #
+    # With an active plan the grader's candidates are the plan's concepts only, so grading does not depend on
+    # this turn's retrieval. The query is then anchored on the concept the reply must be about.
+    mastery_write_errors = []
+    grade = None
+    anchor_name = None
+    answered_turn = False
+    plan_by_id = {}
+    if plan_chat:
+        grade = _grade_pending_check(
+            policy=grader_policy, state=state, chat_history=chat_history, user_input=user_input,
+            is_continuation=is_continuation, plan_rows=rows, retrieval_trace=None, student_id=student_id,
+            mastery_write_errors=mastery_write_errors, pipeline_warnings=pipeline_warnings,
+            plan_order=[concept_id_map[n] for n in plan_paths if n in concept_id_map],
+            current_concept_id=concept_id_map.get(plan_current) if plan_current else None)
+        anchor_name = _plan_anchor(grade, plan_paths, plan_current, concept_id_map)
+        # An answer to the pending Quick Check (or an attempt the grader could not grade) stays on the plan.
+        answered_turn = bool((grade.has_verdict and grade.answered_check) or (grade.ran and grade.error))
+        plan_by_id = {r["id"]: r for r in (rows or []) if r.get("id")}
+
     query_source = "user_input"
     if state.get("misconception_detected", False):
         affected = state.get("affected_concepts", [])
         query = ", ".join(affected) or user_input
         query_source = "affected_concepts" if affected else "user_input"
+        mis_anchor = next((plan_by_id[c] for c in affected if c in plan_by_id), None)
+        if plan_chat and mis_anchor:
+            # Ledger R9, for plan chats: search by the affected plan concept and the student's own claim,
+            # not by a list of concept ids.
+            anchor_name = mis_anchor.get("name") or mis_anchor["id"]
+            query = f"{anchor_name}. {user_input}"
+
+    elif plan_chat and anchor_name and (is_continuation or not chat_history or answered_turn):
+        # Follow the plan: the current concept (the next one once the CHECK RESULT says it is mastered).
+        anchor_row = plan_by_id.get(concept_id_map[anchor_name], {})
+        next_concept_name = anchor_name
+        query = f"{anchor_name}. {anchor_row.get('desc') or ''}".strip()
+        pending = check_grader.pending_quick_check(chat_history) if answered_turn else None
+        asked = known_concepts.quick_check_text(pending) if pending else ""
+        if asked:
+            query = f"{query} {asked}"
+        query_source = "active_plan"
 
     elif active_plan and (is_continuation or not chat_history):
         # Follow the selected plan — teach the first concept
@@ -232,7 +293,33 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
 
     print(f"Tutor invoking hybrid retrieval with query: '{query[:80]}...'")
     retrieved_concept_names: list = []
-    if gate_policy == "v2":
+    off_material = False
+    if plan_chat and plan_by_id:
+        # Materials-only, document-aware retrieval (src.retrieval.tutor_retrieval.retrieve_for_plan_chat).
+        # The gate runs only on a free question and only under gate policy v2; when it fails the question is
+        # off the chat's material: a short flagged answer, no mastery write, back to the plan.
+        # Without the plan's concepts (the lookup failed, already surfaced as tutor_concept_map) there is
+        # nothing to anchor or scope on, and the policy's retrieval below runs as before.
+        enforce_gate = gate_policy == "v2" and query_source == "user_input"
+        plan_concepts = [tutor_retrieval.PlanConcept(id=r["id"], name=r.get("name") or r["id"],
+                                                     description=r.get("desc") or "",
+                                                     source_document=r.get("source_document"),
+                                                     domain=r.get("domain"))
+                         for r in plan_by_id.values()]
+        anchor = next((c for c in plan_concepts if anchor_name and c.name == anchor_name
+                       and query_source != "user_input"), None)
+        materials = _plan_materials(plan_concepts, state)
+        with document_scope.materials_only(materials), _managed_connection() as _conn:
+            retrieval = tutor_retrieval.retrieve_for_plan_chat_live(_conn, query, student_id, plan=plan_concepts,
+                                                                    anchor=anchor, enforce_gate=enforce_gate)
+        off_material = not retrieval.passed
+        retrieval_trace = {**retrieval.trace(), "query_source": query_source, "gate_enforced": enforce_gate,
+                           "off_material": off_material,
+                           "materials": {"documents": sorted(materials.documents), "domains": sorted(materials.domains)}}
+        pipeline_warnings.extend({"stage": "retrieval_gate", "error": w} for w in retrieval.warnings)
+        retrieval_context = retrieval.context if retrieval.passed else ""
+        retrieved_concept_names = list(retrieval.concept_names) if retrieval.passed else []
+    elif gate_policy == "v2":
         # Phase 5: domain-coherent retrieval with a relevance gate (src.retrieval.tutor_retrieval).
         enforce_gate = query_source == "user_input"
         with _managed_connection() as _conn:
@@ -275,16 +362,17 @@ PACE INSTRUCTIONS — this student prefers a FAST learning pace:
     # ------------------------------------------------------------------ #
     # Quick Check grading, before the Tutor writes its answer
     # ------------------------------------------------------------------ #
-    mastery_write_errors = []
-    grade = _grade_pending_check(
-        policy=grader_policy, state=state, chat_history=chat_history, user_input=user_input,
-        is_continuation=is_continuation, plan_rows=rows, retrieval_trace=retrieval_trace, student_id=student_id,
-        mastery_write_errors=mastery_write_errors, pipeline_warnings=pipeline_warnings,
-        plan_order=[concept_id_map[n] for n in plan_paths if n in concept_id_map],
-        current_concept_id=concept_id_map.get(plan_current) if plan_current else None)
+    if grade is None:  # plan chats graded before retrieval
+        grade = _grade_pending_check(
+            policy=grader_policy, state=state, chat_history=chat_history, user_input=user_input,
+            is_continuation=is_continuation, plan_rows=rows, retrieval_trace=retrieval_trace, student_id=student_id,
+            mastery_write_errors=mastery_write_errors, pipeline_warnings=pipeline_warnings,
+            plan_order=[concept_id_map[n] for n in plan_paths if n in concept_id_map],
+            current_concept_id=concept_id_map.get(plan_current) if plan_current else None)
     # With a verdict the grader has already recorded the evidence; the Tutor gets no tool (no double write).
     # Without one (policy off, nothing to grade, grader failure) the Tutor keeps its own tool call.
-    bind_tool = not grade.has_verdict
+    # An off-material answer is never mastery evidence.
+    bind_tool = not grade.has_verdict and not off_material
 
     # ------------------------------------------------------------------ #
     # Build the system prompt
@@ -469,6 +557,38 @@ teach it; after they answer its Quick Check, the CHECK RESULT says where to cont
 student already knows, agree in one sentence and continue with the CURRENT concept; otherwise ask ONE Quick
 Check on it so the system can confirm, without a lesson."""
 
+    # Plan chats: teach from the excerpts, and keep every reply on a plan concept. ``guard_on`` is the concept
+    # the on-track check holds the reply to: the CHECK RESULT's concept, else (gated plan chat) the current
+    # one, so a reply that starts another catalog concept is caught even with no Quick Check pending (live
+    # 2026-12-25: "ok next" turned into a TCP lesson and no check ran).
+    guard_on = stay_on
+    earlier_checks: list = []
+    earlier_lessons: list = []
+    if plan_chat:
+        system_prompt += f"\n{PLAN_GROUNDING_RULE}"
+        if gated and guard_on is None and current_concept in concept_id_map:
+            guard_on = current_concept
+        if gated:
+            # What the Tutor already asked and taught in this chat (repetition guard, scenario bench 2026-12-25).
+            earlier = [answer_hygiene.strip_video_blocks(t.get("content") or "") for t in chat_history
+                       if t.get("role") == "assistant"]
+            earlier_checks = [q for q in (known_concepts.quick_check_text(a) for a in earlier) if q]
+            earlier_lessons = earlier
+            taught_keys = {concepts.normalize_concept_key(n) for a in earlier for n in known_concepts.taught_concepts(a)}
+            if (is_continuation and guard_on and not grade.has_verdict
+                    and concepts.normalize_concept_key(guard_on) in taught_keys):
+                # "ok next" before the current concept is mastered: say why the chat stays, recap, new check.
+                line = (f"The student asked to move on, but **{guard_on}** is not mastered yet. Say so in one "
+                        f"sentence, recap **{guard_on}** in two sentences (do not re-teach the lesson), and ask ONE "
+                        "new Quick Check on it that differs from the earlier ones.")
+                reminder = (f"{reminder}\n- {line}" if reminder
+                            else f"REMINDER before you reply (from the system, follow it exactly):\n- {line}")
+        if off_material:
+            rule = off_material_rule(guard_on or plan_current)
+            system_prompt += f"\n{rule}"
+            reminder = (f"{reminder}\n- {rule}" if reminder
+                        else f"REMINDER before you reply (from the system, follow it exactly):\n- {rule}")
+
     # ------------------------------------------------------------------ #
     # Invoke LLM with full conversation history and tools
     # ------------------------------------------------------------------ #
@@ -512,13 +632,15 @@ Check on it so the system can confirm, without a lesson."""
     # (the rewrite is kept only if it breaks fewer rules). Policy off: flagged only.
     # ------------------------------------------------------------------ #
     on_track = {"checked": False, "violations": [], "rewritten": False, "remaining": []}
-    if final_content and (known_names or stay_on):
+    if final_content and (known_names or guard_on):
         names = [*catalog_names(), *concept_id_map, *retrieved_concept_names]
 
         def _violations(text):
             return known_concepts.off_track_warnings(text, known_names=known_names, catalog_names=names,
-                                                     current_concept=stay_on, must_stay=bool(stay_on),
-                                                     check_names=[*concept_id_map, *retrieved_concept_names])
+                                                     current_concept=guard_on, must_stay=bool(guard_on),
+                                                     check_names=[*concept_id_map, *retrieved_concept_names],
+                                                     require_quick_check=bool(plan_chat and gated and guard_on),
+                                                     earlier_checks=earlier_checks, earlier_lessons=earlier_lessons)
 
         found = _violations(final_content)
         remaining = found
@@ -604,7 +726,10 @@ Check on it so the system can confirm, without a lesson."""
     # (the last heading is always the NEW concept being taught, not a previously mastered one)
     # A block the model wrote itself is removed first; the system appends the only one.
     final_content = answer_hygiene.strip_video_blocks(final_content)
-    if video_policy == "on":
+    if off_material:
+        # Plan chat, a question the chat's material does not cover: the fixed note, and no video block.
+        final_content = (final_content or "").rstrip() + answer_hygiene.GROUNDING_NOTE
+    elif video_policy == "on":
         # Phase 5 (GRAPHMASAL_CONCEPT_VIDEO_LINKS=on, independent of the CRAG policy): the taught
         # concept, not a generic last heading ("### Example:", "### Quick Check:").
         concept_for_video = answer_hygiene.pick_video_concept(
@@ -648,6 +773,25 @@ Check on it so the system can confirm, without a lesson."""
         "on_track": on_track,
         "abstained": False,
     }
+
+
+def _plan_anchor(grade, plan_paths: list, plan_current: str | None, concept_id_map: dict) -> str | None:
+    """The plan concept a plan-chat turn follows: the current one, or the next one when this turn's CHECK
+    RESULT mastered the current one (a mastered detour concept leaves the current one in place). None when
+    the plan has nothing left or its first entry is not a plan concept."""
+    if (grade is not None and grade.has_verdict and grade.answered_check and grade.mastered
+            and grade.concept_id):
+        rest = [n for n in plan_paths if n != grade.concept_name and concept_id_map.get(n) != grade.concept_id]
+        return rest[0] if rest and rest[0] in concept_id_map else None
+    return plan_current
+
+
+def _plan_materials(plan_concepts, state) -> document_scope.Materials:
+    """A plan chat's materials: the documents and seeded domains of the plan's concepts, plus the chat's
+    visible uploads and course materials and its course domains (set by the API; absent in benches)."""
+    return document_scope.Materials(
+        documents=[*(c.source_document for c in plan_concepts), *(state.get("material_document_ids") or [])],
+        domains=[*(c.domain for c in plan_concepts), *(state.get("material_domains") or [])])
 
 
 def _read_mastery(student_id: str, concept_id: str) -> float | None:

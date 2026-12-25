@@ -73,6 +73,10 @@ class AgentState(TypedDict):
     known_concepts: List[str]
     # Uploaded documents this chat must not retrieve from (src.retrieval.document_scope); empty = no filter.
     excluded_document_ids: List[str]
+    # Plan chats (GRAPHMASAL_PLAN_CHAT_POLICY=v2): the chat's visible uploads and course materials and its
+    # course domains, which with the plan's own materials are all the Tutor retrieves from.
+    material_document_ids: List[str]
+    material_domains: List[str]
 
     # The student's preferred learning pace: 'slow', 'normal', or 'fast'
     learning_pace: str
