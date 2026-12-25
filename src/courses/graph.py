@@ -5,6 +5,7 @@ from a failed read would show made-up zeros.
 """
 from __future__ import annotations
 
+import threading
 from typing import Any, Dict, List, Sequence
 
 from fastapi import HTTPException
@@ -14,18 +15,19 @@ MATCH (c:Concept) WHERE c.domain IS NOT NULL
 RETURN DISTINCT c.domain AS domain ORDER BY domain
 """
 
-Q_COURSE_CONCEPTS = """
-MATCH (c:Concept)
-WHERE (c.domain IS NOT NULL AND c.domain IN $domains)
-   OR (c.source_document IS NOT NULL AND c.source_document IN $document_ids)
-RETURN c.id AS id, c.name AS name, c.domain AS domain, c.source_document AS source_document,
-       c.description AS desc
+# Every mastery edge of the course's students, whatever document the concept came from: the dashboard
+# groups concepts by name (src.courses.analytics), so a student's own PDF counts as much as the course's.
+Q_STUDENT_MASTERY = """
+MATCH (s:Student)-[r:HAS_MASTERY_OF]->(c:Concept)
+WHERE s.id IN $student_ids
+RETURN s.id AS student_id, c.id AS concept_id, c.name AS name, coalesce(r.score, 0.0) AS score,
+       toString(r.updated_at) AS updated_at
 """
 
-Q_MASTERY = """
-MATCH (s:Student)-[r:HAS_MASTERY_OF]->(c:Concept)
-WHERE s.id IN $student_ids AND c.id IN $concept_ids
-RETURN s.id AS student_id, c.id AS concept_id, coalesce(r.score, 0.0) AS score
+# Names for the concept ids that doubts and plans mention (an id whose concept is gone is simply absent).
+Q_CONCEPT_NAMES = """
+MATCH (c:Concept) WHERE c.id IN $ids
+RETURN c.id AS id, c.name AS name
 """
 
 # Linked before ingestion starts, so a course PDF is never briefly visible as built-in corpus.
@@ -79,6 +81,7 @@ def query(conn, cypher: str, params: Dict[str, Any], what: str) -> List[Dict[str
 
 
 def connect():
+    """A new connection; the caller closes it (writes and ingestion use this)."""
     from src.api.dependencies import get_neo4j_connection
 
     conn = get_neo4j_connection()
@@ -87,25 +90,69 @@ def connect():
     return conn
 
 
+class _SharedReader:
+    """The teacher dashboard's process-wide connection.
+
+    Opening a driver costs 3-5 s against Aura (measured 2026-12-25) and every dashboard tab paid it. The
+    driver is thread-safe and pools its own sessions. A failed query reconnects once and retries (Aura
+    drops idle connections); a second failure is returned as None, which ``query`` turns into a 503."""
+
+    def __init__(self):
+        self._conn = None
+        self._lock = threading.Lock()
+
+    def _current(self):
+        with self._lock:
+            if self._conn is None:
+                self._conn = connect()
+            return self._conn
+
+    def _discard(self, conn) -> None:
+        with self._lock:
+            if self._conn is conn:
+                self._conn = None
+        try:
+            conn.close()
+        except Exception:  # noqa: BLE001 - it is being discarded anyway
+            pass
+
+    def query(self, cypher, params=None):
+        conn = self._current()
+        rows = conn.query(cypher, params)
+        if rows is None:
+            self._discard(conn)
+            rows = self._current().query(cypher, params)
+        return rows
+
+    def close(self) -> None:
+        """Shared: a request never closes it."""
+
+
+_READER = _SharedReader()
+
+
+def reader() -> _SharedReader:
+    """The shared read connection for the dashboard (do not close it)."""
+    return _READER
+
+
 def domains(conn) -> List[str]:
     return [r["domain"] for r in query(conn, Q_DOMAINS, {}, "domains")]
 
 
-def concept_rows(conn, domains: Sequence[str], document_ids: Sequence[str]) -> List[Dict[str, Any]]:
-    if not domains and not document_ids:
+def mastery_rows(conn, student_ids: Sequence[str]) -> List[Dict[str, Any]]:
+    """Every mastery edge of these students: student_id, concept_id, name, score, updated_at."""
+    if not student_ids:
         return []
-    return query(conn, Q_COURSE_CONCEPTS, {"domains": list(domains), "document_ids": list(document_ids)},
-                 "course concepts")
+    return query(conn, Q_STUDENT_MASTERY, {"student_ids": list(student_ids)}, "mastery")
 
 
-def mastery(conn, student_ids: Sequence[str], concept_ids: Sequence[str]) -> Dict[str, Dict[str, float]]:
-    out: Dict[str, Dict[str, float]] = {sid: {} for sid in student_ids}
-    if not student_ids or not concept_ids:
-        return out
-    for r in query(conn, Q_MASTERY, {"student_ids": list(student_ids), "concept_ids": list(concept_ids)},
-                   "mastery"):
-        out.setdefault(r["student_id"], {})[r["concept_id"]] = float(r["score"] or 0.0)
-    return out
+def concept_names(conn, concept_ids: Sequence[str]) -> Dict[str, str]:
+    ids = sorted({c for c in concept_ids if c})
+    if not ids:
+        return {}
+    return {r["id"]: r["name"] for r in query(conn, Q_CONCEPT_NAMES, {"ids": ids}, "concept names")
+            if r.get("name")}
 
 
 def _n(rows) -> int:
