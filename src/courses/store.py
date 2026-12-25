@@ -238,8 +238,11 @@ def delete_file(gridfs_id: Any) -> None:
 
 _SESSION_FIELDS = {"_id": 0, "session_id": 1, "student_id": 1, "course_id": 1, "topic": 1, "created_at": 1,
                    "updated_at": 1, "active_plan": 1}
-_TURN_FIELDS = {"_id": 0, "session_id": 1, "student_id": 1, "timestamp": 1, "user_input": 1, "final_response": 1,
-                "affected_concepts": 1, "misconception": 1, "topic": 1}
+# The Quick Check grader's verdict (``turn_meta.check_grade``): a wrong answer counts as a doubt on the dashboard.
+_TURN_FIELDS = {"_id": 0, "session_id": 1, "student_id": 1, "timestamp": 1, "user_input": 1,
+                "affected_concepts": 1, "misconception": 1, "topic": 1,
+                "turn_meta.check_grade.answered_check": 1, "turn_meta.check_grade.correct": 1,
+                "turn_meta.check_grade.concept_id": 1}
 
 
 def sessions_for(student_ids: Iterable[str]) -> List[Dict[str, Any]]:
@@ -247,9 +250,14 @@ def sessions_for(student_ids: Iterable[str]) -> List[Dict[str, Any]]:
     return list(_db().sessions.find({"student_id": {"$in": ids}}, _SESSION_FIELDS)) if ids else []
 
 
-def turns_for(student_ids: Iterable[str]) -> List[Dict[str, Any]]:
+def turns_for(student_ids: Iterable[str], with_responses: bool = False) -> List[Dict[str, Any]]:
+    """The students' chat turns. The tutor's reply text is read only when asked (the student profile shows
+    it; the class overview does not)."""
     ids = list(student_ids)
-    return list(_db().qa_sessions.find({"student_id": {"$in": ids}}, _TURN_FIELDS)) if ids else []
+    if not ids:
+        return []
+    fields = {**_TURN_FIELDS, "final_response": 1} if with_responses else _TURN_FIELDS
+    return list(_db().qa_sessions.find({"student_id": {"$in": ids}}, fields))
 
 
 def set_session_course(session_id: str, course_id: Optional[str]) -> bool:

@@ -27,10 +27,11 @@ class FakeConn:
         self.calls.append(cypher)
         if cypher == g.Q_DOMAINS:
             return [{"domain": "Computer Networks"}, {"domain": "Database Systems"}]
-        if cypher == g.Q_COURSE_CONCEPTS:
-            return [{"id": "tcp", "name": "TCP", "domain": "Computer Networks", "source_document": None, "desc": ""}]
-        if cypher == g.Q_MASTERY:
-            return [{"student_id": "alice", "concept_id": "tcp", "score": 0.9}]
+        if cypher == g.Q_STUDENT_MASTERY:
+            return [{"student_id": "alice", "concept_id": "tcp", "name": "TCP", "score": 0.9,
+                     "updated_at": "2026-12-17T10:00:00Z"}]
+        if cypher == g.Q_CONCEPT_NAMES:
+            return [{"id": "tcp", "name": "TCP"}]
         return [{"n": 0}]
 
     def close(self):
@@ -48,6 +49,7 @@ def api(monkeypatch):
     db = fake_mongo.install(monkeypatch)
     conn = FakeConn()
     monkeypatch.setattr(graph, "connect", lambda: conn)
+    monkeypatch.setattr(graph, "reader", lambda: conn)
     ingested = []
     monkeypatch.setattr(materials, "ingest_material", lambda cid, mid: ingested.append(mid))
     box = SimpleNamespace(user=PROF, db=db, conn=conn, ingested=ingested)
@@ -89,7 +91,7 @@ def test_another_teachers_course_is_not_found(api):
     assert [x["course_id"] for x in api.as_(PROF).get("/api/teacher/courses").json()["courses"]] == [c["course_id"]]
 
 
-def test_join_with_code_then_the_teacher_sees_course_scoped_analytics(api):
+def test_join_with_code_then_the_teacher_sees_the_students_analytics(api):
     c = _create(api)
     r = api.as_(ALICE).post("/api/courses/join", json={"code": c["join_code"].lower()})
     assert r.status_code == 200 and r.json()["status"] == "joined" and "join_code" not in r.json()["course"]
@@ -98,7 +100,7 @@ def test_join_with_code_then_the_teacher_sees_course_scoped_analytics(api):
     assert [x["course_id"] for x in api.as_(ALICE).get("/api/courses").json()["courses"]] == [c["course_id"]]
 
     out = api.as_(PROF).get(f"/api/teacher/courses/{c['course_id']}/analytics").json()
-    assert out["total_students"] == 1 and out["total_concepts"] == 1 and out["class_avg_mastery"] == 90
+    assert out["total_students"] == 1 and out["concepts_studied"] == 1 and out["class_avg_mastery"] == 90
     prof = api.as_(PROF).get(f"/api/teacher/courses/{c['course_id']}/students/alice")
     assert prof.status_code == 200 and prof.json()["mastery_rate"] == 90
     assert api.as_(PROF).get(f"/api/teacher/courses/{c['course_id']}/students/bob").status_code == 403
