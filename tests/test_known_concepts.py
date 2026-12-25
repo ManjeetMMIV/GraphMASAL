@@ -268,3 +268,55 @@ def test_no_marks_and_no_verdict_add_nothing(tutor):
     out = tutor.run([AIMessage(content=f"### {GD_NAME}\n...")], [verdict(answered=False, correct=False)])
     assert "ALREADY KNOWS" not in tutor.system
     assert not [w for w in out["pipeline_warnings"] if w["stage"] in ("tutor_on_track", "known_concepts")]
+
+
+# --------------------------------------------------------------------------- #
+# Repetition guard (gated plan chats; scenario bench 2026-12-25: "ok next" re-sent the same lesson + check)
+# --------------------------------------------------------------------------- #
+
+BENCH_LESSON = ("### Quantum Bits\n\n**What it is:** A qubit is the basic unit of quantum information. Unlike a "
+                "classical bit, it can be in a superposition of |0> and |1> until it is measured.\n\n---\n\n"
+                "*Quick Check:* What is the main property of qubits that distinguishes them from classical bits?")
+RECAP = ("### Quantum Bits\n\nIn short: a qubit can hold a mix of 0 and 1 until measured.\n\n---\n\n"
+         "*Quick Check:* What happens to a qubit's superposition when you measure it?")
+
+
+def guard(text, **kw):
+    args = {"known_names": [], "catalog_names": PLAN_NAMES, "current_concept": "Quantum Bits", "must_stay": True,
+            "check_names": PLAN_NAMES, **kw}
+    return [w["error"] for w in kc.off_track_warnings(text, **args)]
+
+
+@pytest.mark.parametrize("a,b,expect", [
+    ("What is the main property of qubits?", "what is the MAIN property of qubits", True),
+    ("What is the main property of qubits that distinguishes them from classical bits?",
+     "What is the main property of a qubit that distinguishes it from classical bits?", True),
+    ("What is the main property of qubits?", "What happens to a qubit when you measure it?", False),
+    ("Why?", "Why?", False),                     # too short to call a repeat
+    ("What is a qubit made of?", None, False),
+])
+def test_is_repeated_check(a, b, expect):
+    assert kc.is_repeated_check(a, b) is expect
+
+
+def test_is_repeated_lesson_compares_the_lesson_before_the_quick_check():
+    same_lesson_new_check = BENCH_LESSON.replace("What is the main property", "Which property")
+    assert kc.is_repeated_lesson(BENCH_LESSON, BENCH_LESSON)
+    assert kc.is_repeated_lesson(same_lesson_new_check, BENCH_LESSON)
+    assert not kc.is_repeated_lesson(RECAP, BENCH_LESSON)            # short recap, same heading
+    assert not kc.is_repeated_lesson("Right.", "Right.")              # one-liners are never repeats
+    assert kc.lesson_body("Intro\n*Quick Check:* q?") == "Intro\n*" and kc.lesson_body("no check") == "no check"
+
+
+def test_regression_the_repeated_lesson_and_quick_check_are_caught():
+    errs = guard(BENCH_LESSON, earlier_checks=[kc.quick_check_text(BENCH_LESSON)], earlier_lessons=[BENCH_LESSON])
+    assert errs == ["the Quick Check repeats an earlier one; ask a new question",
+                    "the reply repeats an earlier lesson on 'Quantum Bits'; give a two-sentence recap instead"]
+
+
+def test_a_recap_with_a_new_quick_check_is_not_flagged():
+    assert guard(RECAP, earlier_checks=[kc.quick_check_text(BENCH_LESSON)], earlier_lessons=[BENCH_LESSON]) == []
+
+
+def test_without_history_the_repetition_guard_is_off():
+    assert guard(BENCH_LESSON) == []

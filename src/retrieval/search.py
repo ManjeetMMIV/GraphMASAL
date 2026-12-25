@@ -28,6 +28,24 @@ RETURN concept.id AS concept_id,
        COALESCE(r.score, 0.0) AS mastery_score
 """
 
+# Plan chats (document_scope.materials_only): only concepts of the chat's materials, excluded uploads skipped.
+MATERIALS_CONCEPT_QUERY = """
+CALL db.index.vector.queryNodes('concept_embedding', $fetch_k, $embedding)
+YIELD node AS concept, score AS similarity
+WHERE (concept.source_document IS NULL OR NOT concept.source_document IN $excluded)
+  AND ((concept.source_document IS NOT NULL AND concept.source_document IN $material_documents)
+       OR (concept.domain IS NOT NULL AND concept.domain IN $material_domains))
+WITH concept, similarity
+ORDER BY similarity DESC
+LIMIT $top_k
+OPTIONAL MATCH (s:Student {id: $student_id})-[r:HAS_MASTERY_OF]->(concept)
+RETURN concept.id AS concept_id,
+       concept.name AS name,
+       concept.description AS description,
+       similarity,
+       COALESCE(r.score, 0.0) AS mastery_score
+"""
+
 
 def _verbose_retrieval() -> bool:
     return os.getenv("GRAPHMASAL_VERBOSE_RETRIEVAL", "0").strip().lower() in {"1", "true", "yes", "on"}
@@ -124,7 +142,14 @@ class SemanticSearch:
             "student_id": student_id
         }
         excluded = document_scope.excluded_documents()
-        if excluded:
+        materials = document_scope.active_materials()
+        if materials:
+            # Plan chat: the chat's materials only (built-in courses outside them are not searched).
+            cypher_query = MATERIALS_CONCEPT_QUERY
+            parameters.update(fetch_k=max(document_scope.MATERIALS_FETCH_K, top_k), excluded=sorted(excluded or ()),
+                              material_documents=sorted(materials.documents),
+                              material_domains=sorted(materials.domains))
+        elif excluded:
             # Per-chat document scope: skip concepts extracted from excluded uploads. More candidates
             # are fetched so the filter still leaves top_k (unscoped calls keep the query above).
             cypher_query = SCOPED_CONCEPT_QUERY

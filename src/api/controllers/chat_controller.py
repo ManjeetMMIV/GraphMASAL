@@ -70,13 +70,10 @@ def _allowed_courses(student_id: str, course_id) -> list:
     return enrolled
 
 
-def _excluded_documents(student_id: str, selection, course_id=None) -> list:
-    """Uploaded documents this turn must not retrieve from: other students' uploads, the student's own
-    uploads not ticked for this chat (``selection`` None = all own uploads) and course materials outside
-    the allowed courses. Fails closed: without the lookups the turn cannot be scoped, so it is refused
-    rather than run over everyone's uploads."""
+def _scope_documents(student_id: str, selection, course_id=None) -> tuple[list, list, list]:
+    """(excluded, visible uploaded documents, allowed courses) of this turn; see ``_excluded_documents``."""
     from src.api.dependencies import get_neo4j_connection
-    from src.retrieval.document_scope import DocumentScopeError, excluded_for
+    from src.retrieval.document_scope import DocumentScopeError, scope_for
 
     try:
         allowed = _allowed_courses(student_id, course_id)
@@ -87,12 +84,39 @@ def _excluded_documents(student_id: str, selection, course_id=None) -> list:
     if not conn:
         raise HTTPException(status_code=503, detail="Knowledge graph unavailable")
     try:
-        return excluded_for(conn, student_id, selection, allowed)
+        excluded, visible = scope_for(conn, student_id, selection, allowed)
+        return excluded, visible, allowed
     except DocumentScopeError as exc:
         logger.error("chat: %s", exc)
         raise HTTPException(status_code=503, detail="Knowledge graph unavailable") from exc
     finally:
         conn.close()
+
+
+def _excluded_documents(student_id: str, selection, course_id=None) -> list:
+    """Uploaded documents this turn must not retrieve from: other students' uploads, the student's own
+    uploads not ticked for this chat (``selection`` None = all own uploads) and course materials outside
+    the allowed courses. Fails closed: without the lookups the turn cannot be scoped, so it is refused
+    rather than run over everyone's uploads."""
+    return _scope_documents(student_id, selection, course_id)[0]
+
+
+def _chat_scope(student_id: str, selection, course_id=None) -> dict:
+    """The turn's document scope plus, for plan chats, its materials: the visible uploads and course
+    materials, and the seeded domains of the chat's course (only while the student is enrolled in it).
+
+    The exclusions fail closed (as ``_excluded_documents``). The course domains only widen a plan chat's
+    materials, so a failed course read leaves them out and is logged rather than refusing the turn."""
+    excluded, visible, allowed = _scope_documents(student_id, selection, course_id)
+    domains: list = []
+    if course_id and course_id in allowed:
+        from src.courses import store as course_store
+
+        try:
+            domains = list((course_store.get_course(course_id) or {}).get("domains") or [])
+        except Exception:  # noqa: BLE001 - logged; the plan's own materials still apply
+            logger.exception("chat: course lookup for the plan-chat materials failed")
+    return {"excluded": excluded, "material_document_ids": visible, "material_domains": domains}
 
 
 async def authorize_chat(body: ChatRequest, current_user: dict) -> dict | None:
@@ -122,8 +146,9 @@ async def chat_stream_logic(request: Request, body: ChatRequest, current_user: d
     session_doc = await authorize_chat(body, current_user)
     active_plan = (session_doc or {}).get("active_plan", [])
     learning_pace = (session_doc or {}).get("learning_pace", "normal")
-    excluded = await run_in_threadpool(_excluded_documents, body.student_id, (session_doc or {}).get("document_ids"),
-                                       (session_doc or {}).get("course_id"))
+    scope = await run_in_threadpool(_chat_scope, body.student_id, (session_doc or {}).get("document_ids"),
+                                    (session_doc or {}).get("course_id"))
+    excluded = scope["excluded"]
 
     from src.agents.workflow import initial_state
     from src.api.streaming import TurnStreamer
@@ -137,6 +162,8 @@ async def chat_stream_logic(request: Request, body: ChatRequest, current_user: d
         topic=body.topic,
         learning_pace=learning_pace,
         excluded_document_ids=excluded,
+        material_document_ids=scope["material_document_ids"],
+        material_domains=scope["material_domains"],
     )
 
     run_cfg = {

@@ -268,6 +268,23 @@ Data defects that bias benchmark numbers. All of these must be fixed before the 
     - 6 of the 8 OOD items `phase5_policy` did not abstain on were API misconceptions routed to diagnose and mapped to in-graph concepts, so the gate never ran (`api:m:04`, `api:m:06`, `api:m:07`, `api:m:08`, `api:m:10`, `os:m:08`).
     - The 6 diagnose-routed OOD abstentions each still paid for one Diagnoser call, so OOD $0-LLM-call turns were 10/24, not 16/24.
     - Fix after Phase 5: enforce the gate on the student's message for diagnose turns too, or gate before the Diagnoser.
+- **R10. Plan chats (2026-12-25 live bug): R8 fixed and R9 partly addressed for chats with an active plan; branch `fix-plan-chat-coherence`.**
+  - **Live bug:** student s01, a plan built on the uploaded QC10th PDF, current concept "Quantum Bits"; the turns were read from Mongo `qa_sessions`.
+    - "ok next" is not an exact member of `CONTINUATION_SIGNALS`, so the Tutor searched for the text "ok next". With the built-in corpus always searchable, it retrieved "TCP Connection Management and Handshakes" (hybrid score 0.81) and taught TCP.
+    - No turn had an excerpt (R8), although the PDF has 2,665 embedded chunks. crag_v1 cut the answers down to the one-line concept cards, and one rewrite dropped the Quick Check, so the next turn had nothing to grade and no on-track check ran.
+    - Gate v2 could not fix this as it stood: uploaded concepts and chunks have `domain = null`, so it gives no excerpts for PDFs, and `Q_DOMAIN_CHUNKS` ignores the per-chat document scope.
+  - **Fix:** behind `GRAPHMASAL_PLAN_CHAT_POLICY` (`v2` default, `v1` = the old path for ablations), only with an active plan. Chats without a plan keep every prompt and path byte-identical; a test checks this for both policy values.
+    - **Continuation:** `src/agents/turn_intent.py` takes short "go on" messages as a continuation. The router keeps its exact-match Tier-1 rule.
+    - **Turn order:** plan chats grade first. Retrieval is then anchored on the current plan concept (the next one once mastered) on continuation, first and answer turns. Misconception turns search by the affected plan concept plus the student's claim (R9, plan chats only).
+    - **Retrieval:** `retrieve_for_plan_chat` searches only the chat's materials (the plan's documents and domains, the visible uploads and course materials, the course domains). It replaces a look-alike copy of a plan concept by the plan concept. It scores excerpts exactly over the plan document's own chunks (`Q_DOCUMENT_CHUNKS`) or the seeded domain's (scoped variant with exclusions), and runs the gate only on free questions under gate `v2`.
+    - **Guard:** the on-track check always runs in gated plan chats, and a reply without a Quick Check counts as a violation.
+    - **Repetition guard** (found by the smoke run `chat_scenarios-20261225-083528-4ecf06c-s42`: "ok next" re-sent the identical lesson and the same unanswered Quick Check). A Quick Check that repeats an earlier one, or a lesson that nearly duplicates an earlier one (difflib ratio >= 0.85), is a violation. "ok next" before mastery adds a reminder line: say the concept is not mastered yet, recap it in two sentences, ask a new Quick Check. Plan-chat excerpts keep whole chunks (`PLAN_EXCERPT_CHARS = 1000`; the 800-character v2 cut stopped right before the superposition sentence). Re-run `chat_scenarios-20261225-084453-4ecf06c-s42`: the plan_v2 "ok next" turn recapped and asked a new check.
+    - **Off-material questions:** a question that fails the gate gets a 2–3 sentence answer with `GROUNDING_NOTE`, no mastery write and no video, and the Tutor returns to the plan.
+  - **`tau_gate` out of calibration:** the threshold (0.01387, `gate_calibration-20261214-164221-22155f0-s42`) was tuned on the seeded domains only. On uploaded PDFs it is used out of calibration and must not be cited for them. `eval/bench_chat_scenarios.py` reports how it behaves on the plan scenarios.
+  - **Live policies:** the laptop server sets crag_v2, gate v2 and concept video links in its `.env`. Code defaults are unchanged, so every eval arm and earlier result stays as measured.
+  - **Not fixed:**
+    - Concept extraction reads only the first 6,000 characters of a PDF (`src/ingestion/pdf_pipeline.py`), so a long book yields front-matter concepts with one-line descriptions.
+    - Chats without a plan still have R8 under gate `off`.
 
 ## Tutor answer quality (deferred to Phase 5/6; `src/` CRAG and Tutor code unchanged in Phase 4)
 
