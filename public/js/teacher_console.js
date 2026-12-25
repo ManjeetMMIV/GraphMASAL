@@ -1,5 +1,5 @@
 // ================================================================== //
-// Teacher console: courses (Classroom-style), course-scoped analytics, students, materials.
+// Teacher console: courses (Classroom-style), analytics of the enrolled students, students, materials.
 //
 // Loaded after app.js and uses its helpers: authFetch, errorDetail, escapeAttr, showToast, confirmDialog,
 // renderMarkdown, timeAgo, showShell, state. Every value from the server goes through `esc` (escapeAttr
@@ -79,8 +79,23 @@ function statusBadge(status) {
         'Excelling': ['bg-emerald-50 text-emerald-700 border-emerald-200', 'fa-circle-check'],
         'Needs Attention': ['bg-red-50 text-red-700 border-red-200', 'fa-triangle-exclamation'],
         'On Track': ['bg-amber-50 text-amber-700 border-amber-200', 'fa-clock'],
+        'Not started': ['bg-slate-50 text-slate-500 border-slate-200', 'fa-hourglass-start'],
     }[status] || ['bg-slate-50 text-slate-600 border-slate-200', 'fa-circle'];
     return `<span class="${styles[0]} border px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap"><i class="fa-solid ${styles[1]} text-[9px] mr-1"></i>${esc(status)}</span>`;
+}
+
+// How the numbers are made (src/courses/analytics.py): shown under the Students table and in the Overview.
+const ESTIMATE_NOTE = "Concepts are grouped by name across the students' own PDFs, so these are estimates. "
+    + 'Mastery averages cover the concepts a student has started. Doubts = misconceptions + wrong Quick Check answers.';
+
+function doubtChip(kind) {
+    return kind === 'wrong_answer'
+        ? '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Wrong answer</span>'
+        : '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">Misconception</span>';
+}
+
+function conceptNames(names) {
+    return (names || []).length ? `<span class="text-[10px] text-slate-500">${esc(names.join(', '))}</span>` : '';
 }
 
 function domainChips(domains) {
@@ -170,7 +185,7 @@ function showTeacherHome() {
             <div class="flex items-center justify-between">
                 <div>
                     <h1 class="text-xl font-bold text-slate-800">My courses</h1>
-                    <p class="text-xs text-slate-500 mt-1">Students join a course with its code. Each course's analytics cover only its own concepts.</p>
+                    <p class="text-xs text-slate-500 mt-1">Students join a course with its code. Each course's analytics cover what its students study.</p>
                 </div>
                 <button type="button" data-action="new-course" class="px-3 py-2 text-xs font-semibold bg-primary text-white rounded-xl hover:bg-indigo-500 shadow-md shadow-primary/20"><i class="fa-solid fa-plus mr-1"></i>New course</button>
             </div>
@@ -339,26 +354,29 @@ async function loadOverview(panel) {
     try { a = await courseAnalytics(true); } catch (err) { panel.innerHTML = emptyNote(err.message, 'fa-triangle-exclamation'); return; }
     if (TC.tab !== 'overview') return;
     const attention = a.students.filter(s => s.status === 'Needs Attention');
-    const noConcepts = !a.total_concepts;
+    const conceptCount = (c) => [`${c.students}/${a.total_students} students`,
+        c.struggling_students ? `${c.struggling_students} struggling` : '',
+        c.doubts ? `${c.doubts} doubts` : ''].filter(Boolean).join(' · ');
     panel.innerHTML = `
         <div class="space-y-5">
-            ${noConcepts ? `<div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl px-4 py-3">
-                This course has no concepts yet. Add curriculum domains in <b>Settings</b> or upload PDF materials so mastery can be measured.</div>` : ''}
             <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
                 ${statTile('Students', a.total_students, 'fa-user-graduate')}
                 ${statTile('Avg mastery', `${a.class_avg_mastery}%`, 'fa-chart-line', 'emerald')}
                 ${statTile('Need attention', a.at_risk_count, 'fa-triangle-exclamation', 'red')}
-                ${statTile('Active (7 days)', a.active_students, 'fa-bolt', 'amber')}
-                ${statTile('Course concepts', a.total_concepts, 'fa-diagram-project', 'purple')}
+                ${statTile('Doubts', a.total_doubts, 'fa-heart-crack', 'amber')}
+                ${statTile('Concepts studied', a.concepts_studied, 'fa-diagram-project', 'purple')}
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <div class="bg-card border border-border rounded-2xl p-5">
                     <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3"><i class="fa-solid fa-user-clock text-red-500 mr-1.5"></i>Needs attention</h3>
                     ${attention.length ? `<div class="space-y-2">${attention.map(s => `
                         <button type="button" data-action="open-student" data-student-id="${esc(s.student_id)}"
-                            class="w-full flex items-center justify-between gap-3 bg-red-50/50 border border-red-100 hover:border-red-300 rounded-xl px-3 py-2 text-left">
-                            <span class="text-xs font-semibold text-slate-800 truncate">${esc(s.student_id)}</span>
-                            <span class="text-[11px] text-slate-600 flex-shrink-0">${esc(s.mastery_rate)}% · ${esc(s.doubts_count)} doubts</span>
+                            class="w-full bg-red-50/50 border border-red-100 hover:border-red-300 rounded-xl px-3 py-2 text-left">
+                            <span class="flex items-center justify-between gap-3">
+                                <span class="text-xs font-semibold text-slate-800 truncate">${esc(s.student_id)}</span>
+                                <span class="text-[11px] text-slate-600 flex-shrink-0">${esc(s.mastery_rate)}% · ${esc(s.doubts_count)} doubts</span>
+                            </span>
+                            ${s.attention_concepts.length ? `<span class="block text-[10px] text-red-700 mt-0.5 truncate">Stuck on: ${esc(s.attention_concepts.join(', '))}</span>` : ''}
                         </button>`).join('')}</div>`
                     : emptyNote(a.total_students ? 'Nobody needs attention right now.' : 'No students have joined yet.', 'fa-face-smile')}
                 </div>
@@ -366,29 +384,31 @@ async function loadOverview(panel) {
                     <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3"><i class="fa-solid fa-heart-crack text-red-500 mr-1.5"></i>Recent doubts</h3>
                     ${a.recent_class_doubts.length ? `<div class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar">${a.recent_class_doubts.map(d => `
                         <div class="border border-red-100 rounded-xl p-3">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[10px] font-bold text-indigo-600">${esc(d.student_id)}</span>
-                                <span class="text-[9px] text-slate-400">${esc(timeAgo(d.timestamp))}</span>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[10px] font-bold text-indigo-600 truncate">${esc(d.student_id)}</span>
+                                <span class="flex items-center gap-1.5 flex-shrink-0">${doubtChip(d.doubt_kind)}<span class="text-[9px] text-slate-400">${esc(timeAgo(d.timestamp))}</span></span>
                             </div>
                             <p class="text-xs text-slate-700 line-clamp-2">“${esc(d.user_input)}”</p>
+                            ${conceptNames(d.concepts)}
                         </div>`).join('')}</div>`
-                    : emptyNote('No misconceptions recorded in this course.', 'fa-circle-check')}
+                    : emptyNote('No doubts recorded yet.', 'fa-circle-check')}
                 </div>
             </div>
             <div class="bg-card border border-border rounded-2xl p-5">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-layer-group text-amber-500 mr-1.5"></i>Concepts, weakest first</h3>
-                    <span class="text-[10px] text-slate-400">class average mastery per concept</span>
+                <div class="flex items-center justify-between mb-3 gap-2">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-layer-group text-amber-500 mr-1.5"></i>Where students struggle</h3>
+                    <span class="text-[10px] text-slate-400 text-right">${a.common_only ? 'concepts 2+ students study, ' : ''}most struggling first · bar = average mastery</span>
                 </div>
                 ${a.concept_analytics.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">${a.concept_analytics.map(c => `
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1 gap-2">
-                            <span class="font-semibold text-slate-700 truncate" title="${esc(c.domain)}">${esc(c.name)}</span>
-                            <span class="text-slate-500 flex-shrink-0">${esc(c.avg_mastery)}% · ${esc(c.mastered_students)}/${esc(a.total_students)} mastered</span>
+                            <span class="font-semibold text-slate-700 truncate" title="${esc(c.name)}">${esc(c.name)}</span>
+                            <span class="text-slate-500 flex-shrink-0">${esc(c.avg_mastery === null ? '—' : `${c.avg_mastery}%`)} · ${esc(conceptCount(c))}</span>
                         </div>
                         <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${masteryBarColor(c.avg_mastery)}" style="width:${Number(c.avg_mastery) || 0}%"></div></div>
                     </div>`).join('')}</div>`
-                : emptyNote('No concepts in this course yet.')}
+                : emptyNote(a.common_only && a.concepts_studied ? 'No concept is studied by two or more students yet; see each student.' : 'No study activity yet.')}
+                <p class="text-[11px] text-slate-500 mt-3">${esc(ESTIMATE_NOTE)}</p>
             </div>
         </div>`;
 }
@@ -410,8 +430,8 @@ async function loadStudents(panel) {
         <div class="bg-card border border-border rounded-2xl overflow-hidden">
             <table class="w-full text-xs">
                 <thead class="bg-surface/70 text-[10px] uppercase tracking-wider text-slate-500">
-                    <tr><th class="text-left py-2.5 px-3">Student</th><th class="text-left px-3">Status</th><th class="text-left px-3 w-48">Course mastery</th>
-                        <th class="px-3">Mastered</th><th class="px-3">Learning</th><th class="px-3">Doubts</th><th class="px-3">Chats</th><th class="text-left px-3">Last active</th><th></th></tr>
+                    <tr><th class="text-left py-2.5 px-3">Student</th><th class="text-left px-3">Status</th><th class="text-left px-3 w-48">Avg mastery</th>
+                        <th class="px-3">Mastered</th><th class="px-3">Learning</th><th class="px-3">Struggling</th><th class="px-3">Doubts</th><th class="px-3">Chats</th><th class="text-left px-3">Last active</th><th></th></tr>
                 </thead>
                 <tbody class="divide-y divide-border/60">
                 ${a.students.map(s => `
@@ -420,8 +440,9 @@ async function loadStudents(panel) {
                         <td class="px-3">${statusBadge(s.status)}</td>
                         <td class="px-3"><div class="flex items-center gap-2"><span class="font-bold w-9">${esc(s.mastery_rate)}%</span>
                             <div class="h-2 flex-1 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${masteryBarColor(s.mastery_rate)}" style="width:${Number(s.mastery_rate) || 0}%"></div></div></div></td>
-                        <td class="px-3 text-center text-emerald-600 font-semibold">${esc(s.strong_count)}</td>
-                        <td class="px-3 text-center text-amber-600 font-semibold">${esc(s.weak_count)}</td>
+                        <td class="px-3 text-center text-emerald-600 font-semibold">${esc(s.mastered_count)}</td>
+                        <td class="px-3 text-center text-amber-600 font-semibold">${esc(s.learning_count)}</td>
+                        <td class="px-3 text-center ${s.struggling_count ? 'text-red-600 font-bold' : 'text-slate-400'}">${esc(s.struggling_count)}</td>
                         <td class="px-3 text-center ${s.doubts_count ? 'text-red-600 font-bold' : 'text-slate-400'}">${esc(s.doubts_count)}</td>
                         <td class="px-3 text-center">${esc(s.sessions_count)}</td>
                         <td class="px-3 text-slate-500">${s.last_active ? esc(timeAgo(s.last_active)) : '—'}</td>
@@ -431,7 +452,7 @@ async function loadStudents(panel) {
                 </tbody>
             </table>
         </div>
-        <p class="text-[11px] text-slate-500 mt-2">Mastery counts only this course's ${esc(a.total_concepts)} concepts. "Chats" are chats the student tagged with this course.</p>`;
+        <p class="text-[11px] text-slate-500 mt-2">${esc(ESTIMATE_NOTE)} Mastered ≥ 80%, learning 50–79%, struggling below 50%.</p>`;
 }
 
 function topicList(items, tone, empty) {
@@ -439,7 +460,7 @@ function topicList(items, tone, empty) {
     return items.map(c => `
         <div class="bg-surface/50 border border-border/60 rounded-xl p-2.5">
             <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-xs font-semibold text-slate-800 truncate" title="${esc(c.desc)}">${esc(c.name)}</span>
+                <span class="text-xs font-semibold text-slate-800 truncate" title="${esc(c.name)}">${esc(c.name)}</span>
                 <span class="text-[10px] text-${tone}-700 bg-${tone}-50 border border-${tone}-200 px-1.5 py-0.5 rounded-full font-semibold">${esc(c.mastery_pct)}%</span>
             </div>
             <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-${tone}-500" style="width:${Number(c.mastery_pct) || 0}%"></div></div>
@@ -467,23 +488,22 @@ async function loadStudentDetail(panel, studentId) {
                 <div><h2 class="text-lg font-bold text-slate-800">${esc(studentId)}</h2>${statusBadge(p.status)}</div>
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                ${statTile('Course mastery', `${p.mastery_rate}%`, 'fa-chart-line', 'emerald')}
-                ${statTile('Mastered', `${mp.strong_topics.length}/${p.total_concepts}`, 'fa-circle-check', 'emerald')}
-                ${statTile('Course chats', p.sessions.length, 'fa-comments')}
-                ${statTile('Doubts', p.doubts.length, 'fa-heart-crack', 'red')}
+                ${statTile('Avg mastery', `${p.mastery_rate}%`, 'fa-chart-line', 'emerald')}
+                ${statTile('Mastered', `${p.mastered_count}/${p.started_count}`, 'fa-circle-check', 'emerald')}
+                ${statTile('Chats', p.sessions_count, 'fa-comments')}
+                ${statTile('Doubts', p.doubts_count, 'fa-heart-crack', 'red')}
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <div class="bg-card border border-border rounded-2xl p-4"><h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Mastered (≥ 80%)</h3>
-                    <div class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar">${topicList(mp.strong_topics, 'emerald', 'Nothing mastered yet.')}</div></div>
-                <div class="bg-card border border-border rounded-2xl p-4"><h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Learning</h3>
-                    <div class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar">${topicList(mp.weak_topics, 'amber', 'No concepts in progress.')}</div></div>
-                <div class="bg-card border border-border rounded-2xl p-4"><h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Not started (${esc(mp.unstarted_topics.length)})</h3>
-                    <div class="flex flex-wrap gap-1.5 max-h-80 overflow-y-auto custom-scrollbar">${mp.unstarted_topics.map(c =>
-                        `<span class="text-[10px] px-2 py-1 bg-surface/50 border border-border rounded-lg text-slate-600" title="${esc(c.desc)}">${esc(c.name)}</span>`).join('') || '<span class="text-xs text-slate-500 italic">None</span>'}</div></div>
+                    <div class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar">${topicList(mp.mastered, 'emerald', 'Nothing mastered yet.')}</div></div>
+                <div class="bg-card border border-border rounded-2xl p-4"><h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Learning (50–79%)</h3>
+                    <div class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar">${topicList(mp.learning, 'amber', 'No concepts in progress.')}</div></div>
+                <div class="bg-card border border-border rounded-2xl p-4"><h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Struggling (&lt; 50%)</h3>
+                    <div class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar">${topicList(mp.struggling, 'red', 'Nothing to worry about.')}</div></div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <div class="bg-card border border-border rounded-2xl p-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Course chats & learning paths</h3>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Chats & learning paths</h3>
                     <div class="space-y-2 max-h-96 overflow-y-auto custom-scrollbar">${p.sessions.length ? p.sessions.map(s => `
                         <div class="border border-border/60 rounded-xl p-3">
                             <div class="flex justify-between gap-2"><span class="text-xs font-semibold text-slate-800">${esc(s.topic || 'Untitled chat')}</span>
@@ -491,24 +511,25 @@ async function loadStudentDetail(panel, studentId) {
                             <div class="text-[10px] text-slate-500 mt-0.5">${esc(s.turn_count)} turns</div>
                             ${s.active_plan_names.length ? `<div class="mt-1.5 flex flex-wrap items-center gap-1">${s.active_plan_names.map(n =>
                                 `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">${esc(n)}</span>`).join('<i class="fa-solid fa-arrow-right text-slate-300 text-[8px]"></i>')}</div>` : ''}
-                        </div>`).join('') : '<div class="text-xs text-slate-500 italic">No chats tagged with this course.</div>'}</div>
+                        </div>`).join('') : '<div class="text-xs text-slate-500 italic">No chats yet.</div>'}</div>
                 </div>
                 <div class="bg-card border border-border rounded-2xl p-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Doubts & misconceptions</h3>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Doubts (misconceptions & wrong answers)</h3>
                     <div class="space-y-2 max-h-96 overflow-y-auto custom-scrollbar">${p.doubts.length ? p.doubts.map(d => `
                         <details class="border border-red-100 bg-red-50/40 rounded-xl p-3">
-                            <summary class="text-xs text-slate-700 cursor-pointer">“${esc(d.user_input)}” <span class="text-[9px] text-slate-400 ml-1">${esc(timeAgo(d.timestamp))}</span></summary>
+                            <summary class="text-xs text-slate-700 cursor-pointer">${doubtChip(d.doubt_kind)} “${esc(d.user_input)}” <span class="text-[9px] text-slate-400 ml-1">${esc(timeAgo(d.timestamp))}</span>
+                                ${d.concepts.length ? `<div class="mt-1">${conceptNames(d.concepts)}</div>` : ''}</summary>
                             <div class="text-xs text-slate-700 mt-2 chat-bubble max-w-none bg-surface border border-border p-2.5 rounded-xl">${renderMarkdown(d.final_response || '')}</div>
-                        </details>`).join('') : '<div class="text-xs text-slate-500 italic">No misconceptions recorded in this course.</div>'}</div>
+                        </details>`).join('') : '<div class="text-xs text-slate-500 italic">No doubts recorded.</div>'}</div>
                 </div>
             </div>
             <div class="bg-card border border-border rounded-2xl p-4">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Recent course activity</h3>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Recent activity</h3>
                 <div class="space-y-3 max-h-[500px] overflow-y-auto custom-scrollbar">${p.recent_activity.length ? p.recent_activity.map(t => `
                     <details class="border-l-2 border-border pl-3">
                         <summary class="text-xs text-slate-700 cursor-pointer"><span class="font-semibold text-indigo-600 mr-1">Q:</span>${esc(t.user_input)} <span class="text-[9px] text-slate-400 ml-1">${esc(timeAgo(t.timestamp))}</span></summary>
                         <div class="text-xs text-slate-700 mt-1.5 chat-bubble max-w-none p-0 bg-transparent border-none">${renderMarkdown(t.final_response || '')}</div>
-                    </details>`).join('') : '<div class="text-xs text-slate-500 italic">No activity in this course yet.</div>'}</div>
+                    </details>`).join('') : '<div class="text-xs text-slate-500 italic">No activity yet.</div>'}</div>
             </div>
         </div>`;
 }

@@ -1,4 +1,4 @@
-"""Teacher console: courses, their students, materials and course-scoped analytics.
+"""Teacher console: courses, their students, materials and the analytics of the course's students.
 
 The teacher is always the signed-in user (``teacher_id`` comes from the token); a course of another
 teacher is a 404 and a student outside the course is a 403 (KNOWN_DATA_ISSUES S2, teacher routes).
@@ -145,9 +145,13 @@ def delete_course_logic(teacher_id: str, course_id: str):
 # Students and analytics
 # --------------------------------------------------------------------------- #
 
-def _course_concepts(conn, course: dict) -> dict:
-    domains, docs = course.get("domains") or [], store.material_document_ids(course["course_id"])
-    return analytics.course_concepts(graph.concept_rows(conn, domains, docs), domains, docs)
+def _graph_reads(student_ids: List[str], sessions: list, turns: list):
+    """The students' mastery edges and the names of the concept ids their plans and doubts mention, over the
+    dashboard's shared connection (``graph.reader``: not closed here)."""
+    conn = graph.reader()
+    rows = graph.mastery_rows(conn, student_ids)
+    names = graph.concept_names(conn, analytics.referenced_concept_ids(sessions, turns))
+    return rows, names
 
 
 def students_logic(teacher_id: str, course_id: str):
@@ -163,29 +167,22 @@ def remove_student_logic(teacher_id: str, course_id: str, student_id: str):
 
 
 def analytics_logic(teacher_id: str, course_id: str):
+    """Everything the course's students study, grouped by concept name (see ``src.courses.analytics``)."""
     course = access.own_course(course_id, teacher_id)
     student_ids = store.course_student_ids(course_id)
-    conn = graph.connect()
-    try:
-        concepts = _course_concepts(conn, course)
-        mastery = graph.mastery(conn, student_ids, list(concepts))
-    finally:
-        conn.close()
-    return analytics.class_analytics(course=course, student_ids=student_ids, concepts=concepts, mastery=mastery,
-                                     sessions=store.sessions_for(student_ids), turns=store.turns_for(student_ids))
+    sessions, turns = store.sessions_for(student_ids), store.turns_for(student_ids)
+    rows, names = _graph_reads(student_ids, sessions, turns)
+    return analytics.class_analytics(course=course, student_ids=student_ids, mastery_rows=rows, names=names,
+                                     sessions=sessions, turns=turns)
 
 
 def student_profile_logic(teacher_id: str, course_id: str, student_id: str):
     course = access.own_course(course_id, teacher_id)
     access.course_student(course, student_id)
-    conn = graph.connect()
-    try:
-        concepts = _course_concepts(conn, course)
-        scores = graph.mastery(conn, [student_id], list(concepts)).get(student_id, {})
-    finally:
-        conn.close()
-    return analytics.student_profile(course=course, student_id=student_id, concepts=concepts, scores=scores,
-                                     sessions=store.sessions_for([student_id]), turns=store.turns_for([student_id]))
+    sessions, turns = store.sessions_for([student_id]), store.turns_for([student_id], with_responses=True)
+    rows, names = _graph_reads([student_id], sessions, turns)
+    return analytics.student_profile(course=course, student_id=student_id, mastery_rows=rows, names=names,
+                                     sessions=sessions, turns=turns)
 
 
 # --------------------------------------------------------------------------- #

@@ -1,5 +1,6 @@
 """A tiny in-memory stand-in for the pymongo calls ``src/courses/store.py`` makes (equality and ``$in``
-filters, ``$set``/``$setOnInsert`` updates, upsert, projection by exclusion of ``_id``, sort)."""
+filters, ``$set``/``$setOnInsert`` updates, upsert, projection by exclusion of ``_id`` with dotted-field
+inclusion, sort)."""
 from __future__ import annotations
 
 import copy
@@ -19,13 +20,27 @@ def _match(doc, flt):
     return True
 
 
+def _copy_path(src, dst, path):
+    """Copy ``a.b.c`` from ``src`` into ``dst`` like a pymongo inclusion projection (missing parts skipped)."""
+    head, _, rest = path.partition(".")
+    if head not in src:
+        return
+    if not rest:
+        dst[head] = src[head]
+    elif isinstance(src[head], dict):
+        _copy_path(src[head], dst.setdefault(head, {}), rest)
+
+
 def _project(doc, projection):
     out = copy.deepcopy(doc)
     if projection and projection.get("_id") == 0:
         out.pop("_id", None)
         keep = [k for k, v in projection.items() if v == 1]
         if keep:
-            out = {k: out[k] for k in keep if k in out}
+            projected = {}
+            for k in keep:
+                _copy_path(out, projected, k)
+            out = projected
     return out
 
 
