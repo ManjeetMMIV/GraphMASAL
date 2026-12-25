@@ -1,5 +1,5 @@
 """Courses (Classroom-style): a teacher creates a course (curriculum domains + uploaded materials),
-students join it with a code, and the teacher sees analytics scoped to the course's concepts.
+students join it with a code, and the teacher sees analytics of what the enrolled students study.
 
 - ``store``: MongoDB collections ``courses``, ``enrollments``, ``course_materials`` and the GridFS bucket
   ``course_files``.
