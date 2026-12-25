@@ -263,6 +263,234 @@ def retrieve_for_tutor_v2(conn, query: str, student_id: str, *, retriever, encod
         scores=score_map, warnings=warnings)
 
 
+# --------------------------------------------------------------------------- #
+# Plan-chat retrieval (GRAPHMASAL_PLAN_CHAT_POLICY=v2; src.agents.turn_intent)
+# --------------------------------------------------------------------------- #
+# Live bug (2026-12-25, a quantum-computing PDF plan): the Tutor never received a document excerpt
+# (ledger R8) and its context repeated look-alike concept cards from other copies of the same book. In a
+# chat with an active plan this path replaces ``hybrid_retrieval_tool`` (gate off) and
+# ``retrieve_for_tutor_v2`` (gate v2), which stay unchanged for chats without a plan:
+#   1. concept retrieval runs under ``document_scope.materials_only`` (the caller sets it): only the chat's
+#      materials are searched;
+#   2. a retrieved concept with the name of a plan concept (another copy of the same book) is replaced by
+#      the plan concept, so the context and the grader talk about the same id;
+#   3. on an anchored turn (continuation, first turn, answer to a Quick Check) the plan's current concept
+#      comes first, retrieved or not;
+#   4. material coherence: only concepts of the anchor's (else the top concept's) material are kept, where
+#      the material is the seeded ``domain`` or, for an uploaded PDF (``domain`` null), the
+#      ``source_document``;
+#   5. excerpts are scored exactly over that material's chunks: ``Q_DOMAIN_CHUNKS`` for a seeded domain,
+#      ``Q_DOCUMENT_CHUNKS`` (the document's own HAS_CHUNK chunks) for an upload; excluded uploads skipped;
+#   6. the same cross-encoder scoring and gate as v2; ``enforce_gate=False`` needs no ``tau_gate``.
+
+# Plan chats hand over whole chunks (PDF chunks are at most 900 characters; ``EXCERPT_CHARS`` = 800 cut the
+# live QC10th excerpt at "a qubit can be in a state other than", just before the superposition sentence the
+# lesson relied on, and CRAG v2 then labelled that claim unsupported). Three concept cards and two whole
+# chunks stay inside CRAG's 3,000-character context window.
+PLAN_EXCERPT_CHARS = 1000
+
+Q_CONCEPT_MATERIALS = """
+UNWIND $ids AS cid
+MATCH (c:Concept {id: cid})
+RETURN c.id AS id, c.domain AS domain, c.source_document AS source_document
+"""
+Q_DOCUMENT_CHUNKS = """
+MATCH (:PDFDocument {id: $document_id})-[:HAS_CHUNK]->(chunk:PDFChunk)
+WHERE chunk.embedding IS NOT NULL
+WITH chunk, vector.similarity.cosine(chunk.embedding, $emb) AS score
+RETURN chunk.id AS id, chunk.content AS content, score
+ORDER BY score DESC, id
+LIMIT $limit
+"""
+Q_DOMAIN_CHUNKS_SCOPED = """
+MATCH (chunk:PDFChunk)
+WHERE chunk.domain = $domain AND chunk.embedding IS NOT NULL
+  AND (chunk.document_id IS NULL OR NOT chunk.document_id IN $excluded)
+WITH chunk, vector.similarity.cosine(chunk.embedding, $emb) AS score
+RETURN chunk.id AS id, chunk.content AS content, score
+ORDER BY score DESC, id
+LIMIT $limit
+"""
+Q_PLAN_MASTERY = """
+MATCH (:Student {id: $student_id})-[r:HAS_MASTERY_OF]->(c:Concept)
+WHERE c.id IN $ids
+RETURN c.id AS id, r.score AS score
+"""
+
+
+@dataclass(frozen=True)
+class PlanConcept:
+    """One concept of the active plan, with the material it comes from."""
+
+    id: str
+    name: str
+    description: str = ""
+    source_document: str | None = None
+    domain: str | None = None
+
+    @property
+    def material(self) -> tuple[str, str] | None:
+        return _material_key(self.domain, self.source_document)
+
+
+def _material_key(domain: str | None, source_document: str | None) -> tuple[str, str] | None:
+    """("domain", d) for a seeded concept, ("document", doc) for an uploaded one, None when neither is set."""
+    if domain:
+        return ("domain", domain)
+    if source_document:
+        return ("document", source_document)
+    return None
+
+
+@dataclass
+class PlanTutorRetrieval(TutorRetrieval):
+    """``TutorRetrieval`` of a plan chat; the extra fields go into the turn trace."""
+
+    material_kind: str | None = None
+    anchor_concept_id: str | None = None
+    anchor_added: bool = False
+    replaced_concept_ids: list[str] = field(default_factory=list)
+
+    def trace(self) -> dict[str, Any]:
+        d = super().trace()
+        d["policy"] = "plan_v2"
+        return d
+
+
+def retrieve_for_plan_chat(conn, query: str, student_id: str, *, plan: Sequence[PlanConcept],
+                           anchor: PlanConcept | None, retriever, encode: Callable[[str], list[float]],
+                           scorer: Callable[[str, Sequence[str]], list[float]], tau_gate: float | None,
+                           enforce_gate: bool, excluded: Sequence[str] | None = None,
+                           top_k: int = 3) -> PlanTutorRetrieval:
+    """Plan-chat retrieval (see the section comment). Dependencies are injected, as in v2.
+
+    ``anchor`` is the plan concept the turn follows (None for a free question); ``excluded`` are the
+    chat's excluded uploads (``document_scope.excluded_documents()``)."""
+    from src.agents.concepts import normalize_concept_key
+
+    if enforce_gate and tau_gate is None:
+        raise GateNotCalibratedError("plan-chat retrieval with an enforced gate needs a tau_gate")
+    warnings: list[str] = []
+    excluded_set = set(excluded or ())
+    by_name = {normalize_concept_key(c.name): c for c in plan if c.name}
+    plan_by_id = {c.id: c for c in plan}
+
+    results: list[dict] = []
+    replaced: list[str] = []
+    for r in list(retriever.retrieve(query, student_id, top_k=top_k) or []):
+        twin = by_name.get(normalize_concept_key(r.get("concept") or r.get("name") or ""))
+        if twin is not None and r.get("concept_id") != twin.id:
+            replaced.append(str(r.get("concept_id")))
+            r = {**r, "concept_id": twin.id, "concept": twin.name, "name": twin.name,
+                 "description": twin.description or r.get("description"), "mastery": None}
+        if all(r.get("concept_id") != o.get("concept_id") for o in results):
+            results.append(r)
+
+    anchor_added = False
+    if anchor is not None:
+        at = next((i for i, r in enumerate(results) if r.get("concept_id") == anchor.id), None)
+        if at is None:
+            anchor_added = True
+            results.insert(0, {"concept_id": anchor.id, "concept": anchor.name, "name": anchor.name,
+                               "description": anchor.description, "mastery": None, "hybrid_score": 0.0,
+                               "graph_neighborhood": {}})
+        else:
+            results.insert(0, results.pop(at))
+    results = results[:top_k]
+    if not results:
+        return PlanTutorRetrieval(context="", passed=not enforce_gate, gate_score=None, tau_gate=tau_gate,
+                                  domain=None, warnings=["no concepts retrieved"], replaced_concept_ids=replaced)
+
+    # Mastery of the plan concepts that replaced a copy (or were added): the copy's score is not the plan's.
+    need = [r["concept_id"] for r in results if r.get("mastery") is None]
+    if need:
+        rows = conn.query(Q_PLAN_MASTERY, {"student_id": student_id, "ids": need})
+        if rows is None:
+            warnings.append("plan-concept mastery lookup failed (query returned None); shown as 0%")
+        scores = {r["id"]: r.get("score") for r in _rows(rows)}
+        for r in results:
+            if r.get("mastery") is None:
+                r["mastery"] = float(scores.get(r["concept_id"]) or 0.0)
+
+    ids = [r.get("concept_id") for r in results if r.get("concept_id")]
+    rows = conn.query(Q_CONCEPT_MATERIALS, {"ids": ids})
+    if rows is None:
+        warnings.append("concept-material lookup failed (query returned None); plan materials used")
+    material_of = {cid: c.material for cid, c in plan_by_id.items()}
+    material_of.update({r["id"]: _material_key(r.get("domain"), r.get("source_document")) for r in _rows(rows)})
+    top_id = results[0].get("concept_id")
+    material = anchor.material if anchor is not None else material_of.get(top_id)
+    if material is None:
+        warnings.append(f"concept {top_id!r} has no domain or source document; no material filter and no excerpts")
+    kept = [r for r in results if material is None or material_of.get(r.get("concept_id")) == material]
+    dropped = [r.get("concept_id") for r in results if r not in kept]
+
+    chunks: list[dict] = []
+    if material is not None:
+        kind, value = material
+        if kind == "document" and value in excluded_set:
+            warnings.append(f"document {value!r} is excluded from this chat; no excerpts")
+        else:
+            if kind == "document":
+                q, params = Q_DOCUMENT_CHUNKS, {"document_id": value}
+            elif excluded_set:
+                q, params = Q_DOMAIN_CHUNKS_SCOPED, {"domain": value, "excluded": sorted(excluded_set)}
+            else:
+                q, params = Q_DOMAIN_CHUNKS, {"domain": value}
+            chunk_rows = conn.query(q, {"emb": encode(query), "limit": CHUNKS_SCORED, **params})
+            if chunk_rows is None:
+                warnings.append(f"{kind} chunk lookup failed (query returned None); no excerpts")
+            else:
+                chunks = [r for r in _rows(chunk_rows) if r.get("content")]
+                if not chunks:
+                    warnings.append(f"no course excerpts for {kind} {value!r}")
+
+    cards = [f"{r.get('concept', '')}. {r.get('description') or ''}".strip() for r in kept]
+    texts = cards + [c["content"][:PLAN_EXCERPT_CHARS] for c in chunks]
+    scores = list(scorer(query, texts)) if texts else []
+    if len(scores) != len(texts):
+        raise ValueError(f"cross-encoder returned {len(scores)} scores for {len(texts)} candidates")
+    card_scores, chunk_scores = scores[:len(cards)], scores[len(cards):]
+    gate_score = max(scores) if scores else None
+    passed = (not enforce_gate) or (gate_score is not None and gate_score >= tau_gate)
+
+    ranked_chunks = sorted(zip(chunks, chunk_scores), key=lambda p: p[1], reverse=True)[:CHUNKS_KEPT]
+    score_map = {f"concept:{r.get('concept_id')}": s for r, s in zip(kept, card_scores)}
+    score_map.update({f"chunk:{c.get('id')}": s for c, s in zip(chunks, chunk_scores)})
+
+    context = ""
+    if passed:
+        blocks = ["=== Retrieved Knowledge Context ===", *(_concept_block(r) for r in kept)]
+        if ranked_chunks:
+            blocks.append("\n--- Course excerpts (from the chat's material) ---")
+            blocks.extend(f'\n  📄 "{c["content"][:PLAN_EXCERPT_CHARS].strip()}"' for c, _ in ranked_chunks)
+        context = "\n".join(blocks)
+
+    return PlanTutorRetrieval(
+        context=context, passed=passed, gate_score=gate_score, tau_gate=tau_gate,
+        domain=material[1] if material else None,
+        concept_ids=[r.get("concept_id") for r in kept], concept_names=[r.get("concept") for r in kept],
+        chunk_ids=[c.get("id") for c, _ in ranked_chunks], dropped_concept_ids=dropped,
+        scores=score_map, warnings=warnings, material_kind=material[0] if material else None,
+        anchor_concept_id=anchor.id if anchor is not None else None, anchor_added=anchor_added,
+        replaced_concept_ids=replaced)
+
+
+def retrieve_for_plan_chat_live(conn, query: str, student_id: str, *, plan: Sequence[PlanConcept],
+                                anchor: PlanConcept | None, enforce_gate: bool) -> PlanTutorRetrieval:
+    """Production wiring of ``retrieve_for_plan_chat`` (real retriever, MiniLM, cross-encoder). The tuned
+    ``tau_gate`` is read only when the gate is enforced, so plan chats work with the gate policy ``off``."""
+    from src.retrieval import document_scope
+    from src.retrieval.hybrid import HybridRetriever
+
+    scorer = default_scorer()
+    return retrieve_for_plan_chat(
+        conn, query, student_id, plan=plan, anchor=anchor, retriever=HybridRetriever(conn), encode=default_encode,
+        scorer=lambda q, t: scorer.score(q, t, purpose="tutor_gate"),
+        tau_gate=load_tau_gate() if enforce_gate else None, enforce_gate=enforce_gate,
+        excluded=sorted(document_scope.excluded_documents() or ()))
+
+
 def seeded_subjects(conn) -> list[str] | None:
     """The domains with Concept nodes (for the abstention message), or None if the read failed."""
     rows = conn.query(Q_SUBJECTS)
