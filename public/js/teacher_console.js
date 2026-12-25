@@ -332,7 +332,7 @@ async function loadOverview(panel) {
                 ${statTile('Students', a.total_students, 'fa-user-graduate')}
                 ${statTile('Avg mastery', `${a.class_avg_mastery}%`, 'fa-chart-line', 'emerald')}
                 ${statTile('Need attention', a.at_risk_count, 'fa-triangle-exclamation', 'red')}
-                ${statTile('Doubts', a.total_doubts, 'fa-heart-crack', 'amber')}
+                ${statTile('Doubts', a.total_doubts, 'fa-circle-question', 'amber')}
                 ${statTile('Concepts studied', a.concepts_studied, 'fa-diagram-project', 'purple')}
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -350,7 +350,7 @@ async function loadOverview(panel) {
                     : emptyNote(a.total_students ? 'Nobody needs attention right now.' : 'No students have joined yet.', 'fa-face-smile')}
                 </div>
                 <div class="bg-card border border-border rounded-2xl p-5">
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3"><i class="fa-solid fa-heart-crack text-red-500 mr-1.5"></i>Recent doubts</h3>
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3"><i class="fa-solid fa-circle-question text-red-500 mr-1.5"></i>Recent doubts</h3>
                     ${a.recent_class_doubts.length ? `<div class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar">${a.recent_class_doubts.map(d => `
                         <div class="border border-red-100 rounded-xl p-3">
                             <div class="flex items-center justify-between gap-2 mb-1">
@@ -460,7 +460,7 @@ async function loadStudentDetail(panel, studentId) {
                 ${statTile('Avg mastery', `${p.mastery_rate}%`, 'fa-chart-line', 'emerald')}
                 ${statTile('Mastered', `${p.mastered_count}/${p.started_count}`, 'fa-circle-check', 'emerald')}
                 ${statTile('Chats', p.sessions_count, 'fa-comments')}
-                ${statTile('Doubts', p.doubts_count, 'fa-heart-crack', 'red')}
+                ${statTile('Doubts', p.doubts_count, 'fa-circle-question', 'red')}
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <div class="bg-card border border-border rounded-2xl p-4"><h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Mastered (≥ 80%)</h3>
